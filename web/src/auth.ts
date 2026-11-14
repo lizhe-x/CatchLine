@@ -16,6 +16,8 @@ let config: WebConfig | null = null
 let manager: UserManager | null = null
 
 const CALLBACK_PATH = '/auth/callback'
+// The bare domain redirects to the product page, so the app has its own path.
+const APP_PATH = '/app'
 
 /**
  * Resolves true when the app may render (signed in, or auth disabled).
@@ -41,7 +43,7 @@ export async function initAuth(): Promise<boolean> {
   if (location.pathname === CALLBACK_PATH) {
     try {
       await manager.signinRedirectCallback()
-      history.replaceState(null, '', '/')
+      history.replaceState(null, '', APP_PATH)
       return true
     } catch (err) {
       console.error('[auth] callback failed', err)
