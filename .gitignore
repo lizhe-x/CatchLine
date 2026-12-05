@@ -6,3 +6,4 @@ cdk.out/
 !.env.example
 .DS_Store
 *.log
+__pycache__/

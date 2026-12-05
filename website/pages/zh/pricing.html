@@ -1,0 +1,50 @@
+<title>CatchLine 价格：免费版和 Pro</title>
+<meta name="description" content="CatchLine 每天免费 3 分钟。Pro 每月 40 小时，美国区每月 9.99 美元或每年 59.99 美元，有 7 天免费试用。">
+<!-- 事实出处：App Store 页面的 App 内购买，美国区（2026-12-05）；infra/cdk.json；web/public/fair-use.html；web/public/support.html。 -->
+<main>
+<section class="page-head">
+<div class="wrap">
+<h1>价格</h1>
+<p>每天免费 {{free_daily_minutes}} 分钟。CatchLine Pro 月付或年付，每月 {{paid_monthly_hours}} 小时。</p>
+</div>
+</section>
+<section class="band">
+<div class="wrap">
+<p class="sub"><strong>{{definition}}</strong></p>
+<h2>选一个方案</h2>
+<div class="plans">
+<div class="plan"><h3>免费版</h3><p class="price">0 美元</p>
+<ul><li>每天 {{free_daily_minutes}} 分钟</li><li>在你所在时区的午夜重置</li></ul></div>
+<div class="plan pro"><h3>CatchLine Pro 月付</h3><p class="price">{{price_monthly}} <small>美元 / 月</small></p>
+<ul><li>每月 {{paid_monthly_hours}} 小时，不限每天用多少</li><li>{{trial_days}} 天免费试用，含 {{trial_hours}} 小时</li></ul></div>
+<div class="plan pro"><h3>CatchLine Pro 年付</h3><p class="price">{{price_yearly}} <small>美元 / 年</small></p>
+<ul><li>按年付，折合每月约 {{price_yearly_per_month}} 美元</li><li>每月 {{paid_monthly_hours}} 小时，不限每天用多少</li><li>{{trial_days}} 天免费试用，含 {{trial_hours}} 小时</li></ul></div>
+</div>
+<p class="fineprint">以上是美国区 App Store 的价格。各国家和地区价格不同，购买前 App Store 会用你的货币显示价格。</p>
+<div class="actions" style="margin-top:24px">{{badge}}</div>
+</div>
+</section>
+<section class="band paper">
+<div class="wrap prose">
+<h2>方案怎么算</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>免费版</th><th>CatchLine Pro（月付或年付）</th></tr></thead>
+<tbody>
+<tr><td>字幕时长</td><td>每天 {{free_daily_minutes}} 分钟</td><td>每个自然月（UTC）{{paid_monthly_hours}} 小时</td></tr>
+<tr><td>每天上限</td><td>有，在你的午夜重置</td><td>没有</td></tr>
+<tr><td>免费试用</td><td>—</td><td>{{trial_days}} 天，总共最多 {{trial_hours}} 小时，每个 Apple 账户限一次</td></tr>
+</tbody></table></div>
+<p>每月 {{paid_monthly_hours}} 小时约等于每个工作日 2 小时。这写在<a href="{{fair_use}}">合理使用政策</a>里，里面也写了额度调整怎么提前通知。剩余时长随时能在 App 里看到。</p>
+
+<h2>价格常见问题</h2>
+<div class="qa-list">
+<div class="qa"><h3>有免费试用吗？</h3><p>有。新订阅 CatchLine Pro（月付或年付）的用户有 {{trial_days}} 天免费试用，总共最多 {{trial_hours}} 小时。每个 Apple 账户限一次。</p></div>
+<div class="qa"><h3>试用的小时数提前用完了怎么办？</h3><p>可以在 App 里选「Pro 年付 · 立即开始」，不带试用，马上开始付费的一年。</p></div>
+<div class="qa"><h3>为什么各国价格不一样？</h3><p>App Store 按国家和地区定价。美国区是每月 {{price_monthly}} 美元、每年 {{price_yearly}} 美元；购买前 App Store 会显示你那里的价格。</p></div>
+<div class="qa"><h3>怎么取消订阅？</h3><p>随时在 iPhone 的 设置 → Apple 账户 → 订阅 里取消。订阅会自动续费，除非在当前周期结束前至少 24 小时取消。</p></div>
+<div class="qa"><h3>重装了 App 或者换了手机，Pro 怎么恢复？</h3><p>打开 CatchLine 的设置，点恢复购买。要用订阅时的同一个 Apple 账户。</p></div>
+</div>
+<p><a href="/features">看 CatchLine 能做什么</a> · <a href="/download">下载 CatchLine</a></p>
+</div>
+</section>
+</main>

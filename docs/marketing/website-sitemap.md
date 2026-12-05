@@ -1,0 +1,38 @@
+# 官网网站地图总表（catchlineapp.com）
+
+> 规则见 [website-seo.md](website-seo.md) 第 2 节。**全站每一页在这里占一行。** `build_site.py` 按这张表的顺序排 sitemap.xml、`/sitemap` 页和 llms.txt；标题和说明以各页自己为准（主要页面看 `website/pages/<语言>/<页>.html` 里的 `<title>` 和 description，文章看文件头的 `title`、`description`）。
+>
+> - **主要页面**（6 页，中英文）：2026-12-05 写好，只在本地生成，还没上线，状态「草」。
+> - **栏目首页**（`/guides/` 这类）：这一栏有了第一篇已发布的文章，`build_site.py` 自动生成首页；要自己写首页，就放 `website/content/en/<栏目>/index.md`。下面先占好行，发布文章的工具（`publish_from_backlog.py`）把新文章那一行插在同栏目最后一行后面。
+> - **网址**：英文版路径。中文版在前面加 `/zh`。
+> - **一句话说明**：英文，20 个词以内，说这页回答什么。
+> - **状态**：依次是 en / zh。「无」= 没写，「草」= 草稿，「审」= 负责人看过，「发」= 已上线。
+> - **最后更新**：内容真改了的日期。主要页面的 sitemap `lastmod` 用源文件最后一次提交的日期，文章用文件头的 `updated`。
+
+| 网址 | 栏目 | 类型 | 问题组 | 英文标题 | 中文标题 | 一句话说明 | 上级 | 状态 | 最后更新 |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | 产品 | core |  | CatchLine: Live Captions and Translation for iPhone | CatchLine：iPhone 实时字幕和翻译 | What CatchLine is: live captions and translation on iPhone for calls on speaker, meetings and conversations. |  | 草/草 | 2026-12-05 |
+| `/features` | 产品 | core |  | CatchLine Features: Live Captions, Translation, Export | CatchLine 功能：实时字幕、翻译、导出 | Captions, translation in 60 languages, keywords, locked screen, export, devices and limits. | `/` | 草/草 | 2026-12-05 |
+| `/pricing` | 产品 | core |  | CatchLine Pricing: Free and Pro Plans | CatchLine 价格：免费版和 Pro | Free 3 minutes a day; Pro 40 hours a month, US prices, trial and cancelling. | `/` | 草/草 | 2026-12-05 |
+| `/download` | 产品 | core |  | Download CatchLine for iPhone | 下载 CatchLine（iPhone） | App Store link, device requirements and the four steps to first captions. | `/` | 草/草 | 2026-12-05 |
+| `/faq` | 产品 | core |  | CatchLine FAQ: Live Captions and Translation on iPhone | CatchLine 常见问题：iPhone 实时字幕和翻译 | Short answers about calls, languages, accuracy, privacy, pricing and devices. | `/` | 草/草 | 2026-12-05 |
+| `/about` | 产品 | core |  | About CatchLine | 关于 CatchLine | Who makes CatchLine, why, contact, and links to privacy, fair use and help. | `/` | 草/草 | 2026-12-05 |
+| `/sitemap` | 产品 | core |  | Site map | 网站地图 | Every page on the site, by section. Made by build_site.py. | `/` | 草/草 | 2026-12-05 |
+| `/use-cases/` | 用法 | use-case |  | Use cases | 用法 | Situations where live captions and translation help. Made by build_site.py. | `/` | 无/无 |  |
+| `/guides/` | 教程 | guide |  | Guides | 教程 | Step-by-step how-tos for CatchLine. Made by build_site.py. | `/` | 无/无 |  |
+| `/guides/troubleshooting/` | 排错 | guide |  | Troubleshooting | 排错 | Missing, late or wrong-language captions. Made by build_site.py. | `/guides/` | 无/无 |  |
+| `/compare/` | 对比 | compare |  | Compare | 对比 | Honest comparisons with other live caption and translation options. Made by build_site.py. | `/` | 无/无 |  |
+| `/learn/` | 问答 | article |  | Learn | 问答 | Answers to common questions about live captions and translation on iPhone. Made by build_site.py. | `/` | 无/无 |  |
+| `/glossary/` | 名词解释 | glossary |  | Glossary | 名词解释 | Short definitions of the terms used on this site. Made by build_site.py. | `/` | 无/无 |  |
+
+## 留在老地址的页（不搬，新官网链过去）
+
+| 页 | 地址 |
+|---|---|
+| 隐私政策 | https://catchline.deskfox.cn/privacy.html |
+| 合理使用 | https://catchline.deskfox.cn/fair-use.html |
+| 帮助 | https://catchline.deskfox.cn/support.html |
+
+## 给机器看的文件（`build_site.py` 生成，不在表里列）
+
+`/sitemap.xml`（索引）、`/sitemap-en.xml`、`/sitemap-zh.xml`、`/robots.txt`、`/llms.txt`、`/zh/llms.txt`、`/llms-full.txt`、IndexNow 钥匙文件 `/<钥匙>.txt`、`/404.html`，每页一份 `.md`。
