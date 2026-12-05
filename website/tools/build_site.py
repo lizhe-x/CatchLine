@@ -37,7 +37,7 @@ the shared head, top bar and footer, and fills in these placeholders:
 The build stops when a placeholder is left, or when an English or Spanish page shows Chinese text.
 Standard library only.
 """
-import argparse, datetime, html, html.parser, json, os, pathlib, re, shutil, subprocess, sys
+import argparse, datetime, hashlib, html, html.parser, json, os, pathlib, re, shutil, subprocess, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB = REPO / 'website'
@@ -181,7 +181,7 @@ def demo_block(lang):
             '</div>\n'
             f'<div class="try-done" hidden>{done}{store}</div>\n'
             '</div>\n</div>\n</section>\n'
-            '<script src="/assets/try-demo.js" defer></script>')
+            f'<script src="{asset_url("try-demo.js")}" defer></script>')
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
 # lint_article.py imports it from here. The same sentence, word for word, is in website/content/_template.md,
@@ -305,6 +305,13 @@ problems = []
 
 def esc(s):
     return html.escape(s, quote=True)
+
+
+def asset_url(name):
+    """'/assets/site.css?v=<10 hex of its SHA-256>': the address changes whenever the file does, so a browser still
+    holding the old copy (deploy.sh lets browsers keep .css and .js for a day) fetches the new one at once. The
+    CloudFront functions and the S3 origin ignore the query; the build stays deterministic."""
+    return f'/assets/{name}?v={hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:10]}'
 
 
 def url_of(prefix, path):
@@ -608,7 +615,7 @@ def head_links(lang_urls, canonical, md_url):
     h += '<meta name="theme-color" content="#123236">\n'
     # "this page is also in …" line, added by JavaScript only (website-seo.md 4). On every page, even English-only
     # ones, because it also remembers which language the visitor clicks in the language strip.
-    h += '<script src="/assets/lang-hint.js" defer></script>\n'
+    h += f'<script src="{asset_url("lang-hint.js")}" defer></script>\n'
     return h
 
 
@@ -774,7 +781,7 @@ def page_html(lang, title, desc, canonical, lang_urls, md_url, graph, body, kind
          + (f'<meta name="description" content="{esc(desc)}">\n' if desc else '')
          + head_links(lang_urls, canonical, md_url)
          + share_meta(lang, title, desc, canonical, kind)
-         + '<link rel="stylesheet" href="/assets/site.css">\n'
+         + f'<link rel="stylesheet" href="{asset_url("site.css")}">\n'
          + ld_script(graph)
          + '</head>\n<body>\n'
          + top_bar(lang, prefix, page_ct, cur)
@@ -1254,7 +1261,7 @@ def not_found_page():
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<title>Page not found | {NAME}</title>\n<meta name="robots" content="noindex">\n'
             '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/icon/catchline.svg" type="image/svg+xml">\n'
-            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="/assets/site.css">\n'
+            f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="{asset_url("site.css")}">\n'
             '</head>\n<body>\n' + top_bar('en', '', 'site-404') + body + '\n' + footer('en', '', ()) + '</body>\n</html>\n')
 
 
