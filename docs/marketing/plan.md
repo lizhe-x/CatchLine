@@ -18,6 +18,16 @@
 | 网站语言 | 英文放根目录。主要页面另做简体中文版，放 `/zh/`。文章只写英文。其余语言等有数据再说 |
 | 获客方式 | 以 GEO（让 AI 搜索推荐我们）为主，SEO 打底，每个工作日自动上线 1 篇文章 |
 | 站外推广 | 用本人账号发帖，由 Claude 起草、人来发，不做全自动群发 |
+| 标语 | **Catch every line.**（2026-12-05 定）。所有标题位置（`<title>`、H1、H2、分享卡片标题和替代文字、分享图上的字）用它；「Catch every word」只在正文句子里用。中文「每一句，都跟得上。」不变 |
+| 设备 | 官网只写 iPhone：「Requires iOS 18 or later / 需要 iOS 18 或更高版本」（2026-12-05 定）。不写 Mac、Apple Vision Pro、visionOS：匿名登录依赖 App Attest，在 Mac 上跑的 iPhone App 可能用不了，还没验证；Vision Pro 不做 |
+| 收入来源 | 2026-12-01 的收入是美国 1 个年付会员加中国 1 个月付会员，中美两边都要做 |
+
+## 定位（负责人 2026-12-05）
+
+- 负责人自己的体验：功能简单、界面简单、识别准确、翻译特别快。
+- 最主要的用法：英文开会（尤其是远程会议）、面试、和外国人沟通时，把手机放在旁边，看中英文实时字幕。对方那边什么都不会出现，沟通里「听」这一半就没有障碍了。
+- CatchLine 只专门解决「听懂」这一件事，不帮你说、不替你回答。
+- 宣传和首页都要突出这一点。对外不说「对方不知道」，说「不用拉机器人进会议，对方那边什么都不会出现」。面试只说「每个问题都跟得上」，并写明它只出字幕，不提示答案。
 
 ## 先记住的规矩
 
@@ -37,19 +47,20 @@
 
 ## 域名买下来之前先做的事
 
-下面这些不依赖域名，先做（2026-12-05 起，每件开一个会话，负责人点了就开始）：
+下面这些不依赖域名，2026-12-05 已经开做。实际做法：不是各开一个会话，而是由主会话派后台助手去做，每件开一个 PR（不合并，由负责人看）。助手不改这份文档，进度由主会话更新。
 
-| 谁 | 做什么 | 对应步骤 |
-|---|---|---|
-| 【Claude】会话 site-core | 搬建站工具，写主要页面（中英文），只在本地生成和预览；一句话定义和首页文案发给你确认 | 1.1、1.3、2.2、2.3 |
-| 【Claude】会话 content-research | 搬写文章的 skill，建问题库（不少于 300 条），整理竞品资料，核对站外版块规则，做 AI 推荐基线测试 | 1.2、2.1、4.3、5.1 |
-| 【Claude】会话 rating-prompt | App 内邀请评分，跟下一个版本发 | 4.6 |
-| 【你】 | 用本人 Reddit 账号开始参与讨论（先不提产品）；建 Facebook 主页；请真用过的朋友评价（照「评分和评价的规矩」） | 4.1、4.2 |
-
-三个会话各开一个 PR，不合并，做完由负责人看。它们不改这份文档，进度由主会话更新。
+| 谁 | 做什么 | 对应步骤 | PR |
+|---|---|---|---|
+| 【Claude】后台助手 site-core | 搬建站工具，写主要页面（中英文），只在本地生成和预览；一句话定义和首页文案发给你确认 | 1.1、1.3、2.3（2.2 等你确认） | #6 `promo/site-core` |
+| 【Claude】后台助手 content-research | 搬写文章的 skill，建问题库，整理竞品资料 | 1.2、2.1 | #7 `promo/content-research` |
+| 【Claude】后台助手 offsite-rules | 核对站外版块规则 | 4.3 | #5 `promo/offsite-rules` |
+| 【Claude】后台助手 rating-prompt | App 内邀请评分，跟下一个版本发 | 4.6（等你真机测试） | #4 `promo/rating-prompt` |
+| 【Claude】后台助手 integration | 把 #6、#7 合到一起，对齐两边的约定（网站地图总表的行、主要页面路径、文件头字段、一句话定义、公司名），端到端跑通「写文章 → 检查 → 排期 → 生成网站」 | — | `promo/integration`（含 #6、#7） |
+| 【Claude】后台助手（进行中） | AI 推荐基线测试，写 `docs/marketing/geo-tracking.md`；写库存文章（`website/content/backlog/en/`） | 5.1、3.1 | 做完各开 PR |
+| 【你】 | 用本人 Reddit 账号开始参与讨论（先不提产品）；建 Facebook 主页；请真用过的朋友评价（照「评分和评价的规矩」） | 4.1、4.2 | — |
 
 要等前面做完才能开始的：
-- 首批文章和库存（2.4、3.1）：等 site-core 和 content-research 合进 main；
+- 首批文章（2.4）和排期（3.3）：等 #6、#7（或 `promo/integration`）合进 main；
 - 网站上线和每日发文程序（0.4、2.5～2.8、3.2）：等域名买好、解析选定。
 
 ## 域名解析怎么选
@@ -88,28 +99,28 @@
 
 全部由 **【Claude】** 做。来源路径都相对于 `/Volumes/zheli/code/PocketPane`。
 
-- [ ] **1.1 建站脚本**：
+- [x] **1.1 建站脚本**（PR #6）：
   - `assets/mockups/website/tools/build_site.py` → CatchLine 仓库的 `website/tools/build_site.py`；
   - 一起搬过来的还有 `audit_site.py`、`geo_check.py`、`indexnow.py`、`serve_site.py`；
   - 把 SITE、DEFINITION、KEY_FACTS、COMPANY、RELEASE、CORE 等常量换成 CatchLine 的；
   - SoftwareApplication 结构化数据里写上 App Store 链接和价格。
 
   **做完的标准**：本地能生成整站，`audit_site.py` 不报错。
-- [ ] **1.2 写文章的 skill**：`.claude/skills/website-article/` 整个搬到 CatchLine 的 `.claude/skills/website-article/`。
+- [x] **1.2 写文章的 skill**（PR #7）：`.claude/skills/website-article/` 整个搬到 CatchLine 的 `.claude/skills/website-article/`。
   - `find_questions.py`：种子词改成实时字幕、翻译、听障相关。找题来源加上**竞品 App 的 App Store 评论**（Apple 有公开的评论 RSS），去掉 Claude Code 的 GitHub issue。
   - `lint_article.py`：一句话定义、禁用说法换成 CatchLine 的。
   - `publish_from_backlog.py`：基本不用改。
-- [ ] **1.3 规则文档**：在 `docs/marketing/` 下写：
+- [x] **1.3 规则文档**（PR #6）：在 `docs/marketing/` 下写：
   - `website-seo.md`：写法规则、网址规则、技术清单；
   - `website-sitemap.md`：全站页面总表；
   - `questions.md`：问题库。
 
-  一句话定义的草稿（第 2.2 步请你确认）：
-  > CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.
+  一句话定义（负责人 2026-12-05 改定，中文：CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：会议、面试、开外放的电话、面对面交谈都能用。）：
+  > CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.
 
 ## 第 2 步：首批页面上线
 
-- [ ] **2.1【Claude】问题库**：问法不少于 300 条，出处真实：
+- [x] **2.1【Claude】问题库**（PR #7）：问法不少于 300 条，出处真实：
   - Google 联想词、「People also ask」；
   - Reddit 上的帖子；
   - 竞品的 App Store 评论；
@@ -117,7 +128,7 @@
 
   然后归成问题组，每组对应一页。
 - [ ] **2.2【你】** 确认一句话定义和首页文案。只需要看这两样。
-- [ ] **2.3【Claude】主要页面**：
+- [x] **2.3【Claude】主要页面**（PR #6）：
   - 首页、功能、价格、下载、常见问题、关于，英文加中文；
   - 隐私政策和帮助页链回 catchline.deskfox.cn。
 - [ ] **2.4【Claude】首批 15～20 篇内容页**，四类：
@@ -154,7 +165,7 @@
 
 - [ ] **4.1【你】现在就开始养 Reddit 账号**：用本人的老账号最好。先在相关版块正常参与讨论、回答问题，不提产品。很多版块要攒够信誉（karma）才能发作品帖。
 - [ ] **4.2【你】** 建 Facebook 主页「CatchLine」。
-- [ ] **4.3【Claude】核对版块规则**：逐个核对下面这些版块的自我推广规则和活跃度，写进 `docs/marketing/offsite.md`。
+- [x] **4.3【Claude】核对版块规则**（PR #5）：逐个核对下面这些版块的自我推广规则和活跃度，写进 `docs/marketing/offsite.md`。
   - 听障：r/deaf、r/HardOfHearing、Facebook 听障群组；
   - 语言和出国：r/languagelearning、r/expats、r/digitalnomad；
   - App 推荐：r/iphone、r/apple、r/iosapps、r/AppHookup。
@@ -166,7 +177,7 @@
 - [ ] **4.5 一次性的上架**：
   - 【Claude】准备材料，【你】提交：AlternativeTo、Uneed 这类替代品和 App 目录；
   - Product Hunt 选周二到周四发，太平洋时间 00:01 上线。
-- [ ] **4.6【Claude】App 内邀请评分**（负责人 2026-12-05 同意）：App Store 美国区现在只有 1 个评分，而评分会影响 App Store 排名，也影响 AI 推不推荐。
+- [x] **4.6【Claude】App 内邀请评分**（负责人 2026-12-05 同意；PR #4，等负责人真机测试）：App Store 美国区现在只有 1 个评分，而评分会影响 App Store 排名，也影响 AI 推不推荐。
   - 系统自带的评分框：同时满足三个条件时请求——用户点「停止」结束一次会话；这次字幕正常出了至少 2 分钟；累计已有至少 3 次这样的会话。每个版本最多请求一次。采集中、付费墙、报错、额度用完时不请求。弹不弹最终由系统决定，每人每 365 天最多 3 次。
   - 设置页加一行「给 CatchLine 评分」，点了打开 App Store 的写评价页。
   - 跟下一个版本一起发。
@@ -212,3 +223,11 @@
 
 - 【你】买好 catchlineapp.com、完成实名认证，选定解析放哪（Route 53 或阿里云），告诉 Claude，从 0.2 接着做。
 - 不依赖域名的几件先做，见「域名买下来之前先做的事」。
+
+## 以后要做的平台
+
+只记录，不展开。
+
+- Mac 版：正在调研，见 `docs/platforms-plan.md`（另一个助手在写）；
+- 安卓版；
+- Windows 应用商店。

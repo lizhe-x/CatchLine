@@ -24,8 +24,10 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 3. **被推荐**：讲清楚 CatchLine 适合谁、比别的办法好在哪、哪里不如别人。
 
 **定位**：
-- Slogan：**Catch every word.** 中文「每一句，都跟得上。」（中文待负责人确认）
-- 卖点：iPhone 麦克风听得到的话，一两秒内出字幕，下面直接是你的语言的翻译；开外放的电话、会议、面对面都能用；不用注册账号。
+- Slogan：**Catch every line.** 中文「每一句，都跟得上。」（中文待负责人确认）。所有标题位置（`<title>`、H1、H2、分享卡片标题和替代文字、分享图上的字）用「Catch every line.」；「Catch every word」只能出现在正文句子里，不进任何标题（负责人 2026-12-05 定，`audit_site.py` 和 `lint_article.py` 会查）。
+- 卖点：iPhone 麦克风听得到的话，一两秒内出字幕，下面直接是你的语言的翻译；会议（尤其远程会议）、面试、开外放的电话、面对面都能用；不用注册账号。快、准（关键词）、简单。
+- 只解决「听懂」：不帮你说、不替你回答。对外说「不用拉机器人进会议，对方那边什么都不会出现」，不说「对方不知道」；面试只说「每个问题都跟得上」，并写明只出字幕、不提示答案（plan.md「定位」）。
+- 设备只写 iPhone，「Requires iOS 18 or later / 需要 iOS 18 或更高版本」。App Store 上虽然列了 Mac 和 Apple Vision，官网不写（plan.md「已定的事」）。
 - 用户：在非母语环境里生活、工作、上学的人（SPEC.md 第 0 节「产品路线」）。
 
 **产品事实只认这几处**，别处看到的（包括 App 代码里有、但这几处没写的）不写：
@@ -34,7 +36,7 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 - [web/public/support.html](../../web/public/support.html)、[web/public/fair-use.html](../../web/public/fair-use.html)
 - App Store 页面：<https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028>（价格、系统要求、开发者名、App 界面语言；可用 `https://itunes.apple.com/lookup?id=6821463028` 查）
 
-价格写美元（美国区），并注明各国家和地区价格不同。公司名照 App Store 原样写：`Lengjie (beijing) Technology Co., Ltd`。
+价格写美元（美国区），并注明各国家和地区价格不同。公司名一律写 `Lengjie (Beijing) Technology Co., Ltd.`（B 大写，末尾带点；App Store 上显示小写 b，官网用大写，负责人 2026-12-05 定），代码里是 `build_site.py` 的 `COMPANY`，页面里用 `{{company}}`。
 
 ---
 
@@ -105,7 +107,7 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 | 页面 | 加什么 |
 |---|---|
 | 全站 | `Organization`（公司名、logo、邮箱、`sameAs` App Store 开发者页）、`WebSite` |
-| 首页、价格、下载 | `SoftwareApplication`：`operatingSystem` iOS 18.0 or later；`offers` 写免费下载和两档 Pro 的美国价；**不写评分** `aggregateRating` |
+| 首页、价格、下载 | `SoftwareApplication`：`operatingSystem` iOS 18 or later；`offers` 写免费下载和两档 Pro 的美国价；**不写评分** `aggregateRating` |
 | 有问答的页 | `FAQPage`，和页面上看得见的一字不差 |
 | 教程 | `TechArticle`，有编号步骤再加 `HowTo` |
 | 用法、对比、问答 | `TechArticle` 或 `Article` |
@@ -117,7 +119,7 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 
 **发布前检查**：`audit_site.py` 必须 0 条，否则不发。它查 canonical、hreflang、站内链接、孤页、sitemap、标题和描述长度、结构化数据、标题层级、一句话定义、开头段落长度、「适合谁」、近似重复页、`.md` 和 llms.txt 是否齐全，以及第 5.5 节的红线说法。
 
-**站内链接**：每篇文章至少链到 `/features`、1 篇别的文章和 `/download`；每栏首页链到本栏全部页面；页脚链到各栏首页、网站地图、两种语言和老地址上的三页。
+**站内链接**：每篇文章至少链到 `/features`、1 篇别的文章和 `/download`（全站只有这一篇文章时，「别的文章」这条 `audit_site.py` 不查；库存文章只能链已上线的页，所以第一批排期时在 `website/content/en/` 里给每篇补一条链向同一天或更早上线的文章）；每栏首页链到本栏全部页面；页脚链到各栏首页、网站地图、两种语言和老地址上的三页。
 
 **速度**：一个 CSS 文件，不加载网页字体，首屏没有脚本（只有语言提示条一个小脚本，延后加载）。
 
@@ -155,12 +157,12 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 ### 5.2 每页都要有的
 
 1. **一句话定义**，原样，每页出现一次（检查会查）：
-   > **CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.**
+   > **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
    中文：
-   > **CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：开外放的电话、会议、面对面交谈都能用。**
+   > **CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：会议、面试、开外放的电话、面对面交谈都能用。**
 
-   （两句都是草稿，plan.md 第 2.2 步等负责人确认。改了要同时改 `build_site.py` 的 `DEFINITION` 和文章模板。）
+   （两句都是草稿，plan.md 第 2.2 步等负责人确认。代码里只在 `build_site.py` 的 `DEFINITION` 定义一次，主要页面用 `{{definition}}`，`lint_article.py` 从 `build_site.py` 读；英文这句原文另外出现在本节、文章模板 `_template.md` 和 skill 的 `SKILL.md`，哪处不一样 `lint_article.py` 都会报。改句子：`grep -rl` 旧句子，在列出的每个文件里整句替换。）
 2. **适合谁、不适合谁**：英文用 `> **Who this is for:** …` 和 `> **Not for you if:** …`，不适合的人告诉他该用什么。
 3. **具体事实**：系统要求、步骤、限制、价格。数字带条件，没测过的不写。
 4. **出处**：讲 iOS、Apple、对手的事，链到官方原页，写核对日期（文件头 `sources`）。
@@ -225,7 +227,7 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 
 - 已发布：`website/content/en/<栏目>/<网址名>.md`，网址就是 `/<栏目>/<网址名>`（排错是 `guides/troubleshooting/<网址名>.md`）。
 - 库存：`website/content/backlog/en/…`，同样的路径。`build_site.py` 不读库存。
-- 模板：`website/content/_template.md`，文件头格式同 CouchShip（`docs/website-content/_template.md`）。`build_site.py` 用到的字段：`path`（可省，省了按文件位置算；写了要和位置一致）、`title`、`description`、`updated`（必填）、`schema`、`sources`、`answer`、`publish_on`。
+- 模板：`website/content/_template.md`，文件头格式同 CouchShip（`docs/website-content/_template.md`）。**字段名以模板为准**，工具跟着模板改。`build_site.py` 用到的字段：`path`（可省，省了按文件位置算；写了要和位置一致）、`title`、`description`、`updated`（必填）、`schema`、`sources`（每条 `url`、`title`、`checked`）、`answer`（名词解释页的 `DefinedTerm`）、`publish_on`。其余字段（`id`、`type`、`lang`、`primary_question`、`question_ids`、`who_for`、`not_for`、`verify`、`related`、`status`）给 `lint_article.py` 和 `publish_from_backlog.py` 用，不上页面。值后面可以带 `   # 说明`（模板里就有），三个工具都会去掉。
 - Markdown 支持：标题、段落、加粗、斜体、行内代码、链接、编号和圆点列表（可嵌套）、表格、引用块、代码块、分隔线。`## Frequently asked questions` 下面的 `**问题？**` 加下一行答案，自动生成 `FAQPage`。
 - 正文里可以用 `{{definition}}`、`{{price_monthly}}` 这类占位符，见第 3 节。
 

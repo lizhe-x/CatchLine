@@ -31,8 +31,8 @@ status: draft          # draft / backlog（库存）/ approved（上线或排期
 <!-- 开头 2～3 句直接答完（40～80 个英文词），和 answer 一字不差。写全名 CatchLine，不用 It / This 开头。 -->
 ……
 
-<!-- 一句话定义，原样，每页一次（plan.md 第 4 条；负责人确认前是 1.3 的草稿） -->
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.**
+<!-- 一句话定义，原样，每页一次（plan.md 第 4 条）。代码里的唯一定义是 website/tools/build_site.py 的 DEFINITION，lint_article.py 照它查 -->
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** ……
 > **Not for you if:** …… (use …… instead)

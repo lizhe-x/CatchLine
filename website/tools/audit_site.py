@@ -25,6 +25,7 @@ HOST = SITE.split('//', 1)[1]
 LANG_PREFIX = {c: p for c, p, _, _ in B.LANGS}
 SECTIONS = ['use-cases', 'guides', 'compare', 'learn', 'glossary']
 CORE_PATHS = ['/', '/features', '/pricing', '/download', '/faq', '/about']
+OLD_TAGLINE = re.compile(r'catch every word', re.I)
 
 CODES = {
     # crawl / index
@@ -72,6 +73,8 @@ CODES = {
     'h2-no-question': 'no H2 is a question', 'thin': 'short article (under 300 English words / 600 Chinese characters)',
     'near-duplicate': 'two pages share much of their wording', 'img-no-alt': '<img> without alt / role="img" without a label',
     'redline-hit': 'wording that website-seo.md 5.5 forbids (CatchLine red lines; read by hand)',
+    'tagline-in-title': '"Catch every word" in a title, heading, share title or share image text: titles use '
+                        '"Catch every line." (website-seo.md 1, owner 2026-12-05)',
     'no-sources': 'compare/learn page with no outside source link',
     # GEO files
     'md-missing': 'content page has no .md copy', 'md-differs': '.md text and page text differ a lot',
@@ -280,6 +283,12 @@ def lang_of_url(url):
 def strip_lang(url):
     p = LANG_PREFIX[lang_of_url(url)]
     return url[len(p):] if p else url
+
+
+def is_article(path):
+    """'/guides/x' yes; '/guides/' (section home), '/features', '/sitemap' no. Same test as the links rule."""
+    seg = path.split('/')[1:2]
+    return bool(seg) and seg[0] in SECTIONS and not path.endswith('/')
 
 
 def md_plain(md):
@@ -525,6 +534,13 @@ def audit_local(site, out):
                         add('ld-crumb-broken', url, u)
         if 'FAQPage' not in types and (path == '/faq' or len(re.findall(r'class="qa"', p.raw)) >= 2):
             add('ld-faq-missing', url)
+        # tagline: "Catch every line." in every title position, "Catch every word" only inside sentences
+        title_spots = [('title', title)] + [(f'h{h[0]}', h[1]) for h in p.heads]
+        title_spots += [(m.group(1), html.unescape(m.group(2))) for m in re.finditer(
+            r'<meta (?:property|name)="((?:og|twitter):(?:title|image:alt))" content="([^"]*)"', p.raw)]
+        for where, t in title_spots:
+            if OLD_TAGLINE.search(t or ''):
+                add('tagline-in-title', url, f'{where}: {t[:80]}')
         # content
         h1 = [h for h in p.heads if h[0] == 1]
         if len(h1) != 1:
@@ -577,6 +593,10 @@ def audit_local(site, out):
             has_f = '/features' in tgt
             has_g = any(t.split('/')[1:2] and t.split('/')[1] in SECTIONS and not t.endswith('/') and t != path for t in tgt)
             has_d = '/download' in tgt
+            # "at least 1 other article" only once there is another article to link to: the first article that
+            # goes live (stock articles may only link to pages already live) cannot have one.
+            if not has_g and not any(is_article(strip_lang(q)) and strip_lang(q) != path for q in pages):
+                has_g = True
             if not (has_f and has_g and has_d):
                 add('links-rule', url, f'features={has_f} article={has_g} download={has_d}')
             h2 = [h[1] for h in p.heads if h[0] == 2 and h[1] not in ('Sources', '来源', 'Frequently asked questions', '常见问题')]

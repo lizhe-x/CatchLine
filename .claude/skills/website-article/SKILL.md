@@ -5,7 +5,7 @@ description: 给 CatchLine 官网（catchlineapp.com）写新的 SEO / GEO 文�
 
 # 官网新文章：从用户真实问法到上线
 
-> 2026-12-05 从 CouchShip（PocketPane 仓库）的同名 skill 搬来，改成 CatchLine 的。规矩的原文是 [docs/marketing/plan.md](../../../docs/marketing/plan.md)「先记住的规矩」；写法细则以后写进 `docs/marketing/website-seo.md`（plan.md 1.3），两边冲突以 plan.md 为准。竞品事实只认 [docs/marketing/competitors.md](../../../docs/marketing/competitors.md) 里核过官方出处的，写之前再打开原页核一次。
+> 2026-12-05 从 CouchShip（PocketPane 仓库）的同名 skill 搬来，改成 CatchLine 的。规矩的原文是 [docs/marketing/plan.md](../../../docs/marketing/plan.md)「先记住的规矩」；写法细则在 [docs/marketing/website-seo.md](../../../docs/marketing/website-seo.md)（第 5、6 节），两边冲突以 plan.md 为准。竞品事实只认 [docs/marketing/competitors.md](../../../docs/marketing/competitors.md) 里核过官方出处的，写之前再打开原页核一次。
 
 ## 先记住六条
 
@@ -40,14 +40,17 @@ docs/marketing/
 
 | 页面类型（问题库） | 栏目 | `type` | 写成什么样 |
 |---|---|---|---|
-| 功能 | `/features/` | feature | 这个功能能做什么、不能做什么、怎么用 |
+| 功能 | `/features/<网址名>` | feature | 这个功能能做什么、不能做什么、怎么用（归「产品」栏，没有自己的栏目首页，上级是 `/features`） |
 | 场景 | `/use-cases/` | use-case | 从头到尾的一个具体场景：看病、开会、听课、给父母打电话…… |
 | 教程 | `/guides/` | guide | 编号步骤，按钮名照 App 原文 |
-| 排错 | `/troubleshooting/` | troubleshooting | 症状 → 原因 → 修法 |
+| 排错 | `/guides/troubleshooting/` | troubleshooting | 症状 → 原因 → 修法 |
 | 对比 | `/compare/` | compare | 对比表 + 各自适合谁，对方的长处照写 |
 | 问答 | `/learn/` | article | 一个问题、一个直接答案，再展开 |
+| 名词解释 | `/glossary/` | glossary | 「X 是……，用来……」开头，再一个例子 |
 
-主要页面 `/`、`/features`、`/pricing`、`/download`、`/faq`、`/about` 由生成器自己出，文章可以直接链。隐私政策、帮助页在 `https://catchline.deskfox.cn/`，链过去用完整网址。
+栏目以 `build_site.py` 的 `SECTION_KEYS` 为准（网站地图总表「栏目」一列用它的中文名：用法、教程、排错、对比、问答、名词解释；功能页写「产品」）。
+
+主要页面 `/`、`/features`、`/pricing`、`/download`、`/faq`、`/about` 和 `/sitemap` 由生成器自己出，文章可以直接链。栏目首页（`/guides/` 这类）在这一栏有了第一篇已上线的文章后才由生成器生成，检查脚本也照这个算。隐私政策、帮助页在 `https://catchline.deskfox.cn/`，链过去用完整网址。
 
 ## 第 1 步：找用户真实的问法
 
@@ -94,7 +97,12 @@ python3 -I .claude/skills/website-article/scripts/find_questions.py --reviews --
 
 - `title` 60 个字符以内，`description` 150 个字符以内。
 - `answer` 40～80 个英文词，就是正文第一段，一字不差；写全名 CatchLine，不用 It / This 开头。先给结论，再说怎么做。
-- 一句话定义原样一次（模板里那句）。
+- 一句话定义原样一次，单独一段、加粗：
+
+  **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
+
+  代码里只在 `website/tools/build_site.py` 的 `DEFINITION` 定义一次（`lint_article.py` 从那里读）；这里、模板、`website-seo.md` 第 5.2 节是同一句原文，任何一处不一样 `lint_article.py` 都会报。负责人改句子时，`grep -rl` 旧句子，在列出的每个文件里整句替换。
+- 标题、小标题里不写「Catch every word」，标语是「Catch every line.」；「Catch every word」只能出现在正文句子里（负责人 2026-12-05 定，检查会查）。
 - 「Who this is for / Not for you if」小框；不适合的人告诉他该用什么（比如本机电话要字幕 → iPhone 自带的 Live Captions；美国合资格听障用户 → IP CTS 服务）。
 - 小标题是用户会问的问句，小标题下第一句就是答案；每节 80～250 词，只讲一件事。
 - 别的办法也照实教（比如怎么打开 iPhone 的 Live Captions），再说清它在哪种情况下不够、什么时候 CatchLine 更合适，一两句，不每段塞广告。
@@ -114,7 +122,7 @@ python3 -I .claude/skills/website-article/scripts/find_questions.py --reviews --
 
    它查文件头、字数、开头那段、一句话定义、适合谁的小框、常见问题和下一步、禁用说法（服务商名、冒充 Apple、医疗/法律级、准确度承诺、「hearing impaired」「suffers from」、编造的人数）、「同一台 iPhone 的通话」「代替口译」「紧急情况」这类说法（句子里没有否定词就报）、「not yet」这类字、主问题和网址有没有重复、`related` 链的页存不存在、`question_ids` 在问题库里有没有、台账或网站地图有没有这一行。
 2. 再人工过一遍脚本查不了的：事实对不对、出处是不是官方原页、对比公不公道、有没有写了没实测的功能却没进 `verify`、有没有换了说法的「还没做」（比如「for now」「at the moment」）、写给听障读者的段落有没有煽情。最好另起一个复核 agent，只给它文件和这份规矩，结论只有过、改、弃。
-3. 官网工具搬好以后（plan.md 1.1），本地生成一次看有没有报错：`python3 -I website/tools/build_site.py --out <临时目录>`。
+3. 本地生成一次看有没有报错：`python3 -I website/tools/build_site.py --out <临时目录>`，再 `python3 -I website/tools/audit_site.py --site <临时目录> --out <另一个临时目录>`，必须 0 条。
 
 ## 写进库存（不发布）
 
@@ -137,8 +145,8 @@ python3 -I .claude/skills/website-article/scripts/find_questions.py --reviews --
 
 1. `python3 -I .claude/skills/website-article/scripts/publish_from_backlog.py list` 看库存，挑这一批：问法多的、和 CatchLine 卖点近的、话题不扎堆的；价格、语言数这类变得快的少排或排近。
 2. **重新核对**（脚本做不了）：每篇的每个 `sources` 重新打开，iOS 设置名、按钮名、价格、语言数逐字核；对不上就在库存里改这一篇。主要答案已经不成立的判「弃」（台账写原因、删文件）。
-3. 每篇一条命令登记并排期：`... publish /guides/xxx --zh-title "中文标题" --on next`（`next` = 已排的最后一天之后的下一个工作日；也可以写具体日期）。它挪文件进 `en/`、写 `publish_on`、`updated`、`checked`、`status: approved`，在网站地图总表加一行、在问题库第 4 节那组写上网址和日期、把 `verify` 抄进 `docs/marketing/launch-checks.md`、台账写「排期 <日期>」，最后跑检查。网站地图总表还没建好时它会停下。
-4. 本地生成看一眼：`build_site.py --out <临时目录> --as-of <某个将来的日子>` 应该多出那天以前排的页。
+3. 每篇一条命令登记并排期：`... publish /guides/xxx --zh-title "中文标题" --on next`（`next` = 已排的最后一天之后的下一个工作日；也可以写具体日期）。它挪文件进 `en/`、写 `publish_on`、`updated`、`checked`、`status: approved`，在网站地图总表同栏目最后一行后面加一行（列和总表一样：网址、栏目、类型、问题组、英文标题、中文标题、一句话说明、上级、状态 `草/无`、最后更新；一句话说明用 `description`，超过 20 个词就用主问题）、在问题库第 4 节那组写上网址和日期、把 `verify` 抄进 `docs/marketing/launch-checks.md`、台账写「排期 <日期>」，最后跑检查。网站地图总表还没建好时它会停下。
+4. 本地生成看一眼：`build_site.py --out <临时目录> --as-of <某个将来的日子>` 应该多出那天以前排的页（栏目首页、sitemap、llms.txt 里也有），`audit_site.py --site <临时目录>` 0 条。报 `links-rule`（没链别的文章）时，在 `website/content/en/` 里给这篇补一条链向同一天或更早上线的文章，再跑 `lint_article.py`。
 5. 提交、推送、开 PR，合进 main 后部署。
 
 ## 做完说什么

@@ -30,7 +30,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{price_monthly}} {{price_yearly}} {{price_yearly_per_month}}
   {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
   {{privacy}} {{fair_use}} {{help}} {{email}}   links to the pages that stay on catchline.deskfox.cn
-  {{company}}      the seller name as the App Store shows it
+  {{company}}      the seller name (COMPANY)
 The build stops when a placeholder is left, or when an English page shows Chinese text.
 Standard library only.
 """
@@ -66,7 +66,7 @@ CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about']
 
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
 
-COMPANY = 'Lengjie (beijing) Technology Co., Ltd'   # the seller name on the App Store, as Apple shows it (2026-12-05)
+COMPANY = 'Lengjie (Beijing) Technology Co., Ltd.'  # the seller; the App Store shows a lower-case b, the website uses B (2026-12-05)
 EMAIL = 'lengjie@getbot.me'                          # support address on catchline.deskfox.cn/support.html
 APP_ID = '6821463028'
 APP_STORE_PAGE = 'https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028'
@@ -83,24 +83,29 @@ LINKS = {'privacy': OLD_SITE + '/privacy.html', 'fair_use': OLD_SITE + '/fair-us
 PRICES = {'monthly': '9.99', 'yearly': '59.99', 'currency': 'USD', 'checked': '2026-12-05'}
 # Allowances (infra/cdk.json catchline:appStore; fair-use.html). Checked against cdk.json when the repo has it.
 ALLOWANCE = {'freeDailySeconds': 180, 'trialSeconds': 10800, 'paidMonthlySeconds': 144000, 'trialDays': 7}
-MIN_OS = 'iOS 18.0'
+MIN_OS = 'iOS 18'
 
+# The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
+# lint_article.py imports it from here. The same sentence, word for word, is in website/content/_template.md,
+# .claude/skills/website-article/SKILL.md and docs/marketing/website-seo.md; lint_article.py stops when one of
+# them differs. To change it: grep -rl for the old sentence and replace it in every file the grep lists.
 DEFINITION = {
-    'en': 'CatchLine is an iPhone app that shows live captions and translations of the speech around you: '
-          'calls on speaker, meetings, and face-to-face conversations.',
-    'zh-Hans': 'CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：开外放的电话、会议、面对面交谈都能用。',
+    'en': 'CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.',  # noqa: E501 (one line, so a grep finds it)
+    'zh-Hans': 'CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：会议、面试、开外放的电话、面对面交谈都能用。',
 }
 KEY_FACTS = {
     'en': ['CatchLine listens through the iPhone microphone and shows captions within a second or two, with a translation into your language underneath.',
            '60 languages to listen to or translate into.',
-           'Requires iOS 18.0 or later. The App Store also lists it for Macs with Apple M1 or later (macOS 15.0+) and Apple Vision (visionOS 2.0+).',
+           'For iPhone. Requires iOS 18 or later.',
+           'Best for English meetings (in person or remote), interviews, calls on speaker and face-to-face conversations: set the iPhone beside you. CatchLine does not join the meeting, so nothing shows up for the other people. It only helps you understand: it shows captions and translation, and does not speak or suggest answers for you.',
            'iOS does not let apps hear phone-call audio on the same iPhone: put the call on speaker on another phone, or run CatchLine on a second device.',
            'Free: 3 minutes a day. CatchLine Pro, monthly or yearly: 40 hours a month (fair use), with a 7-day free trial that includes 3 hours. US prices: $9.99 a month or $59.99 a year; prices differ by country or region.',
            'No account, no sign-up, no ads. Audio is not stored on our servers.',
            f'CatchLine is made by {COMPANY}. It is an independent app, not made by Apple.'],
     'zh-Hans': ['CatchLine 用 iPhone 的麦克风收音，一两秒内出字幕，下面紧跟你的语言的翻译。',
                 '能听、能翻译的语言共 60 种。',
-                '需要 iOS 18.0 或更高版本。App Store 上也列出：配 Apple M1 或更新芯片的 Mac（macOS 15.0 起）和 Apple Vision（visionOS 2.0 起）可用。',
+                '用于 iPhone。需要 iOS 18 或更高版本。',
+                '最适合英文开会（现场或远程）、面试、开外放的电话和面对面交谈：把手机放在旁边。CatchLine 不加入会议，对方那边什么都不会出现。它只帮你听懂：显示字幕和翻译，不替你说话，也不提示答案。',
                 'iOS 不允许 App 获取同一台 iPhone 上的通话声音：请在另一台手机上开外放，或者在第二台设备上用 CatchLine。',
                 '免费版每天 3 分钟。CatchLine Pro 月付或年付，每月 40 小时（合理使用），新订阅有 7 天免费试用，含 3 小时。美国区价格：每月 9.99 美元或每年 59.99 美元，各国家和地区价格不同。',
                 '不用注册账号，没有广告。音频不保存在我们的服务器上。',
@@ -134,10 +139,10 @@ UI = {
            'help': 'Help', 'privacy': 'Privacy policy', 'fair_use': 'Fair use', 'contact': 'Contact',
            'product': 'Product', 'learn_col': 'Learn', 'company': 'Company', 'get': 'Get the app',
            'menu': 'Main', 'lang_name': 'English', 'other_lang': '中文',
-           'share_alt': 'CatchLine: Catch every word. Live captions and translation on iPhone.',
+           'share_alt': 'CatchLine: Catch every line. Live captions and translation on iPhone.',
            'badge_alt': 'Download on the App Store', 'in_section': 'Pages in this section',
            'legal': (f'© 2026 {COMPANY}. CatchLine is an independent app and is not made by Apple. '
-                     'Apple, iPhone, Mac and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. '
+                     'Apple, iPhone and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. '
                      'App Store is a service mark of Apple Inc.'),
            'nf_title': 'Page not found', 'nf_text': "This page doesn't exist. It may have moved. Try one of these:"},
     'zh-Hans': {'home': '主页', 'updated': '最后更新', 'team': 'CatchLine 团队', 'sources': '来源',
@@ -150,7 +155,7 @@ UI = {
                 'share_alt': 'CatchLine：每一句都跟得上。iPhone 上的实时字幕和翻译。',
                 'badge_alt': '在 App Store 下载', 'in_section': '这一栏的所有页面',
                 'legal': (f'© 2026 {COMPANY}。CatchLine 是独立 App，不是 Apple 出品。'
-                          'Apple、iPhone、Mac 和 App Store 是 Apple Inc. 在美国和其他国家和地区注册的商标。'),
+                          'Apple、iPhone 和 App Store 是 Apple Inc. 在美国和其他国家和地区注册的商标。'),
                 'nf_title': '找不到这一页', 'nf_text': '这一页不存在，可能换了地址。可以从这里接着看：'},
 }
 AI_BOTS = ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Extended', 'GPTBot', 'OAI-SearchBot',
@@ -245,8 +250,16 @@ def parse_front(text, where):
     lines, body = text[4:end].split('\n'), text[end + 5:]
     data, i = {}, 0
 
-    def scalar(v):
+    def uncomment(v):
+        """Drop a trailing '   # note' (website/content/_template.md has them), also after a quoted value."""
         v = v.strip()
+        if v.startswith('"'):
+            q = re.match(r'"(?:[^"\\]|\\.)*"', v)
+            return q.group(0) if q else v
+        return re.sub(r'\s+#.*$', '', v)
+
+    def scalar(v):
+        v = uncomment(v)
         if v.startswith('"') and v.endswith('"'):
             return json.loads(v)
         if v.startswith('[') and v.endswith(']'):
@@ -259,7 +272,7 @@ def parse_front(text, where):
             i += 1
             continue
         key, v = m.group(1), m.group(2)
-        v = re.sub(r'\s+#.*$', '', v) if not v.startswith('"') else v
+        v = uncomment(v)
         i += 1
         if v in ('>-', '>', '|'):
             buf = []
@@ -825,6 +838,15 @@ def content_page(fm, body, lang, prefix, lang_urls, path, sections_here):
 
     graph = site_ld(lang, prefix)
     kinds = list(fm.get('schema', []) or [])
+    # website-seo.md 3: every guide, use case, comparison and Q&A page is a TechArticle (or Article), every glossary
+    # page a DefinedTerm, even when the front matter's schema list (the template's example has [HowTo, FAQPage,
+    # BreadcrumbList]) leaves it out.
+    sec = section_of(path)
+    if sec.split('/')[0] in ('guides', 'use-cases', 'compare', 'learn') and not path.endswith('/') \
+            and not {'TechArticle', 'Article'} & set(kinds):
+        kinds.insert(0, 'TechArticle')
+    if sec == 'glossary' and not path.endswith('/') and 'DefinedTerm' not in kinds:
+        kinds.insert(0, 'DefinedTerm')
     if r.faq and 'FAQPage' not in kinds:
         kinds.insert(len([k for k in kinds if k != 'BreadcrumbList']), 'FAQPage')
     if 'BreadcrumbList' not in kinds:

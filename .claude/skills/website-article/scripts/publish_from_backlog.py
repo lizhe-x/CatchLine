@@ -34,9 +34,22 @@ SITEMAP = REPO / 'docs' / 'marketing' / 'website-sitemap.md'
 QUESTIONS = REPO / 'docs' / 'marketing' / 'questions.md'
 CHECKS = REPO / 'docs' / 'marketing' / 'launch-checks.md'
 LINT = Path(__file__).resolve().parent / 'lint_article.py'
-# front matter type -> section name used in the question bank and the site map (SKILL.md step 2)
-SECTION = {'feature': '功能', 'use-case': '场景', 'guide': '教程', 'troubleshooting': '排错', 'compare': '对比',
-           'article': '问答', 'glossary': '名词解释'}
+sys.path.insert(0, str(REPO / 'website' / 'tools'))
+import build_site as B  # noqa: E402  (section_of and the section names, so the site map row matches the build)
+sys.path.insert(0, str(LINT.parent))
+from lint_article import field as lint_field, uncomment  # noqa: E402  (front matter read the same way as the check)
+
+
+def sitemap_cells(path, kind, group, title, zh_title, desc, question, on):
+    """One row of the site map table, columns in its order: 网址 | 栏目 | 类型 | 问题组 | 英文标题 | 中文标题 |
+    一句话说明 | 上级 | 状态 | 最后更新. 栏目 is the Chinese section name build_site.py uses (SECTION_TEXT, 产品
+    for /features/<x>); 上级 is the section home page (/guides/troubleshooting/ for a troubleshooting page);
+    一句话说明 is English, at most 20 words: the description when it fits, else the primary question."""
+    sec = B.section_of(path)
+    label = B.SECTION_TEXT['zh-Hans'][sec][0]
+    parent = '/' + sec + '/' if sec else '/' + path.strip('/').split('/')[0]
+    line = desc if len(desc.split()) <= 20 else question
+    return [f'`{path}`', label, kind, group, title, zh_title, line, f'`{parent}`', '草/无', on]
 
 
 def today():
@@ -78,18 +91,14 @@ def front(text):
 
 
 def field(head, name):
-    m = re.search(rf'^{name}:\s*(.*)$', head, re.M)
-    if not m:
-        return ''
-    v = m.group(1).split('  #')[0].strip()
-    return v[1:-1] if len(v) >= 2 and v[0] == v[-1] == '"' else v
+    return lint_field(head, name) or ''
 
 
 def claims(head):
-    m = re.search(r'^verify:\s*\n((?:[ \t]+.*\n?)*)', head, re.M)
+    m = re.search(r'^verify:[^\n]*\n((?:[ \t]+.*\n?)*)', head, re.M)
     if not m:
         return []
-    return [c.strip().strip('"') for c in re.findall(r'-\s*claim:\s*(.+)', m.group(1))]
+    return [uncomment(c).strip('"') for c in re.findall(r'-\s*claim:\s*(.+)', m.group(1))]
 
 
 def question_groups():
@@ -183,6 +192,10 @@ def cmd_publish(a):
     if f'| `{path}` |' in sm:
         sys.exit(f'{path} already has a site map row.')
     aid = row['id']
+    qid = first_qid(field(front(read(src)), 'question_ids'))
+    group = question_groups().get(qid, '')
+    if not group:  # checked before anything moves
+        sys.exit(f'{qid or "no question id"}: not found in {QUESTIONS.relative_to(REPO)}; fix question_ids first.')
 
     # 1. move the file and set the publish fields
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -200,20 +213,22 @@ def cmd_publish(a):
     head = new_head
     kind = field(head, 'type')
     title, desc = field(head, 'title'), field(head, 'description')
-    section = SECTION.get(kind, '问答')
-    parent = '/' + path.strip('/').split('/')[0] + '/'
-    qid = first_qid(field(head, 'question_ids'))
-    group = question_groups().get(qid, '')
-    if not group:
-        sys.exit(f'{qid or "no question id"}: not found in {QUESTIONS.relative_to(REPO)}; fix question_ids first.')
 
-    # 2. site map row, after the last row of the same section (or of any content page).
-    #    Columns as in the site map table: address, section, type, group, en title, zh title, description, parent,
-    #    status, last updated. If the table there has other columns, change this line to match it.
+    # 2. site map row (docs/marketing/website-sitemap.md), columns and format as in that table (sitemap_cells),
+    #    after the last row of the same section: its home page row or an article of that section; build_site.py
+    #    lists pages in this order.
     lines = sm.split('\n')
-    new = (f'| `{path}` | {section} | {kind} | {group} | {title} | {a.zh_title} | {desc} | `{parent}` | '
-           f'草/无 | {on} |')
-    if not (insert_after_last(lines, lambda l: l.startswith(f'| `{parent}'), new)
+    c = sitemap_cells(path, kind, group, title, a.zh_title, desc, field(head, 'primary_question'), on)
+    new = '| ' + ' | '.join(c) + ' |'
+    sec, parent = B.section_of(path), c[7].strip('`')
+
+    def same_section(line):
+        m = re.match(r'^\| `([^`]+)` \|', line)
+        if not m:
+            return False
+        p = m.group(1)
+        return p == parent or (p.startswith(parent) and B.section_of(p) == sec and not p.endswith('/'))
+    if not (insert_after_last(lines, same_section, new)
             or insert_after_last(lines, lambda l: l.startswith('| `/'), new)):
         lines.append(new)
     write(SITEMAP, '\n'.join(lines))

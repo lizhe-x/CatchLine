@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check new English CatchLine articles against the machine-checkable writing rules
-(docs/marketing/plan.md "先记住的规矩"; docs/marketing/website-seo.md once it exists).
+(docs/marketing/plan.md "先记住的规矩"; docs/marketing/website-seo.md section 5).
 
 Usage:
   python3 -I .claude/skills/website-article/scripts/lint_article.py website/content/en/learn/some-page.md [...]
@@ -24,15 +24,24 @@ import re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(REPO / 'website' / 'tools'))
+import build_site as B  # noqa: E402  (the site generator: main pages, sections, the one-line definition)
+
 CONTENT = REPO / 'website' / 'content'
 EN = CONTENT / 'en'
 BACKLOG = CONTENT / 'backlog'
 BACKLOG_EN = BACKLOG / 'en'
 SITEMAP = REPO / 'docs' / 'marketing' / 'website-sitemap.md'
 QUESTIONS = REPO / 'docs' / 'marketing' / 'questions.md'
-# Main pages build_site.py makes itself (plan.md 2.3: home, features, pricing, download, FAQ, about) plus the site map.
-# Keep in step with CORE in website/tools/build_site.py. Every other link target is a file under EN.
-GENERATED = {'/', '/features', '/pricing', '/download', '/faq', '/about', '/sitemap'}
+TEMPLATE = CONTENT / '_template.md'
+SKILL = Path(__file__).resolve().parents[1] / 'SKILL.md'
+SEO = REPO / 'docs' / 'marketing' / 'website-seo.md'
+# Pages build_site.py makes itself, read from it so the two never drift: the main pages (CORE: /, /features,
+# /pricing, /download, /faq, /about) and /sitemap. A section home page (SECTION_KEYS: /use-cases/, /guides/,
+# /guides/troubleshooting/, /compare/, /learn/, /glossary/) exists once its section has a live article or an
+# index.md. Every other link target is a file under EN.
+GENERATED = {B.core_path(p) for p in B.CORE} | {'/sitemap'}
+HUBS = {'/' + s + '/': s for s in B.SECTION_KEYS if s}
 # Write as launched (plan.md rule 3): no "not yet" / "coming soon" wording on the page.
 PLANNED = r"(?<!n't )(?<!not )\bplanned\b"  # "That isn't planned" is an honest no, so it passes
 NOT_LAUNCHED = [
@@ -42,10 +51,12 @@ NOT_LAUNCHED = [
 ]
 # Front matter fields that appear on the page (verify, why, sources stay internal).
 PUBLIC_FIELDS = ['title', 'description', 'answer', 'who_for', 'not_for']
-# plan.md 1.3 draft, waiting for the owner's OK (plan.md 2.2). When it changes, change it here, in
-# website/content/_template.md and in website/tools/build_site.py (DEFINITION) together.
-DEFINITION = ('**CatchLine is an iPhone app that shows live captions and translations of the speech around you: '
-              'calls on speaker, meetings, and face-to-face conversations.**')
+# The one-line definition is set in code in one place only: DEFINITION['en'] in website/tools/build_site.py.
+# The template, SKILL.md and website-seo.md carry the same sentence word for word; definition_drift() reports
+# any of them that differs. To change it: grep -rl for the old sentence and replace it in every file listed.
+DEFINITION = f"**{B.DEFINITION['en']}**"
+# Taglines (owner, 2026-12-05): "Catch every line." in every title; "Catch every word" only inside sentences.
+OLD_TAGLINE = re.compile(r'catch every word', re.I)
 REQUIRED = ['id', 'type', 'lang', 'path', 'title', 'description', 'primary_question', 'question_ids', 'answer',
             'who_for', 'not_for', 'schema', 'sources', 'related', 'updated', 'status']
 # Plain patterns: wrong wherever they appear on the page.
@@ -88,13 +99,22 @@ def front(text):
     return (m.group(1), m.group(2)) if m else ('', text)
 
 
+def uncomment(v):
+    """Drop a trailing '   # note' the way build_site.py does (the template has them), also after a quoted value."""
+    v = v.strip()
+    if v.startswith('"'):
+        q = re.match(r'"(?:[^"\\]|\\.)*"', v)
+        return q.group(0) if q else v
+    return re.sub(r'\s+#.*$', '', v)
+
+
 def field(head, name):
     m = re.search(rf'^{name}:\s*(.*)$', head, re.M)
     if not m:
         return None
-    v = m.group(1).strip()
+    v = uncomment(m.group(1))
     if v in ('>-', '>', '|'):
-        block = re.search(rf'^{name}:\s*[>|]-?\n((?:  .*\n?)+)', head, re.M)
+        block = re.search(rf'^{name}:\s*[>|]-?[^\n]*\n((?:  .*\n?)+)', head, re.M)
         return ' '.join(l.strip() for l in block.group(1).splitlines()) if block else ''
     return v.strip('"')
 
@@ -118,21 +138,55 @@ def others(me):
     return by_q, by_path
 
 
+def hub_members(hub):
+    """Live (or scheduled) articles whose section home page is hub, by build_site.section_of."""
+    sec = HUBS[hub]
+    root = EN / sec
+    if not root.is_dir():
+        return []
+    out = []
+    for f in root.rglob('*.md'):
+        if f.name.startswith(('_', '.')) or f.name == 'index.md':
+            continue
+        rel = '/' + f.relative_to(EN).with_suffix('').as_posix()
+        if B.section_of(rel) == sec:
+            out.append(f)
+    return out
+
+
 def link_exists(path):
+    path = path.split('#')[0]
     if path in GENERATED:
         return True
-    p = path.split('#')[0].strip('/')
-    return (EN / f'{p}.md').exists() or (EN / p / 'index.md').exists()
+    p = path.strip('/')
+    if (EN / f'{p}.md').exists() or (EN / p / 'index.md').exists():
+        return True
+    return path in HUBS and bool(hub_members(path))
+
+
+def publish_on(f):
+    h, _ = front(f.read_text(encoding='utf-8'))
+    return str(field(h or '', 'publish_on') or '')
 
 
 def goes_live(path):
-    """publish_on of the page a link points to ('' = already live). Scheduled pages (2026-11-21) are in en/ early."""
-    p = path.split('#')[0].strip('/')
+    """publish_on of the page a link points to ('' = already live). Scheduled pages are in en/ early. A section
+    home page made by build_site.py goes live with the first article of its section."""
+    path = path.split('#')[0]
+    p = path.strip('/')
     for f in (EN / f'{p}.md', EN / p / 'index.md'):
         if f.exists():
-            h, _ = front(f.read_text(encoding='utf-8'))
-            return str(field(h or '', 'publish_on') or '')
+            return publish_on(f)
+    if path in HUBS:
+        days = [publish_on(f) for f in hub_members(path)]
+        return '' if not days or '' in days else min(days)
     return ''
+
+
+def definition_drift():
+    """Files that must carry the one-line definition word for word but don't."""
+    return [str(f.relative_to(REPO)) for f in (TEMPLATE, SKILL, SEO)
+            if f.exists() and B.DEFINITION['en'] not in f.read_text(encoding='utf-8')]
 
 
 def not_launched(head, body):
@@ -207,10 +261,17 @@ def lint(f):
         errs.append('the one-line definition is missing or changed (plan.md rule 4)')
     if '**Who this is for:**' not in body or '**Not for you if:**' not in body:
         errs.append('Who this is for / Not for you if box is missing')
-    h1 = re.search(r'^# (.+)$', body, re.M)
+    drift = definition_drift()
+    if drift:
+        errs.append('the one-line definition in build_site.py (DEFINITION) is not word for word in: ' + ', '.join(drift))
+    body_seen = re.sub(r'<!--.*?-->\n?', '', body, flags=re.S)  # build_site.py drops comments too
+    titles = [title] + re.findall(r'^#{1,6} (.+)$', body_seen, re.M)
+    if any(OLD_TAGLINE.search(t) for t in titles):
+        errs.append('"Catch every word" in a title or heading: titles use "Catch every line." (owner, 2026-12-05)')
+    h1 = re.search(r'^# (.+)$', body_seen, re.M)
     if not h1:
         errs.append('no # heading')
-    first_para = body.split('\n# ', 1)[-1].split('\n\n', 2)[1] if h1 else ''
+    first_para = (body_seen.split('\n# ', 1)[-1].split('\n\n', 2) + ['', ''])[1] if h1 else ''
     plain = lambda s: re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', s.replace('**', '')).split()
     if answer and plain(first_para) != plain(answer):
         errs.append('first paragraph is not the same as the answer field (plan.md rule 1)')
@@ -219,7 +280,7 @@ def lint(f):
         errs.append('no "Frequently asked questions" section')
     if not any(h.lower().startswith('next steps') for h in h2):
         errs.append('no "Next steps" section')
-    if re.search(r'[一-鿿]', body):
+    if re.search(r'[一-鿿]', body_seen):  # comments are not on the page
         errs.append('Chinese characters in the English page')
     public = '\n'.join([field(head, k) or '' for k in PUBLIC_FIELDS] + [body])
     public = re.sub(r'<!--.*?-->', '', public, flags=re.S)

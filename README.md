@@ -1,6 +1,6 @@
 # CatchLine
 
-**Catch every word.** Live captions and translation for phone calls, meetings and conversations.
+**Catch every line.** Live captions and translation for phone calls, meetings and conversations.
 
 [English](#english) · [中文](#中文)
 
