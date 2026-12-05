@@ -19,7 +19,8 @@ CatchLine listens through the microphone and shows what's being said in real tim
 ios/        SwiftUI app (XcodeGen project), unit tests, UI translations (ios/Localization)
 web/        Vite + React PWA, plus static pages: privacy, fair use, support
 backend/    Lambda handlers (shared with the local Vite mock) + tests
-infra/      AWS CDK: CertStack + AppStack, all in us-east-1
+infra/      AWS CDK: CertStack + AppStack, plus WebsiteCertStack + WebsiteStack (catchlineapp.com), all in us-east-1
+website/    Marketing site catchlineapp.com: pages, articles, build tools, deploy.sh, daily publish Lambda (website/README.md)
 design/     Logo sources
 docs/       Test checklist
 SPEC.md     Original product spec (Chinese)
@@ -135,7 +136,8 @@ CatchLine 通过麦克风收听语音，实时显示字幕，并在下方显示�
 ios/        SwiftUI App（XcodeGen 工程）、单元测试、界面翻译（ios/Localization）
 web/        Vite + React PWA，以及静态页面：隐私政策、合理使用政策、支持页
 backend/    Lambda 代码（与本地 Vite mock 共用）及测试
-infra/      AWS CDK：CertStack + AppStack，全部在 us-east-1
+infra/      AWS CDK：CertStack + AppStack，以及官网的 WebsiteCertStack + WebsiteStack（catchlineapp.com），全部在 us-east-1
+website/    官网 catchlineapp.com：页面、文章、生成工具、deploy.sh、每日上线 Lambda（见 website/README.md）
 design/     Logo 源文件
 docs/       测试清单
 SPEC.md     最初的需求规格
