@@ -651,7 +651,7 @@
 
 ### G25 Is there an app to translate at a doctor appointment?
 
-页面类型：场景，`/use-cases/doctor-visit-translation`，P1
+页面类型：场景，`/use-cases/doctor-bank-landlord-abroad`，P1（2026-12-05 扩成出国看病、租房、银行办事）
 
 | 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
 |---|---|---|---|---|
@@ -662,6 +662,10 @@
 | E-425 | I desperately needed this app to help me with doctor appointments and even at movie theaters and church services | need | [App Store 评论：Live Transcribe，5★](https://apps.apple.com/us/app/id1471473738?see-all=reviews) | G25 |
 | E-426 | don't count on using this at a hospital where you don't speak the language | need | [App Store 评论：Google Translate，1★](https://apps.apple.com/us/app/id414706506?see-all=reviews) | G25 |
 | E-427 | Impressive medical diagnosis translate on real time | need | [App Store 评论：Microsoft Translator，5★](https://apps.apple.com/us/app/id1018949559?see-all=reviews) | G25 |
+| E-539 | going to the doctor in another country | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=doctor+in+another+country) | G25 |
+| E-540 | can you see a doctor in another country | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+doctor+in+another+country) | G25 |
+| E-541 | how to rent an apartment abroad | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+renting+apartment+abroad) | G25 |
+| E-542 | how to open bank account in foreign country | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+open+bank+account+abroad) | G25 |
 
 ### G26 Is there an app that shows real-time subtitles for real life?
 
@@ -716,6 +720,11 @@
 | E-451 | best offline conversation translator app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best+translate+conversation+app) | G29 |
 | E-452 | Unavailable offline — Doesn't seem to work offline | need | [App Store 评论：Google Translate，3★](https://apps.apple.com/us/app/id414706506?see-all=reviews) | G29 |
 | E-453 | Microsoft removed the ability to download languages for offline use | need | [App Store 评论：Microsoft Translator，1★](https://apps.apple.com/us/app/id1018949559?see-all=reviews) | G29 |
+| E-555 | is there a translation app that works without internet | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+translation+app+without+internet) | G29 |
+| E-556 | best offline translator app for iphone | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best+offline+translator+app) | G29 |
+| E-557 | is there an offline translator app for iphone free | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+offline+translator+app) | G29 |
+| E-558 | how to use apple translate offline | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+offline+translator+app) | G29 |
+| E-559 | spanish english translator app no internet | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=spanish+english+translator+app) | G29 |
 
 ### G30 How do I save or export live captions and transcripts?
 
@@ -784,6 +793,7 @@
 | E-477 | how to use live translation iphone airpods | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+live+translation+iphone) | G35 |
 | E-478 | best live translation earbuds for iphone | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best+live+translation+iphone) | G35 |
 | E-479 | Waste of money — I bought AirPods for this feature | need | [App Store 评论：Apple Translate，1★](https://apps.apple.com/us/app/id1514844618?see-all=reviews) | G35 |
+| E-560 | can airpods translate spanish to english in real time | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+translate+spanish+to+english+real+time) | G35 |
 
 ### G36 How do I translate phone calls on Android or Samsung?
 
@@ -897,6 +907,58 @@
 | E-519 | can you use live translation without apple intelligence | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+translation+without+apple+intelligence) | G45 |
 | E-520 | does live translation work without apple intelligence | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+live+translation+without+apple+intelligence) | G45 |
 
+### G46 How can English speakers understand Spanish speakers in real time?
+
+页面类型：场景，`/use-cases/understand-spanish-speakers-real-time`，P0（负责人 2026-12-05：美国最大的语言对是英语和西班牙语，说英语的人要听懂说西班牙语的客户、病人、家人）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-527 | app to translate spanish to english real time | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+translate+spanish+to+english+real+time) | G46 |
+| E-528 | best app to translate spanish to english in real time | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best+translate+spanish+to+english+real+time) | G46 |
+| E-529 | can you translate spanish to english in real time | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+translate+spanish+to+english+real+time) | G46 |
+| E-530 | communicating with spanish speaking patients | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=spanish+speaking+patients) | G46 |
+| E-531 | how to communicate with spanish speaking employees | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=communicate+with+spanish+speaking) | G46 |
+| E-532 | best app to translate spoken spanish to english | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best+app+to+translate+spanish+to+english+conversation) | G46 |
+| E-533 | translate spanish to english real time audio | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translate+spanish+to+english+real+time) | G46 |
+
+### G47 How can Spanish-speaking parents follow a parent-teacher conference or a doctor visit in English?
+
+页面类型：场景，`/use-cases/spanish-speaking-parents-school-doctor`，P1（负责人 2026-12-05：带不会英语的父母去看病、开家长会）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-534 | parent teacher conference spanish translation | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=parent+teacher+conference+translator) | G47 |
+| E-535 | parent teacher conference interpreter | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=parent+teacher+conference+translator) | G47 |
+| E-536 | parent teacher meeting translation | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=parent+teacher+conference+translator) | G47 |
+| E-537 | translator for medical appointments | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translator+for+doctor+appointment) | G47 |
+| E-538 | how to speak english in parents teacher meeting | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+spanish+speaking+parents) | G47 |
+
+### G48 How do I get translated captions in Zoom, Teams or Google Meet on iPhone?
+
+页面类型：教程，`/guides/translated-captions-zoom-teams-meet`，P1（负责人 2026-12-05：先讲会议软件自带的翻译字幕，再讲 CatchLine；G20 的会议页只有一张方案表，这组专讲怎么打开、手机上怎么看）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-543 | how to enable zoom translated captions | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+zoom+translated+captions) | G48 |
+| E-544 | how to turn on translated captions in google meet | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+translated+captions+google+meet) | G48 |
+| E-545 | how to enable live translated captions in teams | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+teams+translated+captions) | G48 |
+| E-546 | zoom translated captions not working | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=zoom+translated+captions) | G48 |
+| E-547 | teams live translated captions license | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=teams+translated+captions) | G48 |
+| E-548 | zoom translated captions free | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=zoom+translated+captions) | G48 |
+
+### G49 How do I understand native speakers who talk fast or have a heavy accent?
+
+页面类型：问答，`/learn/understand-fast-speech-and-accents`，P1（负责人 2026-12-05：母语者说话太快、口音重时怎么跟上）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-549 | how to understand native speakers when they talk quickly | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+understand+native+speakers) | G49 |
+| E-550 | how to understand fast english speakers | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+understand+fast+english) | G49 |
+| E-551 | how to understand heavy accents | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+heavy+accent) | G49 |
+| E-552 | can t understand foreign accents | need | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+understand+accents) | G49 |
+| E-553 | why can't i understand accents | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+understand+accents) | G49 |
+| E-554 | how to understand fast native english speakers | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+understand+native+speakers) | G49 |
+
 ---
 
 ## 4. 问题组 → 页面
@@ -916,7 +978,7 @@
 | G09 | What is the best app to translate phone calls? | `/compare/best-phone-call-translation-apps` | 对比 | P0 | 20 | 没写 |
 | G10 | What is the best real-time translation app for iPhone? | `/compare/best-real-time-translation-apps-iphone` | 对比 | P0 | 39 | 排期 2026-12-09 上线（从库存 A-002，2026-12-05 核对） |
 | G11 | Is there an app that translates a conversation as people talk? | `/use-cases/translate-face-to-face-conversation` | 场景 | P0 | 30 | 排期 2026-12-11 上线（从库存 A-004，2026-12-05 核对） |
-| G12 | How does Google Translate conversation mode work, and what are the alternatives? | `/compare/catchline-vs-google-translate` | 对比 | P1 | 18 | 没写 |
+| G12 | How does Google Translate conversation mode work, and what are the alternatives? | `/compare/catchline-vs-google-translate` | 对比 | P1 | 18 | 入库（A-024） |
 | G13 | Microsoft Translator conversation mode stopped working: what now? | `/compare/catchline-vs-microsoft-translator` | 对比 | P1 | 2 | 没写 |
 | G14 | Is Google Live Transcribe available for iPhone? | `/learn/google-live-transcribe-iphone` | 问答 | P0 | 35 | 排期 2026-12-15 上线（从库存 A-003，2026-12-05 核对） |
 | G15 | Can iPhone transcribe a phone call? | `/learn/transcribe-phone-call-iphone` | 问答 | P1 | 17 | 没写 |
@@ -929,17 +991,17 @@
 | G22 | How do I caption or translate a lecture in real time? | `/use-cases/lecture-captions-translation` | 场景 | P1 | 5 | 排期 2026-12-28 上线（从库存 A-014，2026-12-05 核对） |
 | G23 | What is a good Otter alternative for live captions? | `/compare/catchline-vs-otter` | 对比 | P1 | 9 | 没写 |
 | G24 | Is there an app that helps non-native English speakers understand phone calls? | `/use-cases/phone-calls-in-english-non-native` | 场景 | P0 | 8 | 排期 2026-12-18 上线（从库存 A-010，2026-12-05 核对） |
-| G25 | Is there an app to translate at a doctor appointment? | `/use-cases/doctor-visit-translation` | 场景 | P1 | 7 | 没写 |
+| G25 | Is there an app to translate at a doctor appointment? | `/use-cases/doctor-bank-landlord-abroad` | 场景 | P1 | 11 | 入库（A-019） |
 | G26 | Is there an app that shows real-time subtitles for real life? | `/features/live-captions-and-translation` | 功能 | P0 | 6 | 没写 |
 | G27 | Captions stop, lag or show the wrong language: how to fix | `/troubleshooting/captions-stop-or-lag` | 排错 | P1 | 5 | 没写 |
-| G28 | Is there a free live caption app for iPhone? | `/learn/free-live-caption-apps-iphone` | 问答 | P0 | 12 | 没写 |
-| G29 | Do live caption and translation apps work offline? | `/learn/live-captions-offline` | 问答 | P2 | 3 | 没写 |
+| G28 | Is there a free live caption app for iPhone? | `/learn/free-live-caption-apps-iphone` | 问答 | P0 | 12 | 没写（A-023 弃：和 A-006、A-007、A-003 大半重复） |
+| G29 | Do live caption and translation apps work offline? | `/learn/live-captions-offline` | 问答 | P2 | 8 | 入库（A-022） |
 | G30 | How do I save or export live captions and transcripts? | `/features/export-transcripts` | 功能 | P1 | 4 | 没写 |
 | G31 | How do I get better captions for accents, names and jargon? | `/features/custom-vocabulary` | 功能 | P1 | 2 | 没写 |
 | G32 | Do live captions keep running when the screen locks? | `/features/screen-lock-captions` | 功能 | P2 | 1 | 没写 |
 | G33 | Do caption apps work in noisy rooms and group conversations? | `/learn/captions-noisy-room-group` | 问答 | P1 | 4 | 没写 |
 | G34 | Which languages do live caption and translation apps support? | `/learn/live-translation-languages` | 问答 | P1 | 4 | 没写 |
-| G35 | Can AirPods translate conversations and phone calls? | `/learn/airpods-live-translation-vs-caption-app` | 问答 | P1 | 11 | 没写 |
+| G35 | Can AirPods translate conversations and phone calls? | `/learn/airpods-live-translation-vs-caption-app` | 问答 | P1 | 12 | 入库（A-025） |
 | G36 | How do I translate phone calls on Android or Samsung? | `/learn/translate-calls-android` | 问答 | P2 | 16 | 没写 |
 | G37 | Is there an app to communicate with a deaf person? | `/use-cases/talk-with-deaf-person` | 场景 | P1 | 3 | 没写 |
 | G38 | Can WhatsApp or FaceTime calls be translated or captioned? | `/learn/translate-whatsapp-facetime-calls` | 问答 | P1 | 4 | 没写 |
@@ -950,6 +1012,10 @@
 | G43 | Does CatchLine store my audio? | `/learn/does-catchline-store-audio` | 问答 | P0 | 2 | 排期 2026-12-24 上线（从库存 A-015，2026-12-05 核对） |
 | G44 | CatchLine vs iPhone Live Captions: which do I need? | `/compare/catchline-vs-iphone-live-captions` | 对比 | P0 | 1 | 排期 2026-12-22 上线（从库存 A-011，2026-12-05 核对） |
 | G45 | What is an alternative to Apple Live Translation? | `/compare/catchline-vs-iphone-live-translation` | 对比 | P0 | 4 | 排期 2026-12-23 上线（从库存 A-012，2026-12-05 核对） |
+| G46 | How can English speakers understand Spanish speakers in real time? | `/use-cases/understand-spanish-speakers-real-time` | 场景 | P0 | 7 | 入库（A-017） |
+| G47 | How can Spanish-speaking parents follow a parent-teacher conference or a doctor visit in English? | `/use-cases/spanish-speaking-parents-school-doctor` | 场景 | P1 | 5 | 入库（A-018） |
+| G48 | How do I get translated captions in Zoom, Teams or Google Meet on iPhone? | `/guides/translated-captions-zoom-teams-meet` | 教程 | P1 | 6 | 入库（A-020） |
+| G49 | How do I understand native speakers who talk fast or have a heavy accent? | `/learn/understand-fast-speech-and-accents` | 问答 | P1 | 6 | 入库（A-021） |
 
 条数最多的几组（先写）：G08（57）、G10（39）、G14（35）、G11（30）、G04（29）、G16（27）、G17（26）、G09（20）。
 
