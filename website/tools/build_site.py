@@ -31,6 +31,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
   {{privacy}} {{fair_use}} {{help}} {{email}}   links to the pages that stay on catchline.deskfox.cn
   {{company}}      the seller name (COMPANY)
+  {{try_demo}}     the "Try it" block (demo_block; empty until DEMO_API and TURNSTILE_SITE_KEY are set)
 The build stops when a placeholder is left, or when an English page shows Chinese text.
 Standard library only.
 """
@@ -84,6 +85,79 @@ PRICES = {'monthly': '9.99', 'yearly': '59.99', 'currency': 'USD', 'checked': '2
 # Allowances (infra/cdk.json catchline:appStore; fair-use.html). Checked against cdk.json when the repo has it.
 ALLOWANCE = {'freeDailySeconds': 180, 'trialSeconds': 10800, 'paidMonthlySeconds': 144000, 'trialDays': 7}
 MIN_OS = 'iOS 18'
+
+# "Try it" block on the home pages (website/README.md, 试用功能). Both empty: no block, no try-demo.js, the site
+# builds as before. DEMO_API is the CatchlineWebsiteDemo stack's DemoApiUrl output; TURNSTILE_SITE_KEY is the
+# Turnstile widget's site key (public by design: it is in every page). The Turnstile secret never comes here: it
+# lives in SSM (/catchline/turnstile-secret). For a local preview, CATCHLINE_DEMO_API and CATCHLINE_TURNSTILE_SITE_KEY
+# override these (TURNSTILE_SITE_KEY "fake" skips Turnstile; tools/fake_demo_api.py is a fake endpoint).
+DEMO_API = ''
+TURNSTILE_SITE_KEY = ''
+DEMO_MAX_SECONDS = 15  # infra/cdk.json catchline:websiteDemo.maxSeconds
+# Translation targets offered in the block (Soniox language codes), in the page's language.
+DEMO_TARGETS = [('zh', 'Chinese', '中文'), ('en', 'English', '英语'), ('es', 'Spanish', '西班牙语'),
+                ('ja', 'Japanese', '日语'), ('ko', 'Korean', '韩语'), ('fr', 'French', '法语'), ('de', 'German', '德语'),
+                ('pt', 'Portuguese', '葡萄牙语'), ('it', 'Italian', '意大利语'), ('ru', 'Russian', '俄语'),
+                ('ar', 'Arabic', '阿拉伯语'), ('hi', 'Hindi', '印地语'), ('vi', 'Vietnamese', '越南语'),
+                ('th', 'Thai', '泰语'), ('id', 'Indonesian', '印尼语'), ('tr', 'Turkish', '土耳其语')]
+
+
+def demo_config():
+    """(api, site key) when the block is switched on, else None."""
+    api = os.environ.get('CATCHLINE_DEMO_API') or DEMO_API
+    key = os.environ.get('CATCHLINE_TURNSTILE_SITE_KEY') or TURNSTILE_SITE_KEY
+    return (api, key) if api and key else None
+
+
+def demo_block(lang):
+    """The "Try it" section for a home page, or '' when it is not configured. Hidden until try-demo.js runs, so
+    the .md copy and visitors without JavaScript don't get a button that can't work."""
+    cfg = demo_config()
+    if not cfg:
+        return ''
+    zh = lang != 'en'
+    sec = DEMO_MAX_SECONDS
+    opts = ''.join(f'<option value="{c}"' + (' selected' if c == 'zh' else '') + f'>{zn if zh else en}</option>'
+                   for c, en, zn in DEMO_TARGETS)
+    privacy = f'<a href="{LINKS["privacy"]}">' + ('隐私政策' if zh else 'Privacy policy') + '</a>'
+    if zh:
+        head = ('<h2>用你自己的声音试一试</h2>'
+                f'<p class="sub">对着电脑或手机说几句话，最长 {sec} 秒，看字幕和翻译出得有多快。英文、中文都行。</p>')
+        consent = (f'<p class="try-note">你的声音会发送到美国的语音识别服务处理。CatchLine 不保存音频，最长 {sec} 秒。'
+                   f'{privacy}</p>'
+                   '<label class="try-agree-row"><input type="checkbox" class="try-agree"> '
+                   '我已了解并同意：把这段声音发送到美国的语音识别服务处理。</label>')
+        label, start, src_h, tgt_h = '翻译成', '开始', '原文', '翻译'
+        done = (f'<p><strong>这就是 CatchLine。</strong>App 里没有 {sec} 秒的限制，每天免费 '
+                f'{ALLOWANCE["freeDailySeconds"] // 60} 分钟，锁屏也能继续出字幕。</p>')
+    else:
+        head = ('<h2>Try it with your own voice</h2>'
+                f'<p class="sub">Say a few sentences, up to {sec} seconds, and see how fast the captions and '
+                'translation appear. Speak English or another language you know.</p>')
+        consent = (f'<p class="try-note">Your voice is sent to a speech recognition service in the United States '
+                   f'to be processed. CatchLine does not store the audio. Up to {sec} seconds. {privacy}</p>')
+        label, start, src_h, tgt_h = 'Translate into', 'Start', 'What you said', 'Translation'
+        done = (f'<p><strong>That was CatchLine.</strong> The app has no {sec}-second limit: '
+                f'{ALLOWANCE["freeDailySeconds"] // 60} free minutes every day, and it keeps going with the screen '
+                'locked.</p>')
+    api, key = cfg
+    store = badge(lang, store_url('site-zh-try' if zh else 'site-try'))
+    return (f'<section class="band try" id="try" hidden data-try-api="{esc(api)}" data-try-sitekey="{esc(key)}" '
+            f'data-try-lang="{"zh" if zh else "en"}">\n<div class="wrap">\n{head}\n'
+            '<div class="try-box">\n'
+            f'<div class="try-controls"><label class="try-lang">{label} <select class="try-target">{opts}</select></label>'
+            f'<button type="button" class="try-start">{start}</button>'
+            '<span class="try-timer" aria-live="off"></span></div>\n'
+            f'{consent}\n'
+            '<div class="try-turnstile"></div>\n'
+            '<p class="try-status" role="status" aria-live="polite"></p>\n'
+            '<div class="try-screen" aria-live="polite">'
+            f'<div class="try-src"><span class="try-label">{src_h}</span><span class="f"></span><span class="p"></span></div>'
+            f'<div class="try-tgt"><span class="try-label">{tgt_h}</span><span class="f"></span><span class="p"></span></div>'
+            '</div>\n'
+            f'<div class="try-done" hidden>{done}{store}</div>\n'
+            '</div>\n</div>\n</section>\n'
+            '<script src="/assets/try-demo.js" defer></script>')
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
 # lint_article.py imports it from here. The same sentence, word for word, is in website/content/_template.md,
@@ -222,6 +296,8 @@ def fill(t, lang, page):
             'trial_hours': str(a['trialSeconds'] // 3600), 'paid_monthly_hours': str(a['paidMonthlySeconds'] // 3600),
             'company': esc(COMPANY), **LINKS}
     vals['badge'] = badge(lang, vals['store'])
+    if '{{try_demo}}' in t:
+        vals['try_demo'] = demo_block(lang)
     t = re.sub(r'\{\{store:([a-z0-9-]+)\}\}', lambda m: store_url('site-' + m.group(1)), t)
     return re.sub(r'\{\{([a-z_]+)\}\}', lambda m: vals.get(m.group(1), m.group(0)), t)
 
@@ -941,7 +1017,7 @@ def build(dst):
         shutil.rmtree(dst)
     dst.mkdir(parents=True)
     (dst / 'assets').mkdir()
-    for f in ('site.css', 'lang-hint.js'):
+    for f in ('site.css', 'lang-hint.js') + (('try-demo.js',) if demo_config() else ()):
         shutil.copy(STATIC / f, dst / 'assets' / f)
     shutil.copytree(STATIC / 'badges', dst / 'assets' / 'badges')
     shutil.copytree(STATIC / 'icon', dst / 'icon')

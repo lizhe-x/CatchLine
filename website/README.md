@@ -121,3 +121,104 @@ python3 -I website/publish/test_daily_publish.py
 ```
 
 用本地临时目录模拟「今天上线一篇」：前一天先全量发布，第二天排期的文章出现，只上传那篇和列着它的页，只刷新这些路径，检查新页 200，`runs.jsonl` 每次一行，同一天再跑什么都不变。
+
+## 试用功能（首页「用你自己的声音试一试」）
+
+负责人 2026-12-05 定。访客在首页（英文 `/`、中文 `/zh/`，「怎么用」下面）用自己的声音试最多 15 秒，看实时字幕和翻译。
+
+| 东西 | 在哪 |
+|---|---|
+| 页面上的一块 | `tools/build_site.py` 的 `demo_block()`，首页里的 `{{try_demo}}`；样式在 `static/site.css`（`.try-*`） |
+| 浏览器里的逻辑 | `static/try-demo.js`（收音照 `web/src/mic.ts`，连识别服务的协议同 `web/src/captioner.ts`） |
+| 接口 | `backend/src/websiteDemo.ts`（逻辑）、`websiteDemoHandler.ts`（Lambda 入口）、`websiteDemoCounter.ts`（DynamoDB 计数） |
+| AWS 资源 | `infra/lib/website-demo-stack.ts`（栈 `CatchlineWebsiteDemo`）；设置在 `infra/cdk.json` 的 `catchline:websiteDemo` |
+| 测试 | `backend/test/websiteDemo.test.ts`；本地假接口 `tools/fake_demo_api.py` |
+
+**开关**：`build_site.py` 里的 `DEMO_API`（接口地址）和 `TURNSTILE_SITE_KEY`（Turnstile 站点密钥）。两个都填了才出现这一块、才发布 `assets/try-demo.js`；空着时网站和以前一样，`audit_site.py` 照常 0 个问题。站点密钥本来就写在网页里，是公开的；Turnstile 的**密钥**（secret）只放 SSM，不进仓库。
+
+### 流程
+
+点「开始」（中文页要先勾选同意）→ 第一次点时才加载 Turnstile 脚本（`challenges.cloudflare.com`，不打扰模式，只有 Cloudflare 拿不准时才出一个勾选框）→ 浏览器申请麦克风 → 把令牌发给接口 → 接口验令牌、查次数，发一把短时密钥 → 浏览器直接连识别服务（`wss://stt-rt.soniox.com`），音频不经过 AWS → 原文和翻译实时出来，旁边倒数秒数 → 15 秒自动停 → 引导去 App Store（`ct=site-try` / `site-zh-try`）。
+
+翻译成：中文页默认中文；英文页按浏览器语言，浏览器是英语（或者是列表里没有的语言）时默认中文；访客可以改。
+
+同意说明在点开始之前就能看到：声音发送到美国的语音识别服务处理，CatchLine 不保存音频，最长 15 秒，附隐私政策链接。中文页必须先勾选同意（App 在中国区对跨境处理有单独同意的要求）。
+
+出错时都给人话提示：浏览器不能录音、没麦克风、麦克风被占用、拒绝权限、今天次数用完（个人/全站）、人机验证没过或没完成、网络断开、服务没响应。
+
+### 防刷的几道关
+
+1. **只许官网调用**：Function URL 的 CORS 只放行 `https://catchlineapp.com`，函数里再核对一遍 `Origin`。（挡浏览器里的别的网站；挡不住脚本，所以还有下面几道。）
+2. **Cloudflare Turnstile**：每次试用一个令牌，接口到 siteverify 核对：通过、域名是 `catchlineapp.com`、动作是 `try-demo`。令牌只能用一次。验证没过的请求不计次数、不发密钥。
+3. **每个 IP 每天 3 次**、**全站每天 300 次**（UTC 日期，零点 UTC 重置）。DynamoDB 表 `catchline-website-demo`，条件更新原子计数，2 天后 TTL 自动删。IP 只存 HMAC（密钥是 Turnstile 的 secret），不存原文，日志里也只有哈希的前 12 位。全站满了会把这个 IP 刚占的那次还回去；发密钥失败两个计数都还回去。
+4. **短时密钥本身有上限**：只能用一次，60 秒内不连就作废；它开的那段识别最长 15 秒，到点由识别服务断开。浏览器 15 秒也会自己停，但真正的上限在服务端，改前端也绕不过。长期密钥永远不出 AWS。
+
+### 费用上限
+
+每天最多 300 次 × 15 秒 = **4500 秒 = 75 分钟识别**（栈输出 `DailySpeechCeilingMinutes`）。一个月最多约 37.5 小时。Soniox 按实际时长计费，具体单价以 Soniox 后台为准。其余（Lambda、DynamoDB 按次、日志）每月几分钱。
+
+### 日志
+
+CloudWatch 日志组 `/aws/lambda/catchline-website-demo`，每个请求一行 JSON：`outcome` 是 `issued`（发了）或 `rejected`（拒了），拒了时 `reason` 说为什么：`origin`、`no_token`、`turnstile`、`hostname`、`action`、`siteverify_error`、`ip_limit`、`site_limit`、`soniox`、`counter` 等。Logs Insights 里按天统计：
+
+```
+fields @timestamp, outcome, reason
+| filter msg = 'website demo'
+| stats count(*) by outcome, reason, bin(1d)
+```
+
+接口返回的错误码：`origin_not_allowed`（403）、`bad_request`（400）、`verification_failed`（403）、`verification_unavailable`（503）、`ip_daily_limit`（429）、`site_daily_limit`（429）、`upstream_error`（502）、`internal_error`（500）、`method_not_allowed`（405）。成功返回 `apiKey`、`expiresAt`、`websocketUrl`、`model`、`maxSeconds`、`remainingToday`。
+
+### 上线步骤
+
+1. **负责人：在 Cloudflare 后台建 Turnstile 小组件**。Turnstile → Add widget：名字随意（如 `catchlineapp-try`），Hostname 填 `catchlineapp.com`，Widget Mode 选 **Invisible**（或 Managed；代码里另设了 `appearance: interaction-only`，只在需要时才露面）。建好后有两串：**Site Key**（公开）和 **Secret Key**（保密）。
+2. **负责人：把 Site Key 发给 Claude**（它是公开的，会写进 `build_site.py`）。Secret Key 不要发。
+3. **负责人：把 Secret Key 存进 SSM**（自己在终端里跑，密钥不进仓库、不进聊天）：
+
+   ```bash
+   aws ssm put-parameter --profile catchline --region us-east-1 \
+     --name /catchline/turnstile-secret --type SecureString --value '<Secret Key>'
+   ```
+
+4. **部署接口栈**（只部署这一个，永远不碰 `CatchlineApp`）：
+
+   ```bash
+   cd infra
+   npx cdk diff CatchlineWebsiteDemo --exclusively --profile catchline
+   npx cdk deploy CatchlineWebsiteDemo --exclusively --profile catchline
+   ```
+
+   结束时打印 `CatchlineWebsiteDemo.DemoApiUrl`（形如 `https://xxxx.lambda-url.us-east-1.on.aws/`）。
+5. **填配置**：把 `DemoApiUrl` 填进 `build_site.py` 的 `DEMO_API`，Site Key 填进 `TURNSTILE_SITE_KEY`，提 PR 合进 main。
+6. **发布网站**：`website/deploy.sh`（同时把新源文件交给每日上线，之后每天自动生成的网站也带这一块）。
+7. **核对**：打开 https://catchlineapp.com/ 和 /zh/ 各试一次；看日志里有 `outcome: issued`。
+
+想临时关掉：把 `DEMO_API` 清空再跑 `deploy.sh`（页面上这一块消失）；或者更快：把 `siteDaily` 调成 0 再部署接口栈（页面还在，点了提示今天名额用完）。
+
+### 怎么调次数
+
+改 `infra/cdk.json` 的 `catchline:websiteDemo`：
+
+| 键 | 默认 | 意思 |
+|---|---|---|
+| `perIpDaily` | 3 | 每个 IP 每天几次 |
+| `siteDaily` | 300 | 全站每天几次；每天识别上限 = `siteDaily` × `maxSeconds` |
+| `maxSeconds` | 15 | 每次最长几秒（服务端硬上限）；改了同时改 `build_site.py` 的 `DEMO_MAX_SECONDS`（页面文字） |
+| `keyExpiresSeconds` | 60 | 密钥多久内必须连上 |
+
+然后 `npx cdk deploy CatchlineWebsiteDemo --exclusively --profile catchline`，几十秒生效，不用重新发布网站。
+
+### 响应头和内容安全策略
+
+`CatchlineWebsite` 的 CloudFront 用的是托管的 `SecurityHeadersPolicy`（HSTS、nosniff、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy`、`X-XSS-Protection`），**没有内容安全策略（CSP）**，也没有 `Permissions-Policy`，网页里也没有 CSP 的 meta。所以 Turnstile 脚本和它的 iframe、识别服务的 WebSocket、接口地址都不用另外放行，麦克风在本站顶层页面默认可用。以后要加 CSP，至少放行：`script-src https://challenges.cloudflare.com`、`frame-src https://challenges.cloudflare.com`、`connect-src https://*.lambda-url.us-east-1.on.aws wss://stt-rt.soniox.com`，并且 `Permissions-Policy` 不能禁 `microphone`。
+
+### 本地预览（不碰真服务）
+
+```bash
+python3 -I website/tools/fake_demo_api.py --scenario ok      # 另开一个终端
+CATCHLINE_DEMO_API=http://127.0.0.1:8788/ CATCHLINE_TURNSTILE_SITE_KEY=fake python3 -I website/tools/serve_site.py
+```
+
+`fake` 站点密钥跳过 Turnstile；假接口按 `--scenario` 回 `ok`、`ip_limit`、`site_limit`、`verify_fail`、`service`、`drop`（连上 3 秒后断网），`ok` 时假识别服务随收到的音频逐词出一句英文和中文翻译，每次启动只给 3 次。
+
+后端测试：`npm test -w backend`。

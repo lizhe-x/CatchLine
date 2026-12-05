@@ -27,6 +27,8 @@ export async function mintTemporaryKey(
   clientReferenceId: string,
   /** Hard cap on the stream this key opens; Soniox disconnects at the limit. */
   maxSessionSeconds = MAX_SESSION_DURATION_SECONDS,
+  /** How long the key may wait before it opens its stream. */
+  expiresInSeconds = EXPIRES_IN_SECONDS,
 ): Promise<TemporaryKey> {
   const res = await fetch(SONIOX_TEMP_KEY_URL, {
     method: 'POST',
@@ -36,7 +38,7 @@ export async function mintTemporaryKey(
     },
     body: JSON.stringify({
       usage_type: 'transcribe_websocket',
-      expires_in_seconds: EXPIRES_IN_SECONDS,
+      expires_in_seconds: Math.max(1, Math.floor(expiresInSeconds)),
       single_use: true,
       max_session_duration_seconds: Math.max(1, Math.floor(maxSessionSeconds)),
       client_reference_id: clientReferenceId.slice(0, 256),
