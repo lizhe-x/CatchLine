@@ -58,9 +58,10 @@ verify:
     why: "From competitors.md and the App Store description; confirm in the shipping app"
   - claim: "CatchLine needs an internet connection (no offline mode)"
     why: "competitors.md says cloud recognition; confirm in the shipping app"
-related: [/features, /download, /pricing]
-updated: 2026-12-05
-status: backlog
+related: [/guides/iphone-live-captions, /features, /download, /pricing]
+updated: 2026-12-14
+publish_on: 2026-12-14   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Best Live Transcription Apps for iPhone, Compared
@@ -122,6 +123,7 @@ Live transcription turns speech into text while people are talking, so you can r
 
 ## Next steps
 
+- [How to Turn On iPhone Live Captions, and Their Limits](/guides/iphone-live-captions)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

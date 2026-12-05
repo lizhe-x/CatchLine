@@ -339,6 +339,8 @@ CLAIMS = [
      r'|partner(?:ed)? with (?:Apple|Soniox)|(?:Apple|苹果|Soniox) ?(?:出品|官方|认可|合作)', 'presents CatchLine as Apple or Soniox'),
 ]
 NEG = re.compile(r"(?i)\b(?:no|not|isn't|doesn't|don't|can't|cannot|won't|never|without)\b|不|无法|没有|没法")
+# Apple's own features really do work on calls on the same iPhone; saying so is fair comparison, not a CatchLine claim.
+APPLE_FEATURE = re.compile(r'Live Captions|Live Translation|FaceTime|\bApple\b|实时字幕|实时翻译|苹果')
 
 
 def claim_hits(text):
@@ -346,6 +348,8 @@ def claim_hits(text):
     for s in re.split(r'(?<=[.!?。！？])\s*', text):
         for rx, why in CLAIMS:
             if re.search(rx, s) and not NEG.search(s) and not s.rstrip().endswith(("?", "？")):
+                if why.startswith('captions calls') and APPLE_FEATURE.search(s) and 'CatchLine' not in s:
+                    continue
                 hits.append((why, s.strip()[:160]))
     return hits
 
@@ -593,10 +597,14 @@ def audit_local(site, out):
             has_f = '/features' in tgt
             has_g = any(t.split('/')[1:2] and t.split('/')[1] in SECTIONS and not t.endswith('/') and t != path for t in tgt)
             has_d = '/download' in tgt
-            # "at least 1 other article" only once there is another article to link to: the first article that
-            # goes live (stock articles may only link to pages already live) cannot have one.
-            if not has_g and not any(is_article(strip_lang(q)) and strip_lang(q) != path for q in pages):
-                has_g = True
+            # "at least 1 other article" only once an article went live before this one: stock articles may only
+            # link to pages already live on their own go-live day, so an article with no earlier article (the
+            # first one, for a start) cannot have such a link. Dates are the page's last <time> (go-live day).
+            if not has_g:
+                mine = (p.times[-1] if p.times else '')[:10]
+                if not any(is_article(strip_lang(q)) and strip_lang(q) != path
+                           and (pages[q].times[-1] if pages[q].times else '9999')[:10] < mine for q in pages):
+                    has_g = True
             if not (has_f and has_g and has_d):
                 add('links-rule', url, f'features={has_f} article={has_g} download={has_d}')
             h2 = [h[1] for h in p.heads if h[0] == 2 and h[1] not in ('Sources', '来源', 'Frequently asked questions', '常见问题')]

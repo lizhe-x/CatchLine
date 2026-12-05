@@ -54,9 +54,10 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine needs an internet connection (no offline mode)"
     why: "competitors.md says cloud recognition; confirm in the shipping app"
-related: [/features, /download, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/compare/best-speech-to-text-apps-iphone, /features, /download, /faq]
+updated: 2026-12-15
+publish_on: 2026-12-15   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Is Google Live Transcribe Available for iPhone?
@@ -125,6 +126,7 @@ For free captions, start with Live Captions, Hearing Buddy or Earshot. For capti
 
 ## Next steps
 
+- [Best Live Transcription Apps for iPhone, Compared](/compare/best-speech-to-text-apps-iphone)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [Download CatchLine](/download)

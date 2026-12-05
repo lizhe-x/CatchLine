@@ -45,8 +45,9 @@ verify:
   - claim: "CatchLine runs on any iPhone with iOS 18 or later, including iPhone 11 to 14"
     why: "App Store lists iOS 18.0 minimum; not tried on each model"
 related: [/features, /download, /faq]
-updated: 2026-12-05
-status: backlog
+updated: 2026-12-07
+publish_on: 2026-12-07   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Which iPhones Have Live Translation for Phone Calls?
