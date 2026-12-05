@@ -46,10 +46,17 @@ window.D = (function () {
     takeURL: () => { load(); return takeURL; },
     vol: (ms) => { load(); return vol(ms); },
     volMax: (ms, b, a) => { load(); return volMax(ms, b, a); },
-    /* 用哪几句：manifest 里标了 line（M1、M2…）就按标的找，没标就按先后 */
-    lines: (ids) => { load(); return ids.map((id, k) => man.sentences.find((s) => s.line === id) || man.sentences[k]); },
-    target: () => { load(); return (man.meta.target_lang || 'zh').split('-')[0]; },
-    textLang: () => { load(); return q.get('text') || (((man.meta.target_lang || 'zh').startsWith('zh')) ? 'zh' : 'en'); },
+    /* 用哪几句：manifest 里标了 line（M1、M2…，manifest.py --lines）就按标的找，没标就按先后取有说话时间的句子 */
+    lines: (ids) => {
+      load();
+      const timed = man.sentences.filter((s) => s.speech_start_ms != null);
+      return ids.map((id, k) => man.sentences.find((s) => s.line === id) || timed[k]);
+    },
+    /* 翻译成什么语言：录制开关存的是 Soniox 连接的配置，manifest.py 抄进 meta.target_language */
+    target: () => { load(); return (man.meta.target_language || 'zh').split('-')[0]; },
+    textLang: () => { load(); return q.get('text') || ((man.meta.target_language || 'zh').startsWith('zh') ? 'zh' : 'en'); },
+    /* App 界面语言：App 不记，manifest.py --ui-lang 手填；没填就按翻译语言猜（英→中用中文界面，其他用英文） */
+    uiLang: () => { load(); return man.meta.ui_lang || ((man.meta.target_language || 'zh').startsWith('zh') ? 'zh-Hans' : 'en'); },
     placeholder: () => { load(); return !!man.meta.placeholder; },
   };
 })();

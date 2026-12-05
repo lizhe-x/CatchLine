@@ -19,7 +19,7 @@ window.PHONE = (function () {
 
   /* 占位：照 ios/Catchline/Views/CaptionScreen.swift 的样子画个大概 */
   const placeholder = (ms) => {
-    const m = D.man, ui = APPUI[m.meta.ui_lang] || APPUI.en, tl = TEXT[D.textLang()];
+    const m = D.man, ui = APPUI[D.uiLang()] || APPUI.en, tl = TEXT[D.textLang()];
     const rows = R.at(m, ms);
     const live = ms >= 0;
     const body = rows.length

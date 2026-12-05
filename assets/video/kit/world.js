@@ -27,9 +27,13 @@ window.W = (function () {
 
   /* ---------- 镜头 ---------- */
   /* 几个机位：全景、第一句（左边会议格子、右边手机）、手机特写（左边缘留一条格子和声波） */
+  /* 笔记本和手机一起占的地方（世界坐标，含底座、支架和阴影）：全景、说话、让位这三个机位都要把它整个装下，左右不裁 */
+  const BOX = { x0: 60, x1: 1510, y0: 165, y1: 860 };
   const SH = {
     wide: { x: 790, y: 530, s: 1.15 },
-    talk: { x: 960, y: 520, s: 1.36 },
+    talk: { x: 787, y: 495, s: 1.26 },                  // 推近一点，笔记本左沿仍在画面里（世界 x 60 → 画面 x 44），屏幕上沿在字幕条下面
+    /* 底部时间条升起时的机位：笔记本和手机缩小、上移，整个落在字幕条（上沿约 125）和时间条（上沿 846）之间 */
+    lanes: { x: 785, y: 572, s: .955 },
     phone: { x: 1205, y: 522, s: 1.62 },
   };
   /* 两个机位之间走一次：缩放按对数插值，位置按「看到的画面」插值，正弦缓入缓出 */
@@ -71,5 +75,5 @@ window.W = (function () {
     return c;
   };
 
-  return { L, SH, clamp, ease, easeOut, lerp, fade, esc, move, cam, desk, laptop, phone, render };
+  return { L, BOX, SH, clamp, ease, easeOut, lerp, fade, esc, move, cam, desk, laptop, phone, render };
 })();

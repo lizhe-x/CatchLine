@@ -3,14 +3,17 @@
 **全是造出来的，不能拿去发布**：示范语音是 macOS 自带的 say 念的，识别结果和翻译是这个脚本按假设的延迟编的，
 manifest 里 meta.placeholder = true，片子每一帧角上都会写「占位，非真实速度」。
 
-做的事和真机那条路一样，方便顺带检查 manifest.py、align.py、envelope.py：
+造出来的会话文件夹和 App 调试版「录下这次会话」存出来的**一模一样**（ios/Catchline/Debug/SessionRecorder.swift，
+格式见 manifest-format.md 第 1 节）：info.json、mic.wav、session.jsonl（start / audio_first / audio / stream_open /
+stream_audio / message / stop，全在同一个单调钟 t_ms 上，Soniox 的结果原样放在 message.response 里）。
+之后走的是真机那条路，一步不差：
   1. say 念 M1～M5，拼成示范语音 M.wav（句间停顿 1.3 秒）；
-  2. 造 App 调试版会存出来的文件夹：mic.wav（会话开头先空 1.2 秒再放示范语音）+ session.jsonl（照 manifest-format.md 第 1 节）；
-  3. 跑 envelope.py、manifest.py（offset 让 align.py 自己比对出来）。
+  2. 造会话文件夹 session/：mic.wav（会话开头先空 1.2 秒再放示范语音）+ session.jsonl + info.json；
+  3. 跑 envelope.py、manifest.py（offset 不给，让 align.py 自己比对 mic.wav 和 M.wav，顺带检查它）。
 
 用法：python3 -I assets/video/tools/sample_take.py [--pair en-zh|en-es] [--out assets/video/takes/sample-en-zh]
 """
-import argparse, json, os, subprocess, sys, tempfile, wave
+import argparse, array, json, os, subprocess, sys, tempfile, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -32,9 +35,12 @@ TR = {
            'Una cosa más: el panel de Atlas sale con esta versión.'],
 }
 RATE = 16000
+CHUNK = 1600                     # App 每块声音约 100 毫秒（1600 个采样）
 LEAD_MS, GAP_MS, TAIL_MS, SESSION_LEAD_MS = 700, 1300, 1500, 1200
+CAPTURE_T0 = 80                  # mic.wav 第一个采样在会话的钟上是第几毫秒（开始以后麦克风起来要一会儿）
+STREAM_OPEN = 340                # 识别连接什么时候连上（之前的声音 App 攒着，连上后从第 0 个采样发）
 # 假设的延迟（毫秒），只为了占位片看起来像回事，不是测出来的
-NET, PARTIAL, FINAL, SENT_END, TRANSLATE = 220, 160, 650, 420, 520
+NET, PARTIAL, FINAL, SENT_END, TRANSLATE, PIECE = 220, 160, 650, 420, 380, 120
 
 
 def say(text, path):
@@ -57,9 +63,9 @@ def write_wav(path, samples):
         w.writeframes(samples.tobytes())
 
 
-def chunks(text, n):
+def pieces(text, n):
     """把译文切成几块，模拟翻译一块块到。"""
-    k = max(1, len(text) // n)
+    k = max(1, -(-len(text) // n))
     return [text[i:i + k] for i in range(0, len(text), k)]
 
 
@@ -74,7 +80,6 @@ def main():
     os.makedirs(sess, exist_ok=True)
 
     # 1. 示范语音
-    import array
     speech, words = array.array('h', [0] * (LEAD_MS * RATE // 1000)), []
     with tempfile.TemporaryDirectory() as d:
         for k, (line, text) in enumerate(LINES):
@@ -94,55 +99,87 @@ def main():
             for j, w in enumerate(ws):
                 st = t0 + dur * acc // total
                 acc += len(w) + 1
-                words.append({'line': k, 'text': (' ' if (k or j) else '') + w, 'start_ms': st, 'end_ms': t0 + dur * acc // total - 30, 'last': j == len(ws) - 1})
+                words.append({'line': k, 'text': (' ' if (k or j) else '') + w, 'start_ms': st, 'end_ms': t0 + dur * acc // total - 30})
     clean = os.path.join(out, 'M.wav')
     write_wav(clean, speech)
     mic = array.array('h', [0] * (SESSION_LEAD_MS * RATE // 1000)) + speech
+    mic.extend([0] * (-len(mic) % CHUNK))              # 凑满整块
     write_wav(os.path.join(sess, 'mic.wav'), mic)
+    mic_ms = len(mic) * 1000 // RATE
 
-    # 2. 识别结果：每 120 毫秒的声音发回来一条（recv = 声音位置 + 网络）
+    # 2. session.jsonl，照 SessionRecorder.swift 一行一行写。
+    #    这一条连接从 mic.wav 第 0 个采样开始发，所以 Soniox 的词时间（连接自己的钟）= 在 mic.wav 里的位置。
     for w in words:
         w['start_ms'] += SESSION_LEAD_MS; w['end_ms'] += SESSION_LEAD_MS
     line_end = {}
     for w in words:
         line_end[w['line']] = w['end_ms']
-    tok = lambda w, final: {'text': w['text'], 'start_ms': w['start_ms'], 'end_ms': w['end_ms'], 'confidence': .97, 'is_final': final, 'language': 'en', 'translation_status': 'original'}
-    finalized, sent_tr, lines_out = set(), set(), []
-    total_ms = len(mic) * 1000 // RATE
-    for pos in range(120, total_ms + 120, 120):
+    jitter = lambda n: (n * 37) % 60                    # 网络抖动
+    events = [(0.0, {'type': 'start', 't_ms': 0.0, 'wall': '2026-12-05T10:00:00.000+08:00'})]
+    for k in range(len(mic) // CHUNK):
+        t = CAPTURE_T0 + (k + 1) * CHUNK * 1000 / RATE + (0, 2, 5, 1, 3)[k % 5]   # 这块最后一个采样录下后稍晚到 App
+        if k == 0:
+            events.append((t, {'type': 'audio_first', 't_ms': t}))
+        events.append((t, {'type': 'audio', 't_ms': t, 'sample': k * CHUNK, 'frames': CHUNK}))
+    config = {'model': 'stt-rt-v5', 'audio_format': 'pcm_s16le', 'sample_rate': RATE, 'num_channels': 1,
+              'language_hints': ['en'], 'enable_endpoint_detection': True, 'enable_language_identification': True,
+              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': ['Atlas', 'Lin']}}
+    events.append((STREAM_OPEN, {'type': 'stream_open', 't_ms': float(STREAM_OPEN), 'stream': 1, 'config': config}))
+    events.append((STREAM_OPEN + .4, {'type': 'stream_audio', 't_ms': STREAM_OPEN + .4, 'stream': 1, 'stream_ms': 0.0, 'sample': 0}))
+
+    tok = lambda w, final: {'text': w['text'], 'start_ms': w['start_ms'], 'end_ms': w['end_ms'], 'confidence': .97,
+                            'is_final': final, 'language': 'en', 'translation_status': 'original'}
+    finalized, tr_sent = set(), {}
+    n = 0
+    for pos in range(120, mic_ms + 600, 120):          # 每 120 毫秒的声音回一条结果
         new_final, live = [], []
         for i, w in enumerate(words):
             if i in finalized:
                 continue
-            end_of_line = pos >= line_end[w['line']] + SENT_END
-            if pos >= w['end_ms'] + FINAL or end_of_line:
+            if pos >= w['end_ms'] + FINAL or pos >= line_end[w['line']] + SENT_END:
                 finalized.add(i); new_final.append(tok(w, True))
             elif pos >= w['end_ms'] + PARTIAL:
                 live.append(tok(w, False))
         toks = new_final + live
-        for k, e in line_end.items():
-            if k not in sent_tr and pos >= e + SENT_END + TRANSLATE:
-                sent_tr.add(k)
-                parts = chunks(TR[tgt][k], 3)
-                for j, c in enumerate(parts):
-                    toks.append({'text': c, 'is_final': True, 'language': tgt, 'translation_status': 'translation'})
-                toks.append({'text': '<end>', 'is_final': True})
+        for k, e in line_end.items():                    # 翻译：整句定稿后分几块到，最后一块带 <end>
+            parts = pieces(TR[tgt][k], 3)
+            sent = tr_sent.get(k, 0)
+            while sent < len(parts) and pos >= e + SENT_END + TRANSLATE + sent * PIECE:
+                toks.append({'text': parts[sent], 'is_final': True, 'language': tgt, 'translation_status': 'translation',
+                             'source_language': 'en'})
+                sent += 1
+                if sent == len(parts):
+                    toks.append({'text': '<end>', 'is_final': True, 'translation_status': 'none'})
+            tr_sent[k] = sent
         if toks:
-            jitter = (pos * 37) % 60
-            lines_out.append({'type': 'result', 'recv_ms': pos + NET + jitter, 'tokens': toks})
-    head = {'type': 'start', 'version': 1, 'placeholder': True, 'started_at': '2026-12-05T00:00:00Z', 'device': 'placeholder', 'ios': None,
-            'app_version': None, 'app_build': None, 'network': None, 'source_lang': 'en', 'target_lang': tgt,
-            'ui_lang': 'zh-Hans' if tgt == 'zh' else 'en', 'keywords': ['Atlas', 'Lin'],
-            'audio': {'file': 'mic.wav', 'sample_rate': RATE, 'channels': 1, 'format': 'pcm_s16le'}}
+            t = CAPTURE_T0 + pos + NET + jitter(n); n += 1
+            events.append((t, {'type': 'message', 't_ms': float(t), 'stream': 1,
+                               'response': {'tokens': toks, 'final_audio_proc_ms': pos, 'total_audio_proc_ms': pos}}))
+    stop = CAPTURE_T0 + mic_ms + 40
+    events.append((stop, {'type': 'stop', 't_ms': float(stop)}))
+    events.append((stop + 300, {'type': 'message', 't_ms': float(stop + 300), 'stream': 1,
+                                'response': {'tokens': [], 'finished': True, 'final_audio_proc_ms': mic_ms, 'total_audio_proc_ms': mic_ms}}))
+    events.sort(key=lambda x: x[0])
     with open(os.path.join(sess, 'session.jsonl'), 'w', encoding='utf-8') as f:
-        for o in [head] + lines_out:
-            f.write(json.dumps(o, ensure_ascii=False) + '\n')
+        for _, o in events:
+            f.write(json.dumps(o, ensure_ascii=False, sort_keys=True) + '\n')
+    info = {'format': 'catchline-session-recording', 'version': 1, 'started_at': '2026-12-05T10:00:00.000+08:00',
+            'clock': 't_ms = milliseconds since session start, monotonic host clock (DispatchTime.uptimeNanoseconds)',
+            'audio': {'file': 'mic.wav', 'sample_rate': RATE, 'channels': 1, 'encoding': 'pcm_s16le',
+                      'note': 'every chunk the app captured, in order, including silence it didn\'t stream'},
+            'device_model': 'placeholder (sample_take.py)', 'system': None, 'app_version': None, 'app_build': None,
+            'build_configuration': 'Debug', 'audio_file_input': None,
+            'placeholder': True}   # 只有占位数据多这一个键，manifest.py 看到就标 meta.placeholder
+    with open(os.path.join(sess, 'info.json'), 'w', encoding='utf-8') as f:
+        json.dump(info, f, ensure_ascii=False, indent=2, sort_keys=True)
 
     # 3. envelope + manifest（offset 交给 align.py 比对，顺带检查它）
     with open(os.path.join(out, 'envelope.json'), 'w') as f:
         json.dump(envelope(clean), f, separators=(',', ':'))
     subprocess.check_call([sys.executable, '-I', os.path.join(HERE, 'manifest.py'), sess, '--audio', clean,
-                           '--out', os.path.join(out, 'manifest.json'), '--placeholder', '--take', '1', '--takes', '1', '--rank', '1'])
+                           '-o', os.path.join(out, 'manifest.json'), '--lines', ','.join(l for l, _ in LINES),
+                           '--ui-lang', 'zh-Hans' if tgt == 'zh' else 'en', '--network', 'wifi',
+                           '--placeholder', '--take', '1', '--takes', '1', '--rank', '1'])
     print(f'占位实录：{out}（真实 offset 是 {SESSION_LEAD_MS} 毫秒，和上面 align.py 比对出来的对一下）')
 
 

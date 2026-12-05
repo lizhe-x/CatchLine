@@ -46,7 +46,11 @@ const world = (t) => {
   const m = ms(t), L = W.L;
   return W.desk() + W.laptop(MEETING.screen(m, t)) + W.phone(PHONE.screen(m)) + WAVE.speaker(L.speaker.x, L.speaker.y, D.volMax(m));
 };
-const cam = (t) => W.cam(t, [[0, W.SH.wide], [T.a2, W.SH.wide], [T.a2 + 1.8, W.SH.talk], [T.a4, W.SH.talk], [T.a4 + 1.4, W.SH.phone]]);
+/* 镜头：A2 推到「说话」；A3 底部时间条升起的同时拉到「让位」（笔记本和手机缩小上移，整个落在时间条上面）；
+   A4 时间条落下、推到手机特写。时间条升降和镜头用同一条正弦缓动（W.ease），中途也不会压到笔记本和手机 */
+const RISE = .7, DROP = .5;
+const cam = (t) => W.cam(t, [[0, W.SH.wide], [T.a2, W.SH.wide], [T.a2 + 1.8, W.SH.talk], [T.a3, W.SH.talk], [T.a3 + RISE, W.SH.lanes], [T.a4, W.SH.lanes], [T.a4 + 1.4, W.SH.phone]]);
+const lanesRise = (t) => W.ease(W.fade(t, T.a3, RISE)) * (1 - W.ease(W.fade(t, T.a4, DROP)));
 /* 一行字：镜头换了就交叉淡 0.3 秒 */
 const caption = (t) => {
   const x = (a, b) => Math.min(W.fade(t, a, .3), 1 - W.fade(t, b - .3, .3));
@@ -64,8 +68,8 @@ window.SCENE = (t) => {
       overlay: (back ? caption(0) : caption(T.a4end) + CARDS.badge(1)) + CARDS.end(a, W.fade(t, T.end, 1.2)) + CARDS.placeholder(),
     };
   }
-  const lanes = t >= T.a3 - .1 && t < T.a4 + .4
-    ? LANES.html(s2, ms(t), { rise: W.fade(t, T.a3, .5), alpha: 1 - W.fade(t, T.a4, .4) }) : '';
+  const lanes = t >= T.a3 && t < T.a4 + DROP
+    ? LANES.html(s2, ms(t), { rise: lanesRise(t), alpha: 1 - W.fade(t, T.a4, DROP) }) : '';
   return {
     world: world(t), cam: cam(t),
     overlay: caption(t) + CARDS.badge(W.fade(t, T.a2, .4)) + lanes + CARDS.placeholder(),

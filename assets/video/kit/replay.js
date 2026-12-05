@@ -66,6 +66,12 @@
         seal();
         liveSource = ls; liveTarget = lt;
       },
+      /* 断线重连、开了一条新的识别连接：Captioner 调 transcript.sessionRestarted()，浅色字清掉、最后一行收掉 */
+      restart() {
+        if (!liveSource && !liveTarget) return;
+        liveSource = ''; liveTarget = '';
+        close();
+      },
       /* 屏幕上从上往下的每一行：final 是定稿的字（深色），live 是还没定稿的字（浅色） */
       display() {
         const out = rows.map((row, i) => {
@@ -82,13 +88,30 @@
     };
   }
 
-  /* 那一刻屏幕上的行。messages 按 recv_ms 排好（manifest.py 保证）；同一份 manifest 连着查时从上次的位置接着算 */
+  /* 按时间排好的事件：每条结果（recv_ms）和每次新开识别连接（events.streams[].open_ms）。
+     和 manifest.py 一样：没有 tokens 的结果（只有 finished）不动屏幕；新连接打开时先 restart()。 */
+  const steps = new WeakMap();
+  function timeline(manifest) {
+    let s = steps.get(manifest);
+    if (s) return s;
+    const opens = ((manifest.events || {}).streams || []).map((o) => ({ ms: o.open_ms, restart: true }));
+    const msgs = (manifest.messages || []).filter((m) => m.tokens && m.tokens.length).map((m) => ({ ms: m.recv_ms, tokens: m.tokens }));
+    // 同一时刻先开连接再收结果（manifest.py 按 session.jsonl 的先后，连接总在它自己的结果前面）
+    s = opens.concat(msgs).map((e, k) => ({ ...e, k })).sort((a, b) => a.ms - b.ms || (b.restart ? 1 : 0) - (a.restart ? 1 : 0) || a.k - b.k);
+    steps.set(manifest, s);
+    return s;
+  }
+
+  /* 那一刻屏幕上的行。同一份 manifest 连着查时从上次的位置接着算 */
   const cache = new WeakMap();
   function at(manifest, ms) {
-    const msgs = manifest.messages || [];
+    const ev = timeline(manifest);
     let c = cache.get(manifest);
     if (!c || ms < c.ms) { c = { ms: -Infinity, i: 0, tr: newTranscript() }; cache.set(manifest, c); }
-    while (c.i < msgs.length && msgs[c.i].recv_ms <= ms) { c.tr.apply(msgs[c.i].tokens); c.i++; }
+    while (c.i < ev.length && ev[c.i].ms <= ms) {
+      const e = ev[c.i++];
+      if (e.restart) c.tr.restart(); else c.tr.apply(e.tokens);
+    }
     c.ms = ms;
     return c.tr.display();
   }

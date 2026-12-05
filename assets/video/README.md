@@ -35,7 +35,7 @@ node assets/video/tools/render.mjs scenes/a-home.html --query "…" --info     #
 | numpy | **没有** | 不需要：比对和音量曲线是纯 Python 写的（比对 30 秒声音约几秒） |
 | say（macOS 自带） | 有 | 只给占位样片念示范语音 |
 
-**还缺的**（不是本机软件，是素材）：真人示范语音 `voice/M.wav`、`voice/I.wav`；App 调试版「录下这次会话」（另一个 PR）；真机录屏。见 `recording-day.md`。B 版的旁白（豆包密钥只能负责人自己用）和配乐工具还没搬，等 A 版点头。
+**还缺的**（不是本机软件，是素材）：真人示范语音 `voice/M.wav`、`voice/I.wav`；App 调试版「录下这次会话」（PR #21，要先合并、装到 iPhone 16 上）；真机录屏。见 `recording-day.md`。B 版的旁白（豆包密钥只能负责人自己用）和配乐工具还没搬，等 A 版点头。
 
 ## 文件
 
@@ -44,7 +44,7 @@ kit/                场景零件（浏览器里跑，全由 t 决定）
   stage.js          1920×1080 画框，给 render.mjs 用的 renderAt(t)、sceneDur()、sceneAudio()
   world.js          桌面、线框笔记本、手机框和支架、三个机位（全景 / 说话 / 手机特写），镜头平稳推拉
   data.js           读地址参数（?take= &text=）、manifest.json、envelope.json；音量查询
-  replay.js         给 manifest 和一个时刻，算出那一刻 App 屏幕上有哪几行字（照 App 的 Transcript；网页演示也用）
+  replay.js         给 manifest 和一个时刻，算出那一刻 App 屏幕上有哪几行字（照 App 的 Transcript，和 manifest.py 逐刻核对过；网页演示也用）
   meeting.js        笔记本里的会议窗口：大格子（Maya）、说话亮框、声波、四个小格子（不照任何会议软件）
   talker.js         简笔画人物，嘴的开合 = 那一刻的音量
   wave.js           声波条、喇叭弧线、时间条上轨的声波
@@ -66,8 +66,9 @@ tools/
   frames.sh         真机录屏抽成每秒 30 张
   envelope.py       示范语音 → 音量曲线
   align.py          mic.wav 和示范语音比对，算 audio.offset_ms
-  manifest.py       会话文件夹 → manifest.json，顺带打出每句三个延迟
-  sample_take.py    造占位实录（say 念示范语音 + 编的识别结果），走和真机一样的整理流程
+  manifest.py       App 调试版存的会话文件夹（info.json + mic.wav + session.jsonl）→ manifest.json，顺带打出每句三个延迟（PR #21 写的，并进了片子要的选项）
+  test_manifest.py  manifest.py 的测试：python3 -m unittest discover -s assets/video/tools -v
+  sample_take.py    造占位实录（say 念示范语音 + 编的识别结果），会话文件夹和 App 存的格式一样，再走 manifest.py
 manifest-format.md  App 调试版存什么、manifest.json 长什么样（和 App 那边对齐用）
 recording-day.md    录制日清单
 takes/              每条实录一个目录（manifest.json、notes.md、session.jsonl 进 git；录屏帧、声音不进）
