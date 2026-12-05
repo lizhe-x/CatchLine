@@ -1,0 +1,1145 @@
+"""Build the whole catchlineapp.com site into one folder, ready to upload.
+
+Usage (from anywhere):  python3 -I website/tools/build_site.py --out <folder> [--as-of YYYY-MM-DD]
+  A content page with publish_on: <day> in its front matter is built only from that day on (US Eastern; --as-of,
+  or CATCHLINE_AS_OF, builds the site as it will be on another day). The daily publish rebuilds the site every
+  weekday, so a scheduled article goes live by itself.
+
+What it reads (all in this repo):
+  website/pages/en/*.html, website/pages/zh/*.html   the 6 main pages (home, features, pricing, download, faq,
+                                                     about): English at /, Simplified Chinese at /zh/
+  website/static/                                    styles, icons, App Store badges, share images
+  website/content/en/<section>/<name>.md             published articles (Markdown + front matter, see
+                                                     website/content/_template.md); website/content/zh/ likewise
+  docs/marketing/website-sitemap.md                  page order (optional)
+  infra/cdk.json                                     free / trial / paid allowances (optional, checked against
+                                                     ALLOWANCE below when it is there)
+website/content/backlog/ is never read: articles there are stock, not published.
+
+What it writes: every page as HTML, a .md copy of every page, section home pages for sections that have articles
+but no home page of their own, /sitemap pages, sitemap.xml (index) + sitemap-en.xml + sitemap-zh.xml, llms.txt,
+/zh/llms.txt, llms-full.txt, robots.txt, the IndexNow key file, a real 404 page.
+Rules followed: docs/marketing/website-seo.md.
+
+The main pages are HTML fragments: a <title>, a <meta name="description"> and a <main>. This script wraps them in
+the shared head, top bar and footer, and fills in these placeholders:
+  {{store}}        App Store link with this page's campaign tag (ct=site-<page>, ct=site-zh-<page> on /zh/)
+  {{store:NAME}}   App Store link with ct=site-NAME
+  {{badge}}        the official "Download on the App Store" badge, linking to {{store}}
+  {{definition}}   the one-sentence definition (DEFINITION), in the page's language
+  {{price_monthly}} {{price_yearly}} {{price_yearly_per_month}}
+  {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
+  {{privacy}} {{fair_use}} {{help}} {{email}}   links to the pages that stay on catchline.deskfox.cn
+  {{company}}      the seller name as the App Store shows it
+The build stops when a placeholder is left, or when an English page shows Chinese text.
+Standard library only.
+"""
+import argparse, datetime, html, html.parser, json, os, pathlib, re, shutil, subprocess, sys
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+WEB = REPO / 'website'
+PAGES = WEB / 'pages'
+STATIC = WEB / 'static'
+CONTENT = WEB / 'content'
+SITEMAP_MD = REPO / 'docs' / 'marketing' / 'website-sitemap.md'
+CDK_JSON = REPO / 'infra' / 'cdk.json'
+SITE = 'https://catchlineapp.com'
+NAME = 'CatchLine'
+
+
+def today_et():
+    """Today on the US East Coast, the date scheduled articles go live by."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo('America/New_York')).date().isoformat()
+    except Exception:
+        return (datetime.datetime.utcnow() - datetime.timedelta(hours=5)).date().isoformat()
+
+
+# A page whose front matter has publish_on: YYYY-MM-DD later than this date is left out everywhere
+# (page, lists, sitemaps, llms.txt). --as-of or CATCHLINE_AS_OF overrides, for checking a future day.
+AS_OF = os.environ.get('CATCHLINE_AS_OF') or today_et()
+
+# code, url prefix, main page folder (website/pages/<x>), content folder (website/content/<x>)
+LANGS = [('en', '', 'en', 'en'), ('zh-Hans', '/zh', 'zh', 'zh')]
+CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about']
+
+# ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
+
+COMPANY = 'Lengjie (beijing) Technology Co., Ltd'   # the seller name on the App Store, as Apple shows it (2026-12-05)
+EMAIL = 'lengjie@getbot.me'                          # support address on catchline.deskfox.cn/support.html
+APP_ID = '6821463028'
+APP_STORE_PAGE = 'https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028'
+DEVELOPER_PAGE = 'https://apps.apple.com/us/developer/lengjie-beijing-technology-co-ltd/id6773654466'
+# Campaign links (plan.md 2.8): App Store Connect › App Analytics › Acquisition › Campaigns counts downloads by ct=.
+# Apple's link generator also adds pt=<provider token>; fill it in here once read from App Store Connect
+# (it is the same number for every app of the team). Until then the links carry ct= only.
+APP_STORE_PT = ''
+OLD_SITE = 'https://catchline.deskfox.cn'           # stays: privacy policy, fair use, help (plan.md 已定的事)
+LINKS = {'privacy': OLD_SITE + '/privacy.html', 'fair_use': OLD_SITE + '/fair-use.html',
+         'help': OLD_SITE + '/support.html', 'email': EMAIL}
+# US App Store prices of the in-app purchases, read from the App Store page on 2026-12-05. Other storefronts
+# have their own prices; every page that shows these says so.
+PRICES = {'monthly': '9.99', 'yearly': '59.99', 'currency': 'USD', 'checked': '2026-12-05'}
+# Allowances (infra/cdk.json catchline:appStore; fair-use.html). Checked against cdk.json when the repo has it.
+ALLOWANCE = {'freeDailySeconds': 180, 'trialSeconds': 10800, 'paidMonthlySeconds': 144000, 'trialDays': 7}
+MIN_OS = 'iOS 18.0'
+
+DEFINITION = {
+    'en': 'CatchLine is an iPhone app that shows live captions and translations of the speech around you: '
+          'calls on speaker, meetings, and face-to-face conversations.',
+    'zh-Hans': 'CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：开外放的电话、会议、面对面交谈都能用。',
+}
+KEY_FACTS = {
+    'en': ['CatchLine listens through the iPhone microphone and shows captions within a second or two, with a translation into your language underneath.',
+           '60 languages to listen to or translate into.',
+           'Requires iOS 18.0 or later. The App Store also lists it for Macs with Apple M1 or later (macOS 15.0+) and Apple Vision (visionOS 2.0+).',
+           'iOS does not let apps hear phone-call audio on the same iPhone: put the call on speaker on another phone, or run CatchLine on a second device.',
+           'Free: 3 minutes a day. CatchLine Pro, monthly or yearly: 40 hours a month (fair use), with a 7-day free trial that includes 3 hours. US prices: $9.99 a month or $59.99 a year; prices differ by country or region.',
+           'No account, no sign-up, no ads. Audio is not stored on our servers.',
+           f'CatchLine is made by {COMPANY}. It is an independent app, not made by Apple.'],
+    'zh-Hans': ['CatchLine 用 iPhone 的麦克风收音，一两秒内出字幕，下面紧跟你的语言的翻译。',
+                '能听、能翻译的语言共 60 种。',
+                '需要 iOS 18.0 或更高版本。App Store 上也列出：配 Apple M1 或更新芯片的 Mac（macOS 15.0 起）和 Apple Vision（visionOS 2.0 起）可用。',
+                'iOS 不允许 App 获取同一台 iPhone 上的通话声音：请在另一台手机上开外放，或者在第二台设备上用 CatchLine。',
+                '免费版每天 3 分钟。CatchLine Pro 月付或年付，每月 40 小时（合理使用），新订阅有 7 天免费试用，含 3 小时。美国区价格：每月 9.99 美元或每年 59.99 美元，各国家和地区价格不同。',
+                '不用注册账号，没有广告。音频不保存在我们的服务器上。',
+                f'CatchLine 由 {COMPANY} 开发，是独立 App，不是 Apple 出品。'],
+}
+
+# sections: first path segment -> (label, one line about it). Order = order on /sitemap and in llms.txt.
+SECTION_KEYS = ['', 'use-cases', 'guides', 'guides/troubleshooting', 'compare', 'learn', 'glossary']
+SECTION_TEXT = {
+    'en': {'': ('Product', 'The main pages: what CatchLine is, features, pricing, download, FAQ and about.'),
+           'use-cases': ('Use cases', 'Situations where live captions and translation help, and how to set CatchLine up for each.'),
+           'guides': ('Guides', 'Step-by-step how-tos for CatchLine.'),
+           'guides/troubleshooting': ('Troubleshooting', 'What to do when captions are missing, late or in the wrong language.'),
+           'compare': ('Compare', 'Honest comparisons of CatchLine with other ways to get live captions and translation.'),
+           'learn': ('Learn', 'Answers to common questions about live captions and translation on iPhone.'),
+           'glossary': ('Glossary', 'Short definitions of the terms used on this site.')},
+    'zh-Hans': {'': ('产品', '主要的几页：CatchLine 是什么、功能、价格、下载、常见问题、关于。'),
+                'use-cases': ('用法', '哪些场合用得上实时字幕和翻译，每种场合怎么用 CatchLine。'),
+                'guides': ('教程', '一步一步用好 CatchLine。'),
+                'guides/troubleshooting': ('排错', '没有字幕、字幕慢、识别错语言时怎么办。'),
+                'compare': ('对比', '和其他实时字幕、翻译办法老实比一比。'),
+                'learn': ('问答', '关于 iPhone 上实时字幕和翻译的常见问题。'),
+                'glossary': ('名词解释', '这个网站上用到的词，一个一个说清楚。')},
+}
+
+UI = {
+    'en': {'home': 'Home', 'updated': 'Last updated', 'team': 'CatchLine team', 'sources': 'Sources',
+           'checked': 'checked', 'sitemap': 'Site map', 'sitemap_lede': 'Every page on the CatchLine website.',
+           'faq_h': 'Frequently asked questions', 'locale': 'en_US', 'facts': 'Key facts:',
+           'features': 'Features', 'pricing': 'Pricing', 'download': 'Download', 'faq': 'FAQ', 'about': 'About',
+           'help': 'Help', 'privacy': 'Privacy policy', 'fair_use': 'Fair use', 'contact': 'Contact',
+           'product': 'Product', 'learn_col': 'Learn', 'company': 'Company', 'get': 'Get the app',
+           'menu': 'Main', 'lang_name': 'English', 'other_lang': '中文',
+           'share_alt': 'CatchLine: Catch every word. Live captions and translation on iPhone.',
+           'badge_alt': 'Download on the App Store', 'in_section': 'Pages in this section',
+           'legal': (f'© 2026 {COMPANY}. CatchLine is an independent app and is not made by Apple. '
+                     'Apple, iPhone, Mac and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. '
+                     'App Store is a service mark of Apple Inc.'),
+           'nf_title': 'Page not found', 'nf_text': "This page doesn't exist. It may have moved. Try one of these:"},
+    'zh-Hans': {'home': '主页', 'updated': '最后更新', 'team': 'CatchLine 团队', 'sources': '来源',
+                'checked': '核对于', 'sitemap': '网站地图', 'sitemap_lede': 'CatchLine 官网的所有页面。',
+                'faq_h': '常见问题', 'locale': 'zh_CN', 'facts': '关键事实：',
+                'features': '功能', 'pricing': '价格', 'download': '下载', 'faq': '常见问题', 'about': '关于',
+                'help': '帮助', 'privacy': '隐私政策', 'fair_use': '合理使用', 'contact': '联系我们',
+                'product': '产品', 'learn_col': '了解更多', 'company': '公司', 'get': '下载 App',
+                'menu': '主菜单', 'lang_name': '简体中文', 'other_lang': 'English',
+                'share_alt': 'CatchLine：每一句都跟得上。iPhone 上的实时字幕和翻译。',
+                'badge_alt': '在 App Store 下载', 'in_section': '这一栏的所有页面',
+                'legal': (f'© 2026 {COMPANY}。CatchLine 是独立 App，不是 Apple 出品。'
+                          'Apple、iPhone、Mac 和 App Store 是 Apple Inc. 在美国和其他国家和地区注册的商标。'),
+                'nf_title': '找不到这一页', 'nf_text': '这一页不存在，可能换了地址。可以从这里接着看：'},
+}
+AI_BOTS = ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Extended', 'GPTBot', 'OAI-SearchBot',
+           'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User',
+           'CCBot', 'Amazonbot', 'Amzn-SearchBot', 'DuckAssistBot', 'meta-externalagent', 'meta-webindexer',
+           'meta-externalfetcher', 'MistralAI-User', 'MistralAI-Index']
+# Names as CouchShip checked them against each vendor's crawler page on 2026-11-12. Re-check monthly: names change.
+
+# IndexNow (indexnow.org): after each publish, indexnow.py tells Bing, Yandex, Naver, Seznam… which pages changed.
+# The key is public by design (served as /<key>.txt); it only proves the ping comes from the site owner.
+INDEXNOW_KEY = '3c0f2b7e9a5d4c18b6e1f07a92d4c5e3'  # gitleaks:allow (public by design, served as /<key>.txt)
+
+LOGO = '/icon/catchline-512.png'
+problems = []
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def url_of(prefix, path):
+    """'/zh', '/guides/x' -> '/zh/guides/x'; '' + '/' -> '/'."""
+    return (prefix + path) if path != '/' else (prefix + '/')
+
+
+def core_path(page):
+    return '/' if page == 'home' else f'/{page}'
+
+
+def width(s):
+    """Display width the way search results cut titles: a CJK character or full-width punctuation counts 2."""
+    return sum(2 if re.match(r'[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]', ch) else 1
+               for ch in s)
+
+
+def store_url(ct):
+    """App Store link with a campaign tag (plan.md 2.8). ct is at most 40 characters (Apple's limit)."""
+    ct = re.sub(r'[^a-z0-9-]+', '-', ct.lower()).strip('-')[:40]
+    pt = f'pt={APP_STORE_PT}&' if APP_STORE_PT else ''
+    return f'https://apps.apple.com/app/apple-store/id{APP_ID}?{pt}ct={ct}&mt=8'
+
+
+def allowance():
+    """Allowances from infra/cdk.json when the repo has it, else ALLOWANCE. A difference stops the build: the site
+    must say what the app does."""
+    a = dict(ALLOWANCE)
+    if CDK_JSON.is_file():
+        store = json.loads(CDK_JSON.read_text(encoding='utf-8'))['context']['catchline:appStore']
+        for k in ('freeDailySeconds', 'trialSeconds', 'paidMonthlySeconds'):
+            if store.get(k) != a[k]:
+                problems.append(f'infra/cdk.json {k} is {store.get(k)}, ALLOWANCE says {a[k]}: update the pages and ALLOWANCE')
+    return a
+
+
+def fill(t, lang, page):
+    """Replace the {{…}} placeholders of a main page or a content page."""
+    a = allowance()
+    zh = lang != 'en'
+    ct = f'site-zh-{page}' if zh else f'site-{page}'
+    per_month = f'{float(PRICES["yearly"]) / 12:.2f}'.removesuffix('.00')  # 59.99 / 12 -> '5'
+    vals = {'store': store_url(ct), 'definition': esc(DEFINITION[lang]),
+            'price_monthly': PRICES['monthly'], 'price_yearly': PRICES['yearly'], 'price_yearly_per_month': per_month,
+            'free_daily_minutes': str(a['freeDailySeconds'] // 60), 'trial_days': str(a['trialDays']),
+            'trial_hours': str(a['trialSeconds'] // 3600), 'paid_monthly_hours': str(a['paidMonthlySeconds'] // 3600),
+            'company': esc(COMPANY), **LINKS}
+    vals['badge'] = badge(lang, vals['store'])
+    t = re.sub(r'\{\{store:([a-z0-9-]+)\}\}', lambda m: store_url('site-' + m.group(1)), t)
+    return re.sub(r'\{\{([a-z_]+)\}\}', lambda m: vals.get(m.group(1), m.group(0)), t)
+
+
+def badge(lang, href):
+    """Apple's badge, unmodified artwork (static/badges, from Apple's marketing tools), black, at least 40 px tall,
+    linking straight to the App Store page."""
+    f = 'app-store-zh-Hans.svg' if lang == 'zh-Hans' else 'app-store-en.svg'
+    return (f'<a class="store-badge" href="{esc(href)}"><img src="/assets/badges/{f}" alt="{UI[lang]["badge_alt"]}" '
+            'width="150" height="50"></a>')
+
+
+def fmt_date(d, lang):
+    y, m, dd = (int(x) for x in d.split('-'))
+    if lang == 'zh-Hans':
+        return f'{y} 年 {m} 月 {dd} 日'
+    return datetime.date(y, m, dd).strftime('%b ') + f'{dd}, {y}'
+
+
+# ---------------------------------------------------------------- front matter (the YAML subset the articles use)
+
+def parse_front(text, where):
+    if not text.startswith('---\n'):
+        raise SystemExit(f'{where}: no front matter')
+    end = text.index('\n---\n', 4)
+    lines, body = text[4:end].split('\n'), text[end + 5:]
+    data, i = {}, 0
+
+    def scalar(v):
+        v = v.strip()
+        if v.startswith('"') and v.endswith('"'):
+            return json.loads(v)
+        if v.startswith('[') and v.endswith(']'):
+            return [x.strip().strip('"') for x in v[1:-1].split(',') if x.strip()]
+        return v
+
+    while i < len(lines):
+        m = re.match(r'^([a-z_]+):\s*(.*?)\s*$', lines[i])
+        if not m:
+            i += 1
+            continue
+        key, v = m.group(1), m.group(2)
+        v = re.sub(r'\s+#.*$', '', v) if not v.startswith('"') else v
+        i += 1
+        if v in ('>-', '>', '|'):
+            buf = []
+            while i < len(lines) and (lines[i].startswith(' ') or not lines[i].strip()):
+                buf.append(lines[i].strip())
+                i += 1
+            data[key] = join_lines([b for b in buf if b])
+        elif v == '':
+            items = []
+            while i < len(lines) and lines[i].startswith(' '):
+                im = re.match(r'^\s*-\s+([a-z_]+):\s*(.*)$', lines[i])
+                if im:
+                    items.append({im.group(1): scalar(im.group(2))})
+                else:
+                    km = re.match(r'^\s+([a-z_]+):\s*(.*)$', lines[i])
+                    if km and items:
+                        items[-1][km.group(1)] = scalar(km.group(2))
+                i += 1
+            data[key] = items
+        else:
+            data[key] = scalar(v)
+    return data, body
+
+
+# ---------------------------------------------------------------- Markdown -> HTML (the subset the articles use)
+
+CJK = re.compile(r'[　-ヿ㐀-鿿＀-￯‘-”]')
+
+
+def join_lines(parts):
+    out = ''
+    for p in parts:
+        if out and not (CJK.match(out[-1]) and CJK.match(p[0])):
+            out += ' '
+        out += p
+    return out
+
+
+def slug(s, used):
+    base = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<[^>]+>', '', s).lower()).strip('-')[:60] or 's'
+    if not re.search(r'[a-z]', base):
+        base = 's'
+    n, cand = 1, base
+    while cand in used:
+        n += 1
+        cand = f'{base}-{n}'
+    used.add(cand)
+    return cand
+
+
+class Md:
+    def __init__(self, fix_link):
+        self.fix_link = fix_link
+        self.faq = []        # (question, answer) inside the FAQ section, for FAQPage
+        self.steps = []      # first ordered list, for HowTo
+        self.ids = set()
+
+    def inline(self, s):
+        codes = []
+
+        def keep(m):
+            codes.append(m.group(1))
+            return f'\x00{len(codes) - 1}\x00'
+        s = re.sub(r'`([^`]+)`', keep, s)
+        s = html.escape(s, quote=False)
+        s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)',
+                   lambda m: f'<a href="{esc(self.fix_link(html.unescape(m.group(2))))}">{m.group(1)}</a>', s)
+        s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
+        s = re.sub(r'(?<![\w*])\*(?![\s*])(.+?)(?<![\s*])\*(?![\w*])', r'<em>\1</em>', s)
+        return re.sub('\x00(\\d+)\x00', lambda m: '<code>' + html.escape(codes[int(m.group(1))]) + '</code>', s)
+
+    @staticmethod
+    def plain(s):
+        s = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', s)
+        return re.sub(r'\*\*|`', '', s).strip()
+
+    def render(self, md, in_faq=False):
+        lines, out, i = md.split('\n'), [], 0
+        item_re = re.compile(r'^(\s*)([-*]|\d+\.)\s+(.*)$')
+
+        def starts_block(l):
+            return (l.startswith(('#', '>', '|', '```')) or item_re.match(l)) is not None and l.strip() != ''
+
+        while i < len(lines):
+            line = lines[i]
+            if not line.strip():
+                i += 1
+                continue
+            if line.startswith('```'):
+                j, buf = i + 1, []
+                while j < len(lines) and not lines[j].startswith('```'):
+                    buf.append(lines[j])
+                    j += 1
+                out.append('<pre><code>' + html.escape('\n'.join(buf)) + '</code></pre>')
+                i = j + 1
+                continue
+            m = re.match(r'^(#{1,6})\s+(.*)$', line)
+            if m:
+                n, text = len(m.group(1)), m.group(2).strip()
+                if n == 2:
+                    in_faq = text in {u['faq_h'] for u in UI.values()}
+                hid = slug(text, self.ids)
+                out.append(f'<h{n} id="{hid}">{self.inline(text)}</h{n}>' if n > 1 else f'<h1>{self.inline(text)}</h1>')
+                i += 1
+                continue
+            if re.match(r'^\s*(---|\*\*\*)\s*$', line):
+                out.append('<hr>')
+                i += 1
+                continue
+            if line.startswith('>'):
+                buf = []
+                while i < len(lines) and lines[i].startswith('>'):
+                    buf.append(re.sub(r'^>\s?', '', lines[i]))
+                    i += 1
+                out.append('<blockquote>' + self.render('\n'.join(buf)) + '</blockquote>')
+                continue
+            if line.startswith('|') and i + 1 < len(lines) and re.match(r'^\|?\s*:?-{2,}', lines[i + 1]):
+                rows = []
+                while i < len(lines) and lines[i].startswith('|'):
+                    rows.append(lines[i])
+                    i += 1
+
+                def cells(r):
+                    return [c.strip() for c in r.strip().strip('|').split('|')]
+                head = ''.join(f'<th>{self.inline(c)}</th>' for c in cells(rows[0]))
+                body = ''.join('<tr>' + ''.join(f'<td>{self.inline(c)}</td>' for c in cells(r)) + '</tr>' for r in rows[2:])
+                out.append(f'<div class="tbl"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+                continue
+            if item_re.match(line):
+                block = []
+                while i < len(lines) and lines[i].strip() and (item_re.match(lines[i]) or lines[i].startswith(' ')):
+                    block.append(lines[i])
+                    i += 1
+                out.append(self.list_html(block))
+                continue
+            buf = [line.strip()]
+            i += 1
+            while i < len(lines) and lines[i].strip() and not starts_block(lines[i]) and not (
+                    lines[i].startswith('**') and buf[0].startswith('**') and not in_faq):
+                buf.append(lines[i].strip())
+                i += 1
+            if len(buf) > 1 and re.fullmatch(r'\*\*[^*].*\*\*', buf[0]):
+                q, a = buf[0][2:-2], join_lines(buf[1:])
+                if in_faq:
+                    self.faq.append((self.plain(q), self.plain(a)))
+                    out.append(f'<div class="qa"><h3>{self.inline(q)}</h3><p>{self.inline(a)}</p></div>')
+                else:
+                    out.append(f'<p><strong>{self.inline(q)}</strong><br>{self.inline(a)}</p>')
+            else:
+                out.append(f'<p>{self.inline(join_lines(buf))}</p>')
+        return '\n'.join(out)
+
+    def list_html(self, block):
+        items = []
+        for l in block:
+            m = re.match(r'^(\s*)([-*]|\d+\.)\s+(.*)$', l)
+            if m:
+                items.append([len(m.group(1)), m.group(2).endswith('.'), m.group(3).strip()])
+            else:
+                items[-1][2] = join_lines([items[-1][2], l.strip()])
+        if items[0][1] and not self.steps:
+            self.steps = [self.plain(t) for ind, o, t in items if ind == items[0][0]]
+
+        def render(idx, indent):
+            tag = 'ol' if items[idx][1] else 'ul'
+            parts = [f'<{tag}>']
+            while idx < len(items) and items[idx][0] >= indent:
+                if items[idx][0] > indent:
+                    sub, idx = render(idx, items[idx][0])
+                    parts[-1] = parts[-1][:-5] + sub + '</li>'
+                    continue
+                parts.append(f'<li>{self.inline(items[idx][2])}</li>')
+                idx += 1
+            parts.append(f'</{tag}>')
+            return ''.join(parts), idx
+        return render(0, items[0][0])[0]
+
+
+def clean_md(body):
+    """Drop HTML comments and picture placeholders; returns (markdown, how many placeholders dropped)."""
+    body = re.sub(r'<!--.*?-->\n?', '', body, flags=re.S)
+    n = len(re.findall(r'^【(?:图|Image)[:：][^】]*】\s*$', body, flags=re.M))
+    body = re.sub(r'^【(?:图|Image)[:：][^】]*】\s*\n?', '', body, flags=re.M)
+    return re.sub(r'\n{3,}', '\n\n', body).strip() + '\n', n
+
+
+# ---------------------------------------------------------------- shared page parts
+
+def head_links(lang_urls, canonical, md_url):
+    h = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{u}">\n' for c, u in lang_urls.items())
+    h += f'<link rel="alternate" hreflang="x-default" href="{SITE}{lang_urls["en"]}">\n'
+    h += f'<link rel="canonical" href="{SITE}{canonical}">\n'
+    if md_url:
+        h += f'<link rel="alternate" type="text/markdown" href="{SITE}{md_url}">\n'
+    h += '<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+    h += '<link rel="icon" href="/icon/catchline.svg" type="image/svg+xml">\n'
+    h += '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+    h += '<meta name="theme-color" content="#123236">\n'
+    if len(lang_urls) > 1:  # "this page is also in …" line, added by JavaScript only (website-seo.md 4)
+        h += '<script src="/assets/lang-hint.js" defer></script>\n'
+    return h
+
+
+def share_img(lang):
+    key = 'zh' if lang == 'zh-Hans' else 'en'
+    for k in (key, 'en'):
+        if (STATIC / 'share' / f'og-{k}.png').exists():
+            return f'/share/og-{k}.png'
+    return None
+
+
+def share_meta(lang, title, desc, url, kind='website'):
+    """Open Graph and X card tags, with the share image."""
+    h = (f'<meta property="og:type" content="{kind}">\n<meta property="og:site_name" content="{NAME}">\n'
+         f'<meta property="og:title" content="{esc(title)}">\n')
+    if desc:
+        h += f'<meta property="og:description" content="{esc(desc)}">\n'
+    h += f'<meta property="og:url" content="{SITE}{url}">\n<meta property="og:locale" content="{UI[lang]["locale"]}">\n'
+    img = share_img(lang)
+    if img:
+        h += (f'<meta property="og:image" content="{SITE}{img}">\n<meta property="og:image:width" content="1200">\n'
+              f'<meta property="og:image:height" content="630">\n'
+              f'<meta property="og:image:alt" content="{esc(UI[lang]["share_alt"])}">\n'
+              '<meta name="twitter:card" content="summary_large_image">\n')
+    else:
+        h += '<meta name="twitter:card" content="summary">\n'
+    return h
+
+
+def org_ld():
+    return {'@type': 'Organization', '@id': SITE + '/#org', 'name': COMPANY, 'url': SITE + '/', 'logo': SITE + LOGO,
+            'email': EMAIL, 'sameAs': [DEVELOPER_PAGE]}
+
+
+def site_ld(lang, prefix):
+    """The Organization and WebSite every page carries."""
+    return [org_ld(),
+            {'@type': 'WebSite', 'name': NAME, 'url': SITE + url_of(prefix, '/'), 'inLanguage': lang,
+             'description': DEFINITION[lang], 'publisher': {'@id': SITE + '/#org'}}]
+
+
+def app_ld(lang, prefix):
+    """SoftwareApplication: free download, the two Pro subscriptions at US prices. No ratings (website-seo.md 3)."""
+    offers = [{'@type': 'Offer', 'name': 'CatchLine (free: 3 minutes a day)' if lang == 'en' else 'CatchLine 免费版（每天 3 分钟）',
+               'price': '0', 'priceCurrency': 'USD', 'url': APP_STORE_PAGE},
+              {'@type': 'Offer', 'name': 'CatchLine Pro Monthly', 'price': PRICES['monthly'], 'priceCurrency': 'USD',
+               'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}},
+              {'@type': 'Offer', 'name': 'CatchLine Pro Yearly', 'price': PRICES['yearly'], 'priceCurrency': 'USD',
+               'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}}]
+    return {'@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': NAME, 'alternateName': 'CatchLine: Live Call Captions',
+            'description': DEFINITION[lang], 'applicationCategory': 'UtilitiesApplication',
+            'operatingSystem': f'{MIN_OS} or later', 'url': SITE + url_of(prefix, '/'), 'inLanguage': lang,
+            'downloadUrl': APP_STORE_PAGE, 'installUrl': APP_STORE_PAGE, 'sameAs': [APP_STORE_PAGE],
+            'image': SITE + LOGO, 'offers': offers,
+            'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'}}
+
+
+def strip_tags(s):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+
+
+def crumbs_ld(items):
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': n + 1, 'name': nm, 'item': SITE + uu} for n, (nm, uu) in enumerate(items)]}
+
+
+def ld_script(graph):
+    ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/')
+    return f'<script type="application/ld+json">{ld}</script>\n'
+
+
+def top_bar(lang, prefix, page_ct, cur=None):
+    u = UI[lang]
+    other = [(c, p) for c, p, _, _ in LANGS if c != lang][0]
+    links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '') + f'>{u[k]}</a>'
+                    for k in ('features', 'pricing', 'faq', 'download'))
+    return (f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
+            f'<a class="brand" href="{url_of(prefix, "/")}"><img src="/icon/catchline-192.png" alt="CatchLine icon" width="32" height="32">'
+            f'<span>{NAME}</span></a>'
+            f'<div class="links">{links}</div>'
+            f'<a class="lang" lang="{other[0]}" hreflang="{other[0]}" href="{url_of(other[1], "/")}">{UI[other[0]]["lang_name"] if other[0] != "zh-Hans" else "中文"}</a>'
+            f'<a class="cta" href="{esc(store_url(page_ct + "-nav"))}">{u["get"]}</a>'
+            '</nav></header>\n')
+
+
+def footer(lang, prefix, sections_here):
+    """Footer: product pages, the section homes this language has, the pages on catchline.deskfox.cn, languages."""
+    u = UI[lang]
+    prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{u[k]}</a>' for k in ('features', 'pricing', 'download', 'faq'))
+    learn = ''.join(f'<a href="{url_of(prefix, "/" + s + "/")}">{SECTION_TEXT[lang][s][0]}</a>'
+                    for s in SECTION_KEYS if s and s in sections_here)
+    learn += f'<a href="{url_of(prefix, "/sitemap")}">{u["sitemap"]}</a>'
+    comp = (f'<a href="{url_of(prefix, "/about")}">{u["about"]}</a><a href="{LINKS["help"]}">{u["help"]}</a>'
+            f'<a href="{LINKS["privacy"]}">{u["privacy"]}</a><a href="{LINKS["fair_use"]}">{u["fair_use"]}</a>'
+            f'<a href="mailto:{EMAIL}">{u["contact"]}</a>')
+    langs = ''.join(f'<a lang="{c}" hreflang="{c}" href="{url_of(p, "/")}"' + (' aria-current="true"' if c == lang else '')
+                    + f'>{UI[c]["lang_name"]}</a>' for c, p, _, _ in LANGS)
+    return (f'<footer class="site-foot"><div class="cols">'
+            f'<div><b>{u["product"]}</b>{prod}</div><div><b>{u["learn_col"]}</b>{learn}</div>'
+            f'<div><b>{u["company"]}</b>{comp}</div></div>'
+            f'<div class="langs">{langs}</div>'
+            f'<p class="legal">{esc(u["legal"])}</p></footer>\n')
+
+
+def lang_links(t, lang_urls):
+    """Point the language links at the same page in the other language when it exists, else its home page."""
+    for code, prefix, _, _ in LANGS:
+        u = lang_urls.get(code) or url_of(prefix, '/')
+        t = re.sub(rf'(<a [^>]*\bhreflang="{code}"[^>]*href=")[^"]*(")', lambda m: m.group(1) + u + m.group(2), t)
+    return t
+
+
+def page_html(lang, title, desc, canonical, lang_urls, md_url, graph, body, kind='website', page_ct='site',
+              cur=None, sections_here=(), prefix=''):
+    """One whole page: head, top bar, body, footer."""
+    t = (f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
+         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+         f'<title>{esc(title)}</title>\n'
+         + (f'<meta name="description" content="{esc(desc)}">\n' if desc else '')
+         + head_links(lang_urls, canonical, md_url)
+         + share_meta(lang, title, desc, canonical, kind)
+         + '<link rel="stylesheet" href="/assets/site.css">\n'
+         + ld_script(graph)
+         + '</head>\n<body>\n'
+         + top_bar(lang, prefix, page_ct, cur)
+         + body.strip() + '\n'
+         + footer(lang, prefix, sections_here)
+         + '</body>\n</html>\n')
+    return lang_links(t, lang_urls)
+
+
+# ---------------------------------------------------------------- main pages as Markdown
+
+class ToMd(html.parser.HTMLParser):
+    """A main page's <main> as Markdown (every page gets a .md, without top bar and footer). Pictures (aria-hidden,
+    or role="img" with a label) become one line with their description."""
+    SKIP = {'script', 'style', 'nav', 'footer', 'svg', 'button', 'template', 'noscript'}
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+    BLOCK = ('p', 'div', 'section', 'header', 'main', 'article', 'blockquote', 'figure', 'figcaption', 'aside')
+
+    def __init__(self, picture_word):
+        super().__init__(convert_charrefs=True)
+        self.word, self.stack, self.blocks, self.buf = picture_word, [], [], ''
+        self.lists, self.links, self.row, self.rows = [], [], None, None
+
+    def skipping(self):
+        return any(s for _, s in self.stack)
+
+    def flush(self, prefix=''):
+        txt = re.sub(r'\s+', ' ', self.buf).strip()
+        self.buf = ''
+        if txt:
+            self.blocks.append(prefix + txt)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in self.VOID:
+            if tag == 'br' and not self.skipping():
+                self.buf += ' '
+            if tag == 'img' and a.get('alt') and not self.skipping() and not self.links:
+                self.flush()
+                self.blocks.append(f'*{self.word}{a["alt"].strip()}*')
+            return
+        pic = a.get('role') == 'img'
+        skip = tag in self.SKIP or 'hidden' in a or a.get('aria-hidden') == 'true' or pic
+        if pic and a.get('aria-label') and not self.skipping():
+            self.flush()
+            self.blocks.append(f'*{self.word}{a["aria-label"].strip()}*')
+        self.stack.append((tag, skip))
+        if self.skipping():
+            return
+        if tag in self.BLOCK or re.fullmatch(r'h[1-6]', tag):
+            self.flush()
+        elif tag in ('ul', 'ol'):
+            self.flush()
+            self.lists.append([tag, 0])
+        elif tag == 'li':
+            self.flush()
+        elif tag == 'a':
+            self.links.append((a.get('href') or '', len(self.buf)))
+        elif tag in ('strong', 'b'):
+            self.buf += '**'
+        elif tag == 'code':
+            self.buf += '`'
+        elif tag == 'table':
+            self.flush()
+            self.rows = []
+        elif tag == 'tr' and self.rows is not None:
+            self.row = []
+        elif tag in ('td', 'th') and self.row is not None:
+            self.buf = ''
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID:
+            return
+        while self.stack:
+            t, s = self.stack.pop()
+            if t == tag:
+                break
+        if self.skipping() or tag in self.SKIP:
+            return
+        if re.fullmatch(r'h[1-6]', tag):
+            self.flush('#' * int(tag[1]) + ' ')
+        elif tag == 'li' and self.lists:
+            self.lists[-1][1] += 1
+            mark = f'{self.lists[-1][1]}. ' if self.lists[-1][0] == 'ol' else '- '
+            self.flush('  ' * (len(self.lists) - 1) + mark)
+        elif tag in ('ul', 'ol') and self.lists:
+            self.flush()
+            self.lists.pop()
+        elif tag == 'a' and self.links:
+            href, at = self.links.pop()
+            text = self.buf[at:].strip()
+            if href.startswith('/'):
+                href = SITE + href
+            if text and href.startswith(('http://', 'https://', 'mailto:')):
+                self.buf = self.buf[:at] + f'[{text}]({href})'
+        elif tag in ('strong', 'b'):
+            self.buf += '** '
+        elif tag == 'code':
+            self.buf += '`'
+        elif tag in ('td', 'th') and self.row is not None:
+            self.row.append(re.sub(r'\s+', ' ', self.buf).strip().replace('|', '\\|'))
+            self.buf = ''
+        elif tag == 'tr' and self.row is not None and self.rows is not None:
+            self.rows.append(self.row)
+            self.row = None
+        elif tag == 'table' and self.rows is not None:
+            if self.rows:
+                n = max(len(r) for r in self.rows)
+                rows = [r + [''] * (n - len(r)) for r in self.rows]
+                self.blocks.append('\n'.join(['| ' + ' | '.join(rows[0]) + ' |', '|' + ' --- |' * n]
+                                             + ['| ' + ' | '.join(r) + ' |' for r in rows[1:]]))
+            self.rows = None
+        elif tag in self.BLOCK:
+            self.flush()
+
+    def handle_data(self, d):
+        if not self.skipping():
+            self.buf += d
+
+
+def main_md(main_html, lang, me):
+    c = ToMd('Picture: ' if lang == 'en' else '图：')
+    c.feed(main_html)
+    c.flush()
+    blocks = [re.sub(r'\*\* ([,.;:!?)，。；：！？）])', r'**\1', b.replace('****', '')) for b in c.blocks if b.strip('*').strip()]
+    return '\n\n'.join(blocks) + f'\n\n---\n\n{NAME} · {SITE}{me}\n'
+
+
+def check(t, where, lang):
+    left = re.findall(r'\{\{[a-z_:0-9-]+\}\}|【[^】]*】|\[(?:TBD|TO FILL|To fill)[^\]]*\]', t)
+    if left:
+        problems.append(f'{where} still has placeholders: {left[:5]}')
+    visible = re.sub(r'<(script|style)[^>]*>.*?</\1>|<!--.*?-->|简体中文|中文', '', t, flags=re.S)
+    if lang == 'en' and re.search(r'>[^<]*[一-鿿][^<]*<', visible):
+        problems.append(f'{where} has Chinese text')
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
+def out_file(dst, url, ext):
+    rel = url.lstrip('/')
+    if url.endswith('/'):
+        rel += 'index'
+    return dst / (rel + ext)
+
+
+def md_url_of(me):
+    return (me + 'index.md') if me.endswith('/') else (me + '.md')
+
+
+def git_date(*paths):
+    """Date of the last commit that touched these files, for sitemap lastmod. Where there is no git (the daily
+    publish), CATCHLINE_GIT_DATES names a JSON file {repo path: date}. Not committed yet: the file's own date."""
+    dates_file = os.environ.get('CATCHLINE_GIT_DATES')
+    if dates_file:
+        known = json.loads(pathlib.Path(dates_file).read_text(encoding='utf-8'))
+        got = [known.get(str(pathlib.Path(p).resolve().relative_to(REPO))) for p in paths]
+        got = [d for d in got if d]
+        if got:
+            return max(got)
+    try:
+        r = subprocess.run(['git', '-C', str(REPO), 'log', '-1', '--format=%cs', '--', *map(str, paths)],
+                           capture_output=True, text=True, timeout=20)
+        if r.stdout.strip():
+            return r.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return max(datetime.date.fromtimestamp(pathlib.Path(p).stat().st_mtime).isoformat() for p in paths)
+
+
+# ---------------------------------------------------------------- the build
+
+def sitemap_order():
+    """Path -> position in docs/marketing/website-sitemap.md (rows look like | `/path` | …)."""
+    if not SITEMAP_MD.is_file():
+        return {}
+    rows = re.findall(r'^\| `([^`]+)` \|', SITEMAP_MD.read_text(encoding='utf-8'), re.M)
+    return {p: n for n, p in enumerate(rows)}
+
+
+def section_of(path):
+    """'/guides/troubleshooting/x' -> 'guides/troubleshooting', '/guides/x' -> 'guides', '/about' -> ''."""
+    segs = path.strip('/').split('/')
+    two = '/'.join(segs[:2])
+    if len(segs) >= 2 and two in SECTION_TEXT['en'] and path.startswith('/' + two + '/'):
+        return two
+    return segs[0] if segs[0] in SECTION_TEXT['en'] else ''
+
+
+def read_content():
+    """{path: {lang: (front matter, body, file)}} of the articles that are live on AS_OF."""
+    pages = {}
+    for lang, prefix, _, folder in LANGS:
+        root = CONTENT / folder
+        if not root.is_dir():
+            continue
+        for f in sorted(root.rglob('*.md')):
+            if f.name.startswith(('_', '.')) or f.name.upper() == 'README.MD':
+                continue
+            fm, body = parse_front(f.read_text(encoding='utf-8'), f)
+            if fm.get('publish_on') and str(fm['publish_on']) > AS_OF:
+                continue  # scheduled: goes live on that day
+            rel = f.relative_to(root).with_suffix('').as_posix()
+            derived = '/' + (rel[:-len('index')] if rel.endswith('index') else rel)
+            path = fm.get('path') or derived
+            if path != derived:
+                problems.append(f'{f.relative_to(REPO)}: path {path} does not match where the file is ({derived})')
+            if 'title' not in fm or 'description' not in fm or 'updated' not in fm:
+                problems.append(f'{f.relative_to(REPO)}: front matter needs title, description and updated')
+                continue
+            pages.setdefault(path, {})[lang] = (fm, body, f)
+    return pages
+
+
+def content_page(fm, body, lang, prefix, lang_urls, path, sections_here):
+    u = UI[lang]
+    me = lang_urls[lang]
+
+    def fix(link):
+        if link.startswith('/') and not link.startswith('//') and prefix and not link.startswith(prefix + '/'):
+            return url_of(prefix, link)
+        return link
+    md, dropped = clean_md(fill(body, lang, 'a-' + path.strip('/').split('/')[-1]))
+    r = Md(fix)
+    body_html = r.render(md)
+    if 'FAQPage' in fm.get('schema', []) and not r.faq:
+        problems.append(f'{lang} {path}: schema says FAQPage but no questions found under "{u["faq_h"]}"')
+
+    crumbs = [(u['home'], url_of(prefix, '/'))]
+    segs = path.strip('/').split('/')
+    for k in range(1, len(segs)):
+        sec = '/'.join(segs[:k])
+        if sec in SECTION_TEXT[lang] and ('/' + sec + '/') != path:
+            crumbs.append((SECTION_TEXT[lang][sec][0], url_of(prefix, '/' + sec + '/')))
+    title = fm['title']
+    full_title = title if (NAME in title or width(title) + 12 > 60) else f'{title} | {NAME}'
+    md_url = md_url_of(me)
+
+    graph = site_ld(lang, prefix)
+    kinds = list(fm.get('schema', []) or [])
+    if r.faq and 'FAQPage' not in kinds:
+        kinds.insert(len([k for k in kinds if k != 'BreadcrumbList']), 'FAQPage')
+    if 'BreadcrumbList' not in kinds:
+        kinds.append('BreadcrumbList')
+    art = {'headline': title, 'description': fm['description'], 'inLanguage': lang, 'url': SITE + me,
+           'datePublished': fm['updated'], 'dateModified': fm['updated'],
+           'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'}}
+    if share_img(lang):
+        art['image'] = SITE + share_img(lang)
+    for k in kinds:
+        if k in ('TechArticle', 'Article'):
+            graph.append({'@type': k, **art})
+        elif k == 'HowTo':
+            if r.steps:
+                graph.append({'@type': 'HowTo', 'name': title, 'inLanguage': lang, 'url': SITE + me,
+                              'step': [{'@type': 'HowToStep', 'position': n + 1, 'text': s} for n, s in enumerate(r.steps)]})
+        elif k == 'FAQPage' and r.faq:
+            graph.append({'@type': 'FAQPage', 'inLanguage': lang, 'url': SITE + me, 'mainEntity': [
+                {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in r.faq]})
+        elif k == 'DefinedTerm':
+            graph.append({'@type': 'DefinedTerm', 'name': re.sub(r'^What (is|are) (an? |the )?|\?$', '', title) if lang == 'en' else title,
+                          'description': fm.get('answer') or fm['description'], 'url': SITE + me,
+                          'inDefinedTermSet': SITE + url_of(prefix, '/glossary/')})
+        elif k == 'BreadcrumbList':
+            graph.append(crumbs_ld(crumbs + [(title, me)]))
+        elif k == 'SoftwareApplication':
+            graph.append(app_ld(lang, prefix))
+        elif k in ('WebPage', 'CollectionPage', 'ItemList', 'AboutPage'):
+            graph.append({'@type': k, 'name': title, 'url': SITE + me, 'inLanguage': lang})
+        else:
+            problems.append(f'{lang} {path}: unknown schema type {k}')
+
+    srcs = [s for s in fm.get('sources') or [] if isinstance(s, dict) and s.get('url')]
+    src_html = ''
+    if srcs:
+        src_html = (f'<section class="sources"><h2 id="sources">{u["sources"]}</h2><ul>' + ''.join(
+            f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s.get("title") or s["url"])}</a>'
+            + (f' <span>({u["checked"]} {fmt_date(s["checked"], lang)})</span>' if s.get('checked') else '') + '</li>'
+            for s in srcs) + '</ul></section>')
+    crumb_html = ' <span aria-hidden="true">›</span> '.join(f'<a href="{uu}">{esc(nm)}</a>' for nm, uu in crumbs)
+    body = (f'<main class="art"><article>\n<nav class="crumbs" aria-label="Breadcrumb">{crumb_html}</nav>\n{body_html}\n'
+            f'<p class="meta">{u["updated"]}: <time datetime="{fm["updated"]}">{fmt_date(fm["updated"], lang)}</time> · {u["team"]}</p>\n'
+            f'{src_html}\n</article></main>')
+    ct = ('site-zh-a-' if lang != 'en' else 'site-a-') + segs[-1]
+    page = page_html(lang, full_title, fm['description'], me, lang_urls, md_url, graph, body, 'article', ct,
+                     sections_here=sections_here, prefix=prefix)
+    src_md = ''
+    if srcs:
+        src_md = f'\n\n## {u["sources"]}\n\n' + '\n'.join(
+            f'- [{s.get("title") or s["url"]}]({s["url"]})' + (f' ({u["checked"]} {s["checked"]})' if s.get('checked') else '')
+            for s in srcs)
+    md_out = f'{md.rstrip()}{src_md}\n\n---\n\n{u["updated"]}: {fm["updated"]} · {u["team"]} · {SITE}{me}\n'
+    md_out = re.sub(r'\]\((/[^)\s]*)\)', lambda m: f']({SITE}{fix(m.group(1))})', md_out)
+    entry = (me, title, fm['description'], section_of(path), fm['updated'], md_url, md_out)
+    return page, md_out, entry
+
+
+def hub_page(sec, lang, prefix, members, subhubs, lang_urls, sections_here):
+    """A section home page made by the build when the section has articles but no index.md of its own."""
+    u = UI[lang]
+    label, line = SECTION_TEXT[lang][sec]
+    me = lang_urls[lang]
+    crumbs = [(u['home'], url_of(prefix, '/'))]
+    if '/' in sec:
+        parent = sec.split('/')[0]
+        crumbs.append((SECTION_TEXT[lang][parent][0], url_of(prefix, '/' + parent + '/')))
+    updated = max([e[4] for e in members if e[4]] or [AS_OF])
+    items = [(url_of(prefix, '/' + s + '/'), SECTION_TEXT[lang][s][0], SECTION_TEXT[lang][s][1]) for s in subhubs]
+    items += [(e[0], e[1], e[2]) for e in members]
+    lis = ''.join(f'<li><a href="{uu}">{esc(t)}</a>' + (f'<span>{esc(d)}</span>' if d else '') + '</li>' for uu, t, d in items)
+    body_html = (f'<h1>{esc(label)}</h1>\n<p>{esc(line)}</p>\n<p><strong>{esc(DEFINITION[lang])}</strong></p>\n'
+                 f'<h2 id="pages">{u["in_section"]}</h2>\n<ul class="map">{lis}</ul>')
+    crumb_html = ' <span aria-hidden="true">›</span> '.join(f'<a href="{uu}">{esc(nm)}</a>' for nm, uu in crumbs)
+    body = (f'<main class="art"><article>\n<nav class="crumbs" aria-label="Breadcrumb">{crumb_html}</nav>\n{body_html}\n'
+            f'<p class="meta">{u["updated"]}: <time datetime="{updated}">{fmt_date(updated, lang)}</time> · {u["team"]}</p>\n'
+            '</article></main>')
+    graph = site_ld(lang, prefix) + [
+        {'@type': 'CollectionPage', 'name': label, 'url': SITE + me, 'inLanguage': lang, 'description': line},
+        crumbs_ld(crumbs + [(label, me)])]
+    title = f'{label} | {NAME}'
+    page = page_html(lang, title, line, me, lang_urls, md_url_of(me), graph, body, 'website',
+                     ('site-zh-' if lang != 'en' else 'site-') + sec.replace('/', '-'), sections_here=sections_here, prefix=prefix)
+    md = (f'# {label}\n\n{line}\n\n**{DEFINITION[lang]}**\n\n## {u["in_section"]}\n\n'
+          + '\n'.join(f'- [{t}]({SITE}{md_url_of(uu)})' + (f': {d}' if d else '') for uu, t, d in items)
+          + f'\n\n---\n\n{u["updated"]}: {updated} · {u["team"]} · {SITE}{me}\n')
+    entry = (me, label, line, sec, updated, md_url_of(me), md)
+    return page, md, entry
+
+
+def build(dst):
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True)
+    (dst / 'assets').mkdir()
+    for f in ('site.css', 'lang-hint.js'):
+        shutil.copy(STATIC / f, dst / 'assets' / f)
+    shutil.copytree(STATIC / 'badges', dst / 'assets' / 'badges')
+    shutil.copytree(STATIC / 'icon', dst / 'icon')
+    if (STATIC / 'share').is_dir():
+        shutil.copytree(STATIC / 'share', dst / 'share')
+    for f in ('favicon.ico', 'apple-touch-icon.png'):
+        shutil.copy(STATIC / f, dst / f)
+
+    order = sitemap_order()
+    pages = read_content()
+    published = {c: [] for c, _, _, _ in LANGS}   # (url, title, description, section, lastmod, md_url, md_text)
+
+    # which sections each language has (for the footer and the section home pages)
+    sections_here = {c: set() for c, _, _, _ in LANGS}
+    for path, ls in pages.items():
+        sec = section_of(path)
+        for lang in ls:
+            if sec:
+                sections_here[lang].add(sec)
+                if '/' in sec:
+                    sections_here[lang].add(sec.split('/')[0])
+
+    # ---- content pages
+    for path in sorted(pages, key=lambda p: (order.get(p, 10_000), p)):
+        langs_here = pages[path]
+        lang_urls = {lang: url_of(prefix, path) for lang, prefix, _, _ in LANGS if lang in langs_here}
+        if 'en' not in lang_urls:
+            problems.append(f'{path}: no English version')
+            continue
+        for lang, prefix, _, _ in LANGS:
+            if lang not in langs_here:
+                continue
+            fm, body, src = langs_here[lang]
+            page, md_text, entry = content_page(fm, body, lang, prefix, lang_urls, path, sections_here[lang])
+            u = lang_urls[lang]
+            check(page, str(src.relative_to(REPO)), lang)
+            write(out_file(dst, u, '.html'), page)
+            write(out_file(dst, u, '.md'), md_text)
+            published[lang].append(entry)
+
+    # ---- section home pages the content doesn't have
+    for sec in [s for s in SECTION_KEYS if s]:
+        hub = '/' + sec + '/'
+        if hub in pages:
+            continue
+        have = [c for c, _, _, _ in LANGS if sec in sections_here[c]]
+        if 'en' not in have:
+            continue
+        lang_urls = {c: url_of(p, hub) for c, p, _, _ in LANGS if c in have}
+        for lang, prefix, _, _ in LANGS:
+            if lang not in have:
+                continue
+            members = [e for e in published[lang] if e[3] == sec and e[0] != lang_urls[lang]]
+            subs = [s for s in SECTION_KEYS if s.startswith(sec + '/') and s in sections_here[lang]]
+            page, md_text, entry = hub_page(sec, lang, prefix, members, subs, lang_urls, sections_here[lang])
+            check(page, f'{lang} section home {hub}', lang)
+            write(out_file(dst, lang_urls[lang], '.html'), page)
+            write(out_file(dst, lang_urls[lang], '.md'), md_text)
+            published[lang].append(entry)
+
+    for lang in published:  # section homes first within their section (lists on /sitemap and in llms.txt)
+        published[lang].sort(key=lambda e: not e[0].endswith('/'))
+
+    # ---- main pages
+    core_entries = {c: [] for c, _, _, _ in LANGS}
+    for lang, prefix, folder, _ in LANGS:
+        for page in CORE:
+            src = PAGES / folder / f'{page}.html'
+            if not src.is_file():
+                problems.append(f'missing {src.relative_to(REPO)}')
+                continue
+            raw = fill(src.read_text(encoding='utf-8'), lang, page)
+            title = html.unescape(re.search(r'<title>(.*?)</title>', raw, re.S).group(1).strip())
+            desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', raw).group(1))
+            main = re.search(r'<main\b.*?</main>', raw, re.S).group(0)
+            main = re.sub(r'href="/(?!/)', f'href="{prefix}/', main) if prefix else main
+            main = re.sub(r'<!--.*?-->', '', main, flags=re.S)
+            lang_urls = {c: url_of(p, core_path(page)) for c, p, _, _ in LANGS}
+            me = lang_urls[lang]
+            h1 = strip_tags(re.search(r'<h1[^>]*>(.*?)</h1>', main, re.S).group(1))
+            graph = site_ld(lang, prefix)
+            if page in ('home', 'download', 'pricing'):
+                graph.append(app_ld(lang, prefix))
+            if page == 'about':
+                graph.append({'@type': 'AboutPage', 'name': title, 'url': SITE + me, 'inLanguage': lang,
+                              'about': {'@id': SITE + '/#org'}})
+            qa = [(strip_tags(q), strip_tags(a)) for q, a in
+                  re.findall(r'<div class="qa"[^>]*>\s*<h[23][^>]*>(.*?)</h[23]>(.*?)</div>', main, re.S)]
+            if qa:
+                graph.append({'@type': 'FAQPage', 'inLanguage': lang, 'url': SITE + me, 'mainEntity': [
+                    {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]})
+            if page != 'home':
+                graph.append(crumbs_ld([(UI[lang]['home'], url_of(prefix, '/')), (h1, me)]))
+            ct = f'site-zh-{page}' if prefix else f'site-{page}'
+            t = page_html(lang, title, desc, me, lang_urls, md_url_of(me), graph, main, 'website', ct, cur=page,
+                          sections_here=sections_here[lang], prefix=prefix)
+            check(t, f'{src.relative_to(REPO)}', lang)
+            write(out_file(dst, me, '.html'), t)
+            md_text = main_md(main, lang, me)
+            write(out_file(dst, me, '.md'), md_text)
+            core_entries[lang].append((me, title, desc, '', git_date(src), md_url_of(me), md_text))
+        published[lang] = core_entries[lang] + published[lang]
+
+    write(dst / '404.html', not_found_page())
+    for lang, prefix, _, _ in LANGS:
+        sitemap_page(dst, lang, prefix, published, sections_here[lang])
+    sitemap_xml(dst, published)
+    llms(dst, published)
+    write(dst / 'robots.txt', ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in AI_BOTS)
+          + f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+    write(dst / f'{INDEXNOW_KEY}.txt', INDEXNOW_KEY)
+    return published
+
+
+def not_found_page():
+    """One page for every missing address, English and Chinese (CloudFront serves it with status 404)."""
+    e, z = UI['en'], UI['zh-Hans']
+    body = (f'<main class="art"><article>\n<h1>{e["nf_title"]}</h1>\n<p>{e["nf_text"]}</p>\n'
+            '<ul><li><a href="/">CatchLine home</a></li><li><a href="/download">Download CatchLine</a></li>'
+            '<li><a href="/faq">FAQ</a></li><li><a href="/sitemap">Every page on the site</a></li></ul>\n'
+            f'<div lang="zh-Hans"><h2>{z["nf_title"]}</h2>\n<p>{z["nf_text"]}</p>\n'
+            '<ul><li><a href="/zh/">CatchLine 主页</a></li><li><a href="/zh/download">下载 CatchLine</a></li>'
+            '<li><a href="/zh/faq">常见问题</a></li><li><a href="/zh/sitemap">网站地图</a></li></ul></div>\n'
+            '</article></main>')
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f'<title>Page not found | {NAME}</title>\n<meta name="robots" content="noindex">\n'
+            '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/icon/catchline.svg" type="image/svg+xml">\n'
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="/assets/site.css">\n'
+            '</head>\n<body>\n' + top_bar('en', '', 'site-404') + body + '\n' + footer('en', '', ()) + '</body>\n</html>\n')
+
+
+def sitemap_page(dst, lang, prefix, published, sections_here):
+    u = UI[lang]
+    groups, md_groups = [], []
+    for key in SECTION_KEYS:
+        rows = [e for e in published[lang] if e[3] == key]
+        if key == 'glossary':
+            rows.sort(key=lambda e: (not e[0].endswith('/'), e[1].lower()))
+        if rows:
+            label, d = SECTION_TEXT[lang][key]
+            li = ''.join(f'<li><a href="{e[0]}">{esc(e[1])}</a>' + (f'<span>{esc(e[2])}</span>' if e[2] else '') + '</li>'
+                         for e in rows)
+            groups.append(f'<h2 id="{(key or "product").replace("/", "-")}">{label}</h2>\n<p>{d}</p>\n<ul class="map">{li}</ul>')
+            md_groups.append(f'## {label}\n\n{d}\n\n' + '\n'.join(f'- [{e[1]}]({SITE}{e[0]})' + (f': {e[2]}' if e[2] else '') for e in rows))
+    me = url_of(prefix, '/sitemap')
+    lang_urls = {c: url_of(p, '/sitemap') for c, p, _, _ in LANGS}
+    graph = site_ld(lang, prefix) + [crumbs_ld([(u['home'], url_of(prefix, '/')), (u['sitemap'], me)])]
+    body = (f'<main class="art"><article>\n<nav class="crumbs" aria-label="Breadcrumb"><a href="{url_of(prefix, "/")}">{u["home"]}</a></nav>\n'
+            f'<h1>{u["sitemap"]}</h1>\n<p>{u["sitemap_lede"]} <strong>{esc(DEFINITION[lang])}</strong></p>\n'
+            + '\n'.join(groups) + '\n</article></main>')
+    t = page_html(lang, f'{u["sitemap"]} | {NAME}', u['sitemap_lede'], me, lang_urls, md_url_of(me), graph, body,
+                  'website', ('site-zh-' if prefix else 'site-') + 'sitemap', sections_here=sections_here, prefix=prefix)
+    check(t, f'{lang} sitemap', lang)
+    write(out_file(dst, me, '.html'), t)
+    md = f'# {u["sitemap"]}\n\n{u["sitemap_lede"]} **{DEFINITION[lang]}**\n\n' + '\n\n'.join(md_groups) + f'\n\n---\n\n{NAME} · {SITE}{me}\n'
+    write(out_file(dst, me, '.md'), md)
+    published[lang].append((me, u['sitemap'], u['sitemap_lede'], 'sitemap', AS_OF, md_url_of(me), md))
+
+
+def sitemap_xml(dst, published):
+    by_path = {}
+    for lang, prefix, _, _ in LANGS:
+        for e in published[lang]:
+            p = e[0][len(prefix):] if prefix and e[0].startswith(prefix + '/') else e[0]
+            by_path.setdefault(p or '/', {})[lang] = e
+    names = []
+    for lang, prefix, _, _ in LANGS:
+        rows = []
+        for p, ls in by_path.items():
+            if lang not in ls:
+                continue
+            e = ls[lang]
+            alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{ls[c][0]}"/>' for c, _, _, _ in LANGS if c in ls)
+            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{ls.get("en", e)[0]}"/>'
+            lm = f'<lastmod>{e[4]}</lastmod>' if e[4] else ''
+            rows.append(f'<url><loc>{SITE}{e[0]}</loc>{lm}{alts}</url>')
+        name = f'sitemap-{lang.split("-")[0]}.xml'
+        names.append(name)
+        write(dst / name, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+              'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(rows) + '\n</urlset>\n')
+    write(dst / 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + ''.join(f'<sitemap><loc>{SITE}/{n}</loc></sitemap>\n' for n in names) + '</sitemapindex>\n')
+
+
+def llms(dst, published):
+    heads = {'': 'Product', 'use-cases': 'Use cases', 'guides': 'Guides', 'guides/troubleshooting': 'Troubleshooting',
+             'compare': 'Compare', 'learn': 'Learn', 'sitemap': 'Site map', 'glossary': 'Optional'}
+    for lang, prefix, _, _ in LANGS:
+        out = [f'# {NAME}', '', f'> {DEFINITION[lang]}', '', UI[lang]['facts'], '']
+        out += [f'- {x}' for x in KEY_FACTS[lang]]
+        out.append(f'- App Store: {APP_STORE_PAGE}')
+        for key in heads:  # "Optional" has to come last
+            rows = [e for e in published[lang] if e[3] == key]
+            if not rows:
+                continue
+            out += ['', f'## {heads[key]}', '']
+            for e in rows:
+                link = e[5] or e[0]
+                out.append(f'- [{e[1]}]({SITE}{link})' + (f': {e[2]}' if e[2] else ''))
+        write(dst / prefix.strip('/') / 'llms.txt', '\n'.join(out) + '\n')
+    full = [e[6] for e in published['en'] if e[6]]
+    write(dst / 'llms-full.txt', f'# {NAME}\n\n> {DEFINITION["en"]}\n\n' + '\n\n'.join(full))
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--out', required=True, help='folder to write the site into (it is emptied first)')
+    ap.add_argument('--as-of', help='build the site as it is on this day (YYYY-MM-DD; default today, US Eastern)')
+    a = ap.parse_args()
+    if a.as_of:
+        datetime.date.fromisoformat(a.as_of)
+        AS_OF = a.as_of
+    out = pathlib.Path(a.out).resolve()
+    if out == REPO or REPO in out.parents and out.parts[len(REPO.parts)] in ('website', 'docs', 'infra', 'ios', 'web', 'backend'):
+        sys.exit('refusing to write into the repo')
+    pub = build(out)
+    if problems:
+        print('Build stopped:\n  ' + '\n  '.join(problems))
+        sys.exit(1)
+    n_html = sum(1 for _ in out.rglob('*.html'))
+    print(f'Built {n_html} HTML files into {out} as of {AS_OF}: '
+          + ', '.join(f'{lang} {len(pub[lang])} pages' for lang in pub))

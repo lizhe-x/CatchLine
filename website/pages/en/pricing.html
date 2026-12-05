@@ -1,0 +1,50 @@
+<title>CatchLine Pricing: Free and Pro Plans</title>
+<meta name="description" content="CatchLine is free for 3 minutes a day. CatchLine Pro gives 40 hours a month for $9.99 a month or $59.99 a year in the US, with a 7-day free trial.">
+<!-- Facts: App Store page in-app purchases, US storefront (2026-12-05); infra/cdk.json; web/public/fair-use.html; web/public/support.html. -->
+<main>
+<section class="page-head">
+<div class="wrap">
+<h1>Pricing</h1>
+<p>Free for {{free_daily_minutes}} minutes every day. CatchLine Pro, monthly or yearly, gives you {{paid_monthly_hours}} hours a month.</p>
+</div>
+</section>
+<section class="band">
+<div class="wrap">
+<p class="sub"><strong>{{definition}}</strong></p>
+<h2>Choose a plan</h2>
+<div class="plans">
+<div class="plan"><h3>Free</h3><p class="price">$0</p>
+<ul><li>{{free_daily_minutes}} minutes a day</li><li>Resets at midnight in your time zone</li></ul></div>
+<div class="plan pro"><h3>CatchLine Pro Monthly</h3><p class="price">${{price_monthly}} <small>/ month</small></p>
+<ul><li>{{paid_monthly_hours}} hours a month, no daily limit</li><li>{{trial_days}}-day free trial with {{trial_hours}} hours included</li></ul></div>
+<div class="plan pro"><h3>CatchLine Pro Yearly</h3><p class="price">${{price_yearly}} <small>/ year</small></p>
+<ul><li>About ${{price_yearly_per_month}} a month, billed yearly</li><li>{{paid_monthly_hours}} hours a month, no daily limit</li><li>{{trial_days}}-day free trial with {{trial_hours}} hours included</li></ul></div>
+</div>
+<p class="fineprint">Prices shown are US App Store prices. Prices differ by country or region, and the App Store shows the price in your currency before you buy.</p>
+<div class="actions" style="margin-top:24px">{{badge}}</div>
+</div>
+</section>
+<section class="band paper">
+<div class="wrap prose">
+<h2>How the plans work</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Free</th><th>CatchLine Pro (monthly or yearly)</th></tr></thead>
+<tbody>
+<tr><td>Captioning time</td><td>{{free_daily_minutes}} minutes a day</td><td>{{paid_monthly_hours}} hours per calendar month (UTC)</td></tr>
+<tr><td>Daily limit</td><td>Yes, resets at your midnight</td><td>No</td></tr>
+<tr><td>Free trial</td><td>—</td><td>{{trial_days}} days, up to {{trial_hours}} hours in total, one per Apple Account</td></tr>
+</tbody></table></div>
+<p>{{paid_monthly_hours}} hours a month is about two hours every working day. It's set out in the <a href="{{fair_use}}">fair use policy</a>, along with how changes are announced. You can always see what's left in the app.</p>
+
+<h2>Questions about pricing</h2>
+<div class="qa-list">
+<div class="qa"><h3>Is there a free trial?</h3><p>Yes. New subscribers to CatchLine Pro, monthly or yearly, get a {{trial_days}}-day free trial with up to {{trial_hours}} hours in total. There's one trial per Apple Account.</p></div>
+<div class="qa"><h3>What if I use up the trial hours early?</h3><p>You can start your paid year right away with the Pro Yearly – Start Now option in the app, which has no trial.</p></div>
+<div class="qa"><h3>Why do prices differ by country?</h3><p>The App Store sets prices for each country or region. The US prices are ${{price_monthly}} a month and ${{price_yearly}} a year; the App Store shows your local price before you buy.</p></div>
+<div class="qa"><h3>How do I cancel?</h3><p>Any time, in Settings → Apple Account → Subscriptions on your iPhone. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period.</p></div>
+<div class="qa"><h3>I reinstalled CatchLine or got a new phone. How do I get Pro back?</h3><p>Open CatchLine's settings and tap Restore Purchases. Use the same Apple Account you subscribed with.</p></div>
+</div>
+<p><a href="/features">See what CatchLine does</a> · <a href="/download">Download CatchLine</a></p>
+</div>
+</section>
+</main>
