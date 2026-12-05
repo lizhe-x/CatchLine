@@ -84,7 +84,7 @@
 
 ### G03 Can iPhone Live Captions caption phone calls?
 
-页面类型：问答，`/learn/can-iphone-caption-phone-calls`，P0
+页面类型：问答，`/learn/can-catchline-caption-calls-on-same-iphone`，P0（2026-12-05 改：这一页用品牌问法 E-526 当标题，同时回答「iPhone 能不能给电话加字幕」）
 
 | 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
 |---|---|---|---|---|
@@ -101,6 +101,7 @@
 | E-024 | live caption phone calls iphone | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=caption+phone+calls) | G03 |
 | E-025 | can iphone caption phone calls | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+caption+phone+calls) | G03 |
 | E-026 | can iphone closed caption phone calls | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+caption+phone+calls) | G03 |
+| E-526 | Can CatchLine caption phone calls on iPhone? | can | 品牌问法 B-5（本文件 5.2）：2026-12-05 基线测试里 Copilot 和 Google AI 模式答成「开免提就行」，没讲清要在另一台设备上（[geo-tracking.md 第 1 轮](geo-tracking.md)，PR #11）；用户这样问的旁证见 E-023 | G03 |
 
 ### G04 iPhone Live Captions vs a caption app: which do I need?
 
@@ -172,6 +173,10 @@
 | E-074 | can iphone live captions translate | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+ios+live+captions) | G06 |
 | E-075 | can apple live captions translate | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+ios+live+captions) | G06 |
 | E-076 | iPhone Live Caption translate | can | [Google 相关搜索](https://www.google.com/search?q=iphone+live+captions+phone+calls&hl=en&gl=us) | G06 |
+| E-512 | live captions translation iphone | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+with+translation) | G06 |
+| E-513 | can live caption translate iphone | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+live+captions+with+translation) | G06 |
+| E-514 | iphone live caption and translate | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=iphone+live+captions+vs) | G06 |
+| E-515 | live subtitles with translation | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+with+translation) | G06 |
 
 ### G07 How do I translate a phone call in real time on iPhone?
 
@@ -611,6 +616,7 @@
 | E-401 | how to transcribe a lecture | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+transcribe+lecture+in+real+time) | G22 |
 | E-402 | app to transcribe lectures | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+transcribe+lecture+in+real+time) | G22 |
 | E-403 | Used this app to translate for someone who didn't speak the language during a talk in church | need | [App Store 评论：Microsoft Translator，3★](https://apps.apple.com/us/app/id1018949559?see-all=reviews) | G22 |
+| E-523 | lecture translation app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translate+lecture+app) | G22 |
 
 ### G23 What is a good Otter alternative for live captions?
 
@@ -853,6 +859,44 @@
 |---|---|---|---|---|
 | E-511 | Are you interested in CatchLine primarily for hearing accessibility, transcribing phone calls, or translating conversations? | ask | ChatGPT 追问（chatgpt.com 未登录，2026-12-05；问的是：What is CatchLine live captions app?） | G41 |
 
+
+### G42 How do I follow every question in an English job interview on Zoom or Teams?
+
+页面类型：场景，`/use-cases/english-job-interview-captions`，P0（负责人 2026-12-05 定的主场景之一：面试）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-521 | live captions for interview | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+for+interview) | G42 |
+| E-522 | interview translation app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=interview+translator+app) | G42 |
+
+### G43 Does CatchLine store my audio?
+
+页面类型：问答，`/learn/does-catchline-store-audio`，P0（品牌问题：AI 只能靠 App Store 页回答，Copilot 还认错了公司，见 geo-tracking.md 第 1 轮）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-524 | Does CatchLine store my audio? | safe | 品牌问法 B-6（本文件 5.2）：2026-12-05 基线测试里 Copilot 把它答成同名的另一家公司 CatchLine AI（[geo-tracking.md 第 1 轮](geo-tracking.md)，PR #11）；用户这样担心的旁证见 E-506、E-525 | G43 |
+| E-525 | does live caption record | safe | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=does+live+captions+record) | G43 |
+
+### G44 CatchLine vs iPhone Live Captions: which do I need?
+
+页面类型：对比，`/compare/catchline-vs-iphone-live-captions`，P0（从 G04 分出来：G04 的页已经排成开启教程 `/guides/iphone-live-captions`，原计划的对比页单开一组）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-516 | live captions alternative | alt | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+alternative) | G44 |
+
+### G45 What is an alternative to Apple Live Translation?
+
+页面类型：对比，`/compare/catchline-vs-iphone-live-translation`，P0（从 G08 分出来：G08 的页已经排成机型问答 `/learn/which-iphones-have-live-translation`，原计划的对比页单开一组）
+
+| 编号 | 问法（用户原话） | 类型 | 出处 | 组 |
+|---|---|---|---|---|
+| E-517 | apple live translation alternative | alt | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+translation+alternative) | G45 |
+| E-518 | live translation alternative | alt | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+translation+alternative) | G45 |
+| E-519 | can you use live translation without apple intelligence | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+translation+without+apple+intelligence) | G45 |
+| E-520 | does live translation work without apple intelligence | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+live+translation+without+apple+intelligence) | G45 |
+
 ---
 
 ## 4. 问题组 → 页面
@@ -863,10 +907,10 @@
 |---|---|---|---|---|---|---|
 | G01 | What is the best live caption app for iPhone? | `/compare/best-live-caption-apps-iphone` | 对比 | P0 | 5 | 没写 |
 | G02 | How do I get captions on phone calls on my iPhone? | `/guides/caption-phone-calls-on-iphone` | 教程 | P0 | 8 | 没写 |
-| G03 | Can iPhone Live Captions caption phone calls? | `/learn/can-iphone-caption-phone-calls` | 问答 | P0 | 13 | 没写 |
+| G03 | Can iPhone Live Captions caption phone calls? | `/learn/can-catchline-caption-calls-on-same-iphone` | 问答 | P0 | 14 | 入库 A-016 |
 | G04 | iPhone Live Captions vs a caption app: which do I need? | `/guides/iphone-live-captions` | 对比 | P0 | 29 | 排期 2026-12-10 上线（从库存 A-005，2026-12-05 核对） |
 | G05 | Why are Live Captions not working on my iPhone? | `/troubleshooting/iphone-live-captions-not-working` | 排错 | P1 | 12 | 没写 |
-| G06 | Can iPhone Live Captions translate? | `/learn/can-iphone-live-captions-translate` | 问答 | P0 | 9 | 没写 |
+| G06 | Can iPhone Live Captions translate? | `/learn/can-iphone-live-captions-translate` | 问答 | P0 | 13 | 入库 A-009 |
 | G07 | How do I translate a phone call in real time on iPhone? | `/guides/translate-phone-call-iphone` | 教程 | P0 | 17 | 没写 |
 | G08 | Which iPhones have Live Translation for phone calls? | `/learn/which-iphones-have-live-translation` | 对比 | P0 | 57 | 排期 2026-12-07 上线（从库存 A-001，2026-12-05 核对） |
 | G09 | What is the best app to translate phone calls? | `/compare/best-phone-call-translation-apps` | 对比 | P0 | 20 | 没写 |
@@ -882,9 +926,9 @@
 | G19 | Hearing aids and phone calls: can captions help? | `/learn/hearing-aids-phone-call-captions` | 问答 | P2 | 4 | 没写 |
 | G20 | How do I translate a meeting in real time? | `/use-cases/meeting-live-translation` | 场景 | P0 | 11 | 排期 2026-12-08 上线（从库存 A-008，2026-12-05 核对） |
 | G21 | Is there a live caption app for in-person meetings? | `/use-cases/in-person-meeting-captions` | 场景 | P1 | 4 | 没写 |
-| G22 | How do I caption or translate a lecture in real time? | `/use-cases/lecture-captions-translation` | 场景 | P1 | 4 | 没写 |
+| G22 | How do I caption or translate a lecture in real time? | `/use-cases/lecture-captions-translation` | 场景 | P1 | 5 | 入库 A-014 |
 | G23 | What is a good Otter alternative for live captions? | `/compare/catchline-vs-otter` | 对比 | P1 | 9 | 没写 |
-| G24 | Is there an app that helps non-native English speakers understand phone calls? | `/use-cases/phone-calls-in-english-non-native` | 场景 | P0 | 8 | 没写 |
+| G24 | Is there an app that helps non-native English speakers understand phone calls? | `/use-cases/phone-calls-in-english-non-native` | 场景 | P0 | 8 | 入库 A-010 |
 | G25 | Is there an app to translate at a doctor appointment? | `/use-cases/doctor-visit-translation` | 场景 | P1 | 7 | 没写 |
 | G26 | Is there an app that shows real-time subtitles for real life? | `/features/live-captions-and-translation` | 功能 | P0 | 6 | 没写 |
 | G27 | Captions stop, lag or show the wrong language: how to fix | `/troubleshooting/captions-stop-or-lag` | 排错 | P1 | 5 | 没写 |
@@ -902,6 +946,10 @@
 | G39 | Is a live transcription app safe and private? | `/learn/live-caption-app-privacy` | 问答 | P1 | 4 | 没写 |
 | G40 | Can I get live captions on iPad, Mac or Apple Watch? | `/learn/live-captions-ipad-mac-apple-watch` | 问答 | P2 | 4 | 没写 |
 | G41 | What is CatchLine and what does it cost? | `/pricing` | 问答 | P0 | 1 | 没写 |
+| G42 | How do I follow every question in an English job interview on Zoom or Teams? | `/use-cases/english-job-interview-captions` | 场景 | P0 | 2 | 入库 A-013 |
+| G43 | Does CatchLine store my audio? | `/learn/does-catchline-store-audio` | 问答 | P0 | 2 | 入库 A-015 |
+| G44 | CatchLine vs iPhone Live Captions: which do I need? | `/compare/catchline-vs-iphone-live-captions` | 对比 | P0 | 1 | 入库 A-011 |
+| G45 | What is an alternative to Apple Live Translation? | `/compare/catchline-vs-iphone-live-translation` | 对比 | P0 | 4 | 入库 A-012 |
 
 条数最多的几组（先写）：G08（57）、G10（39）、G14（35）、G11（30）、G04（29）、G16（27）、G17（26）、G09（20）。
 
