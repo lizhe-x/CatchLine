@@ -82,10 +82,10 @@
 
 下面按 Route 53 写。若选阿里云：0.2、0.3 改成由 Claude 给出记录值，负责人在阿里云加 www、根域名和证书验证三类 CNAME。
 
-- [ ] **0.1【你】** 在阿里云买新域名，完成**域名实名认证**。阿里云的域名不实名认证就解析不了；认证通常 1～3 个工作日。买好告诉 Claude 确切的域名。
-- [ ] **0.2【Claude】** 在 Route 53 给新域名建一个解析区域（hosted zone，约 $0.5/月），把它给出的 4 个 NS 地址交给你。
-- [ ] **0.3【你】** 阿里云控制台 → 域名 → 修改 DNS 服务器，填那 4 个 NS 地址。生效一般几小时，最长 48 小时。
-- [ ] **0.4【Claude】** 在 `infra/` 加 WebsiteStack，包括：
+- [x] **0.1【你】** 买域名：2026-12-05 在 Cloudflare 买了 `catchlineapp.com`（Cloudflare 账号 Lizhe666）。
+- [x] **0.2** 解析放 Cloudflare（在 Cloudflare 注册的域名只能用它的解析），不建 Route 53。
+- [x] **0.3【Claude】** 2026-12-05 在 Cloudflare 加了 4 条记录，全部「仅 DNS」：证书验证 CNAME 两条（根域名、www，**不能删，证书续期要用**）；`@` 和 `www` 各一条 CNAME 指向 `d3iu254m76f20p.cloudfront.net`。
+- [x] **0.4【Claude】**（2026-12-05 部署，PR #12；只部署 `CatchlineWebsiteCert`、`CatchlineWebsite` 两个栈，永远不要从这些分支部署 `CatchlineApp`） 在 `infra/` 加 WebsiteStack，包括：
   - 私有桶，只许 CloudFront 读；
   - ACM 证书，在 Route 53 自动验证；
   - CloudFront 分配：根域名为正式地址，www 永久跳转到根域名；
@@ -139,7 +139,7 @@
   - **排错**：没有字幕、延迟、识别错语言。
 
   每篇都过 lint；另起一个复核 agent，只给它文件和规矩，结论只有过、改、弃三种。
-- [ ] **2.5【Claude】上线**：部署后逐页确认都能正常打开（返回 200），跑 `geo_check.py`，再推一次 IndexNow。
+- [x] **2.5【Claude】上线**（2026-12-05：`website/deploy.sh` 上传主要页面 14 页，逐页 200、404 正常，IndexNow 已推）：部署后逐页确认都能正常打开（返回 200），跑 `geo_check.py`，再推一次 IndexNow。
 - [ ] **2.6【你】** 登录 Google Search Console 和 Bing Webmaster Tools，添加新域名。验证用的 TXT 记录由 Claude 加进 Route 53。提交 sitemap。**Bing 最要紧**，因为 ChatGPT 联网搜索用的是 Bing 的索引。
 - [ ] **2.7【Claude】** 用 App Store Connect 的接口工具（`~/.appstoreconnect/asc`），把 App 的营销网址（Marketing URL）改成新域名。支持网址不动。
 - [ ] **2.8【Claude】** 官网上所有指向 App Store 的链接都带来源标记（`ct=` 参数，比如 `ct=site-home`、`ct=reddit`）。这样 App Store Connect 的分析里能看到每个来源带来了多少下载。
@@ -151,7 +151,7 @@
 - [ ] **3.1【Claude】库存**：
   - 先写 20 篇放进 `website/content/backlog/`，写法同 2.4；
   - 用台账 `website/content/backlog/ledger.md` 记每篇的状态，防止重复。
-- [ ] **3.2【Claude】自动上线程序**：照 CouchShip 的 `couchship-daily-publish` 重写一份 Lambda，写进 WebsiteStack。
+- [x] **3.2【Claude】自动上线程序**（2026-12-05 部署为 Lambda `catchline-website-daily-publish`，工作日 14:30 UTC；练习模式跑通）：照 CouchShip 的 `couchship-daily-publish` 重写一份 Lambda，写进 WebsiteStack。
   - 每个工作日 14:30 UTC（美东上午）运行一次；
   - 按当天日期生成网站，只上传变了的文件，刷新 CDN，推 IndexNow，确认新页能正常打开（返回 200）；
   - 每次运行的记录写进 S3 的 `state/runs.jsonl`。
