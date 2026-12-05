@@ -6,8 +6,9 @@ Usage (from anywhere):  python3 -I website/tools/build_site.py --out <folder> [-
   weekday, so a scheduled article goes live by itself.
 
 What it reads (all in this repo):
-  website/pages/en/*.html, website/pages/zh/*.html   the 7 main pages (home, features, pricing, download, faq,
-                                                     about, website-privacy): English at /, Simplified Chinese at /zh/
+  website/pages/en|zh|es/*.html                      the 7 main pages (home, features, pricing, download, faq,
+                                                     about, website-privacy): English at /, Simplified Chinese at /zh/,
+                                                     Spanish at /es/ (main pages only, no articles yet)
   website/static/                                    styles, icons, App Store badges, share images
   website/content/en/<section>/<name>.md             published articles (Markdown + front matter, see
                                                      website/content/_template.md); website/content/zh/ likewise
@@ -17,13 +18,14 @@ What it reads (all in this repo):
 website/content/backlog/ is never read: articles there are stock, not published.
 
 What it writes: every page as HTML, a .md copy of every page, section home pages for sections that have articles
-but no home page of their own, /sitemap pages, sitemap.xml (index) + sitemap-en.xml + sitemap-zh.xml, llms.txt,
-/zh/llms.txt, llms-full.txt, robots.txt, the IndexNow key file, a real 404 page.
+but no home page of their own, /sitemap pages, sitemap.xml (index) + sitemap-en.xml + sitemap-zh.xml + sitemap-es.xml,
+llms.txt, /zh/llms.txt, /es/llms.txt, llms-full.txt, robots.txt, the IndexNow key file, a real 404 page.
 Rules followed: docs/marketing/website-seo.md.
 
 The main pages are HTML fragments: a <title>, a <meta name="description"> and a <main>. This script wraps them in
 the shared head, top bar and footer, and fills in these placeholders:
-  {{store}}        App Store link with this page's campaign tag (ct=site-<page>, ct=site-zh-<page> on /zh/)
+  {{store}}        App Store link with this page's campaign tag (ct=site-<page>; ct=site-zh-<page> on /zh/,
+                   ct=site-es-<page> on /es/)
   {{store:NAME}}   App Store link with ct=site-NAME
   {{badge}}        the official "Download on the App Store" badge, linking to {{store}}
   {{definition}}   the one-sentence definition (DEFINITION), in the page's language
@@ -32,7 +34,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{privacy}} {{fair_use}} {{help}} {{email}}   links to the pages that stay on catchline.deskfox.cn
   {{company}}      the seller name (COMPANY)
   {{try_demo}}     the "Try it" block (demo_block; empty until DEMO_API and TURNSTILE_SITE_KEY are set)
-The build stops when a placeholder is left, or when an English page shows Chinese text.
+The build stops when a placeholder is left, or when an English or Spanish page shows Chinese text.
 Standard library only.
 """
 import argparse, datetime, html, html.parser, json, os, pathlib, re, shutil, subprocess, sys
@@ -62,7 +64,9 @@ def today_et():
 AS_OF = os.environ.get('CATCHLINE_AS_OF') or today_et()
 
 # code, url prefix, main page folder (website/pages/<x>), content folder (website/content/<x>)
-LANGS = [('en', '', 'en', 'en'), ('zh-Hans', '/zh', 'zh', 'zh')]
+LANGS = [('en', '', 'en', 'en'), ('zh-Hans', '/zh', 'zh', 'zh'), ('es', '/es', 'es', 'es')]
+# Campaign tag start per language (plan.md 2.8): ct=site-<page>, site-zh-<page>, site-es-<page>.
+CT = {'en': 'site-', 'zh-Hans': 'site-zh-', 'es': 'site-es-'}
 CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about', 'website-privacy']
 
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
@@ -94,12 +98,17 @@ MIN_OS = 'iOS 18'
 DEMO_API = 'https://ffequpm7hietjjmtei23eo6w3m0anbrt.lambda-url.us-east-1.on.aws/'  # CatchlineWebsiteDemo.DemoApiUrl (deployed 2026-12-05)
 TURNSTILE_SITE_KEY = '0x4AAAAAAGhkzHX3yvY1htAv'  # widget for catchlineapp.com, Invisible (2026-12-05)
 DEMO_MAX_SECONDS = 15  # infra/cdk.json catchline:websiteDemo.maxSeconds
-# Translation targets offered in the block (Soniox language codes), in the page's language.
-DEMO_TARGETS = [('zh', 'Chinese', '中文'), ('en', 'English', '英语'), ('es', 'Spanish', '西班牙语'),
-                ('ja', 'Japanese', '日语'), ('ko', 'Korean', '韩语'), ('fr', 'French', '法语'), ('de', 'German', '德语'),
-                ('pt', 'Portuguese', '葡萄牙语'), ('it', 'Italian', '意大利语'), ('ru', 'Russian', '俄语'),
-                ('ar', 'Arabic', '阿拉伯语'), ('hi', 'Hindi', '印地语'), ('vi', 'Vietnamese', '越南语'),
-                ('th', 'Thai', '泰语'), ('id', 'Indonesian', '印尼语'), ('tr', 'Turkish', '土耳其语')]
+# Translation targets offered in the block (Soniox language codes), in the page's language (en, zh-Hans, es).
+DEMO_TARGETS = [('zh', 'Chinese', '中文', 'chino'), ('en', 'English', '英语', 'inglés'),
+                ('es', 'Spanish', '西班牙语', 'español'), ('ja', 'Japanese', '日语', 'japonés'),
+                ('ko', 'Korean', '韩语', 'coreano'), ('fr', 'French', '法语', 'francés'), ('de', 'German', '德语', 'alemán'),
+                ('pt', 'Portuguese', '葡萄牙语', 'portugués'), ('it', 'Italian', '意大利语', 'italiano'),
+                ('ru', 'Russian', '俄语', 'ruso'), ('ar', 'Arabic', '阿拉伯语', 'árabe'), ('hi', 'Hindi', '印地语', 'hindi'),
+                ('vi', 'Vietnamese', '越南语', 'vietnamita'), ('th', 'Thai', '泰语', 'tailandés'),
+                ('id', 'Indonesian', '印尼语', 'indonesio'), ('tr', 'Turkish', '土耳其语', 'turco')]
+# The target selected in the HTML: Chinese on / and /zh/, Spanish on /es/. On / try-demo.js then follows the
+# browser language.
+DEMO_DEFAULT = {'en': 'zh', 'zh-Hans': 'zh', 'es': 'es'}
 
 
 def demo_config():
@@ -115,12 +124,14 @@ def demo_block(lang):
     cfg = demo_config()
     if not cfg:
         return ''
-    zh = lang != 'en'
+    zh, es = lang == 'zh-Hans', lang == 'es'
     sec = DEMO_MAX_SECONDS
-    opts = ''.join(f'<option value="{c}"' + (' selected' if c == 'zh' else '') + f'>{zn if zh else en}</option>'
-                   for c, en, zn in DEMO_TARGETS)
-    privacy = ('<a href="/website-privacy">'  # /zh is added with the rest of the page's links
-               + ('网站隐私说明' if zh else 'Website privacy notice') + '</a>')
+    col = {'en': 1, 'zh-Hans': 2, 'es': 3}[lang]
+    opts = ''.join(f'<option value="{t[0]}"' + (' selected' if t[0] == DEMO_DEFAULT[lang] else '') + f'>{t[col]}</option>'
+                   for t in DEMO_TARGETS)
+    privacy = ('<a href="/website-privacy">'  # /zh or /es is added with the rest of the page's links
+               + {'en': 'Website privacy notice', 'zh-Hans': '网站隐私说明', 'es': 'Aviso de privacidad del sitio web'}[lang]
+               + '</a>')
     if zh:
         head = ('<h2>用你自己的声音试一试</h2>'
                 f'<p class="sub">对着电脑或手机说几句话，最长 {sec} 秒，看字幕和翻译出得有多快。英文、中文都行。</p>')
@@ -131,6 +142,16 @@ def demo_block(lang):
         label, start, src_h, tgt_h = '翻译成', '开始', '原文', '翻译'
         done = (f'<p><strong>这就是 CatchLine。</strong>App 里没有 {sec} 秒的限制，每天免费 '
                 f'{ALLOWANCE["freeDailySeconds"] // 60} 分钟，锁屏也能继续出字幕。</p>')
+    elif es:  # like the English block: no tick box (only /zh/ asks for separate consent)
+        head = ('<h2>Pruébalo con tu propia voz</h2>'
+                f'<p class="sub">Di unas frases, hasta {sec} segundos, y mira qué tan rápido aparecen los subtítulos y '
+                'la traducción. Habla en inglés o en otro idioma que conozcas.</p>')
+        consent = (f'<p class="try-note">Tu voz se envía a un servicio de reconocimiento de voz en Estados Unidos '
+                   f'para procesarla. CatchLine no guarda el audio. Hasta {sec} segundos. {privacy}</p>')
+        label, start, src_h, tgt_h = 'Traducir al', 'Empezar', 'Lo que dijiste', 'Traducción'
+        done = (f'<p><strong>Eso fue CatchLine.</strong> La app no tiene el límite de {sec} segundos: '
+                f'{ALLOWANCE["freeDailySeconds"] // 60} minutos gratis cada día, y sigue funcionando con la pantalla '
+                'bloqueada.</p>')
     else:
         head = ('<h2>Try it with your own voice</h2>'
                 f'<p class="sub">Say a few sentences, up to {sec} seconds, and see how fast the captions and '
@@ -142,9 +163,9 @@ def demo_block(lang):
                 f'{ALLOWANCE["freeDailySeconds"] // 60} free minutes every day, and it keeps going with the screen '
                 'locked.</p>')
     api, key = cfg
-    store = badge(lang, store_url('site-zh-try' if zh else 'site-try'))
+    store = badge(lang, store_url(CT[lang] + 'try'))
     return (f'<section class="band try" id="try" hidden data-try-api="{esc(api)}" data-try-sitekey="{esc(key)}" '
-            f'data-try-lang="{"zh" if zh else "en"}">\n<div class="wrap">\n{head}\n'
+            f'data-try-lang="{lang.split("-")[0]}">\n<div class="wrap">\n{head}\n'
             '<div class="try-box">\n'
             f'<div class="try-controls"><label class="try-lang">{label} <select class="try-target">{opts}</select></label>'
             f'<button type="button" class="try-start">{start}</button>'
@@ -167,6 +188,8 @@ def demo_block(lang):
 DEFINITION = {
     'en': 'CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.',  # noqa: E501 (one line, so a grep finds it)
     'zh-Hans': 'CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：会议、面试、开外放的电话、面对面交谈都能用。',
+    # Spanish: AI translation of the English sentence, to be checked by a native speaker before going live (website-seo.md 4).
+    'es': 'CatchLine es una app para iPhone que muestra subtítulos y traducciones en tiempo real de lo que se habla a tu alrededor: reuniones, entrevistas, llamadas en altavoz y conversaciones cara a cara.',  # noqa: E501
 }
 KEY_FACTS = {
     'en': ['CatchLine listens through the iPhone microphone and shows captions within a second or two, with a translation into your language underneath.',
@@ -185,6 +208,14 @@ KEY_FACTS = {
                 '免费版每天 3 分钟。CatchLine Pro 月付或年付，每月 40 小时（合理使用），新订阅有 7 天免费试用，含 3 小时。美国区价格：每月 9.99 美元或每年 59.99 美元，各国家和地区价格不同。',
                 '不用注册账号，没有广告。音频不保存在我们的服务器上。',
                 f'CatchLine 由 {COMPANY} 开发，是独立 App，不是 Apple 出品。'],
+    'es': ['CatchLine escucha con el micrófono del iPhone y muestra subtítulos en uno o dos segundos, con la traducción a tu idioma justo debajo.',
+           '60 idiomas para escuchar o traducir.',
+           'Para iPhone. Requiere iOS 18 o posterior.',
+           'Ideal para reuniones en inglés (en persona o a distancia), entrevistas, llamadas en altavoz y conversaciones cara a cara: deja el iPhone a tu lado. Solo te ayuda a entender: muestra subtítulos y traducción, y no habla ni sugiere respuestas por ti.',
+           'iOS no permite que las apps oigan el audio de una llamada en el mismo iPhone: pon la llamada en altavoz en otro teléfono o usa CatchLine en un segundo dispositivo.',
+           'Gratis: 3 minutos al día. CatchLine Pro, mensual o anual: 40 horas al mes (uso justo), con una prueba gratis de 7 días que incluye 3 horas. Precios en EE. UU.: US$9.99 al mes o US$59.99 al año; los precios varían según el país o la región.',
+           'Sin cuenta, sin registro y sin anuncios. El audio no se guarda en nuestros servidores.',
+           f'CatchLine es de {COMPANY}, y es una app independiente: no está hecha por Apple.'],
 }
 
 # sections: first path segment -> (label, one line about it). Order = order on /sitemap and in llms.txt.
@@ -204,6 +235,13 @@ SECTION_TEXT = {
                 'compare': ('对比', '和其他实时字幕、翻译办法老实比一比。'),
                 'learn': ('问答', '关于 iPhone 上实时字幕和翻译的常见问题。'),
                 'glossary': ('名词解释', '这个网站上用到的词，一个一个说清楚。')},
+    'es': {'': ('Producto', 'Las páginas principales: qué es CatchLine, funciones, precios, descarga, preguntas frecuentes y acerca de.'),
+           'use-cases': ('Casos de uso', 'Situaciones en las que ayudan los subtítulos y la traducción en tiempo real, y cómo preparar CatchLine para cada una.'),
+           'guides': ('Guías', 'Instrucciones paso a paso para CatchLine.'),
+           'guides/troubleshooting': ('Solución de problemas', 'Qué hacer cuando los subtítulos no aparecen, llegan tarde o salen en otro idioma.'),
+           'compare': ('Comparativas', 'Comparaciones honestas de CatchLine con otras formas de tener subtítulos y traducción en tiempo real.'),
+           'learn': ('Aprende', 'Respuestas a preguntas comunes sobre subtítulos y traducción en tiempo real en el iPhone.'),
+           'glossary': ('Glosario', 'Definiciones breves de los términos que usa este sitio.')},
 }
 
 UI = {
@@ -214,7 +252,7 @@ UI = {
            'website-privacy': 'Website privacy',
            'help': 'Help', 'privacy': 'Privacy policy', 'fair_use': 'Fair use', 'contact': 'Contact',
            'product': 'Product', 'learn_col': 'Learn', 'company': 'Company', 'get': 'Get the app',
-           'menu': 'Main', 'lang_name': 'English', 'other_lang': '中文',
+           'menu': 'Main', 'lang_name': 'English', 'lang_short': 'EN', 'lang_menu': 'Language',
            'share_alt': 'CatchLine: Catch every line. Live captions and translation on iPhone.',
            'badge_alt': 'Download on the App Store', 'in_section': 'Pages in this section',
            'legal': (f'© 2026 {COMPANY}. CatchLine is an independent app and is not made by Apple. '
@@ -228,12 +266,26 @@ UI = {
                 'website-privacy': '网站隐私说明',
                 'help': '帮助', 'privacy': '隐私政策', 'fair_use': '合理使用', 'contact': '联系我们',
                 'product': '产品', 'learn_col': '了解更多', 'company': '公司', 'get': '下载 App',
-                'menu': '主菜单', 'lang_name': '简体中文', 'other_lang': 'English',
+                'menu': '主菜单', 'lang_name': '简体中文', 'lang_short': '中文', 'lang_menu': '语言',
                 'share_alt': 'CatchLine：每一句都跟得上。iPhone 上的实时字幕和翻译。',
                 'badge_alt': '在 App Store 下载', 'in_section': '这一栏的所有页面',
                 'legal': (f'© 2026 {COMPANY}。CatchLine 是独立 App，不是 Apple 出品。'
                           'Apple、iPhone 和 App Store 是 Apple Inc. 在美国和其他国家和地区注册的商标。'),
                 'nf_title': '找不到这一页', 'nf_text': '这一页不存在，可能换了地址。可以从这里接着看：'},
+    'es': {'home': 'Inicio', 'updated': 'Última actualización', 'team': 'Equipo de CatchLine', 'sources': 'Fuentes',
+           'checked': 'consultado el', 'sitemap': 'Mapa del sitio', 'sitemap_lede': 'Todas las páginas del sitio web de CatchLine.',
+           'faq_h': 'Preguntas frecuentes', 'locale': 'es_US', 'facts': 'Datos clave:',
+           'features': 'Funciones', 'pricing': 'Precios', 'download': 'Descargar', 'faq': 'Preguntas', 'about': 'Acerca de',
+           'website-privacy': 'Privacidad del sitio web',
+           'help': 'Ayuda', 'privacy': 'Política de privacidad', 'fair_use': 'Uso justo', 'contact': 'Contacto',
+           'product': 'Producto', 'learn_col': 'Aprende', 'company': 'Empresa', 'get': 'Descárgala',
+           'menu': 'Principal', 'lang_name': 'Español', 'lang_short': 'ES', 'lang_menu': 'Idioma',
+           'share_alt': 'CatchLine: Catch every line. Subtítulos y traducción en tiempo real en el iPhone.',
+           'badge_alt': 'Descárgalo en el App Store', 'in_section': 'Páginas de esta sección',
+           'legal': (f'© 2026 {COMPANY}. CatchLine es una app independiente y no está hecha por Apple. '
+                     'Apple, iPhone y App Store son marcas comerciales de Apple Inc., registradas en EE. UU. y otros países. '
+                     'App Store es una marca de servicio de Apple Inc.'),
+           'nf_title': 'Página no encontrada', 'nf_text': 'Esta página no existe. Puede que haya cambiado de dirección. Prueba con una de estas:'},
 }
 AI_BOTS = ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Extended', 'GPTBot', 'OAI-SearchBot',
            'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User',
@@ -290,8 +342,7 @@ def allowance():
 def fill(t, lang, page):
     """Replace the {{…}} placeholders of a main page or a content page."""
     a = allowance()
-    zh = lang != 'en'
-    ct = f'site-zh-{page}' if zh else f'site-{page}'
+    ct = CT[lang] + page
     per_month = f'{float(PRICES["yearly"]) / 12:.2f}'.removesuffix('.00')  # 59.99 / 12 -> '5'
     vals = {'store': store_url(ct), 'definition': esc(DEFINITION[lang]),
             'price_monthly': PRICES['monthly'], 'price_yearly': PRICES['yearly'], 'price_yearly_per_month': per_month,
@@ -317,6 +368,9 @@ def fmt_date(d, lang):
     y, m, dd = (int(x) for x in d.split('-'))
     if lang == 'zh-Hans':
         return f'{y} 年 {m} 月 {dd} 日'
+    if lang == 'es':
+        return f'{dd} de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
+                              'octubre', 'noviembre', 'diciembre'][m - 1] + f' de {y}'
     return datetime.date(y, m, dd).strftime('%b ') + f'{dd}, {y}'
 
 
@@ -556,7 +610,7 @@ def head_links(lang_urls, canonical, md_url):
 
 
 def share_img(lang):
-    key = 'zh' if lang == 'zh-Hans' else 'en'
+    key = lang.split('-')[0]  # og-es.png does not exist yet: /es/ pages use og-en.png
     for k in (key, 'en'):
         if (STATIC / 'share' / f'og-{k}.png').exists():
             return f'/share/og-{k}.png'
@@ -595,7 +649,9 @@ def site_ld(lang, prefix):
 
 def app_ld(lang, prefix):
     """SoftwareApplication: free download, the two Pro subscriptions at US prices. No ratings (website-seo.md 3)."""
-    offers = [{'@type': 'Offer', 'name': 'CatchLine (free: 3 minutes a day)' if lang == 'en' else 'CatchLine 免费版（每天 3 分钟）',
+    free = {'en': 'CatchLine (free: 3 minutes a day)', 'zh-Hans': 'CatchLine 免费版（每天 3 分钟）',
+            'es': 'CatchLine (gratis: 3 minutos al día)'}[lang]
+    offers = [{'@type': 'Offer', 'name': free,
                'price': '0', 'priceCurrency': 'USD', 'url': APP_STORE_PAGE},
               {'@type': 'Offer', 'name': 'CatchLine Pro Monthly', 'price': PRICES['monthly'], 'priceCurrency': 'USD',
                'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}},
@@ -625,16 +681,25 @@ def ld_script(graph):
 
 def top_bar(lang, prefix, page_ct, cur=None):
     u = UI[lang]
-    other = [(c, p) for c, p, _, _ in LANGS if c != lang][0]
     links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '') + f'>{u[k]}</a>'
                     for k in ('features', 'pricing', 'faq', 'download'))
     return (f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
             f'<a class="brand" href="{url_of(prefix, "/")}"><img src="/icon/catchline-192.png" alt="CatchLine icon" width="32" height="32">'
             f'<span>{NAME}</span></a>'
             f'<div class="links">{links}</div>'
-            f'<a class="lang" lang="{other[0]}" hreflang="{other[0]}" href="{url_of(other[1], "/")}">{UI[other[0]]["lang_name"] if other[0] != "zh-Hans" else "中文"}</a>'
+            + lang_menu(lang) +
             f'<a class="cta" href="{esc(store_url(page_ct + "-nav"))}">{u["get"]}</a>'
             '</nav></header>\n')
+
+
+def lang_menu(lang):
+    """The language switch in the top bar: a small menu (no JavaScript) listing every language, so three or more
+    fit on a phone. lang_links() points each link at the same page in that language when it exists."""
+    u = UI[lang]
+    items = ''.join(f'<a lang="{c}" hreflang="{c}" href="{url_of(p, "/")}"' + (' aria-current="true"' if c == lang else '')
+                    + f'>{UI[c]["lang_name"]}</a>' for c, p, _, _ in LANGS)
+    return (f'<details class="langmenu"><summary aria-label="{u["lang_menu"]}: {u["lang_name"]}">{u["lang_short"]}'
+            f'<span aria-hidden="true"> ▾</span></summary><div class="menu">{items}</div></details>')
 
 
 def footer(lang, prefix, sections_here):
@@ -797,7 +862,7 @@ class ToMd(html.parser.HTMLParser):
 
 
 def main_md(main_html, lang, me):
-    c = ToMd('Picture: ' if lang == 'en' else '图：')
+    c = ToMd({'en': 'Picture: ', 'zh-Hans': '图：', 'es': 'Imagen: '}[lang])
     c.feed(main_html)
     c.flush()
     blocks = [re.sub(r'\*\* ([,.;:!?)，。；：！？）])', r'**\1', b.replace('****', '')) for b in c.blocks if b.strip('*').strip()]
@@ -809,7 +874,7 @@ def check(t, where, lang):
     if left:
         problems.append(f'{where} still has placeholders: {left[:5]}')
     visible = re.sub(r'<(script|style)[^>]*>.*?</\1>|<!--.*?-->|简体中文|中文', '', t, flags=re.S)
-    if lang == 'en' and re.search(r'>[^<]*[一-鿿][^<]*<', visible):
+    if lang in ('en', 'es') and re.search(r'>[^<]*[一-鿿][^<]*<', visible):
         problems.append(f'{where} has Chinese text')
 
 
@@ -971,7 +1036,7 @@ def content_page(fm, body, lang, prefix, lang_urls, path, sections_here):
     body = (f'<main class="art"><article>\n<nav class="crumbs" aria-label="Breadcrumb">{crumb_html}</nav>\n{body_html}\n'
             f'<p class="meta">{u["updated"]}: <time datetime="{fm["updated"]}">{fmt_date(fm["updated"], lang)}</time> · {u["team"]}</p>\n'
             f'{src_html}\n</article></main>')
-    ct = ('site-zh-a-' if lang != 'en' else 'site-a-') + segs[-1]
+    ct = CT[lang] + 'a-' + segs[-1]
     page = page_html(lang, full_title, fm['description'], me, lang_urls, md_url, graph, body, 'article', ct,
                      sections_here=sections_here, prefix=prefix)
     src_md = ''
@@ -1009,7 +1074,7 @@ def hub_page(sec, lang, prefix, members, subhubs, lang_urls, sections_here):
         crumbs_ld(crumbs + [(label, me)])]
     title = f'{label} | {NAME}'
     page = page_html(lang, title, line, me, lang_urls, md_url_of(me), graph, body, 'website',
-                     ('site-zh-' if lang != 'en' else 'site-') + sec.replace('/', '-'), sections_here=sections_here, prefix=prefix)
+                     CT[lang] + sec.replace('/', '-'), sections_here=sections_here, prefix=prefix)
     md = (f'# {label}\n\n{line}\n\n**{DEFINITION[lang]}**\n\n## {u["in_section"]}\n\n'
           + '\n'.join(f'- [{t}]({SITE}{md_url_of(uu)})' + (f': {d}' if d else '') for uu, t, d in items)
           + f'\n\n---\n\n{u["updated"]}: {updated} · {u["team"]} · {SITE}{me}\n')
@@ -1116,7 +1181,7 @@ def build(dst):
                     {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]})
             if page != 'home':
                 graph.append(crumbs_ld([(UI[lang]['home'], url_of(prefix, '/')), (h1, me)]))
-            ct = f'site-zh-{page}' if prefix else f'site-{page}'
+            ct = CT[lang] + page
             t = page_html(lang, title, desc, me, lang_urls, md_url_of(me), graph, main, 'website', ct, cur=page,
                           sections_here=sections_here[lang], prefix=prefix)
             check(t, f'{src.relative_to(REPO)}', lang)
@@ -1138,14 +1203,17 @@ def build(dst):
 
 
 def not_found_page():
-    """One page for every missing address, English and Chinese (CloudFront serves it with status 404)."""
-    e, z = UI['en'], UI['zh-Hans']
+    """One page for every missing address, English, Chinese and Spanish (CloudFront serves it with status 404)."""
+    e, z, s = UI['en'], UI['zh-Hans'], UI['es']
     body = (f'<main class="art"><article>\n<h1>{e["nf_title"]}</h1>\n<p>{e["nf_text"]}</p>\n'
             '<ul><li><a href="/">CatchLine home</a></li><li><a href="/download">Download CatchLine</a></li>'
             '<li><a href="/faq">FAQ</a></li><li><a href="/sitemap">Every page on the site</a></li></ul>\n'
             f'<div lang="zh-Hans"><h2>{z["nf_title"]}</h2>\n<p>{z["nf_text"]}</p>\n'
             '<ul><li><a href="/zh/">CatchLine 主页</a></li><li><a href="/zh/download">下载 CatchLine</a></li>'
             '<li><a href="/zh/faq">常见问题</a></li><li><a href="/zh/sitemap">网站地图</a></li></ul></div>\n'
+            f'<div lang="es"><h2>{s["nf_title"]}</h2>\n<p>{s["nf_text"]}</p>\n'
+            '<ul><li><a href="/es/">Inicio de CatchLine</a></li><li><a href="/es/download">Descargar CatchLine</a></li>'
+            '<li><a href="/es/faq">Preguntas frecuentes</a></li><li><a href="/es/sitemap">Mapa del sitio</a></li></ul></div>\n'
             '</article></main>')
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -1175,7 +1243,7 @@ def sitemap_page(dst, lang, prefix, published, sections_here):
             f'<h1>{u["sitemap"]}</h1>\n<p>{u["sitemap_lede"]} <strong>{esc(DEFINITION[lang])}</strong></p>\n'
             + '\n'.join(groups) + '\n</article></main>')
     t = page_html(lang, f'{u["sitemap"]} | {NAME}', u['sitemap_lede'], me, lang_urls, md_url_of(me), graph, body,
-                  'website', ('site-zh-' if prefix else 'site-') + 'sitemap', sections_here=sections_here, prefix=prefix)
+                  'website', CT[lang] + 'sitemap', sections_here=sections_here, prefix=prefix)
     check(t, f'{lang} sitemap', lang)
     write(out_file(dst, me, '.html'), t)
     md = f'# {u["sitemap"]}\n\n{u["sitemap_lede"]} **{DEFINITION[lang]}**\n\n' + '\n\n'.join(md_groups) + f'\n\n---\n\n{NAME} · {SITE}{me}\n'

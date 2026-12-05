@@ -8,7 +8,7 @@
 | [cf-headers.js](cf-headers.js) | `catchline-website-headers` | 响应出去时（viewer-response） | 每个 `.md` 加 `Link: <对应网页>; rel="canonical"` |
 
 - **现状（2026-12-05）**：还没上线。`infra/lib/website-stack.ts`（栈 `CatchlineWebsite`）从这两个文件建函数、挂到分配上，改了这里重新部署那个栈即可（见 [website/README.md](../../README.md)）；不另写上线脚本（CouchShip 的 `publish_functions.sh` 是给手建的分配用的，没搬）。
-- 和 CouchShip 比去掉了：`/trust` → `/security` 跳转、`/pair` 跳转、`/.well-known/` 下两个 App 链接文件的 JSON 头、日韩法西的语言前缀。
+- 和 CouchShip 比去掉了：`/trust` → `/security` 跳转、`/pair` 跳转、`/.well-known/` 下两个 App 链接文件的 JSON 头、日韩法的语言前缀（西语 `/es` 2026-12-05 加回来了：`/es` 跳 `/es/`）。
 - 栏目首页（末尾带斜杠的网址）：`/use-cases/`、`/guides/`、`/guides/troubleshooting/`、`/compare/`、`/learn/`、`/glossary/`。主要页面（`/features`、`/pricing`、`/download`、`/faq`、`/about`）不带斜杠。**加新栏目要同时改这里两个文件、[cf_rules.py](../cf_rules.py) 和 `build_site.py` 的 `SECTION_KEYS`。**
 
 ## 挡扫描器

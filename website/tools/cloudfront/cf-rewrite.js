@@ -4,7 +4,7 @@
 //   - clean URLs: /x -> /x.html, /x/ -> /x/index.html; files with an extension are served as they are;
 //   - .html addresses go to the clean address (/x.html -> /x, /index.html -> /, /guides/index.html -> /guides/);
 //     /404.html stays (CloudFront's error page);
-//   - only the home pages (/, /zh/) and section homes end in a slash: /zh and /guides get one added, every other
+//   - only the home pages (/, /zh/, /es/) and section homes end in a slash: /zh, /es and /guides get one added, every other
 //     address with a trailing slash loses it (/guides/x/ -> /guides/x);
 //   - requests only scanners make get a bare 404 here, before S3 (.env, .git, wp-admin, .php and the like).
 //     Matched on the address's shape, never on a word inside a page name and never on the user agent: real AI
@@ -12,9 +12,9 @@
 // Query strings are dropped on redirects.
 // The same rules live in ../cf_rules.py (serve_site.py, audit_site.py); change all.
 // Test: node website/tools/cloudfront/test_functions.cjs
-var LANG = '(?:/zh)?';
+var LANG = '(?:/zh|/es)?';
 var SECTION = new RegExp('^' + LANG + '/(?:use-cases|guides|guides/troubleshooting|compare|learn|glossary)$');
-var HOME = new RegExp('^' + LANG + '$');            // '' or '/zh' (the slash is added below)
+var HOME = new RegExp('^' + LANG + '$');            // '', '/zh' or '/es' (the slash is added below)
 var SCAN_DOT = /\/\.(?!well-known\/)|\.\./;
 var SCAN_EXT = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|ya?ml|sql|bak|old|orig|save|swp|log|conf|cfg|tfstate|zip|tar|gz|tgz|rar|7z|sh|exe|pem|key|axd|action)$/i;
 var SCAN_TOP = /^\/(?:api|graphql|gql|wordpress|cgi-bin|phpmyadmin|pma|vendor|actuator|_profiler|server-status|webui|telescope|console|solr|boaform|hudson|jenkins|manager)(?:\/|$)/i;

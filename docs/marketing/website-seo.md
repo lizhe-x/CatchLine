@@ -9,7 +9,7 @@
 > 相关文件：
 > - [questions.md](questions.md)：问题库。用户会怎么问，一条一条记下来，每条落到一页。补内容从这里开始。
 > - [website-sitemap.md](website-sitemap.md)：全站页面总表。
-> - `website/pages/en/`、`website/pages/zh/`：6 页主要页面的源文件（HTML 片段）。
+> - `website/pages/en/`、`website/pages/zh/`、`website/pages/es/`：7 页主要页面的源文件（HTML 片段）。
 > - `website/content/`：文章。已发布的放 `en/<栏目>/<网址名>.md`，库存放 `backlog/en/…`，模板是 `_template.md`。
 > - `website/tools/`：生成和检查工具，见第 3 节。
 
@@ -68,9 +68,9 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 
 ### 2.2 三种网站地图
 
-- **`/sitemap.xml`**：索引，列 `/sitemap-en.xml`、`/sitemap-zh.xml`。每个网址写 `<loc>`（和 canonical 一样）、`<lastmod>`、各语言的 `hreflang`，加一条 `x-default` 指向英文。只列已发布的页；`publish_on` 没到的不列。
+- **`/sitemap.xml`**：索引，列 `/sitemap-en.xml`、`/sitemap-zh.xml`、`/sitemap-es.xml`。每个网址写 `<loc>`（和 canonical 一样）、`<lastmod>`、各语言的 `hreflang`，加一条 `x-default` 指向英文。只列已发布的页；`publish_on` 没到的不列。
 - **`/sitemap` 页**：给人看，每种语言一页，开头一句话加一句话定义，按栏目分组。
-- **`/llms.txt`**（llmstxt.org 格式）：`# CatchLine`，引用块写一句话定义，「关键事实」几条（`build_site.py` 的 `KEY_FACTS`），再按栏目列每页的 `.md` 链接。`/zh/llms.txt` 是中文。`/llms-full.txt` 把英文全部 `.md` 接起来。
+- **`/llms.txt`**（llmstxt.org 格式）：`# CatchLine`，引用块写一句话定义，「关键事实」几条（`build_site.py` 的 `KEY_FACTS`），再按栏目列每页的 `.md` 链接。`/zh/llms.txt` 是中文，`/es/llms.txt` 是西班牙语（栏目标题和中文版一样用英文）。`/llms-full.txt` 把英文全部 `.md` 接起来。
 
 ---
 
@@ -95,13 +95,13 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 - `{{privacy}}`、`{{fair_use}}`、`{{help}}`、`{{email}}`：老地址上的页。
 - 问答写成 `<div class="qa"><h3>问题</h3><p>答案</p></div>`，自动生成 `FAQPage`。
 
-**App Store 链接一律带来源标记**（plan.md 2.8）：`https://apps.apple.com/app/apple-store/id6821463028?ct=<来源>&mt=8`。官网自动生成：正文 `ct=site-<页>`、中文 `ct=site-zh-<页>`、顶栏按钮 `ct=site-<页>-nav`、文章 `ct=site-a-<网址名>`。站外帖子用 `ct=reddit` 这类。`APP_STORE_PT` 填上 App Store Connect 的 provider token 后，链接会多带 `pt=`。
+**App Store 链接一律带来源标记**（plan.md 2.8）：`https://apps.apple.com/app/apple-store/id6821463028?ct=<来源>&mt=8`。官网自动生成：正文 `ct=site-<页>`、中文 `ct=site-zh-<页>`、西语 `ct=site-es-<页>`、顶栏按钮 `ct=site-<页>-nav`、文章 `ct=site-a-<网址名>`。站外帖子用 `ct=reddit` 这类。`APP_STORE_PT` 填上 App Store Connect 的 provider token 后，链接会多带 `pt=`。
 
 **AI 读得到**：每页纯 HTML，正文不靠 JavaScript；每页另有一份 `.md`（`/faq` ↔ `/faq.md`），网页 `<head>` 写 `<link rel="alternate" type="text/markdown">`，`.md` 的响应头由 CloudFront 函数加 `Link: rel="canonical"`。图里的字是 HTML；示意图写 `role="img"` 和说明。
 
 **robots.txt 全部放行**，点名 22 个 AI 和搜索爬虫（`AI_BOTS`），末尾写 `Sitemap:`。爬虫名每月复查。
 
-**每页的头部**：`<title>` 60 个字符以内（中文一个字算 2）；description 150 以内（同样算法，中文约 75 字）；canonical 指向自己；hreflang 列出已发布的语言加 `x-default`；Open Graph 和 X 卡片，分享图 `website/static/share/og-en.png`、`og-zh.png`（1200×630）。
+**每页的头部**：`<title>` 60 个字符以内（中文一个字算 2）；description 150 以内（同样算法，中文约 75 字）；canonical 指向自己；hreflang 列出已发布的语言加 `x-default`；Open Graph 和 X 卡片，分享图 `website/static/share/og-en.png`、`og-zh.png`（1200×630；还没有 `og-es.png`，西语页先用英文图）。
 
 **结构化数据（JSON-LD）**：
 
@@ -120,21 +120,25 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 
 **发布前检查**：`audit_site.py` 必须 0 条，否则不发。它查 canonical、hreflang、站内链接、孤页、sitemap、标题和描述长度、结构化数据、标题层级、一句话定义、开头段落长度、「适合谁」、近似重复页、`.md` 和 llms.txt 是否齐全，以及第 5.5 节的红线说法。
 
-**站内链接**：每篇文章至少链到 `/features`、1 篇别的文章和 `/download`（全站只有这一篇文章时，「别的文章」这条 `audit_site.py` 不查；库存文章只能链已上线的页，所以第一批排期时在 `website/content/en/` 里给每篇补一条链向同一天或更早上线的文章）；每栏首页链到本栏全部页面；页脚链到各栏首页、网站地图、两种语言和老地址上的三页。
+**站内链接**：每篇文章至少链到 `/features`、1 篇别的文章和 `/download`（全站只有这一篇文章时，「别的文章」这条 `audit_site.py` 不查；库存文章只能链已上线的页，所以第一批排期时在 `website/content/en/` 里给每篇补一条链向同一天或更早上线的文章）；每栏首页链到本栏全部页面；页脚链到各栏首页、网站地图、各种语言和老地址上的三页。
 
 **速度**：一个 CSS 文件，不加载网页字体，首屏没有脚本（只有语言提示条一个小脚本，延后加载）。
 
 ---
 
-## 4. 两种语言
+## 4. 语言
 
-- 英文在根目录，简体中文在 `/zh/`。路径部分各语言一样。
-- **主要页面中英文都有；文章只写英文**（plan.md 已定）。其他语言等有数据再说。
-- hreflang 只列真有的语言版本；没有中文版的文章，语言链接去 `/zh/` 首页。
-- **不自动跳转**：不按浏览器语言或 IP 换页。浏览器语言和当前页不一样、另一种语言的版本存在时，顶上提示一行「这页有简体中文版 ›」（`website/static/lang-hint.js`，只用 JavaScript 加，正文不变；繁体中文浏览器不提示）。
-- **没翻完的不发**：`/zh/` 下不放英文。英文页上不许有中文（生成时检查）。
-- App 里的按钮名照 App 原文：英文 Start、Stop、Export、Settings、Keywords、Restore Purchases；中文 开始、停止、导出、设置、关键词、恢复购买（support.html）。
-- 英文用 you、主动句、美式拼写；中文平实，对用户说「你」。日期：英文 `Dec 5, 2026`，中文 `2026 年 12 月 5 日`。
+- 英文在根目录，简体中文在 `/zh/`，西班牙语在 `/es/`。路径部分各语言一样。
+- **主要页面中英西三种都有；文章只写英文**（plan.md 已定）。西语只做 7 页主要页面（负责人 2026-12-05 定：美国家里说西语的人远多于其他语言，英西互译是美国最大的一对），文章暂不出西语版。其他语言等有数据再说。
+- **西语文字由 AI 翻译，发布前要请西语母语者核对。** 包括 `website/pages/es/` 的 7 页、`build_site.py` 里西语的 `DEFINITION`、`KEY_FACTS`、`SECTION_TEXT`、`UI`、首页「试一试」的文字，`try-demo.js` 的西语提示和 `lang-hint.js` 的西语提示条。核对完把这句改成「已由 ×× 于 ×× 核对」。
+- 西语写法：对用户用 tú（和 App 的西语界面一样），面向美国和拉美，用拉美常见的词（computadora、audífonos、agregar）；标语照用英文「Catch every line.」，不另造西语标语（标签加 `lang="en"`）；价格写美元，格式 `US$9.99`，并注明各国家和地区价格不同。
+- hreflang 只列真有的语言版本；没有中文版或西语版的文章，语言链接去 `/zh/`、`/es/` 首页。
+- 顶栏的语言切换是一个小菜单（`<details>`，不用 JavaScript），列出全部语言；页脚也列全部语言。
+- **不自动跳转**：不按浏览器语言或 IP 换页。浏览器语言和当前页不一样、另一种语言的版本存在时，顶上提示一行「这页有简体中文版 ›」或「Esta página está disponible en español ›」（`website/static/lang-hint.js`，只用 JavaScript 加，正文不变；繁体中文浏览器不提示；es-US、es-MX、es-419 等都算西语）。
+- **没翻完的不发**：`/zh/`、`/es/` 下不放英文（App Store 徽章暂用英文图，Apple 的西语徽章还没放进 `website/static/badges/`）。英文页和西语页上不许有中文（生成时检查）。
+- 首页「试一试」：中文页要先勾选同意才能开始（不变）；英文页和西语页不用勾选，只写明声音发送到美国处理。西语页默认翻译成西班牙语，同意说明链到 `/es/website-privacy`。
+- App 里的按钮名照 App 原文：英文 Start、Stop、Export、Settings、Keywords、Restore Purchases；中文 开始、停止、导出、设置、关键词、恢复购买（support.html）；西语 Empezar、Detener、Exportar、Ajustes、Palabras clave、Restaurar compras（App 的 `Localizable.xcstrings`）。
+- 英文用 you、主动句、美式拼写；中文平实，对用户说「你」。日期：英文 `Dec 5, 2026`，中文 `2026 年 12 月 5 日`，西语 `5 de diciembre de 2026`。
 - 专有名词不翻：CatchLine、App Store、iPhone。
 
 ### 4.1 文风
