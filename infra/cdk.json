@@ -21,6 +21,15 @@
       "trialSeconds": 10800,
       "paidMonthlySeconds": 144000,
       "appAppleId": "6821463028"
+    },
+    "catchline:websiteDemo": {
+      "allowedOrigin": "https://catchlineapp.com",
+      "turnstileHostname": "catchlineapp.com",
+      "turnstileSecretParameter": "/catchline/turnstile-secret",
+      "perIpDaily": 6,
+      "siteDaily": 600,
+      "maxSeconds": 15,
+      "keyExpiresSeconds": 60
     }
   }
 }

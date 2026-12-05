@@ -7,7 +7,7 @@
 | 项目 | 内容 |
 |---|---|
 | 产品名 | **Catchline** |
-| Slogan | **Catch every word.** |
+| Slogan | **Catch every line.**（标题位置一律用它；Catch every word 只在正文里用，不进标题（负责人 2026-12-05 定）） |
 | App Store 名称 | **Catchline: Live Call Captions**（≤ 30 字符） |
 | 中文名（备选，中文区使用） | 跟得上 |
 | 代码中的项目名 / 包名 | `catchline`（CDK stack、S3 桶前缀、Cognito 池名、PWA 名称统一用它） |

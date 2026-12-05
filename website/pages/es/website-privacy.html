@@ -1,0 +1,48 @@
+<title>Aviso de privacidad del sitio web de CatchLine</title>
+<meta name="description" content="Cómo trata tus datos catchlineapp.com: la demo de voz, Cloudflare Turnstile, los hashes de IP, los registros de acceso y cómo contactarnos.">
+<!-- Traducción al español hecha con IA a partir de pages/en/website-privacy.html; falta la revisión de un hablante nativo.
+     Fuentes: website/README.md (试用功能), infra/lib/website-demo-stack.ts (registros 3 meses), infra/lib/website-stack.ts
+     (registros de CloudFront 396 días), web/public/privacy.html (Soniox, contacto). Anexo de privacidad de Turnstile exigido
+     por Cloudflare para widgets invisibles (responsable, 2026-12-05). -->
+<main>
+<section class="page-head">
+<div class="wrap">
+<h1>Aviso de privacidad del sitio web</h1>
+<p>Este aviso cubre el sitio web de CatchLine, catchlineapp.com. La app CatchLine tiene su propia <a href="{{privacy}}">política de privacidad</a>.</p>
+</div>
+</section>
+<section class="band">
+<div class="wrap prose">
+<p><strong>{{definition}}</strong></p>
+<p>Vigente desde el 5 de diciembre de 2026. El sitio web lo gestiona {{company}} y no tiene cuentas, ni anuncios, ni analítica, ni cookies de seguimiento.</p>
+
+<h2>La demo de voz de la página de inicio</h2>
+<p>La página de inicio te permite probar CatchLine con tu propia voz durante un máximo de 15 segundos.</p>
+<ul>
+<li>Tu navegador solo graba después de que tocas <strong>Empezar</strong> y permites el micrófono. Se detiene a los 15 segundos, o antes si tocas Detener.</li>
+<li>El audio va directamente de tu navegador a nuestro proveedor de reconocimiento de voz, Soniox Inc., en Estados Unidos, por una conexión cifrada. Soniox devuelve los subtítulos y la traducción en tiempo real y no guarda el audio ni el texto después. El audio no pasa por nuestros servidores.</li>
+<li>CatchLine no guarda el audio, los subtítulos ni la traducción. Desaparecen cuando sales de la página.</li>
+<li>Antes de que toques Empezar, la demo te dice adónde va tu voz. En la versión en chino del sitio, primero hay que marcar una casilla para aceptar por separado que la voz se envíe a Estados Unidos para procesarla; sin eso, la demo no puede empezar.</li>
+</ul>
+
+<h2>Cloudflare Turnstile</h2>
+<p>Para evitar que los bots usen la demo, usamos Cloudflare Turnstile, una comprobación que distingue a las personas del tráfico automatizado, normalmente sin pedirte nada. Solo se carga cuando tocas Empezar. Turnstile lo proporciona Cloudflare, Inc., que procesa datos como tu dirección IP y detalles de tu navegador y dispositivo para esta comprobación. El uso que hace Cloudflare de esos datos se rige por el <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Anexo de privacidad de Cloudflare Turnstile</a>, que forma parte de este aviso.</p>
+
+<h2>Límites de la demo y registros del servidor</h2>
+<ul>
+<li>Cada red puede probar la demo unas pocas veces al día. Para contar los intentos, nuestro servidor guarda un hash criptográfico con clave de tu dirección IP junto con el número de intentos de ese día. Nunca guardamos la dirección IP en sí. Estos conteos se borran automáticamente en un plazo de 2 días.</li>
+<li>Nuestro servidor registra una línea por cada solicitud a la demo: si se permitió, el motivo si se rechazó, y los primeros caracteres de ese hash. Estos registros se guardan unos 90 días por seguridad y para resolver problemas.</li>
+</ul>
+
+<h2>Registros de acceso al sitio web</h2>
+<p>El sitio web se sirve con Amazon CloudFront (Amazon Web Services). Como la mayoría de los sitios web, guarda registros de acceso estándar: la hora, la página o el archivo solicitado, tu dirección IP, el agente de usuario de tu navegador, la página de procedencia y la respuesta. Los usamos para mantener el sitio seguro y funcionando, y para ver qué páginas se leen. Se guardan 13 meses y luego se borran automáticamente. No se comparten ni se usan para publicidad.</p>
+
+<h2>Lo que se guarda en tu dispositivo</h2>
+<p>Si cambias el idioma del sitio, tu elección se guarda en tu navegador (almacenamiento local) para que el sitio pueda sugerirte el mismo idioma la próxima vez. Nunca sale de tu dispositivo.</p>
+
+<h2>Tus opciones y contacto</h2>
+<p>Puedes usar todo el sitio web sin la demo. Para preguntar por tus datos o por este aviso, escribe a <a href="mailto:{{email}}">{{email}}</a>. Como solo guardamos un hash de tu dirección IP y nada de audio ni texto, normalmente no hay nada que se pueda vincular contigo.</p>
+<p><a href="/about">Acerca de CatchLine</a> · <a href="{{privacy}}">Política de privacidad de la app</a></p>
+</div>
+</section>
+</main>

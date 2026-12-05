@@ -1,0 +1,47 @@
+<title>CatchLine Website Privacy Notice</title>
+<meta name="description" content="How catchlineapp.com handles your data: the voice demo, Cloudflare Turnstile, IP hashes, access logs and how to contact us.">
+<!-- Facts: website/README.md (试用功能), infra/lib/website-demo-stack.ts (log retention 3 months), infra/lib/website-stack.ts
+     (CloudFront logs 396 days), web/public/privacy.html (Soniox, contact). Turnstile Privacy Addendum required by
+     Cloudflare for Invisible widgets (owner, 2026-12-05). -->
+<main>
+<section class="page-head">
+<div class="wrap">
+<h1>Website privacy notice</h1>
+<p>This notice covers the CatchLine website, catchlineapp.com. The CatchLine app has its own <a href="{{privacy}}">privacy policy</a>.</p>
+</div>
+</section>
+<section class="band">
+<div class="wrap prose">
+<p><strong>{{definition}}</strong></p>
+<p>Effective December 5, 2026. The website is run by {{company}} and has no accounts, no ads, no analytics and no tracking cookies.</p>
+
+<h2>The voice demo on the home page</h2>
+<p>The home page lets you try CatchLine with your own voice for up to 15 seconds.</p>
+<ul>
+<li>Your browser records only after you press <strong>Start</strong> and allow the microphone. It stops after 15 seconds, or sooner if you press Stop.</li>
+<li>The audio goes straight from your browser to our speech recognition provider, Soniox Inc., in the United States, over an encrypted connection. Soniox returns the captions and translation in real time and does not keep the audio or text afterwards. The audio does not pass through our servers.</li>
+<li>CatchLine does not store the audio, the captions or the translation. They disappear when you leave the page.</li>
+<li>Before you press Start, the demo says where your voice goes. On the Chinese version of the site, you must first tick a box to agree separately to your voice being sent to the United States for processing; the demo can't start without it.</li>
+</ul>
+
+<h2>Cloudflare Turnstile</h2>
+<p>To stop bots from using the demo, we use Cloudflare Turnstile, a check that tells people from automated traffic, usually without asking you to do anything. It loads only when you press Start. Turnstile is provided by Cloudflare, Inc., which processes information such as your IP address and details about your browser and device for this check. Cloudflare's use of that information is governed by the <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile Privacy Addendum</a>, which forms part of this notice.</p>
+
+<h2>Demo limits and server logs</h2>
+<ul>
+<li>Each network can try the demo a few times a day. To count tries, our server keeps a keyed cryptographic hash of your IP address with the number of tries that day. We never store the IP address itself. These counts are deleted automatically within 2 days.</li>
+<li>Our server logs one line per demo request: whether it was allowed, why it was refused if it was, and the first characters of that hash. These logs are kept for about 90 days for security and troubleshooting.</li>
+</ul>
+
+<h2>Website access logs</h2>
+<p>The website is served by Amazon CloudFront (Amazon Web Services). Like most websites, it keeps standard access logs: the time, the page or file requested, your IP address, your browser's user agent, the referring page and the response. We use them to keep the site secure and working, and to see which pages are read. They are kept for 13 months and then deleted automatically. They are not shared or used for advertising.</p>
+
+<h2>Stored on your device</h2>
+<p>If you switch the site's language, your choice is saved in your browser (local storage) so the site can suggest the same language next time. It never leaves your device.</p>
+
+<h2>Your choices and contact</h2>
+<p>You can use the whole website without the demo. To ask about your data or this notice, email <a href="mailto:{{email}}">{{email}}</a>. Because we keep only a hash of your IP address and no audio or text, there is usually nothing that can be linked back to you.</p>
+<p><a href="/about">About CatchLine</a> · <a href="{{privacy}}">App privacy policy</a></p>
+</div>
+</section>
+</main>

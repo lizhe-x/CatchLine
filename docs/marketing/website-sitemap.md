@@ -1,0 +1,64 @@
+# 官网网站地图总表（catchlineapp.com）
+
+> 规则见 [website-seo.md](website-seo.md) 第 2 节。**全站每一页在这里占一行。** `build_site.py` 按这张表的顺序排 sitemap.xml、`/sitemap` 页和 llms.txt；标题和说明以各页自己为准（主要页面看 `website/pages/<语言>/<页>.html` 里的 `<title>` 和 description，文章看文件头的 `title`、`description`）。
+>
+> - **主要页面**（7 页，中英文；`/website-privacy` 是 2026-12-05 为首页试用加的）：2026-12-05 写好，只在本地生成，还没上线，状态「草」。
+> - **栏目首页**（`/guides/` 这类）：这一栏有了第一篇已发布的文章，`build_site.py` 自动生成首页；要自己写首页，就放 `website/content/en/<栏目>/index.md`。下面先占好行，发布文章的工具（`publish_from_backlog.py`）把新文章那一行插在同栏目最后一行后面。
+> - **网址**：英文版路径。中文版在前面加 `/zh`。
+> - **西语**（2026-12-05 加）：只有 7 页主要页面和 `/sitemap`，在 `/es/`，状态都是「草」（AI 翻译，等西语母语者核对，见 website-seo.md 第 4 节）。表里的状态列仍只记 en / zh。
+> - **一句话说明**：英文，20 个词以内，说这页回答什么。
+> - **状态**：依次是 en / zh。「无」= 没写，「草」= 草稿，「审」= 负责人看过，「发」= 已上线。
+> - **最后更新**：内容真改了的日期。主要页面的 sitemap `lastmod` 用源文件最后一次提交的日期，文章用文件头的 `updated`。
+
+| 网址 | 栏目 | 类型 | 问题组 | 英文标题 | 中文标题 | 一句话说明 | 上级 | 状态 | 最后更新 |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | 产品 | core |  | CatchLine: Live Captions and Translation for iPhone | CatchLine：iPhone 实时字幕和翻译 | What CatchLine is: live captions and translation on iPhone for calls on speaker, meetings and conversations. |  | 草/草 | 2026-12-05 |
+| `/features` | 产品 | core |  | CatchLine Features: Live Captions, Translation, Export | CatchLine 功能：实时字幕、翻译、导出 | Captions, translation in 60 languages, keywords, locked screen, export, devices and limits. | `/` | 草/草 | 2026-12-05 |
+| `/pricing` | 产品 | core |  | CatchLine Pricing: Free and Pro Plans | CatchLine 价格：免费版和 Pro | Free 3 minutes a day; Pro 40 hours a month, US prices, trial and cancelling. | `/` | 草/草 | 2026-12-05 |
+| `/download` | 产品 | core |  | Download CatchLine for iPhone | 下载 CatchLine（iPhone） | App Store link, device requirements and the four steps to first captions. | `/` | 草/草 | 2026-12-05 |
+| `/faq` | 产品 | core |  | CatchLine FAQ: Live Captions and Translation on iPhone | CatchLine 常见问题：iPhone 实时字幕和翻译 | Short answers about calls, languages, accuracy, privacy, pricing and devices. | `/` | 草/草 | 2026-12-05 |
+| `/about` | 产品 | core |  | About CatchLine | 关于 CatchLine | Who makes CatchLine, why, contact, and links to privacy, fair use and help. | `/` | 草/草 | 2026-12-05 |
+| `/website-privacy` | 产品 | core |  | CatchLine Website Privacy Notice | CatchLine 网站隐私说明 | How the website handles data: voice demo, Cloudflare Turnstile, IP hashes, access logs. | `/` | 草/草 | 2026-12-05 |
+| `/sitemap` | 产品 | core |  | Site map | 网站地图 | Every page on the site, by section. Made by build_site.py. | `/` | 草/草 | 2026-12-05 |
+| `/use-cases/` | 用法 | use-case |  | Use cases | 用法 | Situations where live captions and translation help. Made by build_site.py. | `/` | 无/无 |  |
+| `/use-cases/meeting-live-translation` | 用法 | use-case | G20 | How to Translate English Meetings in Real Time | 怎么实时翻译英文会议 | how to translate meetings in real time | `/use-cases/` | 草/无 | 2026-12-08 |
+| `/use-cases/translate-face-to-face-conversation` | 用法 | use-case | G11 | Is There an App That Can Translate Someone Talking? | 有没有能翻译别人说话的 App | is there an app that can translate someone talking | `/use-cases/` | 草/无 | 2026-12-11 |
+| `/use-cases/hard-of-hearing-conversations` | 用法 | use-case | G17 | Best iPhone Apps for People Who Are Hard of Hearing | 听力不好的人适合用哪些 iPhone App | best iphone apps for hard of hearing | `/use-cases/` | 草/无 | 2026-12-16 |
+| `/use-cases/english-job-interview-captions` | 用法 | use-case | G42 | How to Follow Every Question in an English Video Interview | 怎么听懂英文视频面试的每个问题 | live captions for interview | `/use-cases/` | 草/无 | 2026-12-17 |
+| `/use-cases/phone-calls-in-english-non-native` | 用法 | use-case | G24 | How to Follow English Phone Calls as a Non-Native Speaker | 母语不是英语，怎么听懂英文电话 | App for non native english speakers to understand phone calls iphone | `/use-cases/` | 草/无 | 2026-12-18 |
+| `/use-cases/lecture-captions-translation` | 用法 | use-case | G22 | How to Translate a Lecture in Real Time on iPhone | 怎么在 iPhone 上实时翻译讲座 | how to translate a lecture in real time | `/use-cases/` | 草/无 | 2026-12-28 |
+| `/use-cases/understand-spanish-speakers-real-time` | 用法 | use-case | G46 | How to Understand Spanish Speakers in Real Time on iPhone | 怎么在 iPhone 上实时听懂说西班牙语的人 | Translate spoken Spanish to English as people talk: Google Translate and Apple Translate for quick exchanges, CatchLine for longer talks. | `/use-cases/` | 草/无 | 2026-12-29 |
+| `/use-cases/spanish-speaking-parents-school-doctor` | 用法 | use-case | G47 | Helping Spanish-Speaking Parents at School and the Doctor | 帮说西班牙语的父母听懂学校和医生 | parent teacher conference spanish translation | `/use-cases/` | 草/无 | 2026-12-31 |
+| `/use-cases/doctor-bank-landlord-abroad` | 用法 | use-case | G25 | How to Understand a Doctor, Bank or Landlord Abroad | 在国外看病、去银行、找房东时怎么听懂 | going to the doctor in another country | `/use-cases/` | 草/无 | 2027-01-01 |
+| `/guides/` | 教程 | guide |  | Guides | 教程 | Step-by-step how-tos for CatchLine. Made by build_site.py. | `/` | 无/无 |  |
+| `/guides/iphone-live-captions` | 教程 | guide | G04 | How to Turn On iPhone Live Captions, and Their Limits | 怎么开 iPhone 实时字幕，有什么限制 | how to turn on iphone live captions | `/guides/` | 草/无 | 2026-12-10 |
+| `/guides/translated-captions-zoom-teams-meet` | 教程 | guide | G48 | How to Turn On Translated Captions in Zoom, Teams and Meet | 怎么在 Zoom、Teams、Meet 里打开翻译字幕 | how to enable zoom translated captions | `/guides/` | 草/无 | 2026-12-30 |
+| `/guides/troubleshooting/` | 排错 | guide |  | Troubleshooting | 排错 | Missing, late or wrong-language captions. Made by build_site.py. | `/guides/` | 无/无 |  |
+| `/compare/` | 对比 | compare |  | Compare | 对比 | Honest comparisons with other live caption and translation options. Made by build_site.py. | `/` | 无/无 |  |
+| `/compare/best-real-time-translation-apps-iphone` | 对比 | compare | G10 | Best Real-Time Translation Apps for iPhone, Compared | iPhone 实时翻译 App 对比 | Apple Translate, Google Translate, Live Translation, Tingdong, Ekto and CatchLine compared on price, languages, calls, offline use and fit. | `/compare/` | 草/无 | 2026-12-09 |
+| `/compare/best-speech-to-text-apps-iphone` | 对比 | compare | G16 | Best Live Transcription Apps for iPhone, Compared | iPhone 实时转写 App 对比 | Live Captions, Otter, Hearing Buddy, Earshot, Ava and CatchLine compared for transcribing conversations and meetings on iPhone: prices and limits. | `/compare/` | 草/无 | 2026-12-14 |
+| `/compare/catchline-vs-iphone-live-captions` | 对比 | compare | G44 | CatchLine vs iPhone Live Captions: Which Do You Need? | CatchLine 和 iPhone 实时字幕对比 | live captions alternative | `/compare/` | 草/无 | 2026-12-22 |
+| `/compare/catchline-vs-iphone-live-translation` | 对比 | compare | G45 | CatchLine vs iPhone Live Translation: Which to Use | CatchLine 和 iPhone 电话实时翻译对比 | Apple's Live Translation translates calls on newer iPhones in about 10 languages. Here's when CatchLine is the better alternative. | `/compare/` | 草/无 | 2026-12-23 |
+| `/compare/catchline-vs-google-translate` | 对比 | compare | G12 | Google Translate Conversation Mode vs CatchLine | Google 翻译对话模式和 CatchLine 对比 | google translate conversation mode | `/compare/` | 草/无 | 2027-01-05 |
+| `/learn/` | 问答 | article |  | Learn | 问答 | Answers to common questions about live captions and translation on iPhone. Made by build_site.py. | `/` | 无/无 |  |
+| `/learn/which-iphones-have-live-translation` | 问答 | article | G08 | Which iPhones Have Live Translation for Phone Calls? | 哪些 iPhone 有电话实时翻译 | is live translation available on iphone 14 | `/learn/` | 草/无 | 2026-12-07 |
+| `/learn/google-live-transcribe-iphone` | 问答 | article | G14 | Is Google Live Transcribe Available for iPhone? | iPhone 上有 Google 实时转写吗 | is google live transcribe available for iphone | `/learn/` | 草/无 | 2026-12-15 |
+| `/learn/can-iphone-live-captions-translate` | 问答 | article | G06 | Can iPhone Live Captions Translate? How to Add Translation | iPhone 实时字幕能翻译吗，怎么加上翻译 | how to translate live captions iphone | `/learn/` | 草/无 | 2026-12-21 |
+| `/learn/does-catchline-store-audio` | 问答 | article | G43 | Does CatchLine Record or Store My Audio? | CatchLine 会不会录音、存音频 | Does CatchLine store my audio? | `/learn/` | 草/无 | 2026-12-24 |
+| `/learn/can-catchline-caption-calls-on-same-iphone` | 问答 | article | G03 | Can CatchLine Caption Calls on the Same iPhone? | CatchLine 能不能给同一台 iPhone 上的电话加字幕 | Can CatchLine caption phone calls on iPhone? | `/learn/` | 草/无 | 2026-12-25 |
+| `/learn/airpods-live-translation-vs-caption-app` | 问答 | article | G35 | Can AirPods Translate Spanish to English in Real Time? | AirPods 能实时把西班牙语翻成英语吗 | can airpods translate spanish to english in real time | `/learn/` | 草/无 | 2027-01-04 |
+| `/learn/understand-fast-speech-and-accents` | 问答 | article | G49 | How to Understand Native Speakers Who Talk Fast | 母语者说话太快、口音重时怎么跟上 | how to understand native speakers when they talk quickly | `/learn/` | 草/无 | 2027-01-06 |
+| `/learn/live-captions-offline` | 问答 | article | G29 | Is There a Translation App That Works Without Internet? | 有没有不用联网的翻译 App | Which iPhone apps translate and caption speech offline: Apple Translate, Apple Live Translation, Earshot, Hearing Buddy. CatchLine needs internet. | `/learn/` | 草/无 | 2027-01-07 |
+| `/glossary/` | 名词解释 | glossary |  | Glossary | 名词解释 | Short definitions of the terms used on this site. Made by build_site.py. | `/` | 无/无 |  |
+
+## 留在老地址的页（不搬，新官网链过去）
+
+| 页 | 地址 |
+|---|---|
+| 隐私政策 | https://catchline.deskfox.cn/privacy.html |
+| 合理使用 | https://catchline.deskfox.cn/fair-use.html |
+| 帮助 | https://catchline.deskfox.cn/support.html |
+
+## 给机器看的文件（`build_site.py` 生成，不在表里列）
+
+`/sitemap.xml`（索引）、`/sitemap-en.xml`、`/sitemap-zh.xml`、`/robots.txt`、`/llms.txt`、`/zh/llms.txt`、`/llms-full.txt`、IndexNow 钥匙文件 `/<钥匙>.txt`、`/404.html`，每页一份 `.md`。

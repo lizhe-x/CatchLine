@@ -1,0 +1,43 @@
+# 负责人待办
+
+这里只放要负责人亲自做的事（要登录你的账号、付款、拍板、找人、上真机）。做完一件打勾，或者告诉 Claude 打勾。Claude 那边的进度看 [plan.md](plan.md)。
+
+2026-12-05 建，按重要程度排。
+
+## 现在就做
+
+- [ ] **登记 Google Search Console 和 Bing Webmaster Tools**（对 AI 推荐最重要：ChatGPT 联网搜索用 Bing 的数据）
+  1. Google Search Console 用你的 Google 账号登录，添加资源，选「网域」，填 `catchlineapp.com`。
+  2. 它会给一串 TXT 验证值，发给 Claude，Claude 加进 Cloudflare 的解析记录，然后你点「验证」。
+  3. 验证通过后，在「站点地图」里提交 `https://catchlineapp.com/sitemap.xml`。
+  4. Bing Webmaster Tools 登录后选「从 Google Search Console 导入」，一步搞定。
+- [ ] **App Store 关掉 Mac 和 Vision Pro 的上架**：App Store Connect → CatchLine →「价格与销售范围」→ 取消勾选「Apple 芯片 Mac 上的 iPhone 和 iPad App」和「Apple Vision Pro」。原因：App 要的 App Attest 在 macOS 15、26 上用不了，用户装了会报错；Vision Pro 不做。接口改不了这两项，只能网页上点。
+- [ ] **推送本机 main 上 3 个没推的提交**（1.0.1 中国区上线那几个）。和 GitHub 上的 main 试合过，没冲突。在 `/Volumes/zheli/code/CatchLine` 里：
+  ```bash
+  git pull --no-rebase
+  git push
+  ```
+- [ ] **在 DeskFox 公众号发第一篇**：发布版在 `docs/marketing/wechat/ready/`，浏览器打开，复制虚线框里的正文粘贴进编辑器。先确认三件事：号是订阅号还是服务号、有没有认证、主体是不是棱界科技。下载二维码用 [Apple Marketing Tools](https://tools.applemarketingtools.com) 生成。
+
+## 这几天
+
+- [ ] **真机测试两个 App 改动**，测过告诉 Claude 再合并：
+  - PR #4 App 内邀请评分：iPhone 16（英文）、iPhone 14（中文）各验一次，步骤在 PR 里；
+  - PR #21 调试版「录下这次会话」开关：在 iPhone 16 上试一次录制和导出。
+- [ ] **核对文章里用到的 App 事实**（没在真机上核过）：翻译不读出来；必须联网；听不到只在耳机里放的声音、听不到同一台 iPhone 上的声音和通话；手机上不存录音文件，导出只有文字；60 种语言里有阿拉伯语、印地语、越南语；按钮名 Start、Settings、Keywords、Stop、Export。哪条不对告诉 Claude。
+- [ ] **Reddit**：用本人账号去 r/iphone、r/HardOfHearing、r/expats、r/IWantOut、r/apple 认真回答问题、攒信誉，先不提产品。做法和模板见 `docs/marketing/offsite.md`。
+- [ ] **建 Facebook 主页「CatchLine」**；**注册 Product Hunt 账号**（新号要等一周才能发帖）；**在 AlternativeTo 提交 CatchLine**。
+- [ ] **请真用过的朋友评价**：照实写；最好写一句认识开发者；别集中在同一天；不送东西。美国区页面要美国区账号来评。规矩见 plan.md「评分和评价的规矩」。
+- [ ] **拿 App Store 的 provider token**：App Store Connect →「App 分析」→ 生成推广链接，链接里 `pt=` 后面那串数字发给 Claude，官网的下载链接要用它来按来源统计。
+
+## 等做视频时
+
+- [ ] **挑示范语音**（2026-12-05 定：不找真人念，用 AI 合成）：Claude 用剧本原句做了 4 段样音（亚马逊语音合成，在我们的 AWS 账号上）。英→中版开会的 Maya 用印度口音女声 Kajal 或 Kiara，面试官用印度口音男声 Arjun，英→西版用美式女声 Ruth。挑好告诉 Claude。
+- [ ] **录制日，约 1 小时**：iPhone 16 装调试版（先测过 PR #21 的录制开关），放在 Mac 旁边、接线录屏；Claude 在 Mac 上外放合成语音，手机隔空听、真识别，速度是真的；英→中、英→西各录 5 条。步骤照 `assets/video/recording-day.md`（PR #22），其中「找人录示范语音」那一节不用做了。
+- [ ] **找一位西班牙语母语者**：核对视频里的西语字幕和旁白、官网的西语页、App Store 的西语文案。
+
+## 以后
+
+- [ ] **轮换 Turnstile Secret Key**（2026-12-05 在对话记录里出现过）：Cloudflare → Turnstile →「CatchLine website try-it」→ 轮换，再把新的存进 SSM `/catchline/turnstile-secret`（加 `--overwrite`），不用重新部署。
+- [ ] **App 的隐私政策加上网站试用的说明**：草稿在 PR #18 的说明里，改 `web/public/privacy.html` 后从本机发布。官网上已经有单独的「网站隐私说明」页，这件不急。
+- [ ] **网页版**：看 `docs/web-version/requirements.md` 第 8 节的 16 条决定。准备做时：申请 Paddle 账号（开发用的沙盒不用审核）、问开户行收美元汇款和结汇要什么材料、找律师问三件事（经营许可证、欧盟代表、结汇）、在 Soniox 控制台签数据处理协议。
