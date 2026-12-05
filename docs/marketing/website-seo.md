@@ -34,6 +34,7 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 - [SPEC.md](../../SPEC.md)
 - [infra/cdk.json](../../infra/cdk.json)：免费、试用、付费的额度
 - [web/public/support.html](../../web/public/support.html)、[web/public/fair-use.html](../../web/public/fair-use.html)
+- [web/public/privacy.html](../../web/public/privacy.html)：音频和文字记录怎么处理（不保存音频、文字记录只留在设备上）
 - App Store 页面：<https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028>（价格、系统要求、开发者名、App 界面语言；可用 `https://itunes.apple.com/lookup?id=6821463028` 查）
 
 价格写美元（美国区），并注明各国家和地区价格不同。公司名一律写 `Lengjie (Beijing) Technology Co., Ltd.`（B 大写，末尾带点；App Store 上显示小写 b，官网用大写，负责人 2026-12-05 定），代码里是 `build_site.py` 的 `COMPANY`，页面里用 `{{company}}`。
