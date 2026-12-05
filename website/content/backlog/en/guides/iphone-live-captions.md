@@ -47,7 +47,7 @@ status: backlog
 
 To turn on Live Captions on iPhone, open Settings, tap Accessibility, tap Live Captions, then turn on Live Captions. Live Captions is free on iPhone 11 and later. Live Captions can caption app audio, calls on that iPhone, and people near you through the microphone. Live Captions covers 18 language regions and doesn't translate.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.** CatchLine is an independent app; Apple doesn't make or endorse it. Everything below about Live Captions comes from Apple's iPhone User Guide and feature availability page, checked Dec 5, 2026.
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** CatchLine is an independent app; Apple doesn't make or endorse it. Everything below about Live Captions comes from Apple's iPhone User Guide and feature availability page, checked Dec 5, 2026.
 
 > **Who this is for:** iPhone users who want free, built-in captions and need to know what Live Captions can and can't do.
 > **Not for you if:** You need a translation under the captions, or your language isn't one of Apple's 18 language regions. Use a caption and translation app such as CatchLine instead.

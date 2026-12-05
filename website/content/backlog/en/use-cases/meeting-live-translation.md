@@ -54,7 +54,7 @@ status: backlog
 
 To follow an English meeting when English isn't your first language, first check whether your meeting app offers translated captions: Zoom, Microsoft Teams and Google Meet do on some paid plans. If yours doesn't, or the meeting is in a room, put your iPhone beside you and open CatchLine, which shows live English captions with your language under each line.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.**
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** People whose first language isn't English and who work, study or interview in English, in meeting rooms or on video calls.
 > **Not for you if:** Your company's meeting app already gives you translated captions in your language. Use those instead; they're built into the call.

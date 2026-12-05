@@ -67,7 +67,7 @@ status: backlog
 
 For free live transcription on iPhone, start with Live Captions, built into iPhone 11 and later. For meeting notes and summaries, Otter gives 300 free minutes a month; Hearing Buddy and Earshot transcribe on the device for free. CatchLine fits when you need each line translated as people talk, in 60 languages, with a timestamped export.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.** We make CatchLine, so the facts about other apps come from their own App Store pages, pricing pages and help pages, checked Dec 5, 2026. We haven't tested any app's accuracy against another, so this page doesn't rank by accuracy.
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** We make CatchLine, so the facts about other apps come from their own App Store pages, pricing pages and help pages, checked Dec 5, 2026. We haven't tested any app's accuracy against another, so this page doesn't rank by accuracy.
 
 > **Who this is for:** iPhone users who want a conversation or meeting turned into text as it happens, and want a fair comparison.
 > **Not for you if:** You only need a transcript after a call on your iPhone. The Phone app can record and transcribe calls in supported countries and languages.

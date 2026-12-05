@@ -74,7 +74,7 @@ status: backlog
 
 Start with what's free: Live Captions, built into iPhone 11 and later, captions apps, calls on that iPhone, and people near you. In the US, people with hearing loss who qualify get free phone captions from IP CTS apps such as InnoCaption, CaptionCall, ClearCaptions, Rylo (formerly Nagish) and Rogervoice. Hearing Buddy and Earshot add free on-device captions, and CatchLine shows a translation under each line in 60 languages.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.** We make CatchLine. For many people with hearing loss, a free option below is the better first choice, so we list those first. Facts about other services come from their official pages, checked Dec 5, 2026.
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** We make CatchLine. For many people with hearing loss, a free option below is the better first choice, so we list those first. Facts about other services come from their official pages, checked Dec 5, 2026.
 
 > **Who this is for:** People who are deaf or hard of hearing, and family members choosing iPhone caption apps for them.
 > **Not for you if:** You're in the US, you qualify for IP CTS, and you mainly need captions for calls on your own iPhone. Use a free IP CTS app such as InnoCaption, CaptionCall, ClearCaptions, Rylo or Rogervoice instead.

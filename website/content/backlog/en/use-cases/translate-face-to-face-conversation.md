@@ -51,7 +51,7 @@ status: backlog
 
 Yes. For a short exchange, like asking directions or ordering food, Apple Translate and Google Translate are free and speak the translation aloud. For a longer talk where you mostly need to follow the other person, such as a meeting or a chat with a colleague, CatchLine shows live captions of their words with a translation under each line, in 60 languages.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.**
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** People talking face to face with someone in another language, especially in conversations longer than a few sentences.
 > **Not for you if:** You need the other person to hear your words in their language. Use Apple Translate or Google Translate instead; they speak the translation aloud, and CatchLine only shows text.

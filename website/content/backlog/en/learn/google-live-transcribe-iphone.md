@@ -63,7 +63,7 @@ status: backlog
 
 No. Google's Live Transcribe & Sound Notifications is an Android app, and Google's help pages list no iPhone version. On iPhone, the closest free option is Live Captions, built into iOS on iPhone 11 and later. The App Store app called Live Transcribe is made by Mighty Fine Apps, not Google. CatchLine is another option when you need captions with a translation underneath.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.**
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** iPhone users who used or heard about Google Live Transcribe and want the same thing on iPhone.
 > **Not for you if:** You use an Android phone. Install Google's Live Transcribe & Sound Notifications from Google Play instead; it's made for Android.

@@ -53,7 +53,7 @@ status: backlog
 
 Live Translation for phone calls needs an iPhone that supports Apple Intelligence: iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16 models or later, iPhone Air and iPhone Duo. iPhone 14 and earlier, and iPhone 15 and 15 Plus, can't use it. Calls cover about 10 languages. On other iPhones, CatchLine can caption and translate a call that's on speaker on another device.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.**
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** People who want to know if their iPhone can translate phone calls, and what to do if it can't.
 > **Not for you if:** Your iPhone supports Apple Intelligence and the call is in a supported language. Use the built-in Live Translation in the Phone app instead; it's free.

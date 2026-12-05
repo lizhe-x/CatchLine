@@ -68,7 +68,7 @@ status: backlog
 
 The best real-time translation app for iPhone depends on the job. For quick face-to-face chats, Apple Translate and Google Translate are free and speak the translation aloud; for calls on a supported iPhone, Apple's built-in Live Translation works inside the call. For meetings, interviews or a call on speaker, CatchLine shows live captions with a translation under each line, in 60 languages.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: calls on speaker, meetings, and face-to-face conversations.** We make CatchLine, so every fact about other apps below comes from their own App Store page or help center, checked Dec 5, 2026.
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** We make CatchLine, so every fact about other apps below comes from their own App Store page or help center, checked Dec 5, 2026.
 
 > **Who this is for:** iPhone users choosing a translation app for conversations, meetings or calls, who want a fair side-by-side view.
 > **Not for you if:** You only need to translate text, signs or menus. Apple Translate and Google Translate are free and handle text and camera translation.
