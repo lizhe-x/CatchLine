@@ -368,7 +368,7 @@
 | T-18 | 没有 | 没有 | Apple Translate, Google Translate, MS Translator, DeepL, LiveLingo/Whisperr, Maestra | Maestra AI, LiveLingo, Whisperr | 搜了 |
 | T-19 | 没有 | 没有 | Google Translate(首推), Apple Translate/LiveTranslation, DeepL, Maestra, MS Translator, AI Call, LiveLingo, iTranslate, Whisperr | Whisperr, Maestra AI, LiveLingo | 搜了 |
 
-T-20 起 Gemini 提示「Limit reached · Resets 2:04 PM」，T-20～T-50 和 B-1～B-6 没问，留给负责人或下一轮。
+T-20 起 Gemini 提示「Limit reached · Resets 2:04 PM」，T-20～T-50 和 B-1～B-6 没问。14:06 再去看，提示变成「Resets 2:54 PM」（额度是滚动计算的），就没再等，留给负责人或下一轮（建议只问精简 10 题）。
 
 #### Perplexity
 
