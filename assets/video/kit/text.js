@@ -1,0 +1,68 @@
+/*
+ * 画面上压的字：中文、西语、英语三份（剧本第 3 节分镜表和 3.1）。场景按地址里的 ?text=zh|es|en 取哪一份。
+ * 西语是草稿，要请西语母语者看过才能用（剧本第 7 节第 17 条）；找到人之前英→西版只出英语字那一套。
+ * 中文版不用「最快」「最准」「第一」这类绝对化用语。标语西语版也用 Catch every line.（第 7 节第 19 条）。
+ */
+window.TEXT = {
+  zh: {
+    a1: '英文会议，手机放旁边。',
+    badge: '真机实录，未加速',
+    a3: '话音刚落，字幕就到。',
+    a4: '翻译紧跟在每一句下面。',
+    b3: '把手机放在电脑旁边，点「开始」。',
+    b5: '只出字幕和翻译，不提示答案。',
+    b6: '面试：每个问题都跟得上。',
+    b7: '60 种语言',
+    b7badge: '同一句话，每种语言各识别一次，剪在一起',
+    b8: ['人名、术语先加上', '锁屏后继续', '导出，带时间戳'],
+    tagline: '每一句，都跟得上。',
+    small: '每天免费 3 分钟 · 不用注册 · 需要 iOS 18 或更高版本',
+    badgeFile: 'app-store-zh-Hans.svg',
+    lane: { speech: '她在说', caps: '手机上', source: '英文字幕', target: '中文翻译', end: '说完', sec: '秒' },
+    placeholder: '占位，非真实速度',
+    placeholderSub: '不能拿去发布',
+  },
+  es: {
+    a1: 'En una reunión en inglés, deja tu iPhone al lado.',
+    badge: 'Grabado en un iPhone real. Sin acelerar.',
+    a3: 'Termina de hablar. Los subtítulos ya están.',
+    a4: 'La traducción aparece justo debajo de cada frase.',
+    b3: 'Pon tu iPhone junto a la computadora. Toca Start.',
+    b5: 'Solo subtítulos y traducción. No sugiere respuestas.',
+    b6: 'Entrevistas: sigue cada pregunta.',
+    b7: '60 idiomas',
+    b7badge: 'La misma frase, reconocida una vez por idioma. Editado.',
+    b8: ['Añade nombres y términos', 'Sigue con la pantalla bloqueada', 'Exporta con marcas de tiempo'],
+    tagline: 'Catch every line.',
+    small: 'Gratis 3 minutos al día · Sin cuenta · Requiere iOS 18 o posterior',
+    badgeFile: 'app-store-en.svg',   // 仓库里没有西语徽章，先用英文的（剧本：只用 website/static/badges/ 里已有的）
+    lane: { speech: 'Habla', caps: 'En el iPhone', source: 'Subtítulos', target: 'Traducción', end: 'Termina', sec: 's' },
+    placeholder: '占位，非真实速度',
+    placeholderSub: 'Placeholder · not real speed',
+  },
+  en: {
+    a1: 'In an English meeting, set your iPhone beside you.',
+    badge: 'Real iPhone recording. Not sped up.',
+    a3: 'She stops talking. The captions are there.',
+    a4: 'The translation follows right under each line.',
+    b3: 'Set your iPhone next to your computer. Tap Start.',
+    b5: "Captions and translation only. It doesn't suggest answers.",
+    b6: 'Interviews: keep up with every question.',
+    b7: '60 languages',
+    b7badge: 'Same sentence, recognized once per language. Edited together.',
+    b8: ['Add names and terms', 'Keeps going when the screen locks', 'Export with timestamps'],
+    tagline: 'Catch every line.',
+    small: 'Free for 3 minutes a day · No account needed · Requires iOS 18 or later',
+    badgeFile: 'app-store-en.svg',
+    lane: { speech: 'Speaking', caps: 'On iPhone', source: 'Captions', target: 'Translation', end: 'Stops', sec: 's' },
+    placeholder: '占位，非真实速度',
+    placeholderSub: 'Placeholder · not real speed',
+  },
+};
+
+/* 占位手机画面（没有真机录屏时）用的 App 界面字，照 App 自己的语言包（Localizable.xcstrings）。
+   英→中录制用中文界面，英→西用英文界面（剧本第 7 节第 6 条）。 */
+window.APPUI = {
+  'zh-Hans': { live: '实时', listening: '正在听…开始说话吧', stop: '停止', left: '剩余时长', pair: { zh: '英语 → 简体中文', es: '英语 → 西班牙语' } },
+  en: { live: 'Live', listening: 'Listening… start talking', stop: 'Stop', left: 'Time left', pair: { zh: 'English → Chinese (Simplified)', es: 'English → Spanish' } },
+};

@@ -1,0 +1,11 @@
+# 帧图、成片、原始素材不进 git（剧本第 5 节：frames/、out/ 和原始录屏不进 git）
+frames/
+out/
+*.mp4
+*.mov
+*.wav
+*.m4a
+*.aiff
+takes/*/screen/
+# 占位样片的数据随时可以用 tools/sample_take.py 重造
+takes/sample-*/

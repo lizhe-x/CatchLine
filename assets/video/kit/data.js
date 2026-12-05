@@ -1,0 +1,55 @@
+/*
+ * 场景要的数据：地址里的参数、一份 manifest.json（格式见 ../manifest-format.md）、音量曲线 envelope.json。
+ *   ?take=takes/M-zh-03   用哪一条实录（相对 assets/video/），默认占位的 takes/sample-en-zh
+ *   &text=zh|es|en        画面上压的字用哪一份（kit/text.js），默认跟着翻译语言走（zh→zh，其他→en）
+ * 用同步请求读本地文件：无界面 Chrome 带 --allow-file-access-from-files（render.mjs 会带），本地预览用 http 服务也行。
+ */
+window.D = (function () {
+  const q = new URLSearchParams(location.search);
+  const base = new URL('..', document.currentScript.src);   // assets/video/
+  const get = (rel, from = base) => {
+    const url = new URL(rel, from);
+    const x = new XMLHttpRequest();
+    x.open('GET', url.href, false);
+    x.overrideMimeType('application/json');
+    x.send();
+    if (!x.responseText) throw new Error(`读不到 ${url.href}（file:// 要带 --allow-file-access-from-files，或用本地 http 服务预览）`);
+    return { json: JSON.parse(x.responseText), url };
+  };
+  const takeRel = (q.get('take') || 'takes/sample-en-zh').replace(/\/?$/, '/');
+  let man = null, env = null, takeURL = null;
+  const load = () => {
+    if (man) return;
+    const m = get(takeRel + 'manifest.json');
+    man = m.json; takeURL = new URL('.', m.url);
+    env = get(man.audio.envelope || 'envelope.json', takeURL).json;
+  };
+
+  /* 声音在会话的钟 ms 那一刻的音量（0～1） */
+  const vol = (ms) => {
+    const i = Math.floor((ms - man.audio.offset_ms) / 1000 * env.hz);
+    return i >= 0 && i < env.values.length ? env.values[i] : 0;
+  };
+  /* 前后一小段里最大的音量：判断「正在说话」用，句中换气不会让亮框一闪一闪 */
+  const volMax = (ms, before = 180, after = 60) => {
+    let v = 0;
+    for (let d = -before; d <= after; d += 1000 / env.hz) v = Math.max(v, vol(ms + d));
+    return v;
+  };
+
+  return {
+    q,
+    load,
+    get man() { load(); return man; },
+    get env() { load(); return env; },
+    take: (rel) => { load(); return new URL(rel, takeURL).href; },
+    takeURL: () => { load(); return takeURL; },
+    vol: (ms) => { load(); return vol(ms); },
+    volMax: (ms, b, a) => { load(); return volMax(ms, b, a); },
+    /* 用哪几句：manifest 里标了 line（M1、M2…）就按标的找，没标就按先后 */
+    lines: (ids) => { load(); return ids.map((id, k) => man.sentences.find((s) => s.line === id) || man.sentences[k]); },
+    target: () => { load(); return (man.meta.target_lang || 'zh').split('-')[0]; },
+    textLang: () => { load(); return q.get('text') || (((man.meta.target_lang || 'zh').startsWith('zh')) ? 'zh' : 'en'); },
+    placeholder: () => { load(); return !!man.meta.placeholder; },
+  };
+})();
