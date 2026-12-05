@@ -10,9 +10,10 @@
 
 | 事项 | 定了什么 |
 |---|---|
-| 官网域名 | 另买 .com，在阿里云买。暂定 **catchlineapp.com**，以实际买到的为准，下文统一写作「新域名」 |
+| 官网域名 | **catchlineapp.com**（2026-12-05 定），负责人在阿里云买。下文的「新域名」都指它。正式地址用不带 www 的 `https://catchlineapp.com`，www 自动跳过去 |
 | 老地址 | catchline.deskfox.cn 保留不动：App 里、App Store 里、备案里都写着它。隐私政策、合理使用、帮助页继续放在那里，新官网链过去 |
-| 域名解析 | 域名在阿里云买，解析交给 AWS Route 53。根域名要指向 CloudFront，Route 53 可以直接做；CloudFront、证书、网站也都在同一个 AWS 账号 |
+| 域名解析 | **待负责人选**：Route 53（建议）或阿里云。两种都能用，区别见「域名解析怎么选」 |
+| 评分和评价 | 要做起来（2026-12-05 定）：App 内邀请评分、亲友真实评价、邀请用户评价。不拿任何东西换评价，规矩见第 4 步后面的「评分和评价的规矩」 |
 | 托管 | 照 CatchLine 现有的方式：私有 S3 桶 + CloudFront + ACM 证书，写进 `infra/` 的 CDK，新开一个 WebsiteStack |
 | 网站语言 | 英文放根目录。主要页面另做简体中文版，放 `/zh/`。文章只写英文。其余语言等有数据再说 |
 | 获客方式 | 以 GEO（让 AI 搜索推荐我们）为主，SEO 打底，每个工作日自动上线 1 篇文章 |
@@ -34,7 +35,40 @@
 
 ---
 
+## 域名买下来之前先做的事
+
+2026-12-05 起，下面这些不依赖域名，已经开始做：
+
+| 谁 | 做什么 | 对应步骤 |
+|---|---|---|
+| 【Claude】会话 site-core | 搬建站工具，写主要页面（中英文），只在本地生成和预览；一句话定义和首页文案发给你确认 | 1.1、1.3、2.2、2.3 |
+| 【Claude】会话 content-research | 搬写文章的 skill，建问题库（不少于 300 条），整理竞品资料，核对站外版块规则，做 AI 推荐基线测试 | 1.2、2.1、4.3、5.1 |
+| 【Claude】会话 rating-prompt | App 内邀请评分，跟下一个版本发 | 4.6 |
+| 【你】 | 用本人 Reddit 账号开始参与讨论（先不提产品）；建 Facebook 主页；请真用过的朋友评价（照「评分和评价的规矩」） | 4.1、4.2 |
+
+三个会话各开一个 PR，不合并，做完由负责人看。它们不改这份文档，进度由主会话更新。
+
+要等前面做完才能开始的：
+- 首批文章和库存（2.4、3.1）：等 site-core 和 content-research 合进 main；
+- 网站上线和每日发文程序（0.4、2.5～2.8、3.2）：等域名买好、解析选定。
+
+## 域名解析怎么选
+
+两种都能让 `catchlineapp.com` 和 `www.catchlineapp.com` 都打开。
+
+先说清难点在哪：官网放在 CloudFront 上，CloudFront 只给一个名字，不给固定 IP，所以要用 CNAME 记录指过去。www 加 CNAME 没问题，catchline.deskfox.cn 就是这么配的。但按 DNS 标准，不带 www 的根域名上不能放 CNAME。deskfox.cn 主站没这个问题，是因为它是一台有固定 IP 的服务器，根域名直接用 A 记录。
+
+- **阿里云解析（免费）**：
+  - 阿里云允许根域名放 CNAME（[官方冲突规则](https://help.aliyun.com/zh/dns/dns-record-conflict-rules)），所以也能做到。代价是它自己文档写的：根域名上的邮箱记录（MX）可能收信不稳，TXT 验证可能失败。
+  - 阿里云的「URL 转发」用不了：要求域名备案，而且转发前的地址不支持 https（[说明](https://help.aliyun.com/zh/dns/troubleshoot-url-forwarding-issues)）。
+  - 记录要负责人登录阿里云手动加，第一次 4 条左右。
+- **Route 53（约 $0.5/月）**：根域名用 alias 记录直接指向 CloudFront，没有上面的限制。记录写在 `infra/` 的代码里，由 Claude 配。
+
+建议 Route 53：以后用 @catchlineapp.com 的邮箱不会出问题，解析也不用负责人动手。
+
 ## 第 0 步：域名和托管
+
+下面按 Route 53 写。若选阿里云：0.2、0.3 改成由 Claude 给出记录值，负责人在阿里云加 www、根域名和证书验证三类 CNAME。
 
 - [ ] **0.1【你】** 在阿里云买新域名，完成**域名实名认证**。阿里云的域名不实名认证就解析不了；认证通常 1～3 个工作日。买好告诉 Claude 确切的域名。
 - [ ] **0.2【Claude】** 在 Route 53 给新域名建一个解析区域（hosted zone，约 $0.5/月），把它给出的 4 个 NS 地址交给你。
@@ -132,7 +166,37 @@
 - [ ] **4.5 一次性的上架**：
   - 【Claude】准备材料，【你】提交：AlternativeTo、Uneed 这类替代品和 App 目录；
   - Product Hunt 选周二到周四发，太平洋时间 00:01 上线。
-- [ ] **4.6【需要你点头】App 内请求评分**：App Store 上现在只有 1 个评分，而评分会影响 App Store 排名，也影响 AI 推不推荐。可以在用户用满几次之后，弹一次系统自带的评分框（SKStoreReviewController）。这一步要改 App，所以单列，你同意了再做，跟下一个版本一起发。
+- [ ] **4.6【Claude】App 内邀请评分**（负责人 2026-12-05 同意）：App Store 美国区现在只有 1 个评分，而评分会影响 App Store 排名，也影响 AI 推不推荐。
+  - 系统自带的评分框：同时满足三个条件时请求——用户点「停止」结束一次会话；这次字幕正常出了至少 2 分钟；累计已有至少 3 次这样的会话。每个版本最多请求一次。采集中、付费墙、报错、额度用完时不请求。弹不弹最终由系统决定，每人每 365 天最多 3 次。
+  - 设置页加一行「给 CatchLine 评分」，点了打开 App Store 的写评价页。
+  - 跟下一个版本一起发。
+
+### 评分和评价的规矩
+
+依据：
+- Apple 的 [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)：第 3 节开头、3.2.2(x)、5.6.1、5.6.3；
+- Apple 的 [Ratings and reviews](https://developer.apple.com/app-store/ratings-and-reviews/) 页；
+- 美国 FTC 2024 年的[评价规定](https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials)和[给商家的指引](https://www.ftc.gov/business-guidance/resources/soliciting-paying-online-reviews-guide-marketers)。
+
+**不能做**。Apple 写明：用付费、有奖励、筛选过或虚假的反馈操纵评价，可能被开除出开发者计划。具体是：
+- 拿任何东西换评分或评价，不论要好评还是差评：送会员、送时长、送礼品卡、抽奖都不行；
+- 先问「喜欢吗」，只把说喜欢的人送去评分；
+- 自己做评分弹窗，必须用系统的；
+- 让没真用过的人写评价，或者替人写好评价让他贴；
+- 未经评价人同意，把 App Store 上的评价用在官网或广告里。
+
+**可以做**：
+- 系统评分框和设置页的「给 CatchLine 评分」（4.6）；
+- 在官网、社交账号、邮件里请大家评价，不附带任何奖励；
+- 在 App Store Connect 里认真回复评价；
+- 亲友评价，要守几条：
+  - 请真用过的朋友照实写，好坏都行；
+  - 最好在评价里说一句认识开发者，FTC 的指引要求亲友说明这层关系；
+  - 别集中在同一天发，也别给他们写好文字；
+  - 不送东西，试用就用免费额度或 7 天试用；
+- 想送东西，可以送给提反馈、参加访谈、推荐朋友的用户（比如用 Offer Code 送一个月），但不能和写评价挂钩，请求里也不提评价。
+
+**注意**：App Store 的评分按国家和地区分开算。中国区朋友的评分只显示在中国区；美国区页面上的评分要美国区的用户来评。
 
 ## 第 5 步：看效果
 
@@ -146,6 +210,5 @@
 
 ## 下一步
 
-现在等 **0.1**：你买好域名、完成实名认证后，把确切的域名发给 Claude，从 0.2 接着做。
-
-第 1 步不依赖域名，可以先做。
+- 【你】买好 catchlineapp.com、完成实名认证，选定解析放哪（Route 53 或阿里云），告诉 Claude，从 0.2 接着做。
+- 不依赖域名的几件已经在做，见「域名买下来之前先做的事」。
