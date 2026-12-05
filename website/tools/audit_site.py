@@ -764,7 +764,8 @@ def audit_live(site, pages, find):
         md = (url + 'index.md') if url.endswith('/') else (url + '.md')
         if (site / md.lstrip('/')).is_file():
             targets.append((md, site / md.lstrip('/'), 'text/markdown'))
-    for f in ('sitemap.xml', 'sitemap-en.xml', 'sitemap-zh.xml', 'robots.txt', 'llms.txt', 'zh/llms.txt', 'llms-full.txt'):
+    for f in ('sitemap.xml', 'sitemap-en.xml', 'sitemap-zh.xml', 'sitemap-es.xml', 'robots.txt', 'llms.txt', 'zh/llms.txt',
+              'es/llms.txt', 'llms-full.txt'):
         if (site / f).is_file():
             targets.append(('/' + f, site / f, 'text/plain' if f.endswith('.txt') else 'xml'))
     for url, f, want in targets:
@@ -796,6 +797,8 @@ def audit_live(site, pages, find):
         (SITE + '/zh/features/', 301, SITE + '/zh/features'), (SITE + '/sitemap/', 301, SITE + '/sitemap'),
         (SITE + '/index.html', 301, SITE + '/'), (SITE + '/pricing.html', 301, SITE + '/pricing'),
         (SITE + '/zh/index.html', 301, SITE + '/zh/'), (SITE + '/Pricing', 404, None),
+        (SITE + '/es', 301, SITE + '/es/'), (SITE + '/es/features/', 301, SITE + '/es/features'),
+        (SITE + '/es/index.html', 301, SITE + '/es/'), (SITE + '/es/no-such-page', 404, None),
         (SITE + '/pricing?ct=x', 200, None), (SITE + '/no-such-page', 404, None),
         (SITE + '/zh/no-such-page', 404, None), (SITE + '/learn/no-such-page.md', 404, None),
         (SITE + '/404', 200, None), (SITE + '/404.html', 200, None),  # the 404 page itself, noindex
@@ -838,7 +841,7 @@ def audit_live(site, pages, find):
                 add('live-bot-blocked', u, f'{name}: {st}')
     # compression the browsers get (br)
     erows = []
-    for u in ('/', '/faq', '/zh/', '/llms-full.txt'):
+    for u in ('/', '/faq', '/zh/', '/es/', '/llms-full.txt'):
         st, h, body, _ = L.get(SITE + u, enc='br, gzip')
         erows.append({'url': u, 'encoding': h.get('content-encoding'), 'wire_bytes': len(body), 'server': h.get('server'),
                       'security_headers': {k: h.get(k) for k in ('strict-transport-security', 'x-content-type-options',

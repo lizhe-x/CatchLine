@@ -1,5 +1,5 @@
 /*
- * 「这页有简体中文版 ›」提示条（docs/marketing/website-seo.md 第 4 节「不自动跳转」；照 CouchShip 的同名脚本改）。
+ * 「这页有简体中文版 ›」「Esta página está disponible en español ›」提示条（docs/marketing/website-seo.md 第 4 节「不自动跳转」；照 CouchShip 的同名脚本改）。
  * - 绝不自动换页，只在顶上提示一行，点了才去那种语言的同一页。
  * - 想看哪种语言：先看这个访客换过的语言（存在浏览器里），没有再看浏览器语言。
  * - 只提示这页真有的语言版本：照 <head> 里的 <link rel="alternate" hreflang>，没翻的语言不会出现。
@@ -13,13 +13,14 @@
   // 每种语言用它自己的话说（访客看得懂的那种）。
   var TEXT = {
     'en': ['This page is available in English', 'Close'],
-    'zh-Hans': ['这页有简体中文版', '关闭']
+    'zh-Hans': ['这页有简体中文版', '关闭'],
+    'es': ['Esta página está disponible en español', 'Cerrar'] // AI translation, to be checked by a native speaker
   };
 
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* 隐私模式等存不了，就每次都按浏览器语言 */ } }
 
-  // 浏览器语言 → 站上的语言代码。繁体中文（台湾、香港、澳门）不算简体中文，不提示。
+  // 浏览器语言 → 站上的语言代码。繁体中文（台湾、香港、澳门）不算简体中文，不提示。es-US、es-MX、es-419 等都算 es。
   function siteCode(tag) {
     tag = String(tag || '').toLowerCase();
     if (tag.indexOf('zh') === 0) return /hant|-tw|-hk|-mo/.test(tag) ? null : 'zh-Hans';

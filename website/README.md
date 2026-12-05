@@ -124,7 +124,7 @@ python3 -I website/publish/test_daily_publish.py
 
 ## 试用功能（首页「用你自己的声音试一试」）
 
-负责人 2026-12-05 定。访客在首页（英文 `/`、中文 `/zh/`，「怎么用」下面）用自己的声音试最多 15 秒，看实时字幕和翻译。
+负责人 2026-12-05 定。访客在首页（英文 `/`、中文 `/zh/`、西语 `/es/`，「怎么用」下面）用自己的声音试最多 15 秒，看实时字幕和翻译。
 
 | 东西 | 在哪 |
 |---|---|
@@ -138,11 +138,11 @@ python3 -I website/publish/test_daily_publish.py
 
 ### 流程
 
-点「开始」（中文页要先勾选同意）→ 第一次点时才加载 Turnstile 脚本（`challenges.cloudflare.com`，不打扰模式，只有 Cloudflare 拿不准时才出一个勾选框）→ 浏览器申请麦克风 → 把令牌发给接口 → 接口验令牌、查次数，发一把短时密钥 → 浏览器直接连识别服务（`wss://stt-rt.soniox.com`），音频不经过 AWS → 原文和翻译实时出来，旁边倒数秒数 → 15 秒自动停 → 引导去 App Store（`ct=site-try` / `site-zh-try`）。
+点「开始」（中文页要先勾选同意）→ 第一次点时才加载 Turnstile 脚本（`challenges.cloudflare.com`，不打扰模式，只有 Cloudflare 拿不准时才出一个勾选框）→ 浏览器申请麦克风 → 把令牌发给接口 → 接口验令牌、查次数，发一把短时密钥 → 浏览器直接连识别服务（`wss://stt-rt.soniox.com`），音频不经过 AWS → 原文和翻译实时出来，旁边倒数秒数 → 15 秒自动停 → 引导去 App Store（`ct=site-try` / `site-zh-try` / `site-es-try`）。
 
-翻译成：中文页默认中文；英文页按浏览器语言，浏览器是英语（或者是列表里没有的语言）时默认中文；访客可以改。
+翻译成：中文页默认中文；西语页默认西班牙语；英文页按浏览器语言，浏览器是英语（或者是列表里没有的语言）时默认中文；访客可以改。
 
-同意说明在点开始之前就能看到：声音发送到美国的语音识别服务处理，CatchLine 不保存音频，最长 15 秒，附「网站隐私说明」链接（`/website-privacy`、`/zh/website-privacy`，页脚也有入口）。中文页必须先勾选同意（App 在中国区对跨境处理有单独同意的要求）。
+同意说明在点开始之前就能看到：声音发送到美国的语音识别服务处理，CatchLine 不保存音频，最长 15 秒，附「网站隐私说明」链接（`/website-privacy`、`/zh/website-privacy`、`/es/website-privacy`，页脚也有入口）。西语页和英文页一样不用勾选；中文页必须先勾选同意（App 在中国区对跨境处理有单独同意的要求）。
 
 出错时都给人话提示：浏览器不能录音、没麦克风、麦克风被占用、拒绝权限、今天次数用完（个人/全站）、人机验证没过或没完成、网络断开、服务没响应。
 
@@ -212,7 +212,7 @@ fields @timestamp, outcome, reason
 
 ### 网站隐私说明（`/website-privacy`）
 
-Cloudflare 对 Invisible 模式的条件：网站自己的隐私政策必须引用 Cloudflare 的 [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)。App 的隐私政策在 catchline.deskfox.cn，由负责人本机发布，所以官网另有一页「网站隐私说明」（`pages/en/website-privacy.html`、`pages/zh/website-privacy.html`，主要页面之一，页脚「公司」一栏有入口，试用区的同意说明链到它）。写了：试用怎么处理声音、Turnstile 及其隐私附录、IP 只存哈希 2 天删除、试用日志约 90 天、中文版单独同意、CloudFront 访问日志 13 个月、本地存储的语言选择、联系方式。**改了试用的次数以外的处理方式（保存什么、存多久、发到哪），要同时改这一页。**
+Cloudflare 对 Invisible 模式的条件：网站自己的隐私政策必须引用 Cloudflare 的 [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)。App 的隐私政策在 catchline.deskfox.cn，由负责人本机发布，所以官网另有一页「网站隐私说明」（`pages/en/website-privacy.html`、`pages/zh/website-privacy.html`、`pages/es/website-privacy.html`，主要页面之一，页脚「公司」一栏有入口，试用区的同意说明链到它）。写了：试用怎么处理声音、Turnstile 及其隐私附录、IP 只存哈希 2 天删除、试用日志约 90 天、中文版单独同意、CloudFront 访问日志 13 个月、本地存储的语言选择、联系方式。**改了试用的次数以外的处理方式（保存什么、存多久、发到哪），要同时改这一页（三种语言）。**
 
 ### 响应头和内容安全策略
 

@@ -22,11 +22,37 @@
 
   var API = root.getAttribute('data-try-api');
   var SITEKEY = root.getAttribute('data-try-sitekey');
-  var ZH = root.getAttribute('data-try-lang') === 'zh';
+  var PAGE_LANG = root.getAttribute('data-try-lang'); // en, zh or es
+  var ZH = PAGE_LANG === 'zh', ES = PAGE_LANG === 'es';
   var SAMPLE_RATE = 16000;
   var TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__clTurnstileReady';
 
-  var T = ZH ? {
+  var T_ES = { // AI translation, to be checked by a native speaker (website-seo.md 4)
+    agree: 'Primero marca la casilla de arriba.',
+    verifying: 'Comprobando que no eres un robot…',
+    mic: 'Permite el micrófono cuando tu navegador te lo pida.',
+    connecting: 'Conectando…',
+    live: 'Empieza a hablar.',
+    left: function (s) { return 'Quedan ' + s + ' s'; },
+    finishing: 'Terminando…',
+    done: function (n) {
+      return n > 0 ? 'Listo. Hoy puedes probar ' + n + (n === 1 ? ' vez más.' : ' veces más.')
+        : 'Listo. Ya usaste los intentos de hoy.';
+    },
+    start: 'Empezar', stop: 'Detener', again: 'Probar otra vez',
+    unsupported: 'Este navegador no puede grabar audio. Prueba con la versión más reciente de Safari, Chrome, Edge o Firefox.',
+    noMic: 'No encontramos ningún micrófono. Conecta o activa un micrófono y vuelve a intentarlo.',
+    micBusy: 'Otra app está usando el micrófono. Ciérrala y vuelve a intentarlo.',
+    denied: 'Se bloqueó el acceso al micrófono, así que la demo no puede escuchar. Permítelo en los ajustes del sitio de tu navegador (junto a la barra de direcciones) y vuelve a tocar Empezar.',
+    ipLimit: 'Ya usaste los intentos de hoy. Vuelve mañana o descarga la app: 3 minutos gratis cada día.',
+    siteLimit: 'Hoy ya se agotaron los intentos de la demo. Vuelve mañana o descarga la app: 3 minutos gratis cada día.',
+    verifyFail: 'La comprobación contra robots no se superó. Recarga la página y vuelve a intentarlo.',
+    verifyTimeout: 'La comprobación contra robots no terminó. Toca Empezar para intentarlo de nuevo.',
+    network: 'La conexión se cortó antes de que terminara la demo. Revisa tu red y vuelve a intentarlo.',
+    service: 'El servicio de voz no responde en este momento. Inténtalo de nuevo en un rato.'
+  };
+
+  var T = ES ? T_ES : ZH ? {
     agree: '请先勾选上面的同意，再点开始。',
     verifying: '正在确认你不是机器人……',
     mic: '请在浏览器弹出的提示里允许使用麦克风。',
@@ -76,9 +102,9 @@
   var srcFinal = $('.try-src .f'), srcLive = $('.try-src .p'), tgtFinal = $('.try-tgt .f'), tgtLive = $('.try-tgt .p');
   var screen = $('.try-screen'), doneEl = $('.try-done'), target = $('.try-target'), tsBox = $('.try-turnstile');
 
-  // Translation target: the Chinese page keeps Chinese (selected in the HTML). The English page follows the
-  // browser language when we offer it; English (or anything we don't offer) gets Chinese.
-  if (!ZH && target) {
+  // Translation target: the Chinese page keeps Chinese and the Spanish page Spanish (selected in the HTML). The
+  // English page follows the browser language when we offer it; English (or anything we don't offer) gets Chinese.
+  if (!ZH && !ES && target) {
     var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
     var base = String(langs[0] || 'en').toLowerCase().split('-')[0];
     var offered = Array.prototype.some.call(target.options, function (o) { return o.value === base; });
@@ -149,7 +175,7 @@
             sitekey: SITEKEY,
             action: 'try-demo',
             appearance: 'interaction-only',
-            language: ZH ? 'zh-cn' : 'auto',
+            language: ZH ? 'zh-cn' : ES ? 'es' : 'auto',
             callback: function (t) { if (tsWaiter) tsWaiter.ok(t); },
             'error-callback': function () { if (tsWaiter) tsWaiter.no('verifyFail'); return true; },
             'expired-callback': function () { /* a fresh token is requested per attempt */ },
@@ -234,6 +260,7 @@
     var hints = ['en'];
     if (to !== 'en') hints.push(to);
     if (ZH && hints.indexOf('zh') < 0) hints.push('zh');
+    if (ES && hints.indexOf('es') < 0) hints.push('es');
     var ws = new WebSocket(key.websocketUrl);
     ws.binaryType = 'arraybuffer';
     r.ws = ws;

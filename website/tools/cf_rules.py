@@ -6,7 +6,7 @@ cloudfront/test_functions.cjs checks the JavaScript side.
 import re
 
 SITE = 'https://catchlineapp.com'
-LANG = r'(?:/zh)?'
+LANG = r'(?:/zh|/es)?'
 SECTION = re.compile('^' + LANG + r'/(?:use-cases|guides|guides/troubleshooting|compare|learn|glossary)$')
 HOME = re.compile('^' + LANG + '$')
 # Addresses only scanners ask for get a bare 404 (same patterns as cf-rewrite.js).
