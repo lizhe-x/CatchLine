@@ -43,8 +43,6 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine needs an internet connection; it doesn't write meeting summaries or speak for you"
     why: "Not stated on the App Store page or support page; confirm in the shipping app"
-  - claim: "CatchLine doesn't join the meeting, add a bot or put anything into the call"
-    why: "Follows from listening through the iPhone microphone; confirm CatchLine has no meeting integration"
 related: [/features, /download, /pricing]
 updated: 2026-12-05
 status: backlog
@@ -82,7 +80,7 @@ CatchLine listens through your iPhone's microphone, so it works with any meeting
 5. Read along. Captions appear within a second or two, and the translation follows right under each line.
 6. Tap Stop when the meeting ends, then Export to save the text with timestamps.
 
-You don't add a bot to the meeting, and nothing is added to the call itself: CatchLine only listens through your iPhone's microphone. Run the meeting on a computer or another device, not on the same iPhone. If your company has rules about transcription tools in meetings, follow them.
+CatchLine listens through your iPhone's microphone, so run the meeting on a computer or another device, not on the same iPhone. If your company has rules about transcription tools in meetings, follow them.
 
 ## What about in-person meetings?
 

@@ -54,7 +54,7 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "Which Ava plans include translation (pricing page may list it on Free as well as Community)"
     why: "competitors.md says Community; the pricing page read on 2026-12-05 looked different. Re-check on publish day"
-  - claim: "CatchLine has no summaries, no meeting bot and no caption sharing to other phones"
+  - claim: "CatchLine has no summaries and no caption sharing to other phones"
     why: "From competitors.md and the App Store description; confirm in the shipping app"
   - claim: "CatchLine needs an internet connection (no offline mode)"
     why: "competitors.md says cloud recognition; confirm in the shipping app"
@@ -102,7 +102,7 @@ Choose by what you'll do with the text:
 
 ## Where is CatchLine weaker?
 
-CatchLine's free tier is small: 3 minutes a day. It doesn't work offline, doesn't write summaries, doesn't join online meetings as a bot, and doesn't share captions to other phones. CatchLine also can't hear calls on the same iPhone, because iOS doesn't allow it; a call has to be on speaker on another device.
+CatchLine's free tier is small: 3 minutes a day. It doesn't work offline, doesn't write summaries, and doesn't share captions to other phones. CatchLine also can't hear calls on the same iPhone, because iOS doesn't allow it; a call has to be on speaker on another device.
 
 If you don't need a translation, one of the free options above may be all you need.
 
