@@ -103,7 +103,7 @@ CatchLine shows live captions with a translation under each line in 60 languages
 Run CatchLine during the lecture, then tap Export to save the transcript with timestamps. If you only need the English text, iPhone Live Captions (iPhone 11 or later, where available) can caption the lecture through the microphone for free, and Copy Captions lets you paste the text into Notes.
 
 **Is there an app to transcribe lectures?**
-CatchLine does both at once: English captions with your language under each line. Check your school's rules on recording or sharing lecture content before you keep transcripts.
+Yes. CatchLine transcribes a lecture as live English captions, shows your language under each line, and lets you export the text with timestamps after class. Check your school's rules on recording or sharing lecture content before you keep transcripts.
 
 ## Next steps
 
