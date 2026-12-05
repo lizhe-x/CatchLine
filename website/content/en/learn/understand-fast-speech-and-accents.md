@@ -26,9 +26,10 @@ verify:
     why: "Button names from the CatchLine support page; confirm in the shipping app"
   - claim: "Adding names and terms under Keywords makes them more likely to be recognized"
     why: "From the App Store description and support page; not measured"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/phone-calls-in-english-non-native, /features, /download, /pricing, /faq]
+updated: 2027-01-06
+publish_on: 2027-01-06   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Understand Native Speakers Who Talk Fast
@@ -91,6 +92,7 @@ CatchLine usually shows each line within a second or two, but very fast speech, 
 
 ## Next steps
 
+- [How to Follow English Phone Calls as a Non-Native Speaker](/use-cases/phone-calls-in-english-non-native)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

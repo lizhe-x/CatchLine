@@ -47,9 +47,10 @@ verify:
     why: "Based on the App Store description; confirm in the shipping app"
   - claim: "Live Translation for calls and FaceTime lists Spanish (Spain); Live Captions lists Spanish (Mexico, Spain, US)"
     why: "From Apple's feature availability page on 2026-12-05; language lists change with iOS updates"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /pricing, /faq]
+updated: 2026-12-29
+publish_on: 2026-12-29   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Understand Spanish Speakers in Real Time on iPhone
@@ -119,6 +120,7 @@ Google Translate and Apple Translate are free. CatchLine is free for 3 minutes a
 
 ## Next steps
 
+- [Best Real-Time Translation Apps for iPhone, Compared](/compare/best-real-time-translation-apps-iphone)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

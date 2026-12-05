@@ -34,9 +34,10 @@ verify:
     why: "competitors.md says cloud recognition; the App Store doesn't state it; confirm in the shipping app"
   - claim: "CatchLine shows text only and doesn't speak the translation aloud"
     why: "Based on the App Store description; confirm in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/translate-face-to-face-conversation, /features, /download, /pricing, /faq]
+updated: 2027-01-01
+publish_on: 2027-01-01   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Understand a Doctor, Bank or Landlord Abroad
@@ -106,6 +107,7 @@ Ask the bank which documents to bring, since requirements vary by bank and count
 
 ## Next steps
 
+- [Is There an App That Can Translate Someone Talking?](/use-cases/translate-face-to-face-conversation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

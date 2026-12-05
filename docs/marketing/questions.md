@@ -978,7 +978,7 @@
 | G09 | What is the best app to translate phone calls? | `/compare/best-phone-call-translation-apps` | 对比 | P0 | 20 | 没写 |
 | G10 | What is the best real-time translation app for iPhone? | `/compare/best-real-time-translation-apps-iphone` | 对比 | P0 | 39 | 排期 2026-12-09 上线（从库存 A-002，2026-12-05 核对） |
 | G11 | Is there an app that translates a conversation as people talk? | `/use-cases/translate-face-to-face-conversation` | 场景 | P0 | 30 | 排期 2026-12-11 上线（从库存 A-004，2026-12-05 核对） |
-| G12 | How does Google Translate conversation mode work, and what are the alternatives? | `/compare/catchline-vs-google-translate` | 对比 | P1 | 18 | 入库（A-024） |
+| G12 | How does Google Translate conversation mode work, and what are the alternatives? | `/compare/catchline-vs-google-translate` | 对比 | P1 | 18 | 排期 2027-01-05 上线（从库存 A-024，2026-12-05 核对） |
 | G13 | Microsoft Translator conversation mode stopped working: what now? | `/compare/catchline-vs-microsoft-translator` | 对比 | P1 | 2 | 没写 |
 | G14 | Is Google Live Transcribe available for iPhone? | `/learn/google-live-transcribe-iphone` | 问答 | P0 | 35 | 排期 2026-12-15 上线（从库存 A-003，2026-12-05 核对） |
 | G15 | Can iPhone transcribe a phone call? | `/learn/transcribe-phone-call-iphone` | 问答 | P1 | 17 | 没写 |
@@ -991,17 +991,17 @@
 | G22 | How do I caption or translate a lecture in real time? | `/use-cases/lecture-captions-translation` | 场景 | P1 | 5 | 排期 2026-12-28 上线（从库存 A-014，2026-12-05 核对） |
 | G23 | What is a good Otter alternative for live captions? | `/compare/catchline-vs-otter` | 对比 | P1 | 9 | 没写 |
 | G24 | Is there an app that helps non-native English speakers understand phone calls? | `/use-cases/phone-calls-in-english-non-native` | 场景 | P0 | 8 | 排期 2026-12-18 上线（从库存 A-010，2026-12-05 核对） |
-| G25 | Is there an app to translate at a doctor appointment? | `/use-cases/doctor-bank-landlord-abroad` | 场景 | P1 | 11 | 入库（A-019） |
+| G25 | Is there an app to translate at a doctor appointment? | `/use-cases/doctor-bank-landlord-abroad` | 场景 | P1 | 11 | 排期 2027-01-01 上线（从库存 A-019，2026-12-05 核对） |
 | G26 | Is there an app that shows real-time subtitles for real life? | `/features/live-captions-and-translation` | 功能 | P0 | 6 | 没写 |
 | G27 | Captions stop, lag or show the wrong language: how to fix | `/troubleshooting/captions-stop-or-lag` | 排错 | P1 | 5 | 没写 |
 | G28 | Is there a free live caption app for iPhone? | `/learn/free-live-caption-apps-iphone` | 问答 | P0 | 12 | 没写（A-023 弃：和 A-006、A-007、A-003 大半重复） |
-| G29 | Do live caption and translation apps work offline? | `/learn/live-captions-offline` | 问答 | P2 | 8 | 入库（A-022） |
+| G29 | Do live caption and translation apps work offline? | `/learn/live-captions-offline` | 问答 | P2 | 8 | 排期 2027-01-07 上线（从库存 A-022，2026-12-05 核对） |
 | G30 | How do I save or export live captions and transcripts? | `/features/export-transcripts` | 功能 | P1 | 4 | 没写 |
 | G31 | How do I get better captions for accents, names and jargon? | `/features/custom-vocabulary` | 功能 | P1 | 2 | 没写 |
 | G32 | Do live captions keep running when the screen locks? | `/features/screen-lock-captions` | 功能 | P2 | 1 | 没写 |
 | G33 | Do caption apps work in noisy rooms and group conversations? | `/learn/captions-noisy-room-group` | 问答 | P1 | 4 | 没写 |
 | G34 | Which languages do live caption and translation apps support? | `/learn/live-translation-languages` | 问答 | P1 | 4 | 没写 |
-| G35 | Can AirPods translate conversations and phone calls? | `/learn/airpods-live-translation-vs-caption-app` | 问答 | P1 | 12 | 入库（A-025） |
+| G35 | Can AirPods translate conversations and phone calls? | `/learn/airpods-live-translation-vs-caption-app` | 问答 | P1 | 12 | 排期 2027-01-04 上线（从库存 A-025，2026-12-05 核对） |
 | G36 | How do I translate phone calls on Android or Samsung? | `/learn/translate-calls-android` | 问答 | P2 | 16 | 没写 |
 | G37 | Is there an app to communicate with a deaf person? | `/use-cases/talk-with-deaf-person` | 场景 | P1 | 3 | 没写 |
 | G38 | Can WhatsApp or FaceTime calls be translated or captioned? | `/learn/translate-whatsapp-facetime-calls` | 问答 | P1 | 4 | 没写 |
@@ -1012,10 +1012,10 @@
 | G43 | Does CatchLine store my audio? | `/learn/does-catchline-store-audio` | 问答 | P0 | 2 | 排期 2026-12-24 上线（从库存 A-015，2026-12-05 核对） |
 | G44 | CatchLine vs iPhone Live Captions: which do I need? | `/compare/catchline-vs-iphone-live-captions` | 对比 | P0 | 1 | 排期 2026-12-22 上线（从库存 A-011，2026-12-05 核对） |
 | G45 | What is an alternative to Apple Live Translation? | `/compare/catchline-vs-iphone-live-translation` | 对比 | P0 | 4 | 排期 2026-12-23 上线（从库存 A-012，2026-12-05 核对） |
-| G46 | How can English speakers understand Spanish speakers in real time? | `/use-cases/understand-spanish-speakers-real-time` | 场景 | P0 | 7 | 入库（A-017） |
-| G47 | How can Spanish-speaking parents follow a parent-teacher conference or a doctor visit in English? | `/use-cases/spanish-speaking-parents-school-doctor` | 场景 | P1 | 5 | 入库（A-018） |
-| G48 | How do I get translated captions in Zoom, Teams or Google Meet on iPhone? | `/guides/translated-captions-zoom-teams-meet` | 教程 | P1 | 6 | 入库（A-020） |
-| G49 | How do I understand native speakers who talk fast or have a heavy accent? | `/learn/understand-fast-speech-and-accents` | 问答 | P1 | 6 | 入库（A-021） |
+| G46 | How can English speakers understand Spanish speakers in real time? | `/use-cases/understand-spanish-speakers-real-time` | 场景 | P0 | 7 | 排期 2026-12-29 上线（从库存 A-017，2026-12-05 核对） |
+| G47 | How can Spanish-speaking parents follow a parent-teacher conference or a doctor visit in English? | `/use-cases/spanish-speaking-parents-school-doctor` | 场景 | P1 | 5 | 排期 2026-12-31 上线（从库存 A-018，2026-12-05 核对） |
+| G48 | How do I get translated captions in Zoom, Teams or Google Meet on iPhone? | `/guides/translated-captions-zoom-teams-meet` | 教程 | P1 | 6 | 排期 2026-12-30 上线（从库存 A-020，2026-12-05 核对） |
+| G49 | How do I understand native speakers who talk fast or have a heavy accent? | `/learn/understand-fast-speech-and-accents` | 问答 | P1 | 6 | 排期 2027-01-06 上线（从库存 A-021，2026-12-05 核对） |
 
 条数最多的几组（先写）：G08（57）、G10（39）、G14（35）、G11（30）、G04（29）、G16（27）、G17（26）、G09（20）。
 

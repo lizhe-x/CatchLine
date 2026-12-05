@@ -46,9 +46,10 @@ verify:
     why: "From Apple's support page on 2026-12-05; Apple doesn't say in plain words that calls translate with no connection"
   - claim: "Earshot: free, on-device, about 244 MB model downloaded once, 99 languages, translation into English only; Hearing Buddy: free unlimited on-device captions, iOS 26 or later, 18 language regions"
     why: "From the App Store pages on 2026-12-05; re-check before publishing"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/compare/catchline-vs-google-translate, /features, /download, /pricing, /faq]
+updated: 2027-01-07
+publish_on: 2027-01-07   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Is There a Translation App That Works Without Internet?
@@ -110,6 +111,7 @@ Some do. Earshot and Hearing Buddy caption on the device without internet. Catch
 
 ## Next steps
 
+- [Google Translate Conversation Mode vs CatchLine](/compare/catchline-vs-google-translate)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [Download CatchLine](/download)
