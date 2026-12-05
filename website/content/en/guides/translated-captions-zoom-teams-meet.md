@@ -46,9 +46,10 @@ verify:
     why: "Follows from listening through the iPhone microphone; not tested with a meeting app on the same iPhone"
   - claim: "CatchLine steps: Settings, Keywords, Start, Stop, Export"
     why: "Button names from the CatchLine support page; confirm in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/meeting-live-translation, /features, /download, /pricing, /faq]
+updated: 2026-12-30
+publish_on: 2026-12-30   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Turn On Translated Captions in Zoom, Teams and Meet
@@ -128,6 +129,7 @@ On iPhone, tap More controls, then Settings, then under Captions pick the langua
 
 ## Next steps
 
+- [How to Translate English Meetings in Real Time](/use-cases/meeting-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

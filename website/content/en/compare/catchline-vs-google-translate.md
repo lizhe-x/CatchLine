@@ -40,9 +40,10 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine shows text only, doesn't speak translations, and needs an internet connection"
     why: "Based on the App Store description and the privacy policy; confirm in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /pricing, /faq]
+updated: 2027-01-05
+publish_on: 2027-01-05   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Google Translate Conversation Mode vs CatchLine
@@ -112,6 +113,7 @@ Use Transcribe: tap Dictation, then Transcribe, and pick the speaker's language 
 
 ## Next steps
 
+- [Best Real-Time Translation Apps for iPhone, Compared](/compare/best-real-time-translation-apps-iphone)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

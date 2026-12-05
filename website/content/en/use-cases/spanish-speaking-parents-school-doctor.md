@@ -34,9 +34,10 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine hears a video meeting from the laptop's speakers, not through headphones"
     why: "Follows from listening through the iPhone microphone; confirm on a real device"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/understand-spanish-speakers-real-time, /features, /download, /pricing, /faq]
+updated: 2026-12-31
+publish_on: 2026-12-31   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Helping Spanish-Speaking Parents at School and the Doctor
@@ -100,6 +101,7 @@ Yes. Once the languages are set, parents only need to tap Start and read. There'
 
 ## Next steps
 
+- [How to Understand Spanish Speakers in Real Time on iPhone](/use-cases/understand-spanish-speakers-real-time)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

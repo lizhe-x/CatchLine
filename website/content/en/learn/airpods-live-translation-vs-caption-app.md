@@ -39,9 +39,10 @@ verify:
     why: "From the support page and App Store description; not tried on a real device for this page"
   - claim: "CatchLine shows text only and needs an internet connection"
     why: "Based on the App Store description and the privacy policy; confirm in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/compare/catchline-vs-iphone-live-translation, /features, /download, /pricing, /faq]
+updated: 2027-01-04
+publish_on: 2027-01-04   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Can AirPods Translate Spanish to English in Real Time?
@@ -112,6 +113,7 @@ Apple's feature availability page lists Spanish (Spain) for Live Translation.
 
 ## Next steps
 
+- [CatchLine vs iPhone Live Translation: Which to Use](/compare/catchline-vs-iphone-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)
