@@ -46,9 +46,10 @@ verify:
     why: "From Apple's iPhone User Guide on 2026-12-05; re-check"
   - claim: "40 hours a month is about 26 lectures of 90 minutes"
     why: "Arithmetic on the fair-use figure from the App Store; re-check the fair-use limit before publishing"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/translate-face-to-face-conversation, /features, /download, /pricing, /faq]
+updated: 2026-12-28
+publish_on: 2026-12-28   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Translate a Lecture in Real Time on iPhone
@@ -107,6 +108,7 @@ Yes. CatchLine transcribes a lecture as live English captions, shows your langua
 
 ## Next steps
 
+- [Is There an App That Can Translate Someone Talking?](/use-cases/translate-face-to-face-conversation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

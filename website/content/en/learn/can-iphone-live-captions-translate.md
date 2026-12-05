@@ -50,9 +50,10 @@ verify:
     why: "From the App Store description and the CatchLine support page; confirm in the shipping app"
   - claim: "CatchLine needs an internet connection"
     why: "The privacy policy says audio streams to a cloud speech service; confirm there's no offline mode in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/guides/iphone-live-captions, /features, /download, /pricing, /faq]
+updated: 2026-12-21
+publish_on: 2026-12-21   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Can iPhone Live Captions Translate? How to Add Translation
@@ -123,6 +124,7 @@ Yes. CatchLine shows live captions with a translation under each line, in 60 lan
 
 ## Next steps
 
+- [How to Turn On iPhone Live Captions, and Their Limits](/guides/iphone-live-captions)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

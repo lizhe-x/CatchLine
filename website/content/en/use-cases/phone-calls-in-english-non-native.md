@@ -40,9 +40,10 @@ verify:
     why: "From the CatchLine support page; confirm in the shipping app"
   - claim: "CatchLine doesn't speak for you or read translations aloud"
     why: "The App Store page only describes text on screen; confirm there's no spoken output in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing, /faq]
+updated: 2026-12-18
+publish_on: 2026-12-18   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Follow English Phone Calls as a Non-Native Speaker
@@ -113,6 +114,7 @@ For a call on your iPhone, use Apple's Live Translation or Live Captions. CatchL
 
 ## Next steps
 
+- [Which iPhones Have Live Translation for Phone Calls?](/learn/which-iphones-have-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

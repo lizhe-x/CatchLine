@@ -31,16 +31,17 @@ verify:
     why: "The privacy policy says audio streams 'while captioning is on'; confirm the microphone turns off on Stop in the shipping app"
   - claim: "The anonymous ID is shown in CatchLine's settings"
     why: "From the privacy policy and support page; confirm the label in the shipping app"
-related: [/features, /download, /faq, /pricing]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/meeting-live-translation, /features, /download, /faq, /pricing]
+updated: 2026-12-24
+publish_on: 2026-12-24   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Does CatchLine Record or Store My Audio?
 
 No. CatchLine doesn't store your audio, transcripts or translations on its servers. While captioning is on, microphone audio streams from your iPhone to CatchLine's speech-recognition provider, which returns text in real time and, per CatchLine's privacy policy, keeps nothing afterward. Transcripts stay on your iPhone unless you export them, and deleting the app removes them.
 
-**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** This page is about the CatchLine live captions app on the App Store, made by Lengjie (Beijing) Technology Co., Ltd. Other companies named Catchline, including CatchLine AI, are unrelated. Everything below comes from the [CatchLine privacy policy](https://catchline.deskfox.cn/privacy.html) and the App Store listing, checked Dec 5, 2026.
+**CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** This page is about the CatchLine live captions app on the App Store, made by Lengjie (Beijing) Technology Co., Ltd. Other products with similar names, such as CatchLine AI, are unrelated. Everything below comes from the [CatchLine privacy policy](https://catchline.deskfox.cn/privacy.html) and the App Store listing, checked Dec 5, 2026.
 
 > **Who this is for:** People who want to know what CatchLine live captions does with the sound and text from their meetings, calls and conversations before they use it.
 > **Not for you if:** You need captions that never leave the device, for example under a strict workplace policy. Use an app that states it processes speech entirely on the device instead, and follow your employer's rules.
@@ -99,6 +100,7 @@ No. CatchLine is an iPhone live captions and translation app from Lengjie (Beiji
 
 ## Next steps
 
+- [How to Translate English Meetings in Real Time](/use-cases/meeting-live-translation)
 - [Read the CatchLine privacy policy](https://catchline.deskfox.cn/privacy.html)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)

@@ -41,9 +41,10 @@ verify:
     why: "From the CatchLine support page; confirm in the shipping app"
   - claim: "A 7-day free trial with 3 hours covers one interview plus practice"
     why: "Trial terms from the App Store on 2026-12-05; re-check before publishing"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/meeting-live-translation, /features, /download, /pricing, /faq]
+updated: 2026-12-17
+publish_on: 2026-12-17   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Follow Every Question in an English Video Interview
@@ -114,6 +115,7 @@ Ask the interviewer to repeat the question. Automatic captions can mishear names
 
 ## Next steps
 
+- [How to Translate English Meetings in Real Time](/use-cases/meeting-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)
