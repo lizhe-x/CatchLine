@@ -129,7 +129,7 @@ python3 -I .claude/skills/website-article/scripts/find_questions.py --reviews --
 库存在 `website/content/backlog/`。和上面的不同只有这几处：
 
 - 文件放 `website/content/backlog/en/<栏目>/<网址名>.md`，`status: backlog`。生成器不读这个目录，合进 main 也不会上线。
-- 动笔前在 `backlog/ledger.md` 占题（主会话改台账，子 agent 不碰）。第 1 步找到的问法照样记进问题库。
+- 动笔前在 `backlog/ledger.md` 占题（主会话改台账，子 agent 不碰）。台账编号一律写 `A-` 加三位数字（A-001、A-002……），接着最大的往后排；`publish_from_backlog.py` 只认这种编号。第 1 步找到的问法照样记进问题库。
 - `related` 和正文的站内链接只链**今天已经上线的页**，不链库存里的别篇，这样每篇都能单独发。
 - 主问题必须有能打开的真实出处，不用「推想」当主问题。
 - 第 5 步只跑检查（`lint_article.py` 认得库存，会和上线页、库存一起查重），不登记网站地图。
