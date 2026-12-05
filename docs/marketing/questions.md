@@ -864,23 +864,23 @@
 | G01 | What is the best live caption app for iPhone? | `/compare/best-live-caption-apps-iphone` | 对比 | P0 | 5 | 没写 |
 | G02 | How do I get captions on phone calls on my iPhone? | `/guides/caption-phone-calls-on-iphone` | 教程 | P0 | 8 | 没写 |
 | G03 | Can iPhone Live Captions caption phone calls? | `/learn/can-iphone-caption-phone-calls` | 问答 | P0 | 13 | 没写 |
-| G04 | iPhone Live Captions vs a caption app: which do I need? | `/compare/catchline-vs-iphone-live-captions` | 对比 | P0 | 29 | 没写 |
+| G04 | iPhone Live Captions vs a caption app: which do I need? | `/compare/catchline-vs-iphone-live-captions` | 对比 | P0 | 29 | 入库（A-005，`/guides/iphone-live-captions`，开启和限制；对比页另写） |
 | G05 | Why are Live Captions not working on my iPhone? | `/troubleshooting/iphone-live-captions-not-working` | 排错 | P1 | 12 | 没写 |
 | G06 | Can iPhone Live Captions translate? | `/learn/can-iphone-live-captions-translate` | 问答 | P0 | 9 | 没写 |
 | G07 | How do I translate a phone call in real time on iPhone? | `/guides/translate-phone-call-iphone` | 教程 | P0 | 17 | 没写 |
-| G08 | Which iPhones have Live Translation for phone calls? | `/compare/catchline-vs-iphone-live-translation` | 对比 | P0 | 57 | 没写 |
+| G08 | Which iPhones have Live Translation for phone calls? | `/compare/catchline-vs-iphone-live-translation` | 对比 | P0 | 57 | 入库（A-001，`/learn/which-iphones-have-live-translation`，只答机型；对比页另写） |
 | G09 | What is the best app to translate phone calls? | `/compare/best-phone-call-translation-apps` | 对比 | P0 | 20 | 没写 |
-| G10 | What is the best real-time translation app for iPhone? | `/compare/best-real-time-translation-apps-iphone` | 对比 | P0 | 39 | 没写 |
-| G11 | Is there an app that translates a conversation as people talk? | `/use-cases/translate-face-to-face-conversation` | 场景 | P0 | 30 | 没写 |
+| G10 | What is the best real-time translation app for iPhone? | `/compare/best-real-time-translation-apps-iphone` | 对比 | P0 | 39 | 入库（A-002） |
+| G11 | Is there an app that translates a conversation as people talk? | `/use-cases/translate-face-to-face-conversation` | 场景 | P0 | 30 | 入库（A-004） |
 | G12 | How does Google Translate conversation mode work, and what are the alternatives? | `/compare/catchline-vs-google-translate` | 对比 | P1 | 18 | 没写 |
 | G13 | Microsoft Translator conversation mode stopped working: what now? | `/compare/catchline-vs-microsoft-translator` | 对比 | P1 | 2 | 没写 |
-| G14 | Is Google Live Transcribe available for iPhone? | `/learn/google-live-transcribe-iphone` | 问答 | P0 | 35 | 没写 |
+| G14 | Is Google Live Transcribe available for iPhone? | `/learn/google-live-transcribe-iphone` | 问答 | P0 | 35 | 入库（A-003） |
 | G15 | Can iPhone transcribe a phone call? | `/learn/transcribe-phone-call-iphone` | 问答 | P1 | 17 | 没写 |
-| G16 | What is the best speech to text app for conversations on iPhone? | `/compare/best-speech-to-text-apps-iphone` | 对比 | P1 | 27 | 没写 |
-| G17 | What are the best apps for hard of hearing people on iPhone? | `/use-cases/hard-of-hearing-conversations` | 场景 | P0 | 26 | 没写 |
+| G16 | What is the best speech to text app for conversations on iPhone? | `/compare/best-speech-to-text-apps-iphone` | 对比 | P1 | 27 | 入库（A-006） |
+| G17 | What are the best apps for hard of hearing people on iPhone? | `/use-cases/hard-of-hearing-conversations` | 场景 | P0 | 26 | 入库（A-007） |
 | G18 | How can people with hearing loss caption phone calls (captioned telephone)? | `/learn/captioned-phone-calls-hearing-loss` | 问答 | P0 | 16 | 没写 |
 | G19 | Hearing aids and phone calls: can captions help? | `/learn/hearing-aids-phone-call-captions` | 问答 | P2 | 4 | 没写 |
-| G20 | How do I translate a meeting in real time? | `/use-cases/meeting-live-translation` | 场景 | P0 | 11 | 没写 |
+| G20 | How do I translate a meeting in real time? | `/use-cases/meeting-live-translation` | 场景 | P0 | 11 | 入库（A-008） |
 | G21 | Is there a live caption app for in-person meetings? | `/use-cases/in-person-meeting-captions` | 场景 | P1 | 4 | 没写 |
 | G22 | How do I caption or translate a lecture in real time? | `/use-cases/lecture-captions-translation` | 场景 | P1 | 4 | 没写 |
 | G23 | What is a good Otter alternative for live captions? | `/compare/catchline-vs-otter` | 对比 | P1 | 9 | 没写 |
