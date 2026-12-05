@@ -12,6 +12,8 @@ t6 = importlib.import_module('t6')
 K = K + t6.K6
 t7 = importlib.import_module('t7')
 K = K + t7.K7
+t8 = importlib.import_module('t8')
+K = K + t8.K8
 for lang in T:
     T[lang] = list(T[lang])
     T[lang][5] = P[lang][0]
@@ -19,6 +21,7 @@ for lang in T:
     T[lang] += t5.L5[lang]
     T[lang] += t6.L6[lang]
     T[lang] += t7.L7[lang]
+    T[lang] += t8.L8[lang]
 errors = []
 for lang, vals in T.items():
     if len(vals) != len(K): errors.append(f"{lang}: {len(vals)} vs {len(K)}"); continue
