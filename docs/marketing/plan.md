@@ -55,7 +55,7 @@
 | 【Claude】后台助手 content-research | 搬写文章的 skill，建问题库，整理竞品资料 | 1.2、2.1 | #7 `promo/content-research` |
 | 【Claude】后台助手 offsite-rules | 核对站外版块规则 | 4.3 | #5 `promo/offsite-rules` |
 | 【Claude】后台助手 rating-prompt | App 内邀请评分，跟下一个版本发 | 4.6（等你真机测试） | #4 `promo/rating-prompt` |
-| 【Claude】后台助手 integration | 把 #6、#7 合到一起，对齐两边的约定（网站地图总表的行、主要页面路径、文件头字段、一句话定义、公司名），端到端跑通「写文章 → 检查 → 排期 → 生成网站」 | — | `promo/integration`（含 #6、#7） |
+| 【Claude】后台助手 integration | 把 #6、#7 合到一起，对齐两边的约定（网站地图总表的行、主要页面路径、文件头字段、一句话定义、公司名），端到端跑通「写文章 → 检查 → 排期 → 生成网站」 | — | #9 `promo/integration`（含 #6、#7） |
 | 【Claude】后台助手（进行中） | AI 推荐基线测试，写 `docs/marketing/geo-tracking.md`；写库存文章（`website/content/backlog/en/`） | 5.1、3.1 | 做完各开 PR |
 | 【你】 | 用本人 Reddit 账号开始参与讨论（先不提产品）；建 Facebook 主页；请真用过的朋友评价（照「评分和评价的规矩」） | 4.1、4.2 | — |
 
