@@ -41,21 +41,19 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 .bar .links { order: 5; width: 100%; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
   margin: 0 -8px; }
 .bar .links::-webkit-scrollbar { display: none; }
-.bar .links a, .bar .langmenu summary { color: #d5e3e6; text-decoration: none; font-size: 15px; padding: 6px 8px; border-radius: 8px;
+.bar .links a { color: #d5e3e6; text-decoration: none; font-size: 15px; padding: 6px 8px; border-radius: 8px;
   white-space: nowrap; }
-.bar .links a:hover, .bar .langmenu summary:hover, .bar .langmenu[open] summary { color: #fff; background: rgba(255, 255, 255, .08); }
+.bar .links a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
 .bar .links a[aria-current] { color: #fff; font-weight: 600; }
-/* language menu: <details>, works without JavaScript */
-.bar .langmenu { position: relative; }
-.bar .langmenu summary { display: block; list-style: none; cursor: pointer; }
-.bar .langmenu summary::-webkit-details-marker { display: none; }
-.bar .langmenu .menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 150px; display: flex;
-  flex-direction: column; padding: 6px; background: var(--teal-900); border: 1px solid #2a5458; border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .25); z-index: 60; }
-.bar .langmenu .menu a { color: #d5e3e6; text-decoration: none; font-size: 15px; padding: 8px 10px; border-radius: 8px;
-  white-space: nowrap; }
-.bar .langmenu .menu a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
-.bar .langmenu .menu a[aria-current] { color: #fff; font-weight: 600; }
+
+/* ---- language strip above the top bar: every language in its own words, the current one filled; scrolls away */
+.langbar { background: var(--teal-950); font-size: 14px; line-height: 1.4; }
+.langbar .wrap { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-top: 5px;
+  padding-bottom: 5px; }
+.langbar .globe { flex: none; color: #8fb0b4; margin-right: 2px; }
+.langbar a { color: #d5e3e6; text-decoration: none; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+.langbar a:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.langbar a[aria-current] { color: var(--teal-950); background: #e6eff1; font-weight: 600; }
 .bar .cta { background: var(--coral); color: var(--teal-950); font-weight: 700; text-decoration: none; font-size: 15px;
   padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
 .bar .cta:hover { background: #ffb197; color: var(--teal-950); }

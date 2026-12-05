@@ -216,7 +216,7 @@ Cloudflare 对 Invisible 模式的条件：网站自己的隐私政策必须引�
 
 ### 响应头和内容安全策略
 
-`CatchlineWebsite` 的 CloudFront 用的是托管的 `SecurityHeadersPolicy`（HSTS、nosniff、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy`、`X-XSS-Protection`），**没有内容安全策略（CSP）**，也没有 `Permissions-Policy`，网页里也没有 CSP 的 meta。所以 Turnstile 脚本和它的 iframe、识别服务的 WebSocket、接口地址都不用另外放行，麦克风在本站顶层页面默认可用。以后要加 CSP，至少放行：`script-src https://challenges.cloudflare.com`、`frame-src https://challenges.cloudflare.com`、`connect-src https://*.lambda-url.us-east-1.on.aws wss://stt-rt.soniox.com`，并且 `Permissions-Policy` 不能禁 `microphone`。
+`CatchlineWebsite` 的 CloudFront 用的是托管的 `SecurityHeadersPolicy`（HSTS、nosniff、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy`、`X-XSS-Protection`），**没有内容安全策略（CSP）**，也没有 `Permissions-Policy`，网页里也没有 CSP 的 meta。所以 Turnstile 脚本和它的 iframe、识别服务的 WebSocket、接口地址都不用另外放行，麦克风在本站顶层页面默认可用。以后要加 CSP，英文首页 `<head>` 里有一段内联的按语言跳转脚本（`build_site.py` 的 `home_redirect()`），要放行它的 hash；另外至少放行：`script-src https://challenges.cloudflare.com`、`frame-src https://challenges.cloudflare.com`、`connect-src https://*.lambda-url.us-east-1.on.aws wss://stt-rt.soniox.com`，并且 `Permissions-Policy` 不能禁 `microphone`。
 
 ### 本地预览（不碰真服务）
 

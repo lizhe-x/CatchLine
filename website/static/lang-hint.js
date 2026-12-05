@@ -1,9 +1,11 @@
 /*
- * 「这页有简体中文版 ›」「Esta página está disponible en español ›」提示条（docs/marketing/website-seo.md 第 4 节「不自动跳转」；照 CouchShip 的同名脚本改）。
- * - 绝不自动换页，只在顶上提示一行，点了才去那种语言的同一页。
+ * 「这页有简体中文版 ›」「Esta página está disponible en español ›」提示条（docs/marketing/website-seo.md 第 4 节；照 CouchShip 的同名脚本改）。
+ * - 这个脚本不换页，只在顶上提示一行，点了才去那种语言的同一页。
+ *   （只有英文首页「/」会自动跳一次，那段在 build_site.py 的 home_redirect()，也读这里记下的语言。）
  * - 想看哪种语言：先看这个访客换过的语言（存在浏览器里），没有再看浏览器语言。
  * - 只提示这页真有的语言版本：照 <head> 里的 <link rel="alternate" hreflang>，没翻的语言不会出现。
- * - 点了语言菜单、提示条，或者点 × 关掉，都算「选过语言」，记下来，下次照它提示。
+ * - 点了顶上的语言栏、页脚的语言、提示条，或者点 × 关掉，都算「选过语言」，记下来，下次照它提示。
+ *   所以每页都加载这个脚本，只有英文的文章页也加载（那里不会出提示条，只记点击）。
  * - 只用 JavaScript 加，网页本身不带这行字，搜索引擎和 AI 读到的正文不变。
  */
 (function () {

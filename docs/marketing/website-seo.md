@@ -122,7 +122,7 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 
 **站内链接**：每篇文章至少链到 `/features`、1 篇别的文章和 `/download`（全站只有这一篇文章时，「别的文章」这条 `audit_site.py` 不查；库存文章只能链已上线的页，所以第一批排期时在 `website/content/en/` 里给每篇补一条链向同一天或更早上线的文章）；每栏首页链到本栏全部页面；页脚链到各栏首页、网站地图、各种语言和老地址上的三页。
 
-**速度**：一个 CSS 文件，不加载网页字体，首屏没有脚本（只有语言提示条一个小脚本，延后加载）。
+**速度**：一个 CSS 文件，不加载网页字体，首屏没有脚本（只有语言提示条一个小脚本，延后加载；英文首页 `<head>` 里另有一小段按语言跳转的脚本，不到 1 KB）。
 
 ---
 
@@ -133,8 +133,9 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 - **西语文字由 AI 翻译，发布前要请西语母语者核对。** 包括 `website/pages/es/` 的 7 页、`build_site.py` 里西语的 `DEFINITION`、`KEY_FACTS`、`SECTION_TEXT`、`UI`、首页「试一试」的文字，`try-demo.js` 的西语提示和 `lang-hint.js` 的西语提示条。核对完把这句改成「已由 ×× 于 ×× 核对」。
 - 西语写法：对用户用 tú（和 App 的西语界面一样），面向美国和拉美，用拉美常见的词（computadora、audífonos、agregar）；标语照用英文「Catch every line.」，不另造西语标语（标签加 `lang="en"`）；价格写美元，格式 `US$9.99`，并注明各国家和地区价格不同。
 - hreflang 只列真有的语言版本；没有中文版或西语版的文章，语言链接去 `/zh/`、`/es/` 首页。
-- 顶栏的语言切换是一个小菜单（`<details>`，不用 JavaScript），列出全部语言；页脚也列全部语言。
-- **不自动跳转**：不按浏览器语言或 IP 换页。浏览器语言和当前页不一样、另一种语言的版本存在时，顶上提示一行「这页有简体中文版 ›」或「Esta página está disponible en español ›」（`website/static/lang-hint.js`，只用 JavaScript 加，正文不变；繁体中文浏览器不提示；es-US、es-MX、es-419 等都算西语）。
+- **语言栏**：每页最上面一条细栏，用各自的文字写出全部语言「English · 中文 · Español」，当前语言填色，随页面滚走；页脚也列全部语言。负责人 2026-12-05 定：要一眼看得到、点一下就换（原来顶栏是个「EN ▾」小菜单，不显眼）。语言超过 5 种再改回菜单。
+- **只有首页自动跳一次**（负责人 2026-12-05 定）：从站外打开英文首页 `/` 时，按访客选过的语言（点语言栏时记在浏览器里），没选过就按浏览器语言，简体中文去 `/zh/`，西语去 `/es/`，其他语言留在英文。从本站别的页点过来的不跳，所以点 English 一定能回英文首页；选过 English 的以后也不跳。搜索引擎用英文抓取，不跳，`/` 仍是 x-default。不按 IP 跳。代码在 `build_site.py` 的 `home_redirect()`，放在 `<head>` 里，英文页不会先闪一下。
+- **其他页都不自动跳**：浏览器语言和当前页不一样、另一种语言的版本存在时，顶上提示一行「这页有简体中文版 ›」或「Esta página está disponible en español ›」（`website/static/lang-hint.js`，只用 JavaScript 加，正文不变；繁体中文浏览器不提示；es-US、es-MX、es-419 等都算西语）。
 - **没翻完的不发**：`/zh/`、`/es/` 下不放英文（App Store 徽章暂用英文图，Apple 的西语徽章还没放进 `website/static/badges/`）。英文页和西语页上不许有中文（生成时检查）。
 - 首页「试一试」：中文页要先勾选同意才能开始（不变）；英文页和西语页不用勾选，只写明声音发送到美国处理。西语页默认翻译成西班牙语，同意说明链到 `/es/website-privacy`。
 - App 里的按钮名照 App 原文：英文 Start、Stop、Export、Settings、Keywords、Restore Purchases；中文 开始、停止、导出、设置、关键词、恢复购买（support.html）；西语 Empezar、Detener、Exportar、Ajustes、Palabras clave、Restaurar compras（App 的 `Localizable.xcstrings`）。
