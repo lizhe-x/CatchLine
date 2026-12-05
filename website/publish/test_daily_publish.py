@@ -177,8 +177,11 @@ class DailyPublishTest(unittest.TestCase):
         # the new page was checked on the live address
         self.assertIn('https://catchlineapp.com/guides/daily-publish-test', asked)
         self.assertEqual(r1['checked']['/guides/daily-publish-test'], 200)
+        # IndexNow runs and reads the sitemap that now lists the article (asserted above). Its printout shows only
+        # the first 10 addresses, and with no saved state (dry-run) every page counts as new, so the article's own
+        # address may be past the cut once the real site has more than a handful of articles.
         self.assertIn('IndexNow', r1['indexnow'])
-        self.assertIn('daily-publish-test', r1['indexnow'])
+        self.assertRegex(r1['indexnow'], r'IndexNow: \d+ pages in the sitemap, [1-9]\d* new or changed')
 
         # runs.jsonl has one line per run
         runs = self.runs(s3)
