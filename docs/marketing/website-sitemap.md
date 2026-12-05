@@ -19,10 +19,18 @@
 | `/about` | 产品 | core |  | About CatchLine | 关于 CatchLine | Who makes CatchLine, why, contact, and links to privacy, fair use and help. | `/` | 草/草 | 2026-12-05 |
 | `/sitemap` | 产品 | core |  | Site map | 网站地图 | Every page on the site, by section. Made by build_site.py. | `/` | 草/草 | 2026-12-05 |
 | `/use-cases/` | 用法 | use-case |  | Use cases | 用法 | Situations where live captions and translation help. Made by build_site.py. | `/` | 无/无 |  |
+| `/use-cases/meeting-live-translation` | 用法 | use-case | G20 | How to Translate English Meetings in Real Time | 怎么实时翻译英文会议 | how to translate meetings in real time | `/use-cases/` | 草/无 | 2026-12-08 |
+| `/use-cases/translate-face-to-face-conversation` | 用法 | use-case | G11 | Is There an App That Can Translate Someone Talking? | 有没有能翻译别人说话的 App | is there an app that can translate someone talking | `/use-cases/` | 草/无 | 2026-12-11 |
+| `/use-cases/hard-of-hearing-conversations` | 用法 | use-case | G17 | Best iPhone Apps for People Who Are Hard of Hearing | 听力不好的人适合用哪些 iPhone App | best iphone apps for hard of hearing | `/use-cases/` | 草/无 | 2026-12-16 |
 | `/guides/` | 教程 | guide |  | Guides | 教程 | Step-by-step how-tos for CatchLine. Made by build_site.py. | `/` | 无/无 |  |
+| `/guides/iphone-live-captions` | 教程 | guide | G04 | How to Turn On iPhone Live Captions, and Their Limits | 怎么开 iPhone 实时字幕，有什么限制 | how to turn on iphone live captions | `/guides/` | 草/无 | 2026-12-10 |
 | `/guides/troubleshooting/` | 排错 | guide |  | Troubleshooting | 排错 | Missing, late or wrong-language captions. Made by build_site.py. | `/guides/` | 无/无 |  |
 | `/compare/` | 对比 | compare |  | Compare | 对比 | Honest comparisons with other live caption and translation options. Made by build_site.py. | `/` | 无/无 |  |
+| `/compare/best-real-time-translation-apps-iphone` | 对比 | compare | G10 | Best Real-Time Translation Apps for iPhone, Compared | iPhone 实时翻译 App 对比 | Apple Translate, Google Translate, Live Translation, Tingdong, Ekto and CatchLine compared on price, languages, calls, offline use and fit. | `/compare/` | 草/无 | 2026-12-09 |
+| `/compare/best-speech-to-text-apps-iphone` | 对比 | compare | G16 | Best Live Transcription Apps for iPhone, Compared | iPhone 实时转写 App 对比 | Live Captions, Otter, Hearing Buddy, Earshot, Ava and CatchLine compared for transcribing conversations and meetings on iPhone: prices and limits. | `/compare/` | 草/无 | 2026-12-14 |
 | `/learn/` | 问答 | article |  | Learn | 问答 | Answers to common questions about live captions and translation on iPhone. Made by build_site.py. | `/` | 无/无 |  |
+| `/learn/which-iphones-have-live-translation` | 问答 | article | G08 | Which iPhones Have Live Translation for Phone Calls? | 哪些 iPhone 有电话实时翻译 | is live translation available on iphone 14 | `/learn/` | 草/无 | 2026-12-07 |
+| `/learn/google-live-transcribe-iphone` | 问答 | article | G14 | Is Google Live Transcribe Available for iPhone? | iPhone 上有 Google 实时转写吗 | is google live transcribe available for iphone | `/learn/` | 草/无 | 2026-12-15 |
 | `/glossary/` | 名词解释 | glossary |  | Glossary | 名词解释 | Short definitions of the terms used on this site. Made by build_site.py. | `/` | 无/无 |  |
 
 ## 留在老地址的页（不搬，新官网链过去）

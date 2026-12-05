@@ -59,9 +59,10 @@ verify:
     why: "From the App Store description and the support page; confirm in the shipping app"
   - claim: "CatchLine keeps captioning while the screen is locked"
     why: "From the App Store description; not tried on a real device for this page"
-related: [/features, /download, /pricing]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/meeting-live-translation, /features, /download, /pricing]
+updated: 2026-12-09
+publish_on: 2026-12-09   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Best Real-Time Translation Apps for iPhone, Compared
@@ -124,6 +125,7 @@ Yes. Apple Live Translation, Apple Translate, Google Translate, Tingdong, Ekto a
 
 ## Next steps
 
+- [How to Translate English Meetings in Real Time](/use-cases/meeting-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

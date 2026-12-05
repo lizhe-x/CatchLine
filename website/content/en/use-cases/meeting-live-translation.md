@@ -43,9 +43,10 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine needs an internet connection; it doesn't write meeting summaries or speak for you"
     why: "Not stated on the App Store page or support page; confirm in the shipping app"
-related: [/features, /download, /pricing]
-updated: 2026-12-05
-status: backlog
+related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing]
+updated: 2026-12-08
+publish_on: 2026-12-08   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Translate English Meetings in Real Time
@@ -119,6 +120,7 @@ CatchLine works for in-person and online meetings, because it listens through yo
 
 ## Next steps
 
+- [Which iPhones Have Live Translation for Phone Calls?](/learn/which-iphones-have-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Download CatchLine](/download)

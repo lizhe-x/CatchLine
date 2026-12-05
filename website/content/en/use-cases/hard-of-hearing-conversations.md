@@ -65,9 +65,10 @@ verify:
     why: "From App Store and official pages on 2026-12-05; re-open each page on publish day"
   - claim: "CatchLine: 60 languages, translation under each line, keywords, export with timestamps, no account"
     why: "From the App Store description; not tried on a real device for this page"
-related: [/features, /download, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/guides/iphone-live-captions, /features, /download, /faq]
+updated: 2026-12-16
+publish_on: 2026-12-16   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Best iPhone Apps for People Who Are Hard of Hearing
@@ -133,6 +134,7 @@ In the US, if you qualify, an IP CTS app such as InnoCaption, CaptionCall, Clear
 
 ## Next steps
 
+- [How to Turn On iPhone Live Captions, and Their Limits](/guides/iphone-live-captions)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [Download CatchLine](/download)

@@ -42,9 +42,10 @@ verify:
     why: "competitors.md says cloud recognition; the App Store doesn't state it; confirm in the shipping app"
   - claim: "CatchLine shows text only and doesn't speak the translation aloud"
     why: "Based on the App Store description; confirm in the shipping app"
-related: [/features, /download, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /faq]
+updated: 2026-12-11
+publish_on: 2026-12-11   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Is There an App That Can Translate Someone Talking?
@@ -116,6 +117,7 @@ Apple Translate and Google Translate are free. CatchLine is free for 3 minutes a
 
 ## Next steps
 
+- [Best Real-Time Translation Apps for iPhone, Compared](/compare/best-real-time-translation-apps-iphone)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [Download CatchLine](/download)
