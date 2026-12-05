@@ -115,7 +115,7 @@ Yes. Live Captions is built into iPhone 11 and later, under Settings, Accessibil
 CatchLine shows live captions with a translation under each line, in 60 languages, for meetings, conversations and calls on speaker on another device. It can't caption calls on the same iPhone, which Live Captions can.
 
 **What's the difference between Live Caption and live transcribe?**
-On Android, Google's Live Caption captions media and calls, and Google's Live Transcribe app captions speech around you; Google's Live Transcribe is only on Android. On iPhone, the built-in feature is Live Captions, which covers both. None of them is built to translate as you go; for captions with a translation on iPhone, use a caption and translation app such as CatchLine.
+On Android, Google's Live Caption captions media and calls, and Google's Live Transcribe app captions speech around you; Google's Live Transcribe is only on Android. On iPhone, the built-in feature is Live Captions, which covers both. Neither Live Transcribe nor iPhone Live Captions translates; for captions with a translation on iPhone, use a caption and translation app such as CatchLine.
 
 **Is CatchLine more accurate than Live Captions?**
 We don't claim that, and we haven't compared them. Both use automatic speech recognition, and both can get words wrong, especially with noise, crosstalk or distance. Try both on the speech you actually need to follow.

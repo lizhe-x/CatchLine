@@ -72,7 +72,7 @@ Captions always appear in the language being spoken, and only in the 18 language
 
 ## Which Apple features do translate?
 
-Two of them do, for different situations, and Live Captions doesn't:
+Live Translation and the Translate app do, each for different situations; Live Captions doesn't:
 
 | Apple feature | What it translates | Limits |
 |---|---|---|

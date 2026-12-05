@@ -101,7 +101,7 @@ If the call is on your own iPhone, use Apple's built-in features; if it's on ano
 | On your iPhone, translation, older iPhone or unsupported language | CatchLine, with the call moved to another device on speaker | iOS 18 or later, no Apple Intelligence needed |
 | You're deaf or hard of hearing in the US | An IP CTS caption app | Free for eligible users, captions calls on your phone |
 
-Whichever you use, automatic captions can be wrong. Confirm important details, such as dates, amounts and medical instructions, with the other person. Don't rely on any of them in an emergency: call 911 or your local emergency number. In the US, IP CTS apps and 711 relay services can help callers who are deaf or hard of hearing.
+Whichever you use, automatic captions can be wrong. Confirm important details, such as dates, amounts and medical instructions, with the other person. Don't rely on automatic captions in an emergency: call 911 or your local emergency number. In the US, IP CTS apps and 711 relay services can help callers who are deaf or hard of hearing.
 
 ## Frequently asked questions
 

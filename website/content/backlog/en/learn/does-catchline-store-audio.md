@@ -92,7 +92,7 @@ No. Audio is streamed for recognition while captioning is on and isn't stored on
 CatchLine doesn't make audio recordings to keep: it turns speech into text, and Export saves a timestamped transcript, not an audio file. Transcripts stay on your iPhone unless you export them.
 
 **Is CatchLine safe to use?**
-For everyday conversations, yes, with one caveat: your audio leaves the iPhone to be turned into text. CatchLine needs no account, shows no ads, doesn't track you, and keeps only an anonymous ID, usage time and subscription status on its servers. For confidential meetings, follow your workplace's rules.
+For everyday conversations, yes, with one caveat: your audio leaves the iPhone to be turned into text. CatchLine needs no account, shows no ads, doesn't track you, and keeps only the few records listed above on its servers, none of them your audio or transcripts. For confidential meetings, follow your workplace's rules.
 
 **Is CatchLine the same as CatchLine AI?**
 No. CatchLine is an iPhone live captions and translation app from Lengjie (Beijing) Technology Co., Ltd. CatchLine AI and other businesses with similar names are separate companies.
