@@ -107,7 +107,7 @@ WWDC26 还提到两点和我们相关：
 | App Store Connect 加 macOS 平台、订阅共用、截图、审核 | 2–3 天，加上审核等待 |
 | 合计 | 约 2–4 周 |
 
-现有代码不大（iOS 端 Swift 文件 16 个），而且用到 UIKit 的地方只有几处（`Captioner.swift` 的防锁屏、`SettingsSheet.swift` 的管理订阅、`Languages.swift`），移植难度不高。
+现有代码不大（iOS 端 Swift 文件 14 个），而且用到 UIKit 的地方只有几处（`Captioner.swift` 的防锁屏、`SettingsSheet.swift` 的管理订阅、`Languages.swift`），移植难度不高。
 
 **逐项说明**：
 
