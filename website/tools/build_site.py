@@ -6,8 +6,8 @@ Usage (from anywhere):  python3 -I website/tools/build_site.py --out <folder> [-
   weekday, so a scheduled article goes live by itself.
 
 What it reads (all in this repo):
-  website/pages/en/*.html, website/pages/zh/*.html   the 6 main pages (home, features, pricing, download, faq,
-                                                     about): English at /, Simplified Chinese at /zh/
+  website/pages/en/*.html, website/pages/zh/*.html   the 7 main pages (home, features, pricing, download, faq,
+                                                     about, website-privacy): English at /, Simplified Chinese at /zh/
   website/static/                                    styles, icons, App Store badges, share images
   website/content/en/<section>/<name>.md             published articles (Markdown + front matter, see
                                                      website/content/_template.md); website/content/zh/ likewise
@@ -63,7 +63,7 @@ AS_OF = os.environ.get('CATCHLINE_AS_OF') or today_et()
 
 # code, url prefix, main page folder (website/pages/<x>), content folder (website/content/<x>)
 LANGS = [('en', '', 'en', 'en'), ('zh-Hans', '/zh', 'zh', 'zh')]
-CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about']
+CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about', 'website-privacy']
 
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
 
@@ -86,13 +86,13 @@ PRICES = {'monthly': '9.99', 'yearly': '59.99', 'currency': 'USD', 'checked': '2
 ALLOWANCE = {'freeDailySeconds': 180, 'trialSeconds': 10800, 'paidMonthlySeconds': 144000, 'trialDays': 7}
 MIN_OS = 'iOS 18'
 
-# "Try it" block on the home pages (website/README.md, 试用功能). Both empty: no block, no try-demo.js, the site
-# builds as before. DEMO_API is the CatchlineWebsiteDemo stack's DemoApiUrl output; TURNSTILE_SITE_KEY is the
+# "Try it" block on the home pages (website/README.md, 试用功能). Until both are set: no block, no try-demo.js, the
+# site builds as before. DEMO_API is the CatchlineWebsiteDemo stack's DemoApiUrl output; TURNSTILE_SITE_KEY is the
 # Turnstile widget's site key (public by design: it is in every page). The Turnstile secret never comes here: it
 # lives in SSM (/catchline/turnstile-secret). For a local preview, CATCHLINE_DEMO_API and CATCHLINE_TURNSTILE_SITE_KEY
 # override these (TURNSTILE_SITE_KEY "fake" skips Turnstile; tools/fake_demo_api.py is a fake endpoint).
 DEMO_API = ''
-TURNSTILE_SITE_KEY = ''
+TURNSTILE_SITE_KEY = '0x4AAAAAAGhkzHX3yvY1htAv'  # widget for catchlineapp.com, Invisible (2026-12-05)
 DEMO_MAX_SECONDS = 15  # infra/cdk.json catchline:websiteDemo.maxSeconds
 # Translation targets offered in the block (Soniox language codes), in the page's language.
 DEMO_TARGETS = [('zh', 'Chinese', '中文'), ('en', 'English', '英语'), ('es', 'Spanish', '西班牙语'),
@@ -119,7 +119,8 @@ def demo_block(lang):
     sec = DEMO_MAX_SECONDS
     opts = ''.join(f'<option value="{c}"' + (' selected' if c == 'zh' else '') + f'>{zn if zh else en}</option>'
                    for c, en, zn in DEMO_TARGETS)
-    privacy = f'<a href="{LINKS["privacy"]}">' + ('隐私政策' if zh else 'Privacy policy') + '</a>'
+    privacy = ('<a href="/website-privacy">'  # /zh is added with the rest of the page's links
+               + ('网站隐私说明' if zh else 'Website privacy notice') + '</a>')
     if zh:
         head = ('<h2>用你自己的声音试一试</h2>'
                 f'<p class="sub">对着电脑或手机说几句话，最长 {sec} 秒，看字幕和翻译出得有多快。英文、中文都行。</p>')
@@ -210,6 +211,7 @@ UI = {
            'checked': 'checked', 'sitemap': 'Site map', 'sitemap_lede': 'Every page on the CatchLine website.',
            'faq_h': 'Frequently asked questions', 'locale': 'en_US', 'facts': 'Key facts:',
            'features': 'Features', 'pricing': 'Pricing', 'download': 'Download', 'faq': 'FAQ', 'about': 'About',
+           'website-privacy': 'Website privacy',
            'help': 'Help', 'privacy': 'Privacy policy', 'fair_use': 'Fair use', 'contact': 'Contact',
            'product': 'Product', 'learn_col': 'Learn', 'company': 'Company', 'get': 'Get the app',
            'menu': 'Main', 'lang_name': 'English', 'other_lang': '中文',
@@ -223,6 +225,7 @@ UI = {
                 'checked': '核对于', 'sitemap': '网站地图', 'sitemap_lede': 'CatchLine 官网的所有页面。',
                 'faq_h': '常见问题', 'locale': 'zh_CN', 'facts': '关键事实：',
                 'features': '功能', 'pricing': '价格', 'download': '下载', 'faq': '常见问题', 'about': '关于',
+                'website-privacy': '网站隐私说明',
                 'help': '帮助', 'privacy': '隐私政策', 'fair_use': '合理使用', 'contact': '联系我们',
                 'product': '产品', 'learn_col': '了解更多', 'company': '公司', 'get': '下载 App',
                 'menu': '主菜单', 'lang_name': '简体中文', 'other_lang': 'English',
@@ -642,7 +645,9 @@ def footer(lang, prefix, sections_here):
                     for s in SECTION_KEYS if s and s in sections_here)
     learn += f'<a href="{url_of(prefix, "/sitemap")}">{u["sitemap"]}</a>'
     comp = (f'<a href="{url_of(prefix, "/about")}">{u["about"]}</a><a href="{LINKS["help"]}">{u["help"]}</a>'
-            f'<a href="{LINKS["privacy"]}">{u["privacy"]}</a><a href="{LINKS["fair_use"]}">{u["fair_use"]}</a>'
+            f'<a href="{LINKS["privacy"]}">{u["privacy"]}</a>'
+            f'<a href="{url_of(prefix, "/website-privacy")}">{u["website-privacy"]}</a>'
+            f'<a href="{LINKS["fair_use"]}">{u["fair_use"]}</a>'
             f'<a href="mailto:{EMAIL}">{u["contact"]}</a>')
     langs = ''.join(f'<a lang="{c}" hreflang="{c}" href="{url_of(p, "/")}"' + (' aria-current="true"' if c == lang else '')
                     + f'>{UI[c]["lang_name"]}</a>' for c, p, _, _ in LANGS)

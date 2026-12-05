@@ -24,7 +24,7 @@ SITE = B.SITE
 HOST = SITE.split('//', 1)[1]
 LANG_PREFIX = {c: p for c, p, _, _ in B.LANGS}
 SECTIONS = ['use-cases', 'guides', 'compare', 'learn', 'glossary']
-CORE_PATHS = ['/', '/features', '/pricing', '/download', '/faq', '/about']
+CORE_PATHS = [B.core_path(p) for p in B.CORE]  # '/', '/features', ... '/website-privacy'
 OLD_TAGLINE = re.compile(r'catch every word', re.I)
 
 CODES = {
