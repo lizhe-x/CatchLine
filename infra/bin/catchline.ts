@@ -5,6 +5,7 @@ import { CertStack } from '../lib/cert-stack.ts'
 import { AppStack } from '../lib/app-stack.ts'
 import { WebsiteCertStack } from '../lib/website-cert-stack.ts'
 import { WebsiteStack } from '../lib/website-stack.ts'
+import { WebsiteDemoStack, type WebsiteDemoSettings } from '../lib/website-demo-stack.ts'
 import type { AppStoreProps } from '../lib/api.ts'
 
 const app = new App()
@@ -48,6 +49,14 @@ if (existsSync(webDist)) {
 const siteDomain = (app.node.tryGetContext('catchline:siteDomain') as string | undefined) ?? 'catchlineapp.com'
 const websiteCert = new WebsiteCertStack(app, 'CatchlineWebsiteCert', { env, siteDomain })
 new WebsiteStack(app, 'CatchlineWebsite', { env, siteDomain, certificate: websiteCert.certificate })
+
+// "Try it" on the website's home page (website/README.md, 试用功能). Its own stack, deployed by name:
+//   npx cdk deploy CatchlineWebsiteDemo --exclusively --profile catchline
+new WebsiteDemoStack(app, 'CatchlineWebsiteDemo', {
+  env,
+  settings: ctx<WebsiteDemoSettings>('websiteDemo'),
+  sonioxKeyParameterName: ctx('sonioxKeyParameter'),
+})
 
 // Every taggable resource gets project=catchline (drives the cost budget).
 Tags.of(app).add(costTag.key, costTag.value)

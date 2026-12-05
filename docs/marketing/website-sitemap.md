@@ -2,7 +2,7 @@
 
 > 规则见 [website-seo.md](website-seo.md) 第 2 节。**全站每一页在这里占一行。** `build_site.py` 按这张表的顺序排 sitemap.xml、`/sitemap` 页和 llms.txt；标题和说明以各页自己为准（主要页面看 `website/pages/<语言>/<页>.html` 里的 `<title>` 和 description，文章看文件头的 `title`、`description`）。
 >
-> - **主要页面**（6 页，中英文）：2026-12-05 写好，只在本地生成，还没上线，状态「草」。
+> - **主要页面**（7 页，中英文；`/website-privacy` 是 2026-12-05 为首页试用加的）：2026-12-05 写好，只在本地生成，还没上线，状态「草」。
 > - **栏目首页**（`/guides/` 这类）：这一栏有了第一篇已发布的文章，`build_site.py` 自动生成首页；要自己写首页，就放 `website/content/en/<栏目>/index.md`。下面先占好行，发布文章的工具（`publish_from_backlog.py`）把新文章那一行插在同栏目最后一行后面。
 > - **网址**：英文版路径。中文版在前面加 `/zh`。
 > - **一句话说明**：英文，20 个词以内，说这页回答什么。
@@ -17,6 +17,7 @@
 | `/download` | 产品 | core |  | Download CatchLine for iPhone | 下载 CatchLine（iPhone） | App Store link, device requirements and the four steps to first captions. | `/` | 草/草 | 2026-12-05 |
 | `/faq` | 产品 | core |  | CatchLine FAQ: Live Captions and Translation on iPhone | CatchLine 常见问题：iPhone 实时字幕和翻译 | Short answers about calls, languages, accuracy, privacy, pricing and devices. | `/` | 草/草 | 2026-12-05 |
 | `/about` | 产品 | core |  | About CatchLine | 关于 CatchLine | Who makes CatchLine, why, contact, and links to privacy, fair use and help. | `/` | 草/草 | 2026-12-05 |
+| `/website-privacy` | 产品 | core |  | CatchLine Website Privacy Notice | CatchLine 网站隐私说明 | How the website handles data: voice demo, Cloudflare Turnstile, IP hashes, access logs. | `/` | 草/草 | 2026-12-05 |
 | `/sitemap` | 产品 | core |  | Site map | 网站地图 | Every page on the site, by section. Made by build_site.py. | `/` | 草/草 | 2026-12-05 |
 | `/use-cases/` | 用法 | use-case |  | Use cases | 用法 | Situations where live captions and translation help. Made by build_site.py. | `/` | 无/无 |  |
 | `/use-cases/meeting-live-translation` | 用法 | use-case | G20 | How to Translate English Meetings in Real Time | 怎么实时翻译英文会议 | how to translate meetings in real time | `/use-cases/` | 草/无 | 2026-12-08 |

@@ -1,0 +1,46 @@
+<title>CatchLine 网站隐私说明</title>
+<meta name="description" content="catchlineapp.com 怎么处理你的数据：首页语音试用、Cloudflare Turnstile 人机验证、IP 哈希、访问日志和联系方式。">
+<!-- 事实出处：website/README.md（试用功能）、infra/lib/website-demo-stack.ts（日志保存 3 个月）、infra/lib/website-stack.ts
+     （CloudFront 日志 396 天）、web/public/privacy.html（Soniox、联系方式）。Invisible 模式下 Cloudflare 要求引用 Turnstile 隐私附录（负责人 2026-12-05）。 -->
+<main>
+<section class="page-head">
+<div class="wrap">
+<h1>网站隐私说明</h1>
+<p>本说明适用于 CatchLine 官网 catchlineapp.com。CatchLine App 另有<a href="{{privacy}}">隐私政策</a>。</p>
+</div>
+</section>
+<section class="band">
+<div class="wrap prose">
+<p><strong>{{definition}}</strong></p>
+<p>生效日期：2026 年 12 月 5 日。网站由棱界（北京）科技有限公司（{{company}}）运营。网站不需要注册账号，没有广告、没有统计分析工具，也不用追踪 Cookie。</p>
+
+<h2>首页的语音试用</h2>
+<p>首页可以用你自己的声音试用 CatchLine，最长 15 秒。</p>
+<ul>
+<li>只有你点<strong>开始</strong>并允许使用麦克风后，浏览器才会录音；15 秒后自动停止，你也可以提前点停止。</li>
+<li>声音通过加密连接，从你的浏览器直接发送到我们在美国的语音识别服务商 Soniox Inc. 处理。Soniox 实时返回字幕和翻译，之后不保留音频和文字。声音不经过我们的服务器。</li>
+<li>CatchLine 不保存音频、字幕或翻译，离开页面就没有了。</li>
+<li>点开始之前，试用区会写明声音发往哪里。网站中文版的试用要先单独勾选同意「把这段声音发送到美国的语音识别服务处理」，不勾选就不能开始。</li>
+</ul>
+
+<h2>Cloudflare Turnstile 人机验证</h2>
+<p>为防止机器人滥用试用，我们使用 Cloudflare Turnstile 做人机验证，一般不需要你做任何操作；只有点开始时才加载。Turnstile 由 Cloudflare, Inc. 提供，验证时 Cloudflare 会处理你的 IP 地址以及浏览器和设备的信息。Cloudflare 如何使用这些信息，适用 <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare Turnstile 隐私附录（Turnstile Privacy Addendum）</a>，该附录是本说明的一部分。</p>
+
+<h2>试用次数和服务器日志</h2>
+<ul>
+<li>每个网络每天只能试几次。为了计数，我们的服务器保存你 IP 地址的加密哈希值（带密钥）和当天的次数，从不保存 IP 原文。这些计数在 2 天内自动删除。</li>
+<li>每次试用请求，服务器记一行日志：是否放行、被拒的原因、哈希值的前几位。日志保存约 90 天，用于安全和排查问题。</li>
+</ul>
+
+<h2>网站访问日志</h2>
+<p>网站由 Amazon CloudFront（Amazon Web Services）提供。和大多数网站一样，它保存标准访问日志：访问时间、请求的网页或文件、你的 IP 地址、浏览器标识、来源页面和响应结果。我们用它保障网站安全、正常运行，并了解哪些页面有人看。日志保存 13 个月后自动删除，不对外提供，也不用于广告。</p>
+
+<h2>保存在你设备上的</h2>
+<p>你切换网站语言后，选择会保存在你的浏览器里（本地存储），下次按这个语言提示。它不会离开你的设备。</p>
+
+<h2>你的选择和联系我们</h2>
+<p>不用试用也能正常浏览整个网站。对你的数据或本说明有疑问，请发邮件到 <a href="mailto:{{email}}">{{email}}</a>。由于我们只保存 IP 的哈希值，不保存任何音频和文字，通常没有能对应到你本人的数据。</p>
+<p><a href="/about">关于 CatchLine</a> · <a href="{{privacy}}">App 隐私政策</a></p>
+</div>
+</section>
+</main>
