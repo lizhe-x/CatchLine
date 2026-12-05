@@ -91,7 +91,7 @@ MIN_OS = 'iOS 18'
 # Turnstile widget's site key (public by design: it is in every page). The Turnstile secret never comes here: it
 # lives in SSM (/catchline/turnstile-secret). For a local preview, CATCHLINE_DEMO_API and CATCHLINE_TURNSTILE_SITE_KEY
 # override these (TURNSTILE_SITE_KEY "fake" skips Turnstile; tools/fake_demo_api.py is a fake endpoint).
-DEMO_API = ''
+DEMO_API = 'https://ffequpm7hietjjmtei23eo6w3m0anbrt.lambda-url.us-east-1.on.aws/'  # CatchlineWebsiteDemo.DemoApiUrl (deployed 2026-12-05)
 TURNSTILE_SITE_KEY = '0x4AAAAAAGhkzHX3yvY1htAv'  # widget for catchlineapp.com, Invisible (2026-12-05)
 DEMO_MAX_SECONDS = 15  # infra/cdk.json catchline:websiteDemo.maxSeconds
 # Translation targets offered in the block (Soniox language codes), in the page's language.

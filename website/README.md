@@ -180,7 +180,7 @@ fields @timestamp, outcome, reason
      --name /catchline/turnstile-secret --type SecureString --value '<Secret Key>'
    ```
 
-4. **部署接口栈**（只部署这一个，永远不碰 `CatchlineApp`）：
+4. ~~**部署接口栈**~~（2026-12-05 已部署，`DemoApiUrl` = `https://ffequpm7hietjjmtei23eo6w3m0anbrt.lambda-url.us-east-1.on.aws/`）（只部署这一个，永远不碰 `CatchlineApp`）：
 
    ```bash
    cd infra
@@ -189,9 +189,11 @@ fields @timestamp, outcome, reason
    ```
 
    结束时打印 `CatchlineWebsiteDemo.DemoApiUrl`（形如 `https://xxxx.lambda-url.us-east-1.on.aws/`）。
-5. **填配置**：把 `DemoApiUrl` 填进 `build_site.py` 的 `DEMO_API`（站点密钥已填），提 PR 合进 main。
+5. ~~**填配置**~~（`DEMO_API` 已填）：把 `DemoApiUrl` 填进 `build_site.py` 的 `DEMO_API`（站点密钥已填），提 PR 合进 main。
 6. **发布网站**：`website/deploy.sh`（同时把新源文件交给每日上线，之后每天自动生成的网站也带这一块）。
 7. **核对**：打开 https://catchlineapp.com/ 和 /zh/ 各试一次；看日志里有 `outcome: issued`。
+
+**待办：轮换 Turnstile Secret Key。** 2026-12-05 建小组件时，Secret Key 在 Claude 读 Site Key 的过程中出现在了对话记录里。负责人决定先用这把上线，以后在 Cloudflare → Turnstile → 这个小组件里轮换，再用第 3 步的命令把新的存进 SSM（覆盖要加 `--overwrite`），不用重新部署。
 
 想临时关掉：把 `DEMO_API` 清空再跑 `deploy.sh`（页面上这一块消失）；或者更快：把 `siteDaily` 调成 0 再部署接口栈（页面还在，点了提示今天名额用完）。
 
