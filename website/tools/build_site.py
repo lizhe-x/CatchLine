@@ -72,6 +72,8 @@ CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about', 'website-priv
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
 
 COMPANY = 'Lengjie (Beijing) Technology Co., Ltd.'  # the seller; the App Store shows a lower-case b, the website uses B (2026-12-05)
+# COMPANY already ends with a full stop: never put another one after it (the footer said "Ltd.." until 2026-12-05).
+COMPANY_ZH = '棱界（北京）科技有限公司'  # the registered Chinese name (web/public/privacy.html), for Chinese pages
 EMAIL = 'lengjie@getbot.me'                          # support address on catchline.deskfox.cn/support.html
 APP_ID = '6821463028'
 APP_STORE_PAGE = 'https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028'
@@ -199,7 +201,7 @@ KEY_FACTS = {
            'iOS does not let apps hear phone-call audio on the same iPhone: put the call on speaker on another phone, or run CatchLine on a second device.',
            'Free: 3 minutes a day. CatchLine Pro, monthly or yearly: 40 hours a month (fair use), with a 7-day free trial that includes 3 hours. US prices: $9.99 a month or $59.99 a year; prices differ by country or region.',
            'No account, no sign-up, no ads. Audio is not stored on our servers.',
-           f'CatchLine is made by {COMPANY}. It is an independent app, not made by Apple.'],
+           f'CatchLine is made by {COMPANY} It is an independent app, not made by Apple.'],
     'zh-Hans': ['CatchLine 用 iPhone 的麦克风收音，一两秒内出字幕，下面紧跟你的语言的翻译。',
                 '能听、能翻译的语言共 60 种。',
                 '用于 iPhone。需要 iOS 18 或更高版本。',
@@ -252,10 +254,10 @@ UI = {
            'website-privacy': 'Website privacy',
            'help': 'Help', 'privacy': 'Privacy policy', 'fair_use': 'Fair use', 'contact': 'Contact',
            'product': 'Product', 'learn_col': 'Learn', 'company': 'Company', 'get': 'Get the app',
-           'menu': 'Main', 'lang_name': 'English', 'lang_short': 'EN', 'lang_menu': 'Language',
+           'menu': 'Main', 'lang_name': 'English', 'lang_label': 'English', 'lang_menu': 'Language',
            'share_alt': 'CatchLine: Catch every line. Live captions and translation on iPhone.',
            'badge_alt': 'Download on the App Store', 'in_section': 'Pages in this section',
-           'legal': (f'© 2026 {COMPANY}. CatchLine is an independent app and is not made by Apple. '
+           'legal': (f'© 2026 {COMPANY} CatchLine is an independent app and is not made by Apple. '
                      'Apple, iPhone and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. '
                      'App Store is a service mark of Apple Inc.'),
            'nf_title': 'Page not found', 'nf_text': "This page doesn't exist. It may have moved. Try one of these:"},
@@ -266,10 +268,10 @@ UI = {
                 'website-privacy': '网站隐私说明',
                 'help': '帮助', 'privacy': '隐私政策', 'fair_use': '合理使用', 'contact': '联系我们',
                 'product': '产品', 'learn_col': '了解更多', 'company': '公司', 'get': '下载 App',
-                'menu': '主菜单', 'lang_name': '简体中文', 'lang_short': '中文', 'lang_menu': '语言',
+                'menu': '主菜单', 'lang_name': '简体中文', 'lang_label': '中文', 'lang_menu': '语言',
                 'share_alt': 'CatchLine：每一句都跟得上。iPhone 上的实时字幕和翻译。',
                 'badge_alt': '在 App Store 下载', 'in_section': '这一栏的所有页面',
-                'legal': (f'© 2026 {COMPANY}。CatchLine 是独立 App，不是 Apple 出品。'
+                'legal': (f'© 2026 {COMPANY_ZH}。CatchLine 是独立 App，不是 Apple 出品。'
                           'Apple、iPhone 和 App Store 是 Apple Inc. 在美国和其他国家和地区注册的商标。'),
                 'nf_title': '找不到这一页', 'nf_text': '这一页不存在，可能换了地址。可以从这里接着看：'},
     'es': {'home': 'Inicio', 'updated': 'Última actualización', 'team': 'Equipo de CatchLine', 'sources': 'Fuentes',
@@ -279,10 +281,10 @@ UI = {
            'website-privacy': 'Privacidad del sitio web',
            'help': 'Ayuda', 'privacy': 'Política de privacidad', 'fair_use': 'Uso justo', 'contact': 'Contacto',
            'product': 'Producto', 'learn_col': 'Aprende', 'company': 'Empresa', 'get': 'Descárgala',
-           'menu': 'Principal', 'lang_name': 'Español', 'lang_short': 'ES', 'lang_menu': 'Idioma',
+           'menu': 'Principal', 'lang_name': 'Español', 'lang_label': 'Español', 'lang_menu': 'Idioma',
            'share_alt': 'CatchLine: Catch every line. Subtítulos y traducción en tiempo real en el iPhone.',
            'badge_alt': 'Descárgalo en el App Store', 'in_section': 'Páginas de esta sección',
-           'legal': (f'© 2026 {COMPANY}. CatchLine es una app independiente y no está hecha por Apple. '
+           'legal': (f'© 2026 {COMPANY} CatchLine es una app independiente y no está hecha por Apple. '
                      'Apple, iPhone y App Store son marcas comerciales de Apple Inc., registradas en EE. UU. y otros países. '
                      'App Store es una marca de servicio de Apple Inc.'),
            'nf_title': 'Página no encontrada', 'nf_text': 'Esta página no existe. Puede que haya cambiado de dirección. Prueba con una de estas:'},
@@ -604,8 +606,9 @@ def head_links(lang_urls, canonical, md_url):
     h += '<link rel="icon" href="/icon/catchline.svg" type="image/svg+xml">\n'
     h += '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
     h += '<meta name="theme-color" content="#123236">\n'
-    if len(lang_urls) > 1:  # "this page is also in …" line, added by JavaScript only (website-seo.md 4)
-        h += '<script src="/assets/lang-hint.js" defer></script>\n'
+    # "this page is also in …" line, added by JavaScript only (website-seo.md 4). On every page, even English-only
+    # ones, because it also remembers which language the visitor clicks in the language strip.
+    h += '<script src="/assets/lang-hint.js" defer></script>\n'
     return h
 
 
@@ -680,26 +683,56 @@ def ld_script(graph):
 
 
 def top_bar(lang, prefix, page_ct, cur=None):
+    """The language strip, then the sticky top bar: brand, main pages, download button."""
     u = UI[lang]
     links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '') + f'>{u[k]}</a>'
                     for k in ('features', 'pricing', 'faq', 'download'))
-    return (f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
+    return (lang_bar(lang) +
+            f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
             f'<a class="brand" href="{url_of(prefix, "/")}"><img src="/icon/catchline-192.png" alt="CatchLine icon" width="32" height="32">'
             f'<span>{NAME}</span></a>'
             f'<div class="links">{links}</div>'
-            + lang_menu(lang) +
             f'<a class="cta" href="{esc(store_url(page_ct + "-nav"))}">{u["get"]}</a>'
             '</nav></header>\n')
 
 
-def lang_menu(lang):
-    """The language switch in the top bar: a small menu (no JavaScript) listing every language, so three or more
-    fit on a phone. lang_links() points each link at the same page in that language when it exists."""
+GLOBE = ('<svg class="globe" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+         'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/>'
+         '<path d="M3 12h18M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z"/></svg>')
+
+
+def lang_bar(lang):
+    """The language switch: a thin strip above the top bar that names every language in its own words
+    (English · 中文 · Español), the current one highlighted, so a visitor on the wrong language sees at once how to
+    switch (owner, 2026-12-05; the small "EN ▾" menu before it was easy to miss). It scrolls away with the page and
+    the footer lists the languages again. lang_links() points each link at the same page in that language when it
+    exists; lang-hint.js remembers the click. Fits a 320 px phone up to about five languages; past that, use a menu."""
     u = UI[lang]
     items = ''.join(f'<a lang="{c}" hreflang="{c}" href="{url_of(p, "/")}"' + (' aria-current="true"' if c == lang else '')
-                    + f'>{UI[c]["lang_name"]}</a>' for c, p, _, _ in LANGS)
-    return (f'<details class="langmenu"><summary aria-label="{u["lang_menu"]}: {u["lang_name"]}">{u["lang_short"]}'
-            f'<span aria-hidden="true"> ▾</span></summary><div class="menu">{items}</div></details>')
+                    + f'>{UI[c]["lang_label"]}</a>' for c, p, _, _ in LANGS)
+    return (f'<nav class="langbar" aria-label="{u["lang_menu"]}" data-nosnippet>'
+            f'<div class="wrap">{GLOBE}{items}</div></nav>\n')
+
+
+def home_redirect():
+    """A first visit to the English home page from outside the site goes to the visitor's language, once (owner,
+    2026-12-05; website-seo.md 4). Only "/" does this: every other page just shows lang-hint.js's one-line hint.
+    - Language: the one the visitor picked before (lang-hint.js keeps it in localStorage 'catchline-lang'), else the
+      first browser language the site has. Traditional Chinese counts as none (same as lang-hint.js).
+    - Never when the visitor came from a page of this site, so "English" in the language strip always works.
+    - Search engines crawl with English, so they stay on "/" (x-default).
+    - Keeps ?query and #hash (campaign tags). location.replace, so Back doesn't bounce.
+    Inline in <head> so the English page doesn't flash first. If a CSP is ever added (website/README.md), allow it."""
+    homes = json.dumps({c: url_of(p, '/') for c, p, _, _ in LANGS if c != 'en'}, separators=(',', ':'))
+    bases = json.dumps({c: c for c, _, _, _ in LANGS if not c.startswith('zh')}, separators=(',', ':'))
+    return ('<script>(function(){try{'
+            'var r=document.referrer;if(r&&new URL(r).host===location.host)return;'
+            "var w=null;try{w=localStorage.getItem('catchline-lang')}catch(e){}"
+            'if(!w){var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];'
+            "for(var i=0;i<l.length&&!w;i++){var t=String(l[i]||'').toLowerCase();"
+            "w=t.indexOf('zh')===0?(/hant|-tw|-hk|-mo/.test(t)?null:'zh-Hans'):" + bases + "[t.split('-')[0]]||null}}"
+            'var to=' + homes + '[w];if(to)location.replace(to+location.search+location.hash)'
+            '}catch(e){}})();</script>\n')
 
 
 def footer(lang, prefix, sections_here):
@@ -732,10 +765,11 @@ def lang_links(t, lang_urls):
 
 
 def page_html(lang, title, desc, canonical, lang_urls, md_url, graph, body, kind='website', page_ct='site',
-              cur=None, sections_here=(), prefix=''):
-    """One whole page: head, top bar, body, footer."""
+              cur=None, sections_here=(), prefix='', head_first=''):
+    """One whole page: head, top bar, body, footer. head_first goes right after the viewport tag (home_redirect)."""
     t = (f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
          '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+         + head_first +
          f'<title>{esc(title)}</title>\n'
          + (f'<meta name="description" content="{esc(desc)}">\n' if desc else '')
          + head_links(lang_urls, canonical, md_url)
@@ -1183,7 +1217,8 @@ def build(dst):
                 graph.append(crumbs_ld([(UI[lang]['home'], url_of(prefix, '/')), (h1, me)]))
             ct = CT[lang] + page
             t = page_html(lang, title, desc, me, lang_urls, md_url_of(me), graph, main, 'website', ct, cur=page,
-                          sections_here=sections_here[lang], prefix=prefix)
+                          sections_here=sections_here[lang], prefix=prefix,
+                          head_first=home_redirect() if me == '/' else '')
             check(t, f'{src.relative_to(REPO)}', lang)
             write(out_file(dst, me, '.html'), t)
             md_text = main_md(main, lang, me)
