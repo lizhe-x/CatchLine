@@ -44,9 +44,10 @@ verify:
     why: "From the App Store description; confirm the language list in the shipping app"
   - claim: "CatchLine doesn't read translations aloud and needs an internet connection"
     why: "The App Store page only describes text on screen, and the privacy policy describes cloud processing; confirm in the shipping app"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing, /faq]
+updated: 2026-12-23
+publish_on: 2026-12-23   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # CatchLine vs iPhone Live Translation: Which to Use
@@ -116,6 +117,7 @@ No. iOS doesn't let apps hear phone-call audio, so CatchLine can't translate a c
 
 ## Next steps
 
+- [Which iPhones Have Live Translation for Phone Calls?](/learn/which-iphones-have-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

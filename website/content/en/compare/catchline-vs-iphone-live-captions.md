@@ -48,9 +48,10 @@ verify:
     why: "From competitors.md section 5 and Google's help page; re-check"
   - claim: "CatchLine needs an internet connection"
     why: "The privacy policy says audio streams to a cloud speech service; confirm there's no offline mode"
-related: [/features, /download, /pricing, /faq]
-updated: 2026-12-05
-status: backlog
+related: [/learn/can-iphone-live-captions-translate, /features, /download, /pricing, /faq]
+updated: 2026-12-22
+publish_on: 2026-12-22   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # CatchLine vs iPhone Live Captions: Which Do You Need?
@@ -122,6 +123,7 @@ We don't claim that, and we haven't compared them. Both use automatic speech rec
 
 ## Next steps
 
+- [Can iPhone Live Captions Translate? How to Add Translation](/learn/can-iphone-live-captions-translate)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

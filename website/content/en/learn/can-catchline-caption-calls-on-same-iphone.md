@@ -44,9 +44,10 @@ verify:
     why: "Follows from the App Store and help page (iOS doesn't let apps hear call audio); not tested with speakerphone on a real device"
   - claim: "CatchLine steps and button names: Settings, Keywords, Start, Stop, Export"
     why: "From the CatchLine support page; confirm in the shipping app"
-related: [/features, /download, /faq, /pricing]
-updated: 2026-12-05
-status: backlog
+related: [/use-cases/phone-calls-in-english-non-native, /features, /download, /faq, /pricing]
+updated: 2026-12-25
+publish_on: 2026-12-25   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Can CatchLine Caption Calls on the Same iPhone?
@@ -119,6 +120,7 @@ No. A call on the iPhone that runs CatchLine can't reach CatchLine, even on spea
 
 ## Next steps
 
+- [How to Follow English Phone Calls as a Non-Native Speaker](/use-cases/phone-calls-in-english-non-native)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine pricing](/pricing)
