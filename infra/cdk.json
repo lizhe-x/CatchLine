@@ -28,7 +28,7 @@
       "turnstileSecretParameter": "/catchline/turnstile-secret",
       "perIpDaily": 6,
       "siteDaily": 600,
-      "maxSeconds": 15,
+      "maxSeconds": 30,
       "keyExpiresSeconds": 60
     }
   }

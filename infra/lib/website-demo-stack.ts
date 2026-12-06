@@ -92,7 +92,7 @@ export class WebsiteDemoStack extends Stack {
       functionName: 'catchline-website-demo',
       entry: backendSrc('websiteDemoHandler.ts'),
       handler: 'handler',
-      description: 'catchlineapp.com Try it: Turnstile + daily limits, then a 15 s Soniox temporary key',
+      description: `catchlineapp.com Try it: Turnstile + daily limits, then a ${s.maxSeconds} s Soniox temporary key`,
       runtime: Runtime.NODEJS_24_X,
       architecture: Architecture.ARM_64,
       memorySize: 256,
