@@ -58,5 +58,8 @@ window.D = (function () {
     /* App 界面语言：App 不记，manifest.py --ui-lang 手填；没填就按翻译语言猜（英→中用中文界面，其他用英文） */
     uiLang: () => { load(); return man.meta.ui_lang || ((man.meta.target_language || 'zh').startsWith('zh') ? 'zh-Hans' : 'en'); },
     placeholder: () => { load(); return !!man.meta.placeholder; },
+    /* &clean=1（preview.sh 的 CLEAN=1，只有明说才开）：网站临时版不压「占位」标记——片尾两角的标、手机屏幕上的小标。
+       数据还是占位的：placeholder() 照样是真，所以照样不出「真机实录，未加速」角标，也不加任何「真机实录」的话 */
+    clean: () => q.get('clean') === '1',
   };
 })();

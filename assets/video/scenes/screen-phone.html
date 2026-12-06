@@ -32,7 +32,7 @@
   const el = document.getElementById('scr');
   const ph = D.uiLang().startsWith('zh') ? '占位' : 'Placeholder';     // 占位小标跟着 App 界面语言（英→西的手机是英文界面，西语、英语两个字版共用）
   window.renderAt = (t) => {
-    el.innerHTML = PHONE.screen(t * 1000) + (D.placeholder() && !D.man.screen ? `<span class="ph-mini">${ph}</span>` : '');
+    el.innerHTML = PHONE.screen(t * 1000) + (D.placeholder() && !D.man.screen && !D.clean() ? `<span class="ph-mini">${ph}</span>` : '');
   };
   window.frameReady = () => Promise.all([...el.querySelectorAll('img')].map((im) => (im.complete && im.naturalWidth ? null : im.decode().catch(() => null))));
   window.renderAt(+(D.q.get('t') || 0));

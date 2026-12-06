@@ -28,13 +28,21 @@
 #   TAKE=takes/M-zh-03 TAKE_R=takes/R-zh-02 zsh 3d/tools/preview.sh a zh
 #   TAKE=takes/M-es-04 TAKE_R=takes/R-es-01 zsh 3d/tools/preview.sh a es；再 ONLY=- 同样的 TAKE 跑 a en（只换字）。
 # Blender 不在默认位置：BLENDER=路径。
+# CLEAN=1（只有明说才开，默认永远带标记）：网站首页的临时版，真机实录出来之前先挂着。和小样同一个剪辑，只是不压三处占位标记：
+#   左上角「小样 · 占位实录」、片尾两角的「占位」标、手机屏幕上的红色「占位」小标（屏幕贴图带 &clean=1 重截，镜头全部重渲）。
+#   手机画面还是网页画的：不加「真机实录」之类的话，也不出角标 K。整条静音（不要音轨），网页用的码率。
+#   镜头、贴图放 out/3d/clean（不碰小样的），成片和封面放 out/3d/release-interim/：home-<语言>.mp4、.png、.jpg。
+#   封面是 m_talk 自己钟上 COVER_AT 秒（默认 12.7：三句英文和翻译都在手机上）的干净三维画面，不叠字。例如
+#   CLEAN=1 zsh 3d/tools/preview.sh a zh 1280x720 20
 setopt err_exit
 BLENDER=${BLENDER:-/Volumes/zheli/Applications/Blender.app/Contents/MacOS/Blender}
 cd ${0:A:h}/../..                                   # assets/video
 part=meeting; [[ $1 == (meeting|restaurant|a) ]] && { part=$1; shift }
 lang=zh; [[ $1 == (zh|es|en) ]] && { lang=$1; shift }
 TEXT=$lang; pair=en-zh; [[ $lang == zh ]] || pair=en-es
-OUT=${OUT:-out/3d/draft}; FS=${FS:-1.2}
+CLEAN=${CLEAN:-0}; CQ=; [[ $CLEAN == 1 ]] && CQ='&clean=1'     # 网页场景的 &clean=1（kit/data.js 的 D.clean()）
+OUT=${OUT:-out/3d/draft}; [[ $CLEAN == 1 ]] && OUT=${OUT:#out/3d/draft} && OUT=${OUT:-out/3d/clean}; FS=${FS:-1.2}
+REL=${REL:-out/3d/release-interim}; COVER_AT=${COVER_AT:-12.7}; WEB_CRF=${WEB_CRF:-24}
 LOUT=$OUT; [[ $pair == en-zh ]] || LOUT=$OUT/$pair    # 这条实录自己的镜头、贴图、排字时刻放哪；主版（英→中）就是 $OUT
 OWN=(m_talk r_talk)                                    # 手机看得清、每条实录各渲一份的镜头
 TAKE_M=${TAKE:-takes/sample-v4-$pair}; TAKE_R=${TAKE_R:-takes/sample-v4-r-$pair}
@@ -45,9 +53,9 @@ res=${1:-960x540}; spp=${2:-16}; fps=${3:-30}
 only=(${=ONLY:-})
 typeset -A from; from=(m_open 2.0 r_open 1.0)       # A 版：全景只用后 2.0 秒（开会 m_open 4 秒里的后 2 秒，餐厅 r_open 3 秒里的后 2 秒）
 bl() { nice -n 10 $BLENDER -b --factory-startup --python 3d/bl/run.py -- "$@" 2>&1 | grep -E "^(NEED|CUES|BUILT|STILL|FRAME|VIDEO|让路)|rror|Traceback|line [0-9]" | grep -v "^STILL" || true }
-t0=$(date +%s); echo "负载 $(sysctl -n vm.loadavg)  $(date +%H:%M:%S)  语言 $lang（实录 $pair）"
-mkdir -p $LOUT; LAB=$OUT/label-$lang
-node 3d/tools/screens.mjs "3d/tools/label.html?text=${LABEL[$lang]}" $LAB ${LABEL_W[$lang]} 30 1 0 > /dev/null
+t0=$(date +%s); echo "负载 $(sysctl -n vm.loadavg)  $(date +%H:%M:%S)  语言 $lang（实录 $pair）$([[ $CLEAN == 1 ]] && echo '  CLEAN=1：不压占位标记，镜头放 '$OUT)"
+mkdir -p $LOUT; LAB=$OUT/label-$lang; labarg=(--label $LAB/000000.png)
+if [[ $CLEAN == 1 ]]; then labarg=(); else node 3d/tools/screens.mjs "3d/tools/label.html?text=${LABEL[$lang]}" $LAB ${LABEL_W[$lang]} 30 1 0 > /dev/null; fi
 
 # segment 场景 语音 实录 贴图目录 输出名 镜头…
 segment() {
@@ -90,7 +98,7 @@ segment() {
         node 3d/tools/screens.mjs "scenes/screen-call.html?take=$TAKE&name=Priya&img=../$tex/bust/{ms}.png" $tex/call 1008 624 1 $times | tail -1
       fi
     fi
-    node 3d/tools/screens.mjs "scenes/screen-phone.html?take=$TAKE&fs=$FS" $tex/phone 393 852 1.5 $times | tail -1
+    node 3d/tools/screens.mjs "scenes/screen-phone.html?take=$TAKE&fs=$FS$CQ" $tex/phone 393 852 1.5 $times | tail -1
     echo "屏幕贴图截完  $(date +%H:%M:%S)"
   fi
   # 4. 镜头；排字要的时刻（最后一个镜头 m_turn / r_reply 顺带算出 Lin 的嘴、脸、头顶在画面里的位置）
@@ -104,7 +112,7 @@ segment() {
   local extra=(); [[ $scene == restaurant ]] && extra=(--audio-end L2)
   local search=$LOUT; [[ $LOUT == $OUT ]] || search=$LOUT:$OUT
   python3 -I 3d/tools/cut.py --shots $search --order ${(j:,:)shots} --start $start --take $TAKE --voice $VOICE --cues $LOUT/cues-$scene.json --scene $scene \
-    --text $TEXT --fps $fps --label $LAB/000000.png $extra --out $OUT/$name.mp4
+    --text $TEXT --fps $fps $labarg $extra --out $OUT/$name.mp4
 }
 
 [[ $part == restaurant ]] || segment meeting voice/M.wav $TAKE_M $LOUT/tex $NAME_M m_open m_talk m_turn
@@ -113,9 +121,19 @@ segment() {
 if [[ $part == a ]]; then
   # 片尾 A7：scenes/end.html 逐格截 END_DUR 秒（占位实录时左上、右下压着那种语言的「占位」），静音；再把三段背靠背接起来
   W=${res%x*}; H=${res#*x}; END=end-$lang; rm -rf $OUT/$END; ends=$(python3 -c "print(','.join(f'{i/$fps:.4f}' for i in range(round($END_DUR*$fps))))")
-  node 3d/tools/screens.mjs "scenes/end.html?text=$TEXT&take=$TAKE_R" $OUT/$END 1920 1080 $(python3 -c "print($W/1920)") $ends | tail -1
+  node 3d/tools/screens.mjs "scenes/end.html?text=$TEXT&take=$TAKE_R$CQ" $OUT/$END 1920 1080 $(python3 -c "print($W/1920)") $ends | tail -1
   ffmpeg -v error -y -framerate $fps -pattern_type glob -i "$OUT/$END/*.png" -f lavfi -t $END_DUR -i anullsrc=r=48000:cl=mono \
     -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 128k -shortest $OUT/$END.mp4
+  if [[ $CLEAN == 1 ]]; then
+    # 网站临时版：直接从三段接成静音的成片（不要音轨），网页码率；封面单独渲一张 m_talk 的干净静帧（不叠字）
+    mkdir -p $REL; HOME_V=$REL/home-$lang
+    ffmpeg -v error -y -i $OUT/$NAME_M.mp4 -i $OUT/$NAME_R.mp4 -i $OUT/$END.mp4 -filter_complex "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]" -map "[v]" -an \
+      -c:v libx264 -preset slow -crf $WEB_CRF -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart $HOME_V.mp4
+    TEX=$PWD/$LOUT/tex VOICE=voice/M.wav TAKE=$TAKE_M bl m_talk --res $res --spp $spp --still $REL --at $COVER_AT --name home-$lang
+    sips -s format jpeg -s formatOptions 85 $HOME_V.png --out $HOME_V.jpg > /dev/null
+    for f in $HOME_V.mp4 $HOME_V.png $HOME_V.jpg; do printf '  %-44s %s KB\n' $f $(( $(stat -f %z $f) / 1024 )); done
+    echo "$HOME_V.mp4：$(ffprobe -v error -show_entries format=duration -of csv=p=0 $HOME_V.mp4) 秒"; echo "全部 $(( $(date +%s)-t0 )) 秒"; exit 0
+  fi
   ffmpeg -v error -y -i $OUT/$NAME_M.mp4 -i $OUT/$NAME_R.mp4 -i $OUT/$END.mp4 \
     -filter_complex "[0:v][0:a][1:v][1:a][2:v][2:a]concat=n=3:v=1:a=1[v][a]" -map "[v]" -map "[a]" \
     -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 128k -ar 48000 -movflags +faststart $OUT/$NAME_A.mp4
