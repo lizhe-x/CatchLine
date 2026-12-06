@@ -21,6 +21,9 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* in-page links (home page top links, #try): land below the sticky top bar; glide unless "reduce motion" */
+main [id] { scroll-margin-top: 56px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { margin: 0; font: 17px/1.6 var(--font); color: var(--ink); background: var(--white); }
 img { max-width: 100%; }
 a { color: var(--teal-800); text-underline-offset: 3px; }
@@ -71,8 +74,8 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
   .brand { font-size: 17px; gap: 8px; }
   .brand img { width: 28px; height: 28px; }
   .bar .cta { font-size: 14px; padding: 6px 13px; }
-  .bar .links { gap: 2px; margin: 0 -6px; }
-  .bar .links a { font-size: 14px; line-height: 1.5; padding: 3px 6px; }
+  .bar .links { gap: 0; margin: 0 -4px; }
+  .bar .links a { font-size: 14px; line-height: 1.5; padding: 3px 4px; white-space: nowrap; }
 }
 /* "Get the app": the /download page (QR code) on a computer, the App Store on a phone or iPad (build_site.top_bar) */
 .bar .cta-desk { display: none; }

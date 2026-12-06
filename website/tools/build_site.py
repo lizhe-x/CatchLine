@@ -831,13 +831,27 @@ def ld_script(graph):
     return f'<script type="application/ld+json">{ld}</script>\n'
 
 
+# The home page's top links: (section id in pages/*/home.html, label). Section ids are the same in every language.
+HOME_NAV = {
+    'en': [('uses', 'Uses'), ('how', 'How it works'), ('features', 'Features'), ('pricing', 'Pricing'), ('faq', 'FAQ')],
+    'zh-Hans': [('uses', '场景'), ('how', '怎么用'), ('features', '功能'), ('pricing', '价格'), ('faq', '常见问题')],
+    'es': [('uses', 'Usos'), ('how', 'Cómo funciona'), ('features', 'Funciones'), ('pricing', 'Precios'),
+           ('faq', 'Preguntas')],  # AI translation (website-seo.md 4)
+}
+
+
 def top_bar(lang, prefix, page_ct, cur=None):
     """The language strip, then the sticky top bar: brand, main pages, download button. No "Download" among the text
     links: the button says it already (owner, 2026-12-06). The button goes to this language's /download page (QR code)
     on a computer and straight to the App Store on a phone or iPad: two links, site.css shows one (no JavaScript)."""
     u = UI[lang]
-    links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '') + f'>{u[k]}</a>'
-                    for k in ('features', 'pricing', 'faq'))
+    if cur == 'home':
+        # The home page is one long page: its links jump to its own sections (owner, 2026-12-06), and lang-hint.js
+        # marks the section on screen. Every other page links to the full pages (they carry the search traffic).
+        links = ''.join(f'<a href="#{k}">{v}</a>' for k, v in HOME_NAV[lang])
+    else:
+        links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '')
+                        + f'>{u[k]}</a>' for k in ('features', 'pricing', 'faq'))
     return (lang_bar(lang) +
             f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
             f'<a class="brand" href="{url_of(prefix, "/")}"><img src="/icon/catchline-192.png" alt="CatchLine icon" width="32" height="32">'
