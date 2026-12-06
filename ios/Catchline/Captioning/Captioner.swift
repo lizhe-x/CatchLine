@@ -65,7 +65,13 @@ final class Captioner {
         var isActive: Bool { [.starting, .live, .reconnecting, .interrupted, .waiting].contains(self) }
     }
 
-    private(set) var status: Status = .idle
+    private(set) var status: Status = .idle {
+        didSet { trackLiveTime(from: oldValue) }
+    }
+    /// Seconds the stream was live (captions flowing) in the current or last
+    /// session; waiting, reconnecting and interruptions don't count.
+    private(set) var liveSeconds: TimeInterval = 0
+    @ObservationIgnored private var liveSince: Date?
     private(set) var message: String?
     private(set) var startedAt: Date?
     private(set) var endedAt: Date?
@@ -128,6 +134,8 @@ final class Captioner {
         }
 
         transcript.reset()
+        liveSeconds = 0
+        liveSince = nil
         pending = []
         preroll = []
         dormant = false
@@ -357,6 +365,15 @@ final class Captioner {
         self.status = status
         self.message = message
         Task { if let latest = try? await api.endSession() { plan = latest } }
+    }
+
+    private func trackLiveTime(from old: Status) {
+        if old == .live, status != .live, let liveSince {
+            liveSeconds += Date.now.timeIntervalSince(liveSince)
+            self.liveSince = nil
+        } else if status == .live, old != .live {
+            liveSince = .now
+        }
     }
 
     private func waitForSound() async {

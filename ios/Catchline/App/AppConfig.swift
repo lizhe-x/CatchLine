@@ -17,6 +17,8 @@ nonisolated enum AppConfig {
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let privacyURL = URL(string: "https://catchline.deskfox.cn/privacy.html")!
     static let fairUseURL = URL(string: "https://catchline.deskfox.cn/fair-use.html")!
+    /// App Store "write a review" page (the Settings row; plan.md 4.6).
+    static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6821463028?action=write-review")!
     /// MIIT App filing number, shown in Settings on the China mainland App Store.
     static let icpNumber = "京ICP备2026019375号-5A"
     static let icpURL = URL(string: "https://beian.miit.gov.cn")!

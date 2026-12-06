@@ -68,6 +68,11 @@ struct SettingsSheet: View {
                     Button("Restore Purchases") { Task { _ = try? await store.restore(); await captioner.refreshPlan() } }
                 }
                 Section {
+                    Link(destination: AppConfig.writeReviewURL) {
+                        Label("Rate CatchLine", systemImage: "star")
+                    }
+                }
+                Section {
                     LabeledContent("Anonymous ID") {
                         Text(UserIdentity.current.uuidString.lowercased())
                             .font(.caption.monospaced())
