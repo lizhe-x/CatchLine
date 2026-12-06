@@ -784,7 +784,10 @@ def audit_live(site, pages, find):
             add('live-differs', url)
         if want == 'text/markdown' and 'canonical' not in (h.get('link') or ''):
             add('live-no-md-canonical-header', url)
-        m = re.search(r'max-age=(\d+)', h.get('cache-control') or '')
+        # Pages: browsers revalidate every time (max-age=0, so a publish shows at once, owner 2026-12-06) and
+        # CloudFront keeps them (s-maxage, cleared on every publish). Judge the CloudFront time when there is one.
+        cc = h.get('cache-control') or ''
+        m = re.search(r's-maxage=(\d+)', cc) or re.search(r'max-age=(\d+)', cc)
         if not m or int(m.group(1)) < 3600:
             add('live-cache', url, h.get('cache-control') or 'none')
     # redirects and odd addresses: (url, wanted status, wanted final url or None)

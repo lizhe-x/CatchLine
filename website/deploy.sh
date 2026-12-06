@@ -60,10 +60,10 @@ put_kind() {  # pattern content-type cache-control
     --exclude '*' --include "$1" --content-type "$2" --cache-control "$3"
   KNOWN+=(--exclude "$1")
 }
-put_kind '*.html' 'text/html; charset=utf-8' 'public, max-age=3600'
-put_kind '*.md' 'text/markdown; charset=utf-8' 'public, max-age=3600'
-put_kind '*.txt' 'text/plain; charset=utf-8' 'public, max-age=3600'
-put_kind '*.xml' 'application/xml' 'public, max-age=3600'
+put_kind '*.html' 'text/html; charset=utf-8' 'public, max-age=0, s-maxage=86400, must-revalidate'
+put_kind '*.md' 'text/markdown; charset=utf-8' 'public, max-age=0, s-maxage=86400, must-revalidate'
+put_kind '*.txt' 'text/plain; charset=utf-8' 'public, max-age=0, s-maxage=86400, must-revalidate'
+put_kind '*.xml' 'application/xml' 'public, max-age=0, s-maxage=86400, must-revalidate'
 put_kind '*.css' 'text/css; charset=utf-8' 'public, max-age=86400'
 put_kind '*.js' 'text/javascript; charset=utf-8' 'public, max-age=86400'
 put_kind '*.svg' 'image/svg+xml' 'public, max-age=604800'
