@@ -6,6 +6,7 @@ CatchLine 的官网。托管照搬 CouchShip：私有 S3 + CloudFront + ACM 证�
 |---|---|
 | 页面、文章 | `pages/`、`content/`、`static/` |
 | 生成、检查 | `tools/build_site.py`、`tools/audit_site.py`、`tools/indexnow.py` |
+| 下载二维码 | `tools/make_qr.py`（要装 segno，生成 `static/qr/app-<en\|zh\|es>.svg`；App Store 链接一变，`build_site.py` 就报错提示重跑） |
 | 网址规则（CloudFront 函数） | `tools/cloudfront/`（[README](tools/cloudfront/README.md)） |
 | 手动发布 | `deploy.sh` |
 | 每日上线 Lambda | `publish/daily_publish.py`，测试 `publish/test_daily_publish.py` |

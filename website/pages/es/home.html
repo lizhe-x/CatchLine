@@ -4,32 +4,22 @@
      Fuentes: App Store (2026-12-05), web/public/support.html, web/public/fair-use.html, infra/cdk.json.
      Nombres de botones como en la app en español (Localizable.xcstrings): Empezar, Detener, Exportar, Ajustes, Palabras clave. -->
 <main class="home">
-<section class="hero">
+<section class="hero hero-film">
 <div class="wrap">
-<div>
+<div class="hero-head">
 <p class="eyebrow">Subtítulos y traducción en vivo para iPhone</p>
 <h1 lang="en">Catch every <span class="hl">line.</span></h1>
 <p class="lede">En una reunión en inglés, una entrevista o una llamada, deja tu iPhone a tu lado. CatchLine muestra lo que dice la gente mientras lo dice, con la traducción a tu idioma justo debajo.</p>
-<div class="actions">{{badge}}{{try_link}}</div>
+<div class="actions">{{get}}{{try_link}}</div>
+</div>
+{{hero_video}}
+<div class="hero-foot">
 <ul class="pts">
 <li><strong>Rápido:</strong> subtítulos en uno o dos segundos, con la traducción justo debajo de cada línea.</li>
 <li><strong>Preciso:</strong> agrega nombres y términos como palabras clave para que salgan bien.</li>
 <li><strong>Sencillo:</strong> ábrelo y toca Empezar. No necesitas cuenta.</li>
 </ul>
 <p class="note"><a href="/pricing">Gratis {{free_daily_minutes}} minutos al día</a>. Sin anuncios. Requiere iOS 18 o posterior.</p>
-</div>
-<div class="phone" role="img" aria-label="Ilustración de la pantalla de subtítulos de CatchLine durante una llamada en altavoz: cada línea en inglés va seguida de su traducción al español, y la línea más reciente todavía se está escribiendo.">
-<div class="screen">
-<div class="island"></div>
-<div class="status"><span class="dot"></span><span>En vivo</span><span class="t">02:14</span><span class="az">A− A+</span></div>
-<div class="rows">
-<div class="row"><div class="src" lang="en">Hi, this is the leasing office calling about your lease renewal.</div><div class="tgt">Hola, le llamamos de la oficina de alquiler por la renovación de su contrato.</div></div>
-<div class="row"><div class="src" lang="en">The new rent starts on March first.</div><div class="tgt">El nuevo alquiler empieza el 1 de marzo.</div></div>
-<div class="row live"><div class="src" lang="en"><b>And the kitchen repair is</b> scheduled for…</div><div class="tgt">Y la reparación de la cocina está…</div></div>
-</div>
-<div class="bottom"><span class="stop">Detener</span></div>
-</div>
-<span class="chip a" aria-hidden="true">A</span><span class="chip b" aria-hidden="true">Ñ</span><span class="chip c" aria-hidden="true">é</span>
 </div>
 </div>
 </section>
@@ -132,7 +122,7 @@
 <div class="wrap">
 <h2 lang="en">Catch every line.</h2>
 <p>Gratis {{free_daily_minutes}} minutos al día. No necesitas cuenta.</p>
-{{badge}}
+{{get}}
 </div>
 </section>
 </main>

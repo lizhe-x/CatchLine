@@ -66,6 +66,8 @@ put_kind '*.txt' 'text/plain; charset=utf-8' 'public, max-age=3600'
 put_kind '*.xml' 'application/xml' 'public, max-age=3600'
 put_kind '*.css' 'text/css; charset=utf-8' 'public, max-age=86400'
 put_kind '*.js' 'text/javascript; charset=utf-8' 'public, max-age=86400'
+put_kind '*.svg' 'image/svg+xml' 'public, max-age=604800'
+put_kind '*.jpg' 'image/jpeg' 'public, max-age=604800'
 # everything else (images, icons): Content-Type guessed from the extension
 aws s3 sync "$WORK/site" "s3://$BUCKET" --delete --only-show-errors "${KNOWN[@]}" --cache-control "$ASSET_CACHE"
 

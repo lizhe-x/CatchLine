@@ -28,6 +28,9 @@ the shared head, top bar and footer, and fills in these placeholders:
                    ct=site-es-<page> on /es/)
   {{store:NAME}}   App Store link with ct=site-NAME
   {{badge}}        the official "Download on the App Store" badge, linking to {{store}}
+  {{get}}          the download block (get): QR code + badge on a computer, one wide "Download free" button on a
+                   phone or iPad (CSS only, works without JavaScript); links to {{store}}, the QR code to ct=…qr
+  {{shot:NAME}}    address of the App Store screenshot static/shots/NAME.jpg (with its version, like asset_url)
   {{definition}}   the one-sentence definition (DEFINITION), in the page's language
   {{price_monthly}} {{price_yearly}} {{price_yearly_per_month}}
   {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
@@ -36,7 +39,8 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{try_demo}}     the "Try it" block (demo_block; empty until DEMO_API and TURNSTILE_SITE_KEY are set)
   {{try_link}}     the hero's "Try it here" button down to #try (try_link; empty when {{try_demo}} is)
   {{hero_video}}   the promo film under the home headline (hero_video; needs static/video/home-<lang>.mp4 and .jpg)
-The build stops when a placeholder is left, or when an English or Spanish page shows Chinese text.
+The build stops when a placeholder is left, when an English or Spanish page shows Chinese text, or when a QR code in
+static/qr/ no longer encodes what store_url() gives (run website/tools/make_qr.py).
 Standard library only.
 """
 import argparse, datetime, hashlib, html, html.parser, json, os, pathlib, re, shutil, subprocess, sys
@@ -167,7 +171,7 @@ def demo_block(lang):
                 f'{ALLOWANCE["freeDailySeconds"] // 60} free minutes every day, and it keeps going with the screen '
                 'locked.</p>')
     api, key = cfg
-    store = badge(lang, store_url(CT[lang] + 'try'))
+    store = get(lang, store_url(CT[lang] + 'try'), 'try')
     return (f'<section class="band try" id="try" hidden data-try-api="{esc(api)}" data-try-sitekey="{esc(key)}" '
             f'data-try-lang="{lang.split("-")[0]}">\n<div class="wrap">\n{head}\n'
             '<div class="try-box">\n'
@@ -401,6 +405,7 @@ def fill(t, lang, page):
             'trial_hours': str(a['trialSeconds'] // 3600), 'paid_monthly_hours': str(a['paidMonthlySeconds'] // 3600),
             'company': esc(COMPANY), **LINKS}
     vals['badge'] = badge(lang, vals['store'])
+    vals['get'] = get(lang, vals['store'])
     if '{{try_demo}}' in t:
         vals['try_demo'] = demo_block(lang)
     if '{{try_link}}' in t:
@@ -408,6 +413,7 @@ def fill(t, lang, page):
     if '{{hero_video}}' in t:
         vals['hero_video'] = hero_video(lang)
     t = re.sub(r'\{\{store:([a-z0-9-]+)\}\}', lambda m: store_url('site-' + m.group(1)), t)
+    t = re.sub(r'\{\{shot:([a-z0-9-]+)\}\}', lambda m: shot_url(m.group(1)), t)
     return re.sub(r'\{\{([a-z_]+)\}\}', lambda m: vals.get(m.group(1), m.group(0)), t)
 
 
@@ -417,6 +423,64 @@ def badge(lang, href):
     f = 'app-store-zh-Hans.svg' if lang == 'zh-Hans' else 'app-store-en.svg'
     return (f'<a class="store-badge" href="{esc(href)}"><img src="/assets/badges/{f}" alt="{UI[lang]["badge_alt"]}" '
             'width="150" height="50"></a>')
+
+
+# The download block, {{get}} (owner, 2026-12-06, after maosika.com/app): a computer visitor scans a QR code with the
+# iPhone camera, a phone (or iPad) visitor taps one wide button straight to the App Store. Which half shows is decided
+# by CSS alone (site.css, "download block"): @media (hover: hover) and (pointer: fine) is a computer. Works without
+# JavaScript. Spanish: AI translation, to be checked by a native speaker (website-seo.md 4).
+GET = {
+    'en': {'scan': 'Scan with your iPhone camera to download', 'btn': 'Download free', 'sub': 'Opens the App Store',
+           'qr_alt': 'QR code: CatchLine on the App Store', 'bar_sub': 'Free for {m} minutes a day'},
+    'zh-Hans': {'scan': '用 iPhone 相机扫码下载', 'btn': '免费下载', 'sub': '会打开 App Store',
+                'qr_alt': '二维码：在 App Store 下载 CatchLine', 'bar_sub': '每天免费 {m} 分钟'},
+    'es': {'scan': 'Escanea con la cámara del iPhone para descargarla', 'btn': 'Descargar gratis',
+           'sub': 'Se abre el App Store', 'qr_alt': 'Código QR: CatchLine en el App Store',
+           'bar_sub': 'Gratis {m} minutos al día'},
+}
+QR_MARK = 'encodes:'  # make_qr.py starts every SVG with "<!-- encodes: <address> -->"
+_qr_checked = set()
+
+
+def qr_src(lang):
+    """Address of the pre-made QR code for this language (static/qr/app-<en|zh|es>.svg, made by make_qr.py because
+    the daily publish Lambda has no QR library). Stops the build when the code no longer encodes
+    store_url(CT[lang] + 'qr')."""
+    name = 'qr/app-' + {'en': 'en', 'zh-Hans': 'zh', 'es': 'es'}[lang] + '.svg'
+    f = STATIC / name
+    if lang not in _qr_checked:
+        _qr_checked.add(lang)
+        want = store_url(CT[lang] + 'qr')
+        m = re.search(r'<!-- ' + re.escape(QR_MARK) + r' (\S+) -->', f.read_text(encoding='utf-8')) if f.is_file() else None
+        if not f.is_file():
+            problems.append(f'static/{name} is missing: run website/tools/make_qr.py (needs segno)')
+        elif not m or m.group(1) != want:
+            problems.append(f'static/{name} encodes {m.group(1) if m else "(no address noted)"} but store_url() gives '
+                            f'{want}: run website/tools/make_qr.py (needs segno)')
+    return asset_url(name) if f.is_file() else ''
+
+
+def get(lang, href, where=''):
+    """The download block. Computer: the QR code on a white card, "scan with your iPhone camera", Apple's badge (not in
+    the footer, where='foot'). Phone and iPad: one wide button to href with "opens the App Store" under its label.
+    where ('hero', 'foot', 'try', ...) only adds a class for the layout."""
+    g = GET[lang]
+    size = 88 if where == 'foot' else 120
+    desk = (f'<div class="get-desk"><span class="get-qr"><img src="{qr_src(lang)}" alt="{esc(g["qr_alt"])}" '
+            f'width="{size}" height="{size}"></span>'
+            f'<div class="get-desk-text"><p class="get-scan">{g["scan"]}</p>'
+            + ('' if where == 'foot' else badge(lang, href)) + '</div></div>')
+    btn = (f'<a class="get-btn" href="{esc(href)}"><span class="get-btn-main">{g["btn"]}</span> '
+           f'<span class="get-btn-sub">{g["sub"]}</span></a>')
+    return '<div class="get' + (f' get-{where}' if where else '') + f'">{desk}{btn}</div>'
+
+
+def shot_url(name):
+    """{{shot:NAME}}: static/shots/NAME.jpg, a real App Store screenshot (598 x 1300)."""
+    if not (STATIC / 'shots' / f'{name}.jpg').is_file():
+        problems.append(f'{{{{shot:{name}}}}} needs static/shots/{name}.jpg')
+        return ''
+    return asset_url(f'shots/{name}.jpg')
 
 
 def fmt_date(d, lang):
@@ -736,16 +800,20 @@ def ld_script(graph):
 
 
 def top_bar(lang, prefix, page_ct, cur=None):
-    """The language strip, then the sticky top bar: brand, main pages, download button."""
+    """The language strip, then the sticky top bar: brand, main pages, download button. No "Download" among the text
+    links: the button says it already (owner, 2026-12-06). The button goes to this language's /download page (QR code)
+    on a computer and straight to the App Store on a phone or iPad: two links, site.css shows one (no JavaScript)."""
     u = UI[lang]
     links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '') + f'>{u[k]}</a>'
-                    for k in ('features', 'pricing', 'faq', 'download'))
+                    for k in ('features', 'pricing', 'faq'))
     return (lang_bar(lang) +
             f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
             f'<a class="brand" href="{url_of(prefix, "/")}"><img src="/icon/catchline-192.png" alt="CatchLine icon" width="32" height="32">'
             f'<span>{NAME}</span></a>'
             f'<div class="links">{links}</div>'
-            f'<a class="cta" href="{esc(store_url(page_ct + "-nav"))}">{u["get"]}</a>'
+            f'<a class="cta cta-desk" href="{url_of(prefix, "/download")}"'
+            + (' aria-current="page"' if cur == 'download' else '') + f'>{u["get"]}</a>'
+            f'<a class="cta cta-touch" href="{esc(store_url(page_ct + "-nav"))}">{u["get"]}</a>'
             '</nav></header>\n')
 
 
@@ -788,8 +856,9 @@ def home_redirect():
             '}catch(e){}})();</script>\n')
 
 
-def footer(lang, prefix, sections_here):
-    """Footer: product pages, the section homes this language has, the pages on catchline.deskfox.cn, languages."""
+def footer(lang, prefix, sections_here, page_ct='site'):
+    """Footer: product pages, the section homes this language has, the pages on catchline.deskfox.cn, the download
+    block (small QR code on a computer, the button on a phone), languages."""
     u = UI[lang]
     prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{u[k]}</a>' for k in ('features', 'pricing', 'download', 'faq'))
     learn = ''.join(f'<a href="{url_of(prefix, "/" + s + "/")}">{SECTION_TEXT[lang][s][0]}</a>'
@@ -804,9 +873,21 @@ def footer(lang, prefix, sections_here):
                     + f'>{UI[c]["lang_name"]}</a>' for c, p, _, _ in LANGS)
     return (f'<footer class="site-foot"><div class="cols">'
             f'<div><b>{u["product"]}</b>{prod}</div><div><b>{u["learn_col"]}</b>{learn}</div>'
-            f'<div><b>{u["company"]}</b>{comp}</div></div>'
+            f'<div><b>{u["company"]}</b>{comp}</div>'
+            f'<div class="foot-get"><b>{u["get"]}</b>{get(lang, store_url(page_ct + "-foot"), "foot")}</div></div>'
             f'<div class="langs">{langs}</div>'
             f'<p class="legal">{esc(u["legal"])}</p></footer>\n')
+
+
+def get_bar(lang, page_ct):
+    """The download bar fixed to the bottom of a phone's screen (owner, 2026-12-06). Hidden in the HTML: lang-hint.js
+    shows it on a phone or iPad once the visitor has scrolled past the first screen and no other download button is in
+    view. No JavaScript, or a computer: never shown."""
+    g = GET[lang]
+    sub = g['bar_sub'].format(m=ALLOWANCE['freeDailySeconds'] // 60)
+    return (f'<div class="getbar" hidden data-nosnippet><img src="/icon/catchline-192.png" alt="" width="40" height="40">'
+            f'<span class="getbar-name"><b>{NAME}</b><span>{sub}</span></span>'
+            f'<a class="getbar-btn" href="{esc(store_url(page_ct + "-bar"))}">{g["btn"]}</a></div>\n')
 
 
 def lang_links(t, lang_urls):
@@ -832,7 +913,8 @@ def page_html(lang, title, desc, canonical, lang_urls, md_url, graph, body, kind
          + '</head>\n<body>\n'
          + top_bar(lang, prefix, page_ct, cur)
          + body.strip() + '\n'
-         + footer(lang, prefix, sections_here)
+         + footer(lang, prefix, sections_here, page_ct)
+         + get_bar(lang, page_ct)
          + '</body>\n</html>\n')
     return lang_links(t, lang_urls)
 
@@ -1177,8 +1259,9 @@ def build(dst):
     for f in ('site.css', 'lang-hint.js') + (('try-demo.js',) if demo_config() else ()):
         shutil.copy(STATIC / f, dst / 'assets' / f)
     shutil.copytree(STATIC / 'badges', dst / 'assets' / 'badges')
-    if (STATIC / 'video').is_dir():
-        shutil.copytree(STATIC / 'video', dst / 'assets' / 'video')
+    for d in ('video', 'qr', 'shots'):  # promo film, App Store QR codes (make_qr.py), App Store screenshots
+        if (STATIC / d).is_dir():
+            shutil.copytree(STATIC / d, dst / 'assets' / d)
     shutil.copytree(STATIC / 'icon', dst / 'icon')
     if (STATIC / 'share').is_dir():
         shutil.copytree(STATIC / 'share', dst / 'share')

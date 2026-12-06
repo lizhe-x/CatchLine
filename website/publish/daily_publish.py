@@ -34,6 +34,10 @@ TYPES = {
     '.xml': ('application/xml', PAGE_CACHE),
     '.css': ('text/css; charset=utf-8', 'public, max-age=86400'),
     '.js': ('text/javascript; charset=utf-8', 'public, max-age=86400'),
+    # Named, not guessed: the App Store badges and QR codes (.svg) and screenshots (.jpg) must not depend on the
+    # machine's mime.types. Same 7 days as other images (ASSET_CACHE).
+    '.svg': ('image/svg+xml', 'public, max-age=604800'),
+    '.jpg': ('image/jpeg', 'public, max-age=604800'),
 }
 ASSET_CACHE = 'public, max-age=604800'
 

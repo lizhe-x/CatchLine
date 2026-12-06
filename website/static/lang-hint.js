@@ -79,3 +79,51 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/*
+ * 手机底部的固定下载条（build_site.py 的 get_bar()，负责人 2026-12-06）。
+ * - 网页里的条带 hidden，没有 JavaScript 就一直不显示；电脑（hover: hover 且 pointer: fine）有二维码，也不显示。
+ * - 手机、iPad：往下滚过第一屏后从底部滑出来；回到第一屏，或者页面里的「免费下载」大按钮（.get-btn）露出来时收回去。
+ *   用 IntersectionObserver，不监听滚动。
+ * - 开了「减少动态效果」不滑动，直接出现（site.css）。页脚底部留了空，条不会挡住页脚的字。
+ * 放在这个文件里，是因为每页都加载它。
+ */
+(function () {
+  if (window.__clGetBar) return;
+  window.__clGetBar = 1;
+
+  function start() {
+    var bar = document.querySelector('.getbar');
+    if (!bar || !('IntersectionObserver' in window) || !window.matchMedia) return;
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    // 第一屏：从页面顶上量一屏高的透明标记，还看得见它就算还在第一屏
+    var mark = document.createElement('div');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:100vh;pointer-events:none;visibility:hidden';
+    document.body.appendChild(mark);
+
+    var firstScreen = true;
+    var btns = [].slice.call(document.querySelectorAll('.get-btn'));
+    function update() {
+      var other = btns.some(function (b) { return b.__clIn; });
+      bar.classList.toggle('on', !firstScreen && !other);
+    }
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { firstScreen = e.isIntersecting; });
+      update();
+    }).observe(mark);
+    if (btns.length) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.__clIn = e.isIntersecting; });
+        update();
+      });
+      btns.forEach(function (b) { io.observe(b); });
+    }
+    bar.hidden = false;
+    document.body.classList.add('has-getbar');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
