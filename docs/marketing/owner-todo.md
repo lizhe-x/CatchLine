@@ -34,6 +34,7 @@
 
 ## 以后
 
+- [ ] **国区定价复盘（约 2026-12-26，国内推广开始两三周后）**：现在月付 ¥68、年付 ¥398，和美国区持平，先不动（2026-12-05 定）。到时候 Claude 用 App Store Connect 拉国区和美国区的「试用转付费」对比给你看。国区明显偏低、或者很多人试用完就走，就降到月付 ¥48、年付 ¥298、立即开始 ¥298；你点头后 Claude 直接用接口改三个订阅的国区价格，不用发新版本。理由见 `china-channels.md` 第 0 节。
 - [ ] **轮换 Turnstile Secret Key**（2026-12-05 在对话记录里出现过）：Cloudflare → Turnstile →「CatchLine website try-it」→ 轮换，再把新的存进 SSM `/catchline/turnstile-secret`（加 `--overwrite`），不用重新部署。
 - [ ] **App 的隐私政策加上网站试用的说明**：草稿在 PR #18 的说明里，改 `web/public/privacy.html` 后从本机发布。官网上已经有单独的「网站隐私说明」页，这件不急。
 - [ ] **网页版**：看 `docs/web-version/requirements.md` 第 8 节的 16 条决定。准备做时：申请 Paddle 账号（开发用的沙盒不用审核）、问开户行收美元汇款和结汇要什么材料、找律师问三件事（经营许可证、欧盟代表、结汇）、在 Soniox 控制台签数据处理协议。

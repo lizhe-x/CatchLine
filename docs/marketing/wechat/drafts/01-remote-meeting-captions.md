@@ -79,6 +79,8 @@ CatchLine 支持 60 种语言。会议用的不是英文，比如日语、德语
 
 打开 iPhone 上的 App Store，搜「CatchLine」就能找到。需要 iOS 18 或更高版本。
 
+也可以长按识别下面的二维码，或者点文末的「阅读原文」，直接打开 App Store 下载页。
+
 不用注册账号，打开就能用。每天免费 3 分钟，建议在正式开会前，先在电脑上放一段英文视频，或者找一次不太重要的会试一试，把手机的位置和电脑音量调好。
 
 CatchLine 只做一件事：帮你听懂。它把听到的话变成字幕和翻译，不会替你说话，也不会替你回答。
@@ -88,6 +90,6 @@ CatchLine 只做一件事：帮你听懂。它把听到的话变成字幕和翻�
 *本文由 CatchLine 开发团队（棱界科技）撰写。*
 
 **出处**
-- CatchLine 功能、免费额度，以及同一台 iPhone 上通话的限制：[App Store：CatchLine](https://apps.apple.com/cn/app/id6821463028)
+- CatchLine 功能、免费额度，以及同一台 iPhone 上通话的限制：[App Store：CatchLine](https://apps.apple.com/cn/app/catchline/id6821463028)
 - [iPhone 使用手册：在 iPhone 上获取口语音频的实时字幕](https://support.apple.com/zh-cn/guide/iphone/iphe0990f7bb/ios)
 - [Apple 功能可用性](https://www.apple.com/ios/feature-availability/)

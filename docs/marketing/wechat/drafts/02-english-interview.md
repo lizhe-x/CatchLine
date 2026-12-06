@@ -77,6 +77,8 @@
 
 打开 iPhone 上的 App Store，搜「CatchLine」就能找到。需要 iOS 18 或更高版本。
 
+也可以长按识别下面的二维码，或者点文末的「阅读原文」，直接打开 App Store 下载页。
+
 不用注册账号，打开就能用。每天免费 3 分钟，够你试摆放和音量，不够一场完整面试。建议在面试前几天，在电脑上放一段英文面试视频，或者跟朋友视频模拟一次，试试手机放哪、音量多大合适。
 
 CatchLine 只做一件事：帮你听懂。它不会替你说话，也不会替你回答。祝面试顺利。
@@ -86,4 +88,4 @@ CatchLine 只做一件事：帮你听懂。它不会替你说话，也不会替�
 *本文由 CatchLine 开发团队（棱界科技）撰写。*
 
 **出处**
-- CatchLine 功能、免费额度，以及同一台 iPhone 上通话的限制：[App Store：CatchLine](https://apps.apple.com/cn/app/id6821463028)
+- CatchLine 功能、免费额度，以及同一台 iPhone 上通话的限制：[App Store：CatchLine](https://apps.apple.com/cn/app/catchline/id6821463028)
