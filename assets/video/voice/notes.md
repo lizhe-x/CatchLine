@@ -6,6 +6,8 @@
 
 **语速**是量出来的：词数 ÷ 说话时间（每句起止之间的秒数加起来，不算句间停顿和头尾空白）。对外只能写这里量出来的数。括号里是把句间停顿也算进去的数，只供参考。
 
+**餐厅的声音**：2026-12-05 负责人定了餐厅服务员是女性，餐厅那段从 Matthew 换成 Danielle（en-US，generative），`voice/R-matthew.*` 已删掉，只留 `voice/R-danielle.*`。
+
 ## `voice/M-kiara.wav`（英→中 会议）
 
 - 声音：Kiara（en-IN），引擎 generative，区域 us-east-1
@@ -36,16 +38,16 @@
 | M3 | Mateo, can your team get the checkout tests done by then? | 8.325 | 10.665 | 2.920 |
 | M4 | If that's too tight, tell me today and we'll shift things around. | 11.365 | 13.895 | 3.150 |
 
-## `voice/R-matthew.wav`（两版的餐厅）
+## `voice/R-danielle.wav`（两版的餐厅）
 
-- 声音：Matthew（en-US），引擎 generative，区域 us-east-1
+- 声音：Danielle（en-US），引擎 generative，区域 us-east-1
 - Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；加快：ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM
-- 总长 10.13 秒；35 词，说话 7.73 秒
-- **实测语速 272 词/分钟**（含句间停顿 230）
-- 每句时间：`voice/R-matthew.json`；音量曲线：`voice/R-matthew.envelope.json`
+- 总长 10.79 秒；35 词，说话 8.39 秒
+- **实测语速 250 词/分钟**（含句间停顿 214）
+- 每句时间：`voice/R-danielle.json`；音量曲线：`voice/R-danielle.envelope.json`
 
 | 编号 | 原文 | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|
-| R1 | Hi, welcome in! Our specials today are the Baja fish tacos and a mushroom risotto. | 0.500 | 4.559 | 5.070 |
-| R2 | Both come with soup or salad. Which would you like? | 5.259 | 7.249 | 2.480 |
-| R3 | And any allergies I should let the kitchen know about? | 7.949 | 9.629 | 2.100 |
+| R1 | Hi, welcome in! Our specials today are the Baja fish tacos and a mushroom risotto. | 0.500 | 4.850 | 5.440 |
+| R2 | Both come with soup or salad. Which would you like? | 5.550 | 7.720 | 2.710 |
+| R3 | And any allergies I should let the kitchen know about? | 8.420 | 10.290 | 2.330 |

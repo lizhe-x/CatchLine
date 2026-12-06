@@ -1,13 +1,13 @@
 # 出镜头（照 CouchShip team/bl/run.py）：
 #   blender -b --factory-startup --python 3d/bl/run.py -- 镜头名 [--res 1920x1080] [--spp 48] [--fps 30] [--t0 0] [--t1 秒] [--mb 0/1] [--out 视频]
-#   或 [--still 目录 --at 1.2,3.4 [--name 文件名]]
+#   或 [--still 目录 --at 1.2,3.4 [--name 文件名]]；--need / --need-frames 只打出要哪几刻的屏幕图
 # 镜头文件在 3d/shots/<名字>.py，里面有 DUR（长度）、build()（搭场景，只跑一次）、pose(t)（摆成 t 秒的样子）。画面只由 t 决定。
 # 屏幕贴图（套件网页截的图）在 $TEX（默认 assets/video/out/3d/tex），先跑 3d/tools/screens.sh。
 import sys, os, math, time, subprocess, importlib, argparse, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 import bpy
 ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--res', default='960x540'); ap.add_argument('--spp', type=int, default=24); ap.add_argument('--fps', type=float, default=30); ap.add_argument('--t0', type=float, default=0); ap.add_argument('--t1', type=float, default=-1)
-ap.add_argument('--out'); ap.add_argument('--still'); ap.add_argument('--at', default=''); ap.add_argument('--name'); ap.add_argument('--mb', type=int, default=0); ap.add_argument('--crf', type=int, default=12); ap.add_argument('--need', action='store_true')
+ap.add_argument('--out'); ap.add_argument('--still'); ap.add_argument('--at', default=''); ap.add_argument('--name'); ap.add_argument('--mb', type=int, default=0); ap.add_argument('--crf', type=int, default=12); ap.add_argument('--need', action='store_true'); ap.add_argument('--need-frames', action='store_true')
 a = ap.parse_args(sys.argv[sys.argv.index('--')+1:]); W, H = map(int, a.res.split('x'))
 sys.path[:0] = [os.path.join(ROOT, 'shots'), HERE]
 os.environ.setdefault('TEX', os.path.join(ROOT, '..', 'out', '3d', 'tex'))
@@ -15,6 +15,9 @@ import kit3d
 kit3d.wipe(); kit3d.setup(W, H, a.spp); S = importlib.import_module(a.shot)
 if a.need:      # 只打出静帧要哪几刻的屏幕图（会话的钟，秒），给 tools/stills.sh 先去截图
     print('NEED', ','.join(f'{S.MS(v)/1000:.3f}' for v in S.STILLS.values()), flush=True); sys.exit(0)
+if a.need_frames:   # 出视频要的每一格的屏幕图时刻（会话的钟，秒），给 tools/preview.sh
+    t1 = S.DUR if a.t1 < 0 else a.t1
+    print('NEED', ','.join(f'{S.MS(a.t0+i/a.fps)/1000:.3f}' for i in range(round((t1-a.t0)*a.fps))), flush=True); sys.exit(0)
 t = time.time(); S.build(); print('BUILT', a.shot, round(time.time()-t, 1), 's', flush=True)
 sc = bpy.context.scene; sc.render.fps = int(a.fps); BASE = 1000   # 帧号从 1000 起，负的时间也能算（动态模糊会往前看一点）
 CUTS = sorted(v for v in list(getattr(S, 'T', {}).values())+list(getattr(S, 'CUTS', ())) if isinstance(v, (int, float))); CEN = a.t0

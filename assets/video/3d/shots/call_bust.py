@@ -5,12 +5,13 @@ import math
 from kit3d import *
 from people import *
 from anim import *
-import tex, cast, sets
+import os
+import tex, cast, sets, meet
 
 DUR = 22.0; STILLS = {}; CUTS = ()
 def MS(t): return t*1000
 def still_name(t): return f'{round(t*1000):06d}'
-RES = (1140, 510)
+RES = tuple(round(v*float(os.environ.get('BUST_SCALE', 1))) for v in (1140, 510))     # 小样用 BUST_SCALE=.5
 
 def build():
     global p, cam
@@ -28,6 +29,7 @@ def build():
 def pose(t):
     ms = MS(t); v = tex.vol(ms); talk = min(1, v*1.35)
     nodk = .04*math.sin(t*2.3)*min(1, v*2)
-    p.pose(pos=(0, 0, 0), yaw=0, size=sets.SQ*1.0, hl=(-.17, -.10, .14), hr=(.17, -.10, .14), bl=(-.08, 0, -.05), br=(.08, 0, -.05),
-           head=(nodk, 0, .04*wob(t, 3, .5)), look=(0, .002), blink=blink(t, 5, 3.6), smile=.75-.35*talk)
+    nod, lean = meet.priya_motion(ms)       # A1 里点头、s3 往前倾（剧本 5.3）
+    p.pose(pos=(0, 0, 0), yaw=0, size=sets.SQ*1.0, hl=(-.17, -.10, .14), hr=(.17, -.10, .14), bl=(-.08, 0, -.05), br=(.08, 0, -.05), lean=(.09*lean, 0),
+           head=(nodk+.09*nod+.05*lean, 0, .04*wob(t, 3, .5)), look=(0, .002+.004*lean), blink=blink(t, 5, 3.6), smile=.75-.35*talk)
     p.mouthK.set(talk)

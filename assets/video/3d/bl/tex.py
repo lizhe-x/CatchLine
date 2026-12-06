@@ -45,4 +45,6 @@ def image(kind, ms): return bpy.data.images.load(path(kind, ms), check_existing=
 def show(node, kind, ms):
     """把屏幕材质里的图换成 ms 那一刻的"""
     im = image(kind, ms)
-    if node.image != im: node.image = im
+    if node.image != im:
+        old = node.image; node.image = im
+        if old and old.users == 0: bpy.data.images.remove(old)      # 逐帧换图：用过的放掉，不然几百张图把内存吃光

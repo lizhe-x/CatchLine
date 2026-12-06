@@ -3,7 +3,7 @@
 出三个文件，放在 assets/video/voice/：
   M-kiara.wav   Kiara（en-IN），M1～M4，M3 叫 Lin      英→中 会议
   M-ruth.wav    Ruth（en-US），M1～M4，M3 叫 Mateo     英→西 会议
-  R-matthew.wav Matthew（en-US），R1～R3              两版的餐厅
+  R-danielle.wav Danielle（en-US），R1～R3            两版的餐厅（服务员是女性，2026-12-05 负责人定的，原来是 Matthew）
 每个文件旁边再出 <名字>.json（每句起止秒数）、<名字>.envelope.json（tools/envelope.py），
 另外把 voice/ 里所有 <名字>.json 汇总成 voice/notes.md。
 
@@ -43,7 +43,7 @@ LINES = {
 FILES = [
     ('M-kiara', 'Kiara', 'en-IN', ['M1', 'M2', 'M3', 'M4'], 'Lin', '英→中 会议'),
     ('M-ruth', 'Ruth', 'en-US', ['M1', 'M2', 'M3', 'M4'], 'Mateo', '英→西 会议'),
-    ('R-matthew', 'Matthew', 'en-US', ['R1', 'R2', 'R3'], None, '两版的餐厅'),
+    ('R-danielle', 'Danielle', 'en-US', ['R1', 'R2', 'R3'], None, '两版的餐厅'),
 ]
 
 ENGINE = 'generative'
@@ -196,7 +196,9 @@ def notes():
              f'**倍速的做法**：Polly 按正常语速合成（不用 SSML 调语速），每句剪掉前后空白后用 ffmpeg `atempo={TEMPO}` 加快，'
              f'再拼成一段：开头、结尾各 {LEAD} 秒空白，句间 {GAP} 秒停顿（都是加快以后的秒数）。只用这一种办法。\n',
              '**语速**是量出来的：词数 ÷ 说话时间（每句起止之间的秒数加起来，不算句间停顿和头尾空白）。'
-             '对外只能写这里量出来的数。括号里是把句间停顿也算进去的数，只供参考。\n']
+             '对外只能写这里量出来的数。括号里是把句间停顿也算进去的数，只供参考。\n',
+             '**餐厅的声音**：2026-12-05 负责人定了餐厅服务员是女性，餐厅那段从 Matthew 换成 Danielle（en-US，generative），'
+             '`voice/R-matthew.*` 已删掉，只留 `voice/R-danielle.*`。\n']
     for name, *_ in FILES:
         p = os.path.join(VOICE_DIR, name + '.json')
         if not os.path.exists(p):

@@ -13,6 +13,10 @@ stream_audio / message / stop，全在同一个单调钟 t_ms 上，Soniox 的�
 
 用法：python3 -I assets/video/tools/sample_take.py [--pair en-zh|en-es] [--script v2|v3] [--out assets/video/takes/sample-en-zh]
 （--script v3 用第三版剧本的台词，默认存到 takes/sample-v3-en-zh，三维片的屏幕贴图用）
+  --voice voice/M-kiara.wav：示范语音不用 say，用合成好的录制日语音（tts.py 出的 wav，旁边要有同名 .json 的每句起止、
+  有 .envelope.json 就直接用它的音量曲线）。每句的开口、说完照那份 json，识别和翻译的延迟还是按下面假设的编。
+  --lines M1,M2,M3 只要这几句（A 版不用 M4）；--lead-ms 会话开头空多久再放语音（三维小样 m_open 要在开口前 3 秒就有画面）。
+  例：python3 -I tools/sample_take.py --script v3 --voice voice/M-kiara.wav --lines M1,M2,M3 --lead-ms 3200 --out takes/sample-v3-en-zh-kiara
 """
 import argparse, array, json, os, subprocess, sys, tempfile, wave
 
@@ -91,13 +95,23 @@ def main():
     ap.add_argument('--pair', default='en-zh', choices=['en-zh', 'en-es'])
     ap.add_argument('--out')
     ap.add_argument('--script', default='v2', choices=['v2', 'v3'], help='用哪一版剧本的台词（v3：三维片 script-v3.md）')
+    ap.add_argument('--voice', help='用这个语音文件当示范语音（旁边要有同名 .json：每句 start / end，秒）')
+    ap.add_argument('--lines', help='只要这几句，逗号隔开，如 M1,M2,M3')
+    ap.add_argument('--lead-ms', type=int, help='会话开头空多久再放示范语音，毫秒（默认 1200）')
     a = ap.parse_args()
+    global SESSION_LEAD_MS
+    if a.lead_ms is not None:
+        SESSION_LEAD_MS = a.lead_ms
     tgt = a.pair.split('-')[1]
     global LINES, TR
     if a.script == 'v3':
         LINES, TR = LINES_V3, TR_V3
         if tgt == 'es':
             LINES = [(k, t.replace('Lin,', 'Mateo,')) for k, t in LINES]
+    if a.lines:
+        keep = a.lines.split(',')
+        TR = {g: [x for (k, _), x in zip(LINES, v) if k in keep] for g, v in TR.items()}
+        LINES = [(k, t) for k, t in LINES if k in keep]
     tag = '' if a.script == 'v2' else a.script + '-'
     out = os.path.abspath(a.out or os.path.join(HERE, '..', 'takes', f'sample-{tag}{a.pair}'))
     sess = os.path.join(out, 'session')
@@ -105,18 +119,17 @@ def main():
 
     # 1. 示范语音
     speech, words = array.array('h', [0] * (LEAD_MS * RATE // 1000)), []
-    with tempfile.TemporaryDirectory() as d:
+    voice_env = None
+    if a.voice:
+        # 录制日的语音：整条原样用（开头的空白也留着），每句起止照旁边的 json，最后一句说完再留 TAIL_MS
+        vj = json.load(open(os.path.splitext(a.voice)[0] + '.json'))
+        at = {x['id']: x for x in vj['sentences']}
+        speech = pcm(a.voice, RATE)
         for k, (line, text) in enumerate(LINES):
-            p = os.path.join(d, f'{line}.aiff')
-            say(text, p)
-            s = pcm(p, RATE)
-            i0, i1 = voiced(s)
-            s = s[i0:i1]
-            t0 = len(speech) * 1000 // RATE
-            dur = len(s) * 1000 // RATE
-            speech.extend(s)
-            speech.extend([0] * ((GAP_MS if k < len(LINES) - 1 else TAIL_MS) * RATE // 1000))
-            # 词的起止：按字母数摊在这句的时长上（占位，粗略）
+            x = at[line]
+            if x['text'] != text:
+                sys.exit(f'{line} 的台词和语音文件不一样：{x["text"]!r}')
+            t0, dur = round(x['start'] * 1000), round((x['end'] - x['start']) * 1000) + 30   # +30：最后一个词的结束正好落在 end 上
             ws = text.split(' ')
             total = sum(len(w) + 1 for w in ws)
             acc = 0
@@ -124,6 +137,36 @@ def main():
                 st = t0 + dur * acc // total
                 acc += len(w) + 1
                 words.append({'line': k, 'text': (' ' if (k or j) else '') + w, 'start_ms': st, 'end_ms': t0 + dur * acc // total - 30})
+        # 最后一句说完 0.25 秒以后（下一句开口前 0.2 秒以内）全是静音：没选的句子（比如 M4）一个音也不漏进来
+        last = round(at[LINES[-1][0]]['end'] * 1000); later = [x['start'] for x in vj['sentences'] if x['start'] * 1000 > last]
+        quiet = min(last + 250, round(later[0] * 1000) - 200) if later else last + 250
+        end = last + TAIL_MS
+        speech = speech[:quiet * RATE // 1000]
+        speech.extend([0] * max(0, end * RATE // 1000 - len(speech)))
+        ef = os.path.splitext(a.voice)[0] + '.envelope.json'
+        if os.path.exists(ef):
+            voice_env = json.load(open(ef)); hz = voice_env['hz']
+            voice_env['values'] = [v if i < quiet * hz // 1000 else 0.0 for i, v in enumerate(voice_env['values'][:end * hz // 1000 + 1])]
+    else:
+        with tempfile.TemporaryDirectory() as d:
+            for k, (line, text) in enumerate(LINES):
+                p = os.path.join(d, f'{line}.aiff')
+                say(text, p)
+                s = pcm(p, RATE)
+                i0, i1 = voiced(s)
+                s = s[i0:i1]
+                t0 = len(speech) * 1000 // RATE
+                dur = len(s) * 1000 // RATE
+                speech.extend(s)
+                speech.extend([0] * ((GAP_MS if k < len(LINES) - 1 else TAIL_MS) * RATE // 1000))
+                # 词的起止：按字母数摊在这句的时长上（占位，粗略）
+                ws = text.split(' ')
+                total = sum(len(w) + 1 for w in ws)
+                acc = 0
+                for j, w in enumerate(ws):
+                    st = t0 + dur * acc // total
+                    acc += len(w) + 1
+                    words.append({'line': k, 'text': (' ' if (k or j) else '') + w, 'start_ms': st, 'end_ms': t0 + dur * acc // total - 30})
     clean = os.path.join(out, 'M.wav')
     write_wav(clean, speech)
     mic = array.array('h', [0] * (SESSION_LEAD_MS * RATE // 1000)) + speech
@@ -199,7 +242,7 @@ def main():
 
     # 3. envelope + manifest（offset 交给 align.py 比对，顺带检查它）
     with open(os.path.join(out, 'envelope.json'), 'w') as f:
-        json.dump(envelope(clean), f, separators=(',', ':'))
+        json.dump(voice_env or envelope(clean), f, separators=(',', ':'))
     subprocess.check_call([sys.executable, '-I', os.path.join(HERE, 'manifest.py'), sess, '--audio', clean,
                            '-o', os.path.join(out, 'manifest.json'), '--lines', ','.join(l for l, _ in LINES),
                            '--ui-lang', 'zh-Hans' if tgt == 'zh' else 'en', '--network', 'wifi',
