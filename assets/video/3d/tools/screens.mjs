@@ -28,6 +28,7 @@ try {
   const { sessionId: s } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Page.enable', {}, s); await send('Runtime.enable', {}, s);
   await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: +k, mobile: false }, s);
+  await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }, s);      // 网页自己没铺底色的地方是透明的（overlay.html）
   const [file, q] = inp.split('?');
   const loaded = new Promise((ok) => ev.push((m) => m.method === 'Page.loadEventFired' && ok()));
   await send('Page.navigate', { url: pathToFileURL(resolve(root, file)).href + (q ? '?' + q : '') }, s); await loaded;

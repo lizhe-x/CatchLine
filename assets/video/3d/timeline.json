@@ -1,0 +1,15 @@
+{
+ "meeting": {
+  "voice": "voice/M.wav",
+  "clock": "秒，语音文件的钟（WAV 第 0 秒 = a）",
+  "pull": 12.725,
+  "rule": "PULL = d3 + 0.6",
+  "d": [
+   4.445,
+   9.017,
+   12.125
+  ],
+  "from_take": "takes/sample-v4-en-zh",
+  "placeholder": true
+ }
+}

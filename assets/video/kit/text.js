@@ -60,6 +60,19 @@ window.TEXT = {
   },
 };
 
+/* 第四版（docs/marketing/video/script-v4.md 4.5）改的和新加的字：开会一段的 T1～T4、T8、角标 K。西语是草稿。
+   3d/tools/overlay.html 用。剩下的（T6、T7、时间条轨名、片尾…）做餐厅那段时再换。 */
+window.TEXT_V4 = {
+  zh: { t1: '英文会议，手机立在屏幕前。', t2: '她说得很快，字幕跟着到。', t3: '翻译紧跟在每一句下面。', t4: '问到你了。你看懂了。',
+        t8: '然后，你自己答。', k: '真机实录，未加速' },
+  en: { t1: 'In an English meeting, stand your iPhone in front of the screen.', t2: 'She talks fast. The captions keep up.',
+        t3: 'The translation follows right under each line.', t4: 'Your turn. You caught the question.',
+        t8: 'Then you answer, in your own words.', k: 'Real iPhone recording. Not sped up.' },
+  es: { t1: 'En una reunión en inglés, pon tu iPhone delante de la pantalla.', t2: 'Habla rápido. Los subtítulos le siguen el ritmo.',
+        t3: 'La traducción aparece justo debajo de cada frase.', t4: 'Te toca. Entendiste la pregunta.',
+        t8: 'Y respondes tú.', k: 'Grabado en un iPhone real. Sin acelerar.' },
+};
+
 /* 占位手机画面（没有真机录屏时）用的 App 界面字，照 App 自己的语言包（Localizable.xcstrings）。
    英→中录制用中文界面，英→西用英文界面（剧本第 7 节第 6 条）。 */
 window.APPUI = {

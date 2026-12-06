@@ -88,7 +88,6 @@ class Desk:
         bsdf(sm).inputs['Specular IOR Level'].default_value = .08
         self.lap, self.lid, self.call = g, lid, node
         self.phone, self.screen, self.pstand = stand_phone(g, ms, x=.114, turn=-13)      # 往右挪一点、朝 Lin 多转一点：正面机位里手机背面和支架从屏幕盖右沿露出来
-        self.make_rings(g)
         # 桌上的东西：珊瑚色马克杯、本子和笔、小绿植
         mug(-4.3, 2.9, T, C['coral'], 1.0, .5)
         nb = rbox('notebook', (2.2, 2.9, .14), (3.9, 1.9, T+.07), clay('nb', C['sky'], .6, bump=.02), .06, 3, (0, 0, -.18)); rbox('pages', (2.05, 2.75, .02), (3.9, 1.9, T+.15), clay('pg', '#FFFDF7', .7, bump=0), .01, 2, (0, 0, -.18))
@@ -109,25 +108,6 @@ class Desk:
         area('top', (1, 2, 20), (0, 2, 6), 12, 900, srgb('#FFF6EA')[:3])
         area('rim', (-3, 9, 13), (0, 0, 8), 4, 900, srgb('#FFF4E6')[:3])          # 屏幕那边打过来一点，头发后面不是一团黑
         world(C['paper'], .7)
-
-    # 喇叭声波圈（剧本 5.2）：笔记本键盘两边的喇叭上，同事说话时一圈圈发光的小环往外散、往上飘，大小和亮度 = 那一刻的音量
-    RING_N, RING_T = 3, .75                 # 每边几个环，一个环从冒出来到散完几秒
-    def make_rings(self, lap):
-        m = glowy('ring', C['coral'], 1.4); self.rings = []
-        for sx in (-1, 1):
-            for i in range(self.RING_N):
-                bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.07, major_segments=40, minor_segments=8)
-                o = bpy.context.object; o.name = 'ring'; o.data.materials.append(m); smooth(o); o.parent = lap; o['keep'] = 1
-                o.location = (sx*.146, -.075, .0125); o.scale = (.001,)*3; o.hide_render = True; self.rings.append((o, i))
-
-    def rings_pose(self, ms):
-        """只由 ms 决定：第 i 个环在 te 时刻冒出来，te 那一刻的音量定它多大；之后 RING_T 秒里变大、往上飘、变细直到没了"""
-        for o, i in self.rings:
-            ph = ((ms/1000)/self.RING_T+i/self.RING_N) % 1; te = ms-ph*self.RING_T*1000; v = tex.vol(te)
-            k = v*(1-ph)
-            o.hide_render = k < .06
-            if o.hide_render: continue
-            r = .006+.022*ph; o.scale = (r, r, r*(.3+.7*k)); o.location.z = .0125+.010*ph
 
 
 def glass(name, tint='#DDEEF2'):

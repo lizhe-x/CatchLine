@@ -13,10 +13,12 @@ stream_audio / message / stop，全在同一个单调钟 t_ms 上，Soniox 的�
 
 用法：python3 -I assets/video/tools/sample_take.py [--pair en-zh|en-es] [--script v2|v3] [--out assets/video/takes/sample-en-zh]
 （--script v3 用第三版剧本的台词，默认存到 takes/sample-v3-en-zh，三维片的屏幕贴图用）
-  --voice voice/M-kiara.wav：示范语音不用 say，用合成好的录制日语音（tts.py 出的 wav，旁边要有同名 .json 的每句起止、
-  有 .envelope.json 就直接用它的音量曲线）。每句的开口、说完照那份 json，识别和翻译的延迟还是按下面假设的编。
-  --lines M1,M2,M3 只要这几句（A 版不用 M4）；--lead-ms 会话开头空多久再放语音（三维小样 m_open 要在开口前 3 秒就有画面）。
-  例：python3 -I tools/sample_take.py --script v3 --voice voice/M-kiara.wav --lines M1,M2,M3 --lead-ms 3200 --out takes/sample-v3-en-zh-kiara
+  --voice voice/M.wav：示范语音不用 say，用合成好的录制日语音（tts.py 出的 wav，旁边要有同名 .json 的每句起止、
+  有 .envelope.json 就直接用它的音量曲线，有 .envelope-<who>.json 也一起抄进来：谁的嘴跟谁的声音动）。
+  每句的开口、说完照那份 json，识别和翻译的延迟还是按下面假设的编。Lin 自己的 L1 也照 App 的样子出字幕（第四版 3.3：App 谁说话都听）。
+  --lines M1,M2,M3,L1 只要这几句（A 版不用 M4）；--lead-ms 会话开头空多久再放语音（三维小样 m_open 要在开口前 4 秒就有画面）。
+  例：python3 -I tools/sample_take.py --script v3 --voice voice/M.wav --lines M1,M2,M3,L1 --lead-ms 4200 --out takes/sample-v4-en-zh
+  （餐厅 R1 R2 L2 的占位还没做。）
 """
 import argparse, array, json, os, subprocess, sys, tempfile, wave
 
@@ -39,19 +41,21 @@ TR_V2 = {
            'Lin, ¿tu equipo puede terminar las pruebas para el lunes?', 'Si no, avísame hoy y ajustamos el plan.',
            'Una cosa más: el panel de Atlas sale con esta versión.'],
 }
-# 第三版剧本（docs/marketing/video/script-v3.md 第 2 节）的会议台词。英→西版把 Lin 换成 Mateo。译文是我们自己写的占位。
+# 第三版、第四版剧本的会议台词（第四版 3.1：M1 M2 M3，Lin 答 L1，M4 备用；所有语言都叫 Lin）。顺序和 voice/M.wav 一样。
+# 译文是我们自己写的占位。
 LINES_V3 = [
     ('M1', 'Okay, quick update on Atlas before we run out of time.'),
     ('M2', "We're moving the launch up from Friday to Wednesday, so all testing has to finish by Monday."),
     ('M3', 'Lin, can your team get the checkout tests done by then?'),
+    ('L1', "Yes, understood. We'll finish by Monday."),
     ('M4', "If that's too tight, tell me today and we'll shift things around."),
 ]
 TR_V3 = {
     'zh': ['好，趁时间还够，快速说一下 Atlas 的进展。', '我们把上线从周五提前到周三，所以所有测试必须在周一前完成。',
-           'Lin，你们团队能在那之前把结账测试做完吗？', '如果太紧，今天就告诉我，我们再调整安排。'],
+           'Lin，你们团队能在那之前把结账测试做完吗？', '好的，明白。我们周一前完成。', '如果太紧，今天就告诉我，我们再调整安排。'],
     'es': ['Bueno, una actualización rápida de Atlas antes de que se nos acabe el tiempo.',
            'Adelantamos el lanzamiento del viernes al miércoles, así que todas las pruebas tienen que terminar el lunes.',
-           'Mateo, ¿tu equipo puede terminar las pruebas del pago para entonces?',
+           'Lin, ¿tu equipo puede terminar las pruebas del pago para entonces?', 'Sí, entendido. Terminamos para el lunes.',
            'Si es muy justo, dímelo hoy y reorganizamos las cosas.'],
 }
 LINES, TR = LINES_V2, TR_V2
@@ -106,8 +110,6 @@ def main():
     global LINES, TR
     if a.script == 'v3':
         LINES, TR = LINES_V3, TR_V3
-        if tgt == 'es':
-            LINES = [(k, t.replace('Lin,', 'Mateo,')) for k, t in LINES]
     if a.lines:
         keep = a.lines.split(',')
         TR = {g: [x for (k, _), x in zip(LINES, v) if k in keep] for g, v in TR.items()}
@@ -147,6 +149,14 @@ def main():
         if os.path.exists(ef):
             voice_env = json.load(open(ef)); hz = voice_env['hz']
             voice_env['values'] = [v if i < quiet * hz // 1000 else 0.0 for i, v in enumerate(voice_env['values'][:end * hz // 1000 + 1])]
+        for who in sorted({x.get('who') for x in vj['sentences'] if x.get('who')}):      # 每个人一条（tts.py 出的），同样截掉没选的句子
+            wf = f'{os.path.splitext(a.voice)[0]}.envelope-{who}.json'
+            if os.path.exists(wf):
+                we = json.load(open(wf)); hz = we['hz']
+                we['values'] = [v if i < quiet * hz // 1000 else 0.0 for i, v in enumerate(we['values'][:end * hz // 1000 + 1])]
+                os.makedirs(out, exist_ok=True)
+                with open(os.path.join(out, f'envelope-{who}.json'), 'w') as f:
+                    json.dump(we, f, separators=(',', ':'))
     else:
         with tempfile.TemporaryDirectory() as d:
             for k, (line, text) in enumerate(LINES):
@@ -190,7 +200,7 @@ def main():
         events.append((t, {'type': 'audio', 't_ms': t, 'sample': k * CHUNK, 'frames': CHUNK}))
     config = {'model': 'stt-rt-v5', 'audio_format': 'pcm_s16le', 'sample_rate': RATE, 'num_channels': 1,
               'language_hints': ['en'], 'enable_endpoint_detection': True, 'enable_language_identification': True,
-              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': ['Atlas', 'Mateo' if tgt == 'es' and a.script == 'v3' else 'Lin']}}
+              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': ['Atlas', 'Lin']}}
     events.append((STREAM_OPEN, {'type': 'stream_open', 't_ms': float(STREAM_OPEN), 'stream': 1, 'config': config}))
     events.append((STREAM_OPEN + .4, {'type': 'stream_audio', 't_ms': STREAM_OPEN + .4, 'stream': 1, 'stream_ms': 0.0, 'sample': 0}))
 

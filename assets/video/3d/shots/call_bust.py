@@ -1,5 +1,6 @@
 # call_bust（剧本第三版 5.2、5.3）：会议窗口大格子里的同事，半身、身后是她家里的一面墙。渲成小图，由套件的 scenes/screen-call.html 放进会议窗口。
-# t 就是会话的钟（秒）：嘴 = 那一刻示范语音的音量，隔几秒眨眼，说话时头轻轻动。
+# t 就是会话的钟（秒）：嘴 = 那一刻 Priya 自己那几句的音量（tex.vol(ms, 'priya')，Lin 说 L1 时她的嘴不动），隔几秒眨眼，说话时头轻轻动。
+# 第四版第 5 节：s3 往前倾问人，e3 起看着镜头等回答（头微微歪一点），e4+0.2 笑、点头两下。
 # 出图：tools/stills.sh 按别的镜头要的时刻出，文件名是会话的毫秒（$TEX/bust/<毫秒>.png）。大小照会议窗口的大格子（760×340 的 1.5 倍）。
 import math
 from kit3d import *
@@ -8,7 +9,7 @@ from anim import *
 import os
 import tex, cast, sets, meet
 
-DUR = 22.0; STILLS = {}; CUTS = ()
+DUR = 26.0; STILLS = {}; CUTS = ()
 def MS(t): return t*1000
 def still_name(t): return f'{round(t*1000):06d}'
 RES = tuple(round(v*float(os.environ.get('BUST_SCALE', 1))) for v in (1140, 510))     # 小样用 BUST_SCALE=.5
@@ -27,9 +28,9 @@ def build():
     cam = camera((0, -16, 4.6), (0, 0, 4.0), 50, .45, (0, -1, 4.5))
 
 def pose(t):
-    ms = MS(t); v = tex.vol(ms); talk = min(1, v*1.35)
+    ms = MS(t); v = tex.vol(ms, 'priya'); talk = min(1, v*1.35)
     nodk = .04*math.sin(t*2.3)*min(1, v*2)
-    nod, lean = meet.priya_motion(ms)       # A1 里点头、s3 往前倾（剧本 5.3）
+    nod, lean, tilt, happy = meet.priya_motion(ms)       # a−1.2 点头、s3 往前倾、等回答歪头、Lin 答完笑着点头（第四版第 5 节）
     p.pose(pos=(0, 0, 0), yaw=0, size=sets.SQ*1.0, hl=(-.17, -.10, .14), hr=(.17, -.10, .14), bl=(-.08, 0, -.05), br=(.08, 0, -.05), lean=(.09*lean, 0),
-           head=(nodk+.09*nod+.05*lean, 0, .04*wob(t, 3, .5)), look=(0, .002+.004*lean), blink=blink(t, 5, 3.6), smile=.75-.35*talk)
+           head=(nodk+.09*nod+.05*lean, .07*tilt, .04*wob(t, 3, .5)), look=(0, .002+.004*lean), blink=blink(t, 5, 3.6), smile=.75-.35*talk+.25*happy)
     p.mouthK.set(talk)

@@ -1,4 +1,5 @@
-# 照搬 CouchShip（PocketPane/assets/video/team/bl/people.py），只加了 pocket、cap 两个开关（CatchLine 的人穿开衫、西装、衬衫，不要卫衣口袋；发型在 cast.py 另做，不要默认那顶头发）。
+# 照搬 CouchShip（PocketPane/assets/video/team/bl/people.py），只加了 pocket、cap 两个开关（CatchLine 的人穿开衫、西装、衬衫，不要卫衣口袋；发型在 cast.py 另做，不要默认那顶头发），
+# 和 human 的腮红：贴在脸上、薄一点、淡一点，pose(blush=0) 能关掉（剧本第四版第 8 节第 3 条）。
 # 小人：三种样子（win 窗口头 / human 小个子人 / bean 豆子人）。
 # 每个小人高约 1 个单位，原点在两脚中间的地上，脸朝 -Y。pose() 给出姿势，四肢是会弯的软管。
 import bpy, bmesh, math
@@ -91,7 +92,7 @@ def shared():
     global INK
     if INK and INK['ink'].name in bpy.data.materials: return INK
     INK = dict(ink=mat('ink', '#1D1C1A', .38, coat=.12, spec=.3), cream=clay('cream_c', '#FFF8EC', .45), shoe=clay('shoe', '#FBF4E7', .5), yel=glowy('yel', '#FFC02E', .42), grn=glowy('grn', '#2DC653', .42),
-               red=clay('dr', '#FF5F57', .4, bump=0), dy=clay('dy', '#FEBC2E', .4, bump=0), dg=clay('dg', '#28C840', .4, bump=0), white=clay('wht', '#FFFFFF', .4, bump=0), blush=clay('blush', '#FF9E7A', .7, bump=0), hat=clay('hat', '#F28A24', .38, bump=.05), skin={})
+               red=clay('dr', '#FF5F57', .4, bump=0), dy=clay('dy', '#FEBC2E', .4, bump=0), dg=clay('dg', '#28C840', .4, bump=0), white=clay('wht', '#FFFFFF', .4, bump=0), blush=clay('blush', '#FFB59C', .75, bump=0), hat=clay('hat', '#F28A24', .38, bump=.05), skin={})
     return INK
 
 def fuse(par, objs):
@@ -154,11 +155,18 @@ class Person:
             if kind != 'win':
                 h1 = lathe(n+'_hat', [(hr_*1.30, -.005), (hr_*1.31, .012), (hr_*1.02, .022), (hr_*1.0, .05), (hr_*.93, .12), (hr_*.72, .178), (hr_*.4, .21), (0, .22)], S['hat']); h1.scale = (1, .97, 1); h1.location = (0, 0, hz); h1.parent = self.headp
                 rg = rbox(n+'_hr', (.05, hr_*1.75, .045), (0, 0, hz+.185), S['hat'], .02, 4); rg.parent = self.headp; rg.scale = (1, .8, 1)
-        self.eyes = []
+        self.eyes = []; self.blushes = []
         for sx in (-1, 1):
             e = ball(n+'_eye', self.er, S['ink'], (.86, .42, 1.18), (sx*self.ex, self.fy, self.fz), 20); e.parent = self.headp; self.eyes.append(e)
             g = ball(n+'_gl', self.er*.3, S['white'], (1, .5, 1), (sx*self.ex+self.er*.26, self.fy-self.er*.36, self.fz+self.er*.5), 10); g.parent = self.headp; self.eyes.append(g)
             k = ball(n+'_bl', .027, S['blush'], (1.15, .25, .72), (sx*(self.ex+.058), self.fy+(.012 if kind == 'human' else .004), self.fz-.048), 16); k.parent = self.headp
+            if kind == 'human':
+                # 腮红贴在脸上（CatchLine 改的，剧本第四版第 8 节第 3 条）：原来那颗压扁的球浮在脸外面，从后侧面看像伸出来的舌头。
+                # 挪到头的表面上、按表面的朝向转过去，厚度只剩四成，薄薄一片嵌进脸里；单独留着（不并进头里），pose(blush=0) 能关掉
+                c0 = Vector((0, 0, .19)); ax = Vector((.215, .215*.94, .215*.98)); d = Vector(k.location)-c0
+                d = d/math.sqrt(sum((d[i]/ax[i])**2 for i in range(3))); nrm = Vector([d[i]/ax[i]**2 for i in range(3)]).normalized()
+                k.location = c0+d+nrm*.0004; k.scale = (1.15, .10, .72); k.rotation_euler = nrm.to_track_quat('-Y', 'Z').to_euler()
+                self.blushes.append(k)
         self.mouthT = Tube(n+'_m', S['ink'], .0068, .0068, 16, 12); self.mouth = self.mouthT.o; self.mouth.parent = self.headp; self.mouth.location = (0, self.fy-.004, self.fz-.052)      # 嘴：两头是圆的
         self.smile(1)
         ar = .036 if kind != 'bean' else .033
@@ -177,7 +185,7 @@ class Person:
                 tl = lathe(n+'_btl', [(.036, .0), (.02, -.04), (0, -.062)], m, 20); tl.scale = (1, .6, 1); tl.location = (0, 0, -.108); tl.parent = g
                 sym.rotation_euler = (math.pi/2, 0, 0); sym.location = (0, -.044, .0); sym.parent = g; return g
             self.bq = mk(S['yel'], glyph(n+'_q', '?', .205, .010, S['ink'])); self.bc = mk(S['grn'], check_mesh(n+'_ck', .13, .0165, S['white']))
-        fuse(self.body, [c for c in self.body.children if c is not self.headp]); fuse(self.headp, [c for c in self.headp.children if c not in self.eyes and c is not self.mouth])
+        fuse(self.body, [c for c in self.body.children if c is not self.headp]); fuse(self.headp, [c for c in self.headp.children if c not in self.eyes and c is not self.mouth and c not in self.blushes])
         for i, h in enumerate(self.hand): e = bpy.data.objects.new(n+'_hg', None); bpy.context.scene.collection.objects.link(e); e.parent = self.root; h.parent = e; th = list(h.children); [setattr(x, 'parent', h) for x in th]; fuse(e, [h]+th); self.hand[i] = e
         if bubble:
             for g in (self.bq, self.bc): fuse(g, list(g.children_recursive))
@@ -185,7 +193,7 @@ class Person:
     def smile(self, k, w=.034):
         if self.kind == 'human': f = clamp(k/.75); w = lerp(.019, w, f); self.mouth.location = (0, self.fy-.004+.0125*(1-f), self.fz-.052-.037*(1-f))      # 不笑时嘴小一点、往下挪，别贴着鼻子
         self.mouthT.set((-w, 0, .006*k), (-w*.35, 0, -.018*k), (w*.35, 0, -.018*k), (w, 0, .006*k))
-    def pose(self, pos=(0, 0, 0), yaw=0, size=None, hl=None, hr=None, fl=None, fr=None, bl=None, br=None, lean=(0, 0), hop=0, squash=1, head=(0, 0, 0), look=(0, 0), blink=0, smile=1, q=0, ok=0, hlr=None, hrr=None, hip=0, kl=None, kr=None, bubz=0):
+    def pose(self, pos=(0, 0, 0), yaw=0, size=None, hl=None, hr=None, fl=None, fr=None, bl=None, br=None, lean=(0, 0), hop=0, squash=1, head=(0, 0, 0), look=(0, 0), blink=0, smile=1, q=0, ok=0, hlr=None, hrr=None, hip=0, kl=None, kr=None, bubz=0, blush=1):
         """hl/hr 左右手位置，fl/fr 左右脚，bl/br 手臂往哪边弯；q / ok 问号和对号气泡的大小 0～1；hip 屁股放低多少（坐下）"""
         R = self.root; R.location = pos; R.rotation_euler = (0, 0, yaw)
         if size: R.scale = (size,)*3
@@ -203,6 +211,7 @@ class Person:
             if gl: e.location = (bx+self.er*.26, self.fy-self.er*.36, bz+self.er*.5); e.scale = (1, .5, 1) if blink < .5 else (.001, .001, .001)
             else: e.location = (bx, self.fy, bz); e.scale = (.86+.30*blink, .42, 1.18*(1-blink)+.22*blink)
         self.smile(smile)
+        for b in self.blushes: b.hide_render = blush < .5
         if self.bub:
             self.bub.location = (0, 0, z+self.neck+self.htop*(1 if self.kind != 'bean' else 1)+.22+bubz); self.bq.scale = (max(q, .0001),)*3; self.bc.scale = (max(ok, .0001),)*3
             self.bq.hide_render = q < .01; self.bc.hide_render = ok < .01

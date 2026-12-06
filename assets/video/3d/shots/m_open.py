@@ -1,7 +1,7 @@
-# m_open（A1、B2；剧本第三版 5.3）：书桌全景，35 毫米，2.5 秒里慢推 8%。
-# 0.0 Lin 看着屏幕，手在键盘边；0.8 同事在格子里点头（call_bust 按同一个钟渲）；1.5 Lin 眨眼；一直轻轻呼吸。
-# 机位在 Lin 左后方、高一点：窗、桌子、Lin 的背影、开着会议的笔记本和屏幕前支架上的手机都在画面里；接下来的肩后机位在她右后方，切过去是换了个角度，不是跳一下。
-# 片子第 0 秒 = meet.OPEN0（m_talk 开始前 2.5 秒）：手机上是「实时」「正在听」，还没人说话。
+# m_open（第四版 A1、B1）：书桌全景，35 毫米，4.0 秒里慢推 8%。A 版只用后 2.0 秒（preview.sh 用 --t0 2.0 渲），B 版全用。
+# Lin 看着屏幕，手在键盘边，呼吸、眨眼；a−1.2 同事在格子里点头（call_bust 按同一个钟渲）。
+# 机位在 Lin 左后方、高一点：窗、桌子、Lin 的背影、开着会议的笔记本和屏幕前支架上的手机都在画面里；接下来的「看屏幕」在她右后方，切过去是换了个角度，不是跳一下。
+# 片子第 0 秒 = meet.OPEN0（a−4.0）：手机上是「实时」「正在听」，还没人说话。从背后拍，Lin 的腮红关掉。
 import math
 from kit3d import *
 from people import *
@@ -11,7 +11,7 @@ import tex, sets, cast, meet
 T0 = meet.OPEN0
 def MS(t): return T0+t*1000
 DUR = meet.OPEN_DUR; CUTS = ()
-STILLS = {'00-desk-wide': 1.0}
+STILLS = {'00-desk-wide': 3.0}
 A = (Vector((17.0, -5.0, 14.5)), Vector((-.6, 3.0, 6.6)))      # 机位、看哪儿
 
 def build():
@@ -23,5 +23,5 @@ def build():
 
 def pose(t):
     ms = MS(t); tex.show(D.screen, 'phone', ms); tex.show(D.call, 'call', ms)
-    meet.lin_pose(lin, ms); D.rings_pose(ms)
+    meet.lin_pose(lin, ms, blush=0)
     cam.location = A[0].lerp(A[1], .08*ramp(t, 0, DUR, 'lin'))         # 慢推 8%（离目标近 8%）

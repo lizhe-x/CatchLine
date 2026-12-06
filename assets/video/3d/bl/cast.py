@@ -97,12 +97,12 @@ class Mouth:
     def set(self, k):
         k = max(0., min(1., k)); self.o.hide_render = k < .04; self.o.scale = (1-.25*k, .35, .25+1.0*k); self.p.mouth.hide_render = k >= .04
 
-def person(name, style, top, skin, hair_c, inner=None, earrings=None, opening=False, bubble=False):
+def person(name, style, top, skin, hair_c, inner=None, earrings=None, opening=False, bubble=False, earring_r=.019):
     p = Person('human', top, skin=skin, hair=hair_c, name=name, bubble=bubble, pocket=False, cap=(style == 'curly'))
     bpy.context.view_layer.update(); X = hair(p, name, style, hair_c)
     if earrings:
         em = clay(name+'_er', earrings, .35, bump=0)
-        for sx in (-1, 1): X.append(ball(name+'_er', .019, em, (1, 1, 1), (sx*.214, -.004, .112), 14)); X[-1].parent = p.headp
+        for sx in (-1, 1): X.append(ball(name+'_er', earring_r, em, (1, 1, 1), (sx*.214, -.004, .112), 14)); X[-1].parent = p.headp
     fuse(p.headp, X+[c for c in p.headp.children if c.name.startswith(name+'_h_f')])
     if inner:                       # 开衫 / 西装里面露出来的浅色上衣：V 领，开衫的话往下还有一条
         im = clay(name+'_in', inner, .55, bump=.08); B = []
@@ -116,8 +116,8 @@ def person(name, style, top, skin, hair_c, inner=None, earrings=None, opening=Fa
     return p
 
 def lin():
-    """主角 Lin（英→中）：三十出头，黑色齐肩短发一边别在耳后，不戴眼镜；米白上衣，深青色开衫，珊瑚色小耳钉"""
-    return person('lin', 'bob', C['teal'], '#EDC09A', C['lin_hair'], inner=C['cream'], earrings=C['coral'], opening=True)
+    """主角 Lin（所有语言版本都是她）：三十出头，黑色齐肩短发一边别在耳后，不戴眼镜；米白上衣，深青色开衫，珊瑚色小耳钉（第四版缩小三成）"""
+    return person('lin', 'bob', C['teal'], '#EDC09A', C['lin_hair'], inner=C['cream'], earrings=C['coral'], opening=True, earring_r=.019*.7)
 
 def priya():
     """同事 Priya（Kiara 的声音）：四十多岁，黑发低发髻，芥末黄西装外套；只出现在会议窗口里"""
