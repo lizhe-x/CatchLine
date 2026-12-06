@@ -157,6 +157,9 @@
 | E-065 | why is live captions not working | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=why+live+captions+not+working) | G05 |
 | E-066 | why my live caption not working | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=why+live+captions+not+working) | G05 |
 | E-067 | why is closed captioning not working | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+live+captions+not+working) | G05 |
+| E-600 | live captions facetime not working | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+facetime) | G05 |
+| E-601 | live caption facetime language | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+facetime) | G05 |
+| E-602 | live captions facetime iphone | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live+captions+facetime) | G05 |
 
 ### G06 Can iPhone Live Captions translate?
 
@@ -292,6 +295,11 @@
 | E-168 | Phone call translator app free | cost | [Google 相关搜索](https://www.google.com/search?q=app+to+translate+phone+calls+in+real+time&hl=en&gl=us) | G09 |
 | E-169 | What languages do you want to translate? | ask | ChatGPT 追问（chatgpt.com 未登录，2026-12-05；问的是：Is there an app that translates a phone call in real time on iPhone?） | G09 |
 | E-170 | Do you want to translate regular phone calls to someone's phone number, where both people hear the translation automatically? | ask | ChatGPT 追问（chatgpt.com 未登录，2026-12-05；问的是：Is there an app that translates a phone call in real time on iPhone?） | G09 |
+| E-580 | best phone call translator app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=phone%20call%20translator%20app) | G09 |
+| E-581 | phone call translator app free | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=phone%20call%20translator%20app) | G09 |
+| E-582 | real time phone call translator app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=phone%20call%20translator%20app) | G09 |
+| E-583 | is there a phone call translation app | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is%20phone%20call%20translator%20app) | G09 |
+| E-584 | best call translator app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best%20phone%20call%20translator%20app) | G09 |
 
 ### G10 What is the best real-time translation app for iPhone?
 
@@ -475,6 +483,13 @@
 | E-309 | Is there an app that transcribes your phone calls? | can | [Google People also ask](https://www.google.com/search?q=app+for+non+native+english+speakers+to+understand+phone+calls&hl=en&gl=us) | G15 |
 | E-310 | Great record of phone calls — I use this to make sure companies follow through on what we have talked about on the phone | need | [App Store 评论：Otter，5★](https://apps.apple.com/us/app/id1276437113?see-all=reviews) | G15 |
 | E-311 | how to record phone call iphone 16 | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+transcribe+phone+call+iphone) | G15 |
+| E-603 | does iphone have call transcripts | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+iphone+call+transcript) | G15 |
+| E-604 | how to record a phone call on iphone with transcript | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+record+phone+call+iphone+transcript) | G15 |
+| E-605 | iphone call transcription without announcement | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=iphone+call+transcript) | G15 |
+| E-606 | iphone call transcript live | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=iphone+call+transcript) | G15 |
+| E-607 | how to get call transcript iphone without recording | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+iphone+call+transcript) | G15 |
+| E-608 | iphone call transcript language | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=iphone+call+transcript) | G15 |
+| E-609 | iphone call transcription not working | fix | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=iphone+call+transcript) | G15 |
 
 ### G16 What is the best speech to text app for conversations on iPhone?
 
@@ -565,6 +580,13 @@
 | E-378 | Not free — To get captions with callers who don't have app I am required to subscribe to a plan that costs | need | [App Store 评论：Rogervoice，1★](https://apps.apple.com/us/app/id1033113354?see-all=reviews) | G18 |
 | E-379 | Good calls — Just wish Rogervoice don't cost minutes | need | [App Store 评论：Rogervoice，5★](https://apps.apple.com/us/app/id1033113354?see-all=reviews) | G18 |
 | E-380 | I can now make phone calls to set up appointments with confidence and without having to warn people about my bad hearing | need | [App Store 评论：InnoCaption，5★](https://apps.apple.com/us/app/id1333988644?see-all=reviews) | G18 |
+| E-561 | how do captioned phones work | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how%20to%20captioned%20phone) | G18 |
+| E-562 | are caption phones free | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is%20captioned%20phone) | G18 |
+| E-563 | why are caption phones illegal | what | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=why%20captioned%20phone) | G18 |
+| E-564 | captioned telephone service providers | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=captioned%20telephone) | G18 |
+| E-565 | free captioned telephone | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=free%20captioned%20phone) | G18 |
+| E-566 | captioned phones for the deaf | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=captioned%20phone) | G18 |
+| E-567 | captioned telephone uk | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=captioned%20telephone) | G18 |
 
 ### G19 Hearing aids and phone calls: can captions help?
 
@@ -633,6 +655,12 @@
 | E-410 | alternatives to otter.ai | alt | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best+otter+alternative) | G23 |
 | E-411 | Is there anything better than Otter AI? | can | [Google People also ask](https://www.google.com/search?q=otter+ai+alternative+live+captions&hl=en&gl=us) | G23 |
 | E-412 | Otter ai alternative live captions free | alt | [Google 相关搜索](https://www.google.com/search?q=otter+ai+alternative+live+captions&hl=en&gl=us) | G23 |
+| E-620 | does otter ai do translation | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=otter+ai+translation) | G23 |
+| E-621 | can otter ai translate | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+otter+ai+translation) | G23 |
+| E-622 | otter ai live captions | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=otter+ai+live+captions) | G23 |
+| E-623 | otter ai live translation | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=otter+ai+translation) | G23 |
+| E-624 | is otter ai free | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+otter+ai+free) | G23 |
+| E-625 | how many minutes is otter ai free | cost | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+is+otter+ai+free) | G23 |
 
 ### G24 Is there an app that helps non-native English speakers understand phone calls?
 
@@ -745,6 +773,10 @@
 |---|---|---|---|---|
 | E-458 | Helps With Accents — I have a high frequency hearing loss and women's voices are difficult for me | need | [App Store 评论：Live Transcribe，5★](https://apps.apple.com/us/app/id1471473738?see-all=reviews) | G31 |
 | E-459 | The inability to provide extra context for a more accurate translation is the biggest reason for the rating | need | [App Store 评论：Google Translate，2★](https://apps.apple.com/us/app/id414706506?see-all=reviews) | G31 |
+| E-640 | add words to improve transcription accuracy | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=improve%20transcription%20accuracy)（2026-12-06） | G31 |
+| E-641 | how to improve transcription accuracy | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=improve%20transcription%20accuracy)（2026-12-06） | G31 |
+| E-642 | otter ai custom vocabulary | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=otter%20custom%20vocabulary)（2026-12-06） | G31 |
+| E-643 | custom vocabulary app | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=custom%20vocabulary)（2026-12-06） | G31 |
 
 ### G32 Do live captions keep running when the screen locks?
 
@@ -764,6 +796,12 @@
 | E-462 | Excellent for family gatherings — loud restaurants and religious services where several speakers had parts | need | [App Store 评论：Live Transcribe，5★](https://apps.apple.com/us/app/id1471473738?see-all=reviews) | G33 |
 | E-463 | I am not deaf, I struggle with conversations in crowds and/or background noise | need | [App Store 评论：Live Transcribe，5★](https://apps.apple.com/us/app/id1471473738?see-all=reviews) | G33 |
 | E-464 | Conversation Following — Does not work correctly in group settings | need | [App Store 评论：Google Translate，1★](https://apps.apple.com/us/app/id414706506?see-all=reviews) | G33 |
+| E-626 | speech to text background noise | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=speech+to+text+background+noise) | G33 |
+| E-627 | live transcribe multiple speakers | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=transcribe+multiple+speakers) | G33 |
+| E-628 | trouble hearing conversations in noisy places | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=trouble+hearing+in+noisy) | G33 |
+| E-629 | hard to hear conversation with background noise | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=hard+to+hear+conversations+in+noisy) | G33 |
+| E-630 | how to hear better in background noise | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how+to+hear+better+in+noisy) | G33 |
+| E-631 | transcribe multiple speakers | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=transcribe+multiple+speakers) | G33 |
 
 ### G34 Which languages do live caption and translation apps support?
 
@@ -775,6 +813,12 @@
 | E-466 | Limited languages — Very limited languages | need | [App Store 评论：Apple Translate，1★](https://apps.apple.com/us/app/id1514844618?see-all=reviews) | G34 |
 | E-467 | Why don't you have Hebrew as an option? | need | [App Store 评论：Apple Translate，3★](https://apps.apple.com/us/app/id1514844618?see-all=reviews) | G34 |
 | E-468 | Almost perfect — Really awesome app, and helpful… if conversation is in English | need | [App Store 评论：InnoCaption，4★](https://apps.apple.com/us/app/id1333988644?see-all=reviews) | G34 |
+| E-644 | live translation app languages | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translation%20app%20languages)（2026-12-06） | G34 |
+| E-645 | live translate languages iphone | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live%20translate%20languages)（2026-12-06） | G34 |
+| E-646 | live translate languages apple | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=live%20translate%20languages)（2026-12-06） | G34 |
+| E-647 | apple translate app languages | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translation%20app%20languages)（2026-12-06） | G34 |
+| E-648 | translation app all languages | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translation%20app%20languages)（2026-12-06） | G34 |
+| E-649 | best translator app for indian languages | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best%20translation%20app%20languages)（2026-12-06） | G34 |
 
 ### G35 Can AirPods translate conversations and phone calls?
 
@@ -827,6 +871,12 @@
 | E-496 | iphone app for deaf person | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=app+for+deaf+people+iphone) | G37 |
 | E-497 | is there an app to communicate with a deaf person | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=app+for+deaf+people+iphone) | G37 |
 | E-498 | Talk to deaf app free | cost | [Google 相关搜索](https://www.google.com/search?q=best+live+caption+app+for+hard+of+hearing&hl=en&gl=us) | G37 |
+| E-568 | how to communicate with a deaf person without sign language | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how%20to%20communicate%20with%20a%20deaf%20person) | G37 |
+| E-569 | what app can i use to communicate with a deaf person | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can%20how%20to%20communicate%20with%20a%20deaf%20person) | G37 |
+| E-570 | best app to communicate with a deaf person | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best%20how%20to%20communicate%20with%20a%20deaf%20person) | G37 |
+| E-571 | how to communicate with a deaf person without an interpreter | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how%20to%20communicate%20with%20a%20deaf%20person) | G37 |
+| E-572 | how to communicate with a deaf person over the phone | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how%20to%20communicate%20with%20a%20deaf%20person) | G37 |
+| E-573 | how to talk with a deaf person | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how%20to%20communicate%20with%20a%20deaf%20person) | G37 |
 
 ### G38 Can WhatsApp or FaceTime calls be translated or captioned?
 
@@ -838,6 +888,12 @@
 | E-500 | can whatsapp translate phone calls | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+translate+phone+call) | G38 |
 | E-501 | can gemini translate phone calls | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+translate+phone+call) | G38 |
 | E-502 | does whatsapp translate phone calls | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=is+translate+phone+call) | G38 |
+| E-585 | can whatsapp translate calls | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can%20whatsapp%20call%20translate) | G38 |
+| E-586 | can whatsapp translate video call | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can%20whatsapp%20call%20translate) | G38 |
+| E-587 | best whatsapp video call translator | best | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=best%20whatsapp%20call%20translate) | G38 |
+| E-588 | does facetime have live captions | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can%20facetime%20live%20captions) | G38 |
+| E-589 | facetime live captions translate | can | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=facetime%20live%20captions) | G38 |
+| E-590 | how to get captions on facetime | how | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=how%20to%20facetime%20live%20captions) | G38 |
 
 ### G39 Is a live transcription app safe and private?
 
