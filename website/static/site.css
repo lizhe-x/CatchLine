@@ -90,6 +90,37 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
   .hero .wrap { grid-template-columns: 1.1fr .9fr; align-items: center; padding-top: 72px; padding-bottom: 84px; }
 }
 
+/* hero with the promo film (a home page that uses {{hero_video}}): like apple.com, headline centred and the film
+   right under it, so it is on the first screen of a phone too (owner, 2026-12-06) */
+.hero-film .wrap { display: block; text-align: center; padding-top: 28px; padding-bottom: 44px; }
+.hero-film h1 { font-size: clamp(38px, 10vw, 64px); margin-bottom: 12px; }
+.hero-film .lede { font-size: 17px; margin: 0 auto 20px; max-width: 32em; }
+.hero-film .actions { justify-content: center; }
+.hero-video { margin: 26px auto 0; max-width: 1040px; border-radius: 16px; overflow: hidden; background: #0a1a1c;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.hero-foot { max-width: 1040px; margin: 0 auto; }
+.hero-film .pts { margin: 26px auto 0; text-align: left; max-width: 26em; }
+.hero-film .note { text-align: center; }
+@media (max-width: 520px) {
+  .hero-film .wrap { padding-left: 0; padding-right: 0; }
+  .hero-film .hero-head, .hero-film .hero-foot { padding: 0 20px; }
+  /* every pixel above the film counts: the whole film fits a 390 x 664 Safari window */
+  .hero-film .wrap { padding-top: 18px; }
+  .hero-film .eyebrow { display: none; }
+  .hero-film h1 { font-size: 36px; margin-bottom: 8px; }
+  .hero-film .lede { font-size: 16px; margin-bottom: 14px; }
+  .hero-video { margin-top: 16px; border-radius: 0; }
+}
+@media (min-width: 900px) {
+  .hero-film .wrap { padding-top: 36px; padding-bottom: 72px; }
+  .hero-film h1 { font-size: 56px; }
+  .hero-film .lede { font-size: 19px; max-width: 40em; }
+  /* the whole film on the first screen: as wide as the window's height allows, never narrower than 600 px */
+  .hero-video { margin-top: 28px; max-width: min(1040px, max(600px, calc((100vh - 490px) * 16 / 9))); }
+  .hero-film .pts { grid-template-columns: repeat(3, 1fr); max-width: none; gap: 18px; text-align: center; }
+}
+
 /* the caption screen picture (HTML, demo text) */
 .phone { justify-self: center; width: min(330px, 100%); aspect-ratio: 9 / 18.5; border-radius: 46px; padding: 12px;
   background: #0a1a1c; box-shadow: 0 30px 60px rgba(0, 0, 0, .35), inset 0 0 0 2px #2b4a4e; position: relative; }
