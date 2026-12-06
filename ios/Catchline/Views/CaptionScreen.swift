@@ -303,24 +303,38 @@ private struct AllowanceBar: View {
     }
 }
 
+/// Newest caption on top: the in-progress (grey) line, then finished rows
+/// from newest to oldest. While following, the list stays pinned to the top;
+/// scrolling down into older lines stops following until the user scrolls
+/// back up or taps "Jump to Latest". Export order is unaffected (it reads
+/// `transcript.rows`, which stays chronological).
 private struct CaptionList: View {
     let transcript: Transcript
     let fontScale: Double
     let waiting: Bool
-    @State private var stickToBottom = true
-    @State private var atBottom = true
+    @State private var stickToTop = true
+    @State private var atTop = true
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    Color.clear.frame(height: 1).id("top")
                     if transcript.rows.isEmpty && transcript.liveSource.isEmpty {
                         Text(waiting ? "Listening… start talking" as LocalizedStringKey : "Captions will appear here")
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 200)
                     }
-                    ForEach(transcript.rows) { row in
+                    if let last = transcript.rows.last, last.closed || last.hasTranslation,
+                       !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty {
+                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale)
+                        Divider()
+                    } else if transcript.rows.isEmpty, !transcript.liveSource.isEmpty {
+                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale)
+                        Divider()
+                    }
+                    ForEach(transcript.rows.reversed()) { row in
                         let isLast = row.id == transcript.rows.last?.id
                         let liveHere = isLast && !row.closed && !row.hasTranslation
                         CaptionRowView(
@@ -332,57 +346,53 @@ private struct CaptionList: View {
                         )
                         Divider()
                     }
-                    if let last = transcript.rows.last, last.closed || last.hasTranslation,
-                       !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty {
-                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale)
-                    } else if transcript.rows.isEmpty, !transcript.liveSource.isEmpty {
-                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale)
-                    }
-                    Color.clear.frame(height: 1).id("bottom")
                 }
                 .padding(.horizontal, 20)
             }
+            // New captions grow the content at the top. While following, keep
+            // the top in view; while the user reads older lines, keep the
+            // bottom edge still so the lines they're reading don't slide away.
+            .defaultScrollAnchor(stickToTop ? .top : .bottom, for: .sizeChanges)
             .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 48
-            } action: { _, isAtBottom in
-                // New captions make the content taller before we scroll, which
-                // briefly reads as "not at bottom" — that must not unstick.
-                // Only the user's own drags decide (see onScrollPhaseChange).
-                atBottom = isAtBottom
-                if isAtBottom { stickToBottom = true }
+                geometry.contentOffset.y + geometry.contentInsets.top <= 48
+            } action: { _, isAtTop in
+                // Only the user's own drags unstick (see onScrollPhaseChange);
+                // a layout change that briefly reads as "not at top" must not.
+                atTop = isAtTop
+                if isAtTop { stickToTop = true }
             }
             .onScrollPhaseChange { oldPhase, newPhase in
                 if newPhase == .interacting {
-                    stickToBottom = false
+                    stickToTop = false
                 } else if newPhase == .idle, oldPhase != .idle {
-                    stickToBottom = atBottom
+                    stickToTop = atTop
                 }
             }
             .onChange(of: transcript.rows) { scrollIfSticky(proxy) }
             .onChange(of: transcript.liveSource) { scrollIfSticky(proxy) }
             .onChange(of: fontScale) { scrollIfSticky(proxy) }
-            .overlay(alignment: .bottom) {
-                if !stickToBottom {
+            .overlay(alignment: .top) {
+                if !stickToTop {
                     Button {
-                        stickToBottom = true
-                        withAnimation { proxy.scrollTo("bottom", anchor: .bottom) }
+                        stickToTop = true
+                        withAnimation { proxy.scrollTo("top", anchor: .top) }
                     } label: {
-                        Label("Jump to Latest", systemImage: "arrow.down")
+                        Label("Jump to Latest", systemImage: "arrow.up")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                     }
                     .buttonStyle(.borderedProminent)
                     .clipShape(.capsule)
-                    .padding(.bottom, 12)
+                    .padding(.top, 12)
                 }
             }
         }
     }
 
     private func scrollIfSticky(_ proxy: ScrollViewProxy) {
-        guard stickToBottom else { return }
-        proxy.scrollTo("bottom", anchor: .bottom)
+        guard stickToTop else { return }
+        proxy.scrollTo("top", anchor: .top)
     }
 }
 
