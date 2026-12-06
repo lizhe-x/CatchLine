@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchLine video · A 首页版</title>
+<link rel="stylesheet" href="../kit/video.css">
+</head>
+<body>
+<script src="../kit/text.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/replay.js"></script>
+<script src="../kit/world.js"></script>
+<script src="../kit/talker.js"></script>
+<script src="../kit/wave.js"></script>
+<script src="../kit/meeting.js"></script>
+<script src="../kit/phone.js"></script>
+<script src="../kit/lanes.js"></script>
+<script src="../kit/cards.js"></script>
+<!-- A. 首页版（剧本第 3 节 A 表），一个网页连续演 A1～A5，循环播放。
+     A1 全景（2.5 秒，不动）→ A2 Maya 说 M1，镜头平稳推到「左边会议格子、右边手机」→ A3 说 M2，底部升起双轨时间条
+     → A4 说 M3，镜头推到手机占满画面八成，翻译落定后停 1 秒 → 淡 0.4 秒进 A5 片尾 → 停一会儿淡 0.4 秒回 A1 的第一帧（循环接缝）。
+     A2～A4 是连续的一段实录：会话的钟和片子的钟一比一走，一帧都不调快。镜头切换的时刻全由 manifest.json 算出来，
+     实录比预算长就整段变长，不压时间（剧本「时间跟着实录走」）。
+     地址参数：?take=takes/<编号>（默认占位 takes/sample-en-zh）&text=zh|es|en -->
+<script>
+const M = D.man, TL = TEXT[D.textLang()];
+const [s1, s2, s3] = D.lines(['M1', 'M2', 'M3']);
+const A1 = 2.5, LEAD = 600;                          // A1 停 2.5 秒；A2 开始 0.6 秒后 Maya 开口
+const T0 = s1.speech_start_ms - LEAD - A1 * 1000;     // 片子第 0 秒对应的会话时刻
+const ms = (t) => T0 + t * 1000;                      // 片子的秒 → 会话的毫秒（一比一）
+const F = (m) => (m - T0) / 1000;                     // 会话的毫秒 → 片子的秒
+const T = {};
+T.a2 = A1;
+T.a3 = F(s2.speech_start_ms) - .3;
+T.a4 = Math.max(F(s3.speech_start_ms) - .3, F(s2.target_done_ms) + .6);   // 第二句翻译落定、时间条看清了再推镜头
+T.a4end = F(s3.target_done_ms) + 1.0;                 // 第三句翻译落定后停 1 秒
+T.end = T.a4end;                                      // 淡 0.4 秒进片尾
+T.back = T.end + .4 + 2.7;                            // 片尾停到这里，再淡 0.4 秒回 A1
+window.DUR = T.back + .4;
+window.T = T;
+
+/* 音轨：只有会议里那段英文原声（声音第 0 秒在会话的 offset_ms），A4 结束后 0.3 秒淡掉 */
+window.AUDIO = { file: D.take(M.audio.file), at: F(M.audio.offset_ms), until: T.a4end + .3, fadeOut: .3 };
+
+const world = (t) => {
+  const m = ms(t), L = W.L;
+  return W.desk() + W.laptop(MEETING.screen(m, t)) + W.phone(PHONE.screen(m)) + WAVE.speaker(L.speaker.x, L.speaker.y, D.volMax(m));
+};
+/* 镜头：A2 推到「说话」；A3 底部时间条升起的同时拉到「让位」（笔记本和手机缩小上移，整个落在时间条上面）；
+   A4 时间条落下、推到手机特写。时间条升降和镜头用同一条正弦缓动（W.ease），中途也不会压到笔记本和手机 */
+const RISE = .7, DROP = .5;
+const cam = (t) => W.cam(t, [[0, W.SH.wide], [T.a2, W.SH.wide], [T.a2 + 1.8, W.SH.talk], [T.a3, W.SH.talk], [T.a3 + RISE, W.SH.lanes], [T.a4, W.SH.lanes], [T.a4 + 1.4, W.SH.phone]]);
+const lanesRise = (t) => W.ease(W.fade(t, T.a3, RISE)) * (1 - W.ease(W.fade(t, T.a4, DROP)));
+/* 一行字：镜头换了就交叉淡 0.3 秒 */
+const caption = (t) => {
+  const x = (a, b) => Math.min(W.fade(t, a, .3), 1 - W.fade(t, b - .3, .3));
+  return CARDS.caption(TL.a1, t < .3 ? 1 : x(-1, T.a2 + .3)) + CARDS.caption(TL.a3, x(T.a3, T.a4)) + CARDS.caption(TL.a4, x(T.a4, T.end + .4));
+};
+
+window.SCENE = (t) => {
+  if (t >= T.end) {
+    // 片尾：先盖在 A4 最后一帧上淡入；最后 0.4 秒淡出，露出 A1 的第一帧（循环回去）
+    const back = t >= T.back;
+    const a = back ? 1 - W.fade(t, T.back, .4) : W.fade(t, T.end, .4);
+    const under = back ? 0 : T.a4end;
+    return {
+      world: world(under), cam: cam(under),
+      overlay: (back ? caption(0) : caption(T.a4end) + CARDS.badge(1)) + CARDS.end(a, W.fade(t, T.end, 1.2)) + CARDS.placeholder(),
+    };
+  }
+  const lanes = t >= T.a3 && t < T.a4 + DROP
+    ? LANES.html(s2, ms(t), { rise: lanesRise(t), alpha: 1 - W.fade(t, T.a4, DROP) }) : '';
+  return {
+    world: world(t), cam: cam(t),
+    overlay: caption(t) + CARDS.badge(W.fade(t, T.a2, .4)) + lanes + CARDS.placeholder(),
+  };
+};
+</script>
+<script src="../kit/stage.js"></script>
+</body>
+</html>

@@ -7,16 +7,24 @@ A made-up session (two streams, a reconnect, translation) checks the clock and t
 per-sentence times; the two real Soniox sessions in ios/CatchlineTests/Fixtures check
 that the sentence rules match the app's Transcript.swift (same expectations as
 TranscriptTests.swift).
+
+The video side: the optional settings the video kit needs (demo speech offset, line
+labels, screen frames, placeholder flag), the placeholder pipeline end to end
+(sample_take.py writes the same session.jsonl as the app, then runs this script),
+and that kit/replay.js shows the same rows as this script's Transcript port.
 """
 
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 import wave
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import manifest  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[3] / "ios" / "CatchlineTests" / "Fixtures"
@@ -183,6 +191,156 @@ class AppSentenceRules(unittest.TestCase):
         self.assertEqual([r.target for r in t.rows], [
             "你好。", "你好。 小朋友。", "今天我们有个会议，", "和客户见面。 然后我们一起去吃饭。",
             "我觉得预算太高了。 你觉得呢？"])
+
+
+def write_silence(path: Path, seconds: float):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16_000)
+        w.writeframes(b"\0\0" * int(16_000 * seconds))
+
+
+class VideoSettings(unittest.TestCase):
+    """The optional settings the video kit reads: demo speech, labels, screen frames, placeholder."""
+
+    def test_options_land_in_the_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            folder = tmp / "session"
+            write_session(folder, made_up_session())
+            write_silence(tmp / "M.wav", 1.5)
+            (tmp / "screen").mkdir()
+            for k in range(3):
+                (tmp / "screen" / f"f{k:05d}.jpg").write_bytes(b"")
+            manifest.main([str(folder), "--out", str(tmp / "manifest.json"), "--audio", str(tmp / "M.wav"),
+                           "--offset-ms", "500", "--lines", "M1,M2", "--screen-dir", "screen", "--screen-offset-ms", "-850",
+                           "--display-lag-ms", "40", "--take", "2", "--takes", "5", "--rank", "3",
+                           "--network", "wifi", "--ui-lang", "zh-Hans", "--placeholder"])
+            m = json.loads((tmp / "manifest.json").read_text())
+        self.assertEqual((m["format"], m["version"]), ("catchline-video-manifest", 1))
+        a = m["audio"]
+        self.assertEqual((a["file"], a["offset_ms"], a["offset_from"], a["duration_ms"], a["envelope"]),
+                         ("M.wav", 500.0, "--offset-ms", 1500.0, "envelope.json"))
+        self.assertEqual([s["line"] for s in m["sentences"]], ["M1", "M2"])
+        self.assertEqual(m["screen"], {"dir": "screen", "fps": 30, "offset_ms": -850, "frames": 3, "pattern": "f%05d.jpg"})
+        self.assertEqual(m["display_lag_ms"], 40)
+        meta = m["meta"]
+        self.assertEqual((meta["take"], meta["takes_total"], meta["take_rank"]), (2, 5, 3))
+        self.assertEqual((meta["network"], meta["ui_lang"], meta["placeholder"]), ("wifi", "zh-Hans", True))
+
+    def test_without_video_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "session"
+            write_session(folder, made_up_session())
+            m = manifest.build_manifest(folder)
+        self.assertIsNone(m["audio"]["file"])
+        self.assertIsNone(m["audio"]["offset_ms"])
+        self.assertFalse(m["meta"]["placeholder"])
+        self.assertNotIn("screen", m)
+        self.assertEqual([s["line"] for s in m["sentences"]], [None, None])
+
+    def test_demo_offset_follows_the_clock_across_a_mic_gap(self):
+        # Capture runs 1 s, stops for 2 s, resumes: mic.wav position 1500 ms is 3500 ms on the clock.
+        events = [{"type": "start", "t_ms": 0.0}] + audio_lines(10, first_arrival=100) \
+            + audio_lines(10, first_arrival=3100, start_sample=16_000) + [{"type": "stop", "t_ms": 4200.0}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            write_session(tmp / "s", events, seconds=2.0)
+            write_silence(tmp / "M.wav", 1.0)
+            m = manifest.build_manifest(tmp / "s", {"audio": tmp / "M.wav", "offset_ms": 1500, "out_dir": tmp})
+        self.assertEqual(m["audio"]["offset_ms"], 3500.0)
+
+
+@unittest.skipUnless(shutil.which("say") and shutil.which("ffmpeg"), "needs macOS say and ffmpeg")
+class PlaceholderPipeline(unittest.TestCase):
+    """sample_take.py writes what the recorder writes, then goes through manifest.py and align.py."""
+
+    RECORDER_TYPES = {"start", "audio_first", "audio", "stream_open", "stream_audio", "stream_audio_unmatched", "message", "stop"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name) / "sample-en-zh"
+        subprocess.run([sys.executable, "-I", str(HERE / "sample_take.py"), "--pair", "en-zh", "--out", str(cls.out)],
+                       check=True, capture_output=True)
+        cls.m = json.loads((cls.out / "manifest.json").read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_session_folder_looks_like_the_recorders(self):
+        session = self.out / "session"
+        self.assertEqual(sorted(p.name for p in session.iterdir()), ["info.json", "mic.wav", "session.jsonl"])
+        lines = [json.loads(x) for x in (session / "session.jsonl").read_text().splitlines()]
+        self.assertTrue({e["type"] for e in lines} <= self.RECORDER_TYPES)
+        self.assertEqual(lines[0], {"t_ms": 0.0, "type": "start", "wall": lines[0]["wall"]})
+        self.assertTrue(all("t_ms" in e for e in lines))
+        self.assertTrue(all("tokens" in e["response"] for e in lines if e["type"] == "message"))
+        info = json.loads((session / "info.json").read_text())
+        self.assertEqual(info["format"], "catchline-session-recording")
+
+    def test_manifest(self):
+        m = self.m
+        self.assertTrue(m["meta"]["placeholder"])
+        self.assertEqual(m["meta"]["target_language"], "zh")
+        self.assertEqual(m["meta"]["ui_lang"], "zh-Hans")
+        self.assertEqual(m["clock"]["session_t_ms_of_zero"], 80.0)
+        self.assertEqual(m["audio"]["offset_from"], "align.py")
+        self.assertAlmostEqual(m["audio"]["offset_ms"], 1200, delta=10)  # sample_take puts 1.2 s of silence first
+        self.assertEqual([s["line"] for s in m["sentences"]], ["M1", "M2", "M3", "M4", "M5"])
+        self.assertEqual(m["sentences"][1]["source"], "We're moving it from Friday to next Wednesday.")
+        self.assertEqual(m["sentences"][1]["target"], "我们把它从周五改到下周三。")
+        for s in m["sentences"]:
+            self.assertTrue(all(v is not None and v > 0 for v in s["latency"].values()), s["latency"])
+            self.assertLess(s["target_first_ms"], s["target_done_ms"])
+
+
+def py_screens(m: dict) -> dict:
+    """What manifest.py's Transcript port shows after each moment, replaying the manifest itself."""
+    steps = [(o["open_ms"], 0, None) for o in m["events"]["streams"]]
+    steps += [(x["recv_ms"], 1, x["tokens"]) for x in m["messages"] if x["tokens"]]
+    steps.sort(key=lambda s: (s[0], s[1]))
+    t, out = manifest.Transcript(), {}
+    for ms, _, tokens in steps:
+        if tokens is None:
+            t.session_restarted()
+        else:
+            t.apply(tokens, ms, lambda x: x)
+        out[ms] = [list(v) for _, v in sorted(t.screen().items())]
+    return out
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class ReplayJsMatchesPython(unittest.TestCase):
+    """kit/replay.js (what the video and the website demo draw) == manifest.py's port of Transcript.swift."""
+
+    def check(self, m: dict):
+        expected = py_screens(m)
+        script = ("const R=require(process.argv[1]);const m=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+                  "const out={};for(const ms of JSON.parse(process.argv[2]))out[ms]=R.at(m,ms)"
+                  ".map(r=>[r.srcFinal,r.srcLive,r.tgtFinal,r.tgtLive]);console.log(JSON.stringify(out));")
+        res = subprocess.run(["node", "-e", script, str(HERE.parent / "kit" / "replay.js"), json.dumps(list(expected))],
+                             input=json.dumps(m), capture_output=True, text=True, check=True)
+        got = {float(k): v for k, v in json.loads(res.stdout).items()}
+        self.assertEqual(len(got), len(expected))
+        strip = lambda rows: [[c.strip() for c in r] for r in rows]  # noqa: E731
+        for ms, rows in expected.items():
+            self.assertEqual(strip(got[float(ms)]), strip(rows), f"at {ms} ms")
+
+    def test_made_up_session_with_live_text_across_a_reconnect(self):
+        events = made_up_session()
+        # Live words still on screen when stream 2 opens: the app closes that row.
+        events.append({"type": "message", "t_ms": 1900, "stream": 1, "response": {"tokens": [tok(" Then", False, 900, 1000)]}})
+        with tempfile.TemporaryDirectory() as tmp:
+            write_session(Path(tmp) / "s", events)
+            self.check(manifest.build_manifest(Path(tmp) / "s"))
+
+    def test_real_fixture(self):
+        messages = json.loads((FIXTURES / "soniox-mixed-session.json").read_text())
+        m = {"events": {"streams": []}, "messages": [{"recv_ms": float(i), "tokens": t} for i, t in enumerate(messages)]}
+        self.check(m)
 
 
 if __name__ == "__main__":

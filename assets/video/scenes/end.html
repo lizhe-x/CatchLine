@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchLine video · 片尾</title>
+<link rel="stylesheet" href="../kit/video.css">
+</head>
+<body>
+<script src="../kit/text.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/world.js"></script>
+<script src="../kit/cards.js"></script>
+<!-- 片尾（A5、B9 共用的样子；A 版的片尾直接画在 a-home.html 里，方便循环接缝）。
+     App 图标、CatchLine、标语、App Store 徽章、一行小字。B 版用这一页单独渲一段，再用 join.py 淡 0.4 秒接上。
+     地址参数：?text=zh|es|en（&take=… 只用来判断是不是占位数据） -->
+<script>
+window.DUR = 8;
+window.SCENE = (t) => ({ world: '', overlay: CARDS.end(1, W.fade(t, 0, 1.2)) + CARDS.placeholder() });
+</script>
+<script src="../kit/stage.js"></script>
+</body>
+</html>

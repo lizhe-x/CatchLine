@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchLine video · B7 60 种语言</title>
+<link rel="stylesheet" href="../kit/video.css">
+</head>
+<body>
+<script src="../kit/text.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/world.js"></script>
+<script src="../kit/cards.js"></script>
+<script src="../kit/langs.js"></script>
+<!-- B7「60 种语言」（3 秒）。不是速度演示：纯底色上的卡片，没有「真机实录」角标，写明是剪在一起的。
+     译文要来自素材 R-ML（同一段语音、每种语言各识别一次，只取 M2 那一句最后的译文），放在 ?langs=takes/R-ML/langs.json：
+       { "english": "…M2 英文…", "list": [ { "lang": "zh", "name": "中文", "text": "…" }, … ] }   各版本把自己的目标语言放第一个。
+     没给 langs 时用下面这份占位译文（我们自己写的，不是 App 出的），画面角上写「占位」。 -->
+<script>
+const PLACEHOLDER = {
+  english: "We're moving it from Friday to next Wednesday.",
+  list: [
+    { lang: 'zh', name: '中文', text: '我们把它从周五改到下周三。' },
+    { lang: 'es', name: 'Español', text: 'La vamos a mover del viernes al próximo miércoles.' },
+    { lang: 'ja', name: '日本語', text: '金曜日から来週の水曜日に変更します。' },
+    { lang: 'ko', name: '한국어', text: '금요일에서 다음 주 수요일로 옮깁니다.' },
+    { lang: 'fr', name: 'Français', text: 'Nous le déplaçons de vendredi à mercredi prochain.' },
+    { lang: 'ar', name: 'العربية', text: 'سننقله من يوم الجمعة إلى يوم الأربعاء القادم.' },
+    { lang: 'hi', name: 'हिन्दी', text: 'हम इसे शुक्रवार से अगले बुधवार पर ले जा रहे हैं।' },
+  ],
+};
+const rel = D.q.get('langs');
+let DATA = PLACEHOLDER;
+if (rel) { const x = new XMLHttpRequest(); x.open('GET', new URL('../' + rel, location.href).href, false); x.send(); DATA = JSON.parse(x.responseText); }
+window.DUR = DATA.list.length * .4 + .2;
+window.SCENE = (t) => ({ world: '', overlay: LANGS.card(DATA.english, DATA.list, t, 0) + (rel ? '' : CARDS.placeholder(true)) });
+</script>
+<script src="../kit/stage.js"></script>
+</body>
+</html>

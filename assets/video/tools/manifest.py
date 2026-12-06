@@ -2,11 +2,16 @@
 """Turn one "record this session" folder from the CatchLine debug build into manifest.json.
 
     python3 assets/video/tools/manifest.py <recording-folder> [-o manifest.json]
+        [--audio voice/M.wav [--offset-ms N]] [--envelope envelope.json] [--lines M1,M2,M3,M4,M5]
+        [--screen-dir screen --screen-fps 30 --screen-offset-ms N] [--display-lag-ms N]
+        [--take 3 --takes 5 --rank 3] [--network wifi] [--ui-lang zh-Hans] [--placeholder]
 
 The folder comes from the app's Debug-only Settings switch (ios/Catchline/Debug/
 SessionRecorder.swift): mic.wav, session.jsonl, info.json. The manifest is the one
 timing source for the video's timeline, the screen-recording alignment and the
-website demo (docs/marketing/video/script.md, section 6).
+website demo (docs/marketing/video/script.md, section 6). Both formats are written
+up in assets/video/manifest-format.md; the video kit (assets/video/kit/data.js,
+replay.js, lanes.js) reads only manifest.json.
 
 Clock
 -----
@@ -21,9 +26,15 @@ sent on that stream) onto the same clock through the `stream_audio` lines.
 
 Sentences follow the app's own rules (ios/Catchline/Captioning/Transcript.swift and
 the caption list in CaptionScreen.swift): the script replays every message and
-records what each caption row showed, and when.
+records what each caption row showed, and when. kit/replay.js is the same logic in
+JavaScript; change one, change the other.
 
-Standard library only.
+The video-only parts (--audio, --envelope, --screen-*, --lines, ...) say where the
+clean demo speech, its loudness curve and the screen recording sit on that clock.
+With --audio and no --offset-ms, align.py finds where the demo speech starts in
+mic.wav by comparing loudness curves.
+
+Standard library only (align.py and envelope.py also need ffmpeg).
 """
 
 from __future__ import annotations
@@ -31,10 +42,15 @@ from __future__ import annotations
 import argparse
 import bisect
 import json
+import os
 import statistics
+import subprocess
 import sys
 import wave
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+FORMAT_VERSION = 1
 
 SAMPLE_RATE = 16_000
 # A gap in chunk arrival this much longer than the audio it carried means the mic
@@ -278,7 +294,9 @@ def r1(x):
     return None if x is None else round(x, 1)
 
 
-def build_manifest(folder: Path) -> dict:
+def build_manifest(folder: Path, video: dict | None = None) -> dict:
+    """`video` holds the optional video-only settings (see main() / --help)."""
+    video = video or {}
     info, events, wav_info = read_session(folder)
     audio_chunks = [e for e in events if e["type"] == "audio"]
     audio_clock = AudioClock(audio_chunks)
@@ -298,7 +316,9 @@ def build_manifest(folder: Path) -> dict:
     messages = []
     timelines: dict[int, list[tuple[float, tuple]]] = {}
     current_stream = None
-    for e in events:
+    # Lines are written in order; sort anyway (stable) so messages come out by recv_ms,
+    # which kit/replay.js relies on.
+    for e in sorted(events, key=lambda e: e.get("t_ms", 0.0)):
         if e["type"] == "stream_open":
             # Captioner calls transcript.sessionRestarted() when a new stream opens.
             transcript.session_restarted()
@@ -337,6 +357,10 @@ def build_manifest(folder: Path) -> dict:
 
     sentences = [sentence(row, timelines.get(row.id, [])) for row in transcript.rows]
     sentences = [s for s in sentences if s["source"] or s["target"]]
+    # Script line labels (M1, M2, ...) go on the sentences that have timed speech, in order.
+    labels = list(video.get("lines") or [])
+    for s in sentences:
+        s["line"] = labels.pop(0) if labels and s["speech_start_ms"] is not None else None
 
     config = configs.get(min(configs)) if configs else {}
     translation = config.get("translation") or {}
@@ -344,7 +368,34 @@ def build_manifest(folder: Path) -> dict:
     latencies = {k: [s["latency"][k] for s in sentences if s["latency"][k] is not None]
                  for k in ("first_word_ms", "source_final_ms", "target_done_ms")}
 
-    return {
+    audio = {
+        "file": None,  # the clean demo speech (--audio), relative to manifest.json
+        "offset_ms": None,  # where it starts on this clock
+        "offset_from": None,  # "align.py" or "--offset-ms"
+        "align_corr": None,  # align.py's correlation; below 0.6 means it didn't line up
+        "duration_ms": None,
+        "envelope": video.get("envelope") or "envelope.json",
+        "mic_file": "mic.wav",
+        "mic_duration_ms": r1(wav_info["frames"] * 1000 / wav_info["sample_rate"]) if wav_info else None,
+    }
+    if video.get("audio"):
+        demo = Path(video["audio"]).resolve()
+        out_dir = Path(video.get("out_dir") or folder).resolve()
+        audio["file"] = os.path.relpath(demo, out_dir)
+        audio["duration_ms"] = r1(wav_ms(demo))
+        mic_ms = video.get("offset_ms")
+        if mic_ms is None:
+            mic_ms, audio["align_corr"] = run_align(folder / "mic.wav", demo)
+            audio["offset_from"] = "align.py"
+        else:
+            audio["offset_from"] = "--offset-ms"
+        # align.py and --offset-ms give a position in mic.wav; map it onto the clock
+        # (the same unless capture stopped and resumed before that point).
+        audio["offset_ms"] = r1(audio_clock.t_ms(mic_ms * SAMPLE_RATE / 1000) - origin)
+
+    manifest = {
+        "format": "catchline-video-manifest",
+        "version": FORMAT_VERSION,
         "meta": {
             "recording": folder.name,
             "recorded_at": info.get("started_at"),
@@ -352,14 +403,18 @@ def build_manifest(folder: Path) -> dict:
             "system": info.get("system"),
             "app_version": info.get("app_version"),
             "app_build": info.get("app_build"),
-            "network": None,  # fill in by hand (Wi-Fi / 5G)
+            "network": video.get("network"),  # by hand: wifi / cellular
+            "ui_lang": video.get("ui_lang"),  # by hand: the app's interface language, e.g. zh-Hans
             "source_languages": config.get("language_hints"),
             "target_language": translation.get("target_language"),
             "terms": context.get("terms"),
             "model": config.get("model"),
-            "takes_total": None,  # fill in when picking the median take
-            "take_rank": None,
+            "take": video.get("take"),
+            "takes_total": video.get("takes"),  # fill in when picking the median take
+            "take_rank": video.get("rank"),
             "audio_file_input": info.get("audio_file_input"),
+            # Made-up data (sample_take.py): every frame of the video says so.
+            "placeholder": bool(video.get("placeholder") or info.get("placeholder")),
         },
         "clock": {
             "zero": "first sample of mic.wav",
@@ -368,12 +423,7 @@ def build_manifest(folder: Path) -> dict:
             "session_t_ms_of_zero": r1(origin),
             "audio_runs": [{"sample": s, "ms": r1(audio_clock.t_ms(s) - origin)} for s, _ in audio_clock.runs],
         },
-        "audio": {
-            "file": None,  # the clean demo speech; set by align.py
-            "offset_ms": None,  # where it starts on this clock; set by align.py
-            "mic_file": "mic.wav",
-            "mic_duration_ms": r1(wav_info["frames"] * 1000 / wav_info["sample_rate"]) if wav_info else None,
-        },
+        "audio": audio,
         "events": {
             "session_start_ms": r1(first("start")),
             "first_audio_ms": r1(first("audio_first")),
@@ -387,6 +437,29 @@ def build_manifest(folder: Path) -> dict:
         "messages": messages,
         "sentences": sentences,
     }
+    if video.get("screen_dir"):
+        out_dir = Path(video.get("out_dir") or folder)
+        frames_dir = out_dir / video["screen_dir"]
+        frames = len([f for f in os.listdir(frames_dir) if f.endswith(".jpg")]) if frames_dir.is_dir() else 0
+        manifest["screen"] = {"dir": video["screen_dir"], "fps": video.get("screen_fps") or 30,
+                              "offset_ms": video.get("screen_offset_ms") or 0, "frames": frames, "pattern": "f%05d.jpg"}
+    if video.get("display_lag_ms"):
+        manifest["display_lag_ms"] = video["display_lag_ms"]
+    return manifest
+
+
+def wav_ms(path: Path) -> float:
+    with wave.open(str(path)) as w:
+        return w.getnframes() * 1000 / w.getframerate()
+
+
+def run_align(mic: Path, demo: Path) -> tuple[float, float]:
+    """align.py: where the demo speech starts in mic.wav (ms) and how well it matched."""
+    out = subprocess.check_output([sys.executable, "-I", str(HERE / "align.py"), str(mic), str(demo)]).decode().split()
+    offset, corr = float(out[0]), float(out[1])
+    if corr < 0.6:
+        print(f"warning: align.py correlation {corr} is below 0.6; check the offset by ear", file=sys.stderr)
+    return offset, corr
 
 
 def record_screen(transcript: Transcript, t_ms: float, timelines: dict):
@@ -448,15 +521,47 @@ def sentence(row: Row, timeline: list[tuple[float, tuple]]) -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("folder", type=Path, help="a SessionRecordings/<yyyyMMdd-HHmmss> folder (unzipped)")
-    parser.add_argument("-o", "--output", type=Path, help="default: <folder>/manifest.json")
+    parser.add_argument("-o", "--output", "--out", type=Path, help="default: <folder>/manifest.json")
+    video = parser.add_argument_group("video (all optional)")
+    video.add_argument("--audio", type=Path, help="the clean demo speech the video plays (e.g. voice/M.wav)")
+    video.add_argument("--offset-ms", type=float,
+                       help="where the demo speech starts in mic.wav, ms; default: let align.py find it")
+    video.add_argument("--envelope", default="envelope.json", help="loudness curve from envelope.py, relative to manifest.json")
+    video.add_argument("--lines", default="", help="script line labels for the sentences in order, e.g. M1,M2,M3,M4,M5")
+    video.add_argument("--screen-dir", help="screen-recording frames from frames.sh, relative to manifest.json")
+    video.add_argument("--screen-fps", type=float, default=30)
+    video.add_argument("--screen-offset-ms", type=float, default=0, help="where frame 0 sits on the manifest clock")
+    video.add_argument("--display-lag-ms", type=float, default=0, help="how much later text shows on screen than recv_ms")
+    video.add_argument("--take", type=int, help="which take this is")
+    video.add_argument("--takes", type=int, help="how many takes were recorded")
+    video.add_argument("--rank", type=int, help="rank by translation latency (use the median take)")
+    video.add_argument("--network", help="wifi / cellular (not recorded by the app)")
+    video.add_argument("--ui-lang", help="the app's interface language, e.g. zh-Hans or en (not recorded by the app)")
+    video.add_argument("--placeholder", action="store_true", help="made-up data: the video marks every frame")
     args = parser.parse_args(argv)
-    manifest = build_manifest(args.folder)
     out = args.output or args.folder / "manifest.json"
+    manifest = build_manifest(args.folder, {
+        "out_dir": out.resolve().parent,
+        "audio": args.audio, "offset_ms": args.offset_ms, "envelope": args.envelope,
+        "lines": [x for x in args.lines.split(",") if x],
+        "screen_dir": args.screen_dir, "screen_fps": args.screen_fps, "screen_offset_ms": args.screen_offset_ms,
+        "display_lag_ms": args.display_lag_ms, "take": args.take, "takes": args.takes, "rank": args.rank,
+        "network": args.network, "ui_lang": args.ui_lang, "placeholder": args.placeholder,
+    })
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     s = manifest["summary"]
     print(f"{out}: {len(manifest['sentences'])} sentences, {len(manifest['messages'])} messages")
+    a = manifest["audio"]
+    if a["file"]:
+        corr = f", correlation {a['align_corr']}" if a["align_corr"] is not None else ""
+        print(f"  demo speech {a['file']} starts at {a['offset_ms']} ms ({a['offset_from']}{corr})")
     for k, v in s.items():
         print(f"  {k} latency: median {v['median']} ms (min {v['min']}, max {v['max']})")
+    for x in manifest["sentences"]:
+        lat = x["latency"]
+        print(f"  {x['line'] or '-'}  first word {lat['first_word_ms']} · source final {lat['source_final_ms']}"
+              f" · translation done {lat['target_done_ms']} ms | {x['source']} / {x['target']}")
     if manifest["events"]["unmatched_audio_chunks"]:
         print(f"  warning: {manifest['events']['unmatched_audio_chunks']} sent chunks not found in mic.wav", file=sys.stderr)
     return 0
