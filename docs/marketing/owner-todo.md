@@ -12,11 +12,7 @@
   3. 验证通过后，在「站点地图」里提交 `https://catchlineapp.com/sitemap.xml`。
   4. Bing Webmaster Tools 登录后选「从 Google Search Console 导入」，一步搞定。
 - [ ] **App Store 关掉 Mac 和 Vision Pro 的上架**：App Store Connect → CatchLine →「价格与销售范围」→ 取消勾选「Apple 芯片 Mac 上的 iPhone 和 iPad App」和「Apple Vision Pro」。原因：App 要的 App Attest 在 macOS 15、26 上用不了，用户装了会报错；Vision Pro 不做。接口改不了这两项，只能网页上点。
-- [ ] **推送本机 main 上 3 个没推的提交**（1.0.1 中国区上线那几个）。和 GitHub 上的 main 试合过，没冲突。在 `/Volumes/zheli/code/CatchLine` 里：
-  ```bash
-  git pull --no-rebase
-  git push
-  ```
+- [x] **推送本机 main 上 3 个没推的提交**（1.0.1 中国区上线那几个）：2026-12-05 负责人同意，Claude 用 PR 合进了 GitHub 的 main。以后在本机切到 main 时，先 `git pull` 一下。
 - [ ] **在 DeskFox 公众号发第一篇**：发布版在 `docs/marketing/wechat/ready/`，浏览器打开，复制虚线框里的正文粘贴进编辑器。先确认三件事：号是订阅号还是服务号、有没有认证、主体是不是棱界科技。下载二维码用 [Apple Marketing Tools](https://tools.applemarketingtools.com) 生成。
 
 ## 这几天
