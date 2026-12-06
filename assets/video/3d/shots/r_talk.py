@@ -3,7 +3,7 @@
 #              站着的 Sam 的脸和上身、桌面、立在桌牌上的手机都清楚；Lin 的后脑勺和肩膀只在画面右边沿露一小块（虚）。
 #              s1 Sam 开口；s1+0.5 Lin 低头看手机（右边沿看得到她的头低下去）。
 #   推 0.9 秒 → 看手机 PHONE：一条直线推进去（不拐弯、不从谁头上过），手机正对镜头、竖得直（镜头按手机的「上」转正），
-#              占画面高度 85%，在画面右半边；背景是虚掉的桌面和店的另一头，Sam 的手不在画面里。停留期间一直很慢地推近，到 PULL 时近 8%（PHONE2）。
+#              占画面高度 85%，在画面右半边；背景是虚掉的桌面和店的另一头，Sam 的手不在画面里。停留期间一直很慢地推近，到 PULL 时近 8%、往上一点（PHONE2：App 里最新一句永远在字幕区最上面）。
 #   PULL 起拉 0.9 秒 → 沿直线拉回 BACK：比越肩宽一点，Lin 的头和肩膀多露一些。PULL+0.5 Lin 抬头看 Sam。停 0.2 秒再切 r_reply（PULL+1.1）。
 # 机位在 Lin 身后的窗外：卡座靠背、窗那面墙对镜头隐身（还挡光、投影子），推拉的直线从靠背上穿过去也看不出来。
 # 从背后拍，Lin 的腮红、耳钉关掉。
@@ -41,7 +41,7 @@ def build():
     # 往 Sam 那边挪一点（斜 15 度）。桌牌也挪到了桌子中间（sets.Diner.PHONE_AT），Sam 的头、手、袖子都在画面左边沿外面
     p = ov.get('phone', [5.4, -1.4, 0, .55, 50])
     PHONE = dict(loc=c+n*p[0]+right*p[1]+up*p[2], tgt=c-right*p[3], lens=p[4], f=.6, foc=c, up=up)
-    tg2 = c-right*(p[3]-.04)-up*.06; PHONE2 = dict(loc=tg2+(PHONE['loc']-tg2)*.92, tgt=tg2, lens=p[4], f=.6, foc=c, up=up)
+    tg2 = c-right*(p[3]-.04)+up*.06; PHONE2 = dict(loc=tg2+(PHONE['loc']-tg2)*.92, tgt=tg2, lens=p[4], f=.6, foc=c, up=up)
     R.focus = c
 
 def aim_at(v):

@@ -17,13 +17,15 @@ window.PHONE = (function () {
     return `<img class="rec" src="${D.take(sc.dir.replace(/\/?$/, '/') + name)}">`;
   };
 
-  /* 占位：照 ios/Catchline/Views/CaptionScreen.swift 的样子画个大概 */
+  /* 占位：照 ios/Catchline/Views/CaptionScreen.swift 的样子画个大概。
+     行的顺序照负责人说的 App 实际样子：最新的一句（含还在识别的浅色字）永远在字幕区最上面，翻译在它下面；
+     旧的一句句往下挤，挤出屏幕底部（停止按钮上面）就看不见了。R.at 给的是从旧到新，这里倒过来摆。 */
   const placeholder = (ms) => {
     const m = D.man, ui = APPUI[D.uiLang()] || APPUI.en, tl = TEXT[D.textLang()];
     const rows = R.at(m, ms);
     const live = ms >= 0;
     const body = rows.length
-      ? rows.slice(-6).map((r) => `<div class="cl-row"><div class="cl-src">${W.esc(r.srcFinal)}<i>${W.esc(r.srcLive)}</i></div>${r.tgtFinal || r.tgtLive ? `<div class="cl-tgt">${W.esc(r.tgtFinal)}<i>${W.esc(r.tgtLive)}</i></div>` : ''}</div>`).join('')
+      ? rows.slice(-6).reverse().map((r) => `<div class="cl-row"><div class="cl-src">${W.esc(r.srcFinal)}<i>${W.esc(r.srcLive)}</i></div>${r.tgtFinal || r.tgtLive ? `<div class="cl-tgt">${W.esc(r.tgtFinal)}<i>${W.esc(r.tgtLive)}</i></div>` : ''}</div>`).join('')
       : `<div class="cl-empty">${W.esc(ui.listening)}</div>`;
     return `<div class="cl">
       <div class="cl-sys"><b>9:41</b><span class="cl-island"></span><span class="cl-batt"></span></div>

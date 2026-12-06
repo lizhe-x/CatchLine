@@ -33,9 +33,11 @@ node assets/video/tools/render.mjs scenes/a-home.html --query "…" --info     #
 | Google Chrome | 有（158，`/Applications`） | 无头模式逐帧截图；别的 Chromium 系浏览器用 `CHROME=路径` |
 | Python 3 | 有（3.9，系统自带） | `manifest.py`、`envelope.py`、`align.py`、`sample_take.py` |
 | numpy | **没有** | 不需要：比对和音量曲线是纯 Python 写的（比对 30 秒声音约几秒） |
-| say（macOS 自带） | 有 | 只给占位样片念示范语音 |
+| say（macOS 自带） | 有 | 只给最早的二维占位样片念示范语音（三维片的占位用 `voice/M.wav`、`voice/R.wav`） |
 
-**还缺的**（不是本机软件，是素材）：真人示范语音 `voice/M.wav`、`voice/I.wav`；App 调试版「录下这次会话」（PR #21，要先合并、装到 iPhone 16 上）；真机录屏。见 `recording-day.md`。B 版的旁白（豆包密钥只能负责人自己用）和配乐工具还没搬，等 A 版点头。
+**示范语音**已经合成好：`voice/M.wav`（开会）、`voice/R.wav`（餐厅），Amazon Polly generative 加快到 1.25 倍，由 `tools/tts.py` 出（有缓存，重跑基本不花钱）；`.wav` 不进 git，每句的时间 `voice/*.json` 和 `voice/notes.md` 进 git。
+
+**还缺的**（不是本机软件，是素材）：App 调试版「录下这次会话」（PR #21，装到 iPhone 16 上）；英→中真机录屏 M-zh、R-zh 各 5 条。见 `recording-day.md`。B 版的旁白（豆包密钥只能负责人自己用）和配乐工具还没搬，等 A 版点头。
 
 ## 文件
 
@@ -68,7 +70,8 @@ tools/
   align.py          mic.wav 和示范语音比对，算 audio.offset_ms
   manifest.py       App 调试版存的会话文件夹（info.json + mic.wav + session.jsonl）→ manifest.json，顺带打出每句三个延迟（PR #21 写的，并进了片子要的选项）
   test_manifest.py  manifest.py 的测试：python3 -m unittest discover -s assets/video/tools -v
-  sample_take.py    造占位实录（say 念示范语音 + 编的识别结果），会话文件夹和 App 存的格式一样，再走 manifest.py
+  tts.py            用 Amazon Polly 合成示范语音 voice/M.wav、voice/R.wav（1.25 倍），旁边出每句时间和音量曲线
+  sample_take.py    造占位实录（say 或 --voice 给的合成语音 + 编的识别结果），会话文件夹和 App 存的格式一样，再走 manifest.py
 manifest-format.md  App 调试版存什么、manifest.json 长什么样（和 App 那边对齐用）
 recording-day.md    录制日清单
 takes/              每条实录一个目录（manifest.json、notes.md、session.jsonl 进 git；录屏帧、声音不进）
