@@ -111,6 +111,8 @@
     target.value = base !== 'en' && offered ? base : 'zh';
   }
   root.hidden = false;
+  // The hero's "Try it here" link (build_site.py try_link) is hidden with the block; show it with the block.
+  Array.prototype.forEach.call(document.querySelectorAll('.try-jump'), function (a) { a.hidden = false; });
 
   // ------------------------------------------------------------------ state
   var run = null; // the attempt in progress

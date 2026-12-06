@@ -34,6 +34,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{privacy}} {{fair_use}} {{help}} {{email}}   links to the pages that stay on catchline.deskfox.cn
   {{company}}      the seller name (COMPANY)
   {{try_demo}}     the "Try it" block (demo_block; empty until DEMO_API and TURNSTILE_SITE_KEY are set)
+  {{try_link}}     the hero's "Try it here" button down to #try (try_link; empty when {{try_demo}} is)
 The build stops when a placeholder is left, or when an English or Spanish page shows Chinese text.
 Standard library only.
 """
@@ -182,6 +183,16 @@ def demo_block(lang):
             f'<div class="try-done" hidden>{done}{store}</div>\n'
             '</div>\n</div>\n</section>\n'
             f'<script src="{asset_url("try-demo.js")}" defer></script>')
+
+def try_link(lang):
+    """The hero's "Try it here" button, a link down to the "Try it" block (#try), or '' when the block is not
+    configured. Hidden like the block: try-demo.js shows both, so it never points at a hidden section."""
+    if not demo_config():
+        return ''
+    text = {'en': f'Try it here for {DEMO_MAX_SECONDS} seconds', 'zh-Hans': f'在网页上试 {DEMO_MAX_SECONDS} 秒',
+            'es': f'Pruébalo aquí {DEMO_MAX_SECONDS} segundos'}[lang]  # Spanish: AI translation (website-seo.md 4)
+    return f'<a class="btn light try-jump" href="#try" hidden>{text}</a>'
+
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
 # lint_article.py imports it from here. The same sentence, word for word, is in website/content/_template.md,
@@ -361,6 +372,8 @@ def fill(t, lang, page):
     vals['badge'] = badge(lang, vals['store'])
     if '{{try_demo}}' in t:
         vals['try_demo'] = demo_block(lang)
+    if '{{try_link}}' in t:
+        vals['try_link'] = try_link(lang)
     t = re.sub(r'\{\{store:([a-z0-9-]+)\}\}', lambda m: store_url('site-' + m.group(1)), t)
     return re.sub(r'\{\{([a-z_]+)\}\}', lambda m: vals.get(m.group(1), m.group(0)), t)
 
