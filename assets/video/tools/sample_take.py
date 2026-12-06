@@ -21,6 +21,8 @@ stream_audio / message / stop，全在同一个单调钟 t_ms 上，Soniox 的�
   餐厅（第四版第 10 节）：同一份台词表里也有 R1 R2 L2 R3 和译文，用 --lines 选，关键词不填（--terms ''）：
   python3 -I tools/sample_take.py --script v3 --voice voice/R.wav --lines R1,R2,L2 --lead-ms 3200 --terms '' --out takes/sample-v4-r-en-zh
   （--script v3 不给 --lines 时只出开会那五句，和以前一样。）
+  英→西（西语、英语两个字版共用，英文界面）：同样两条命令加 --pair en-es，存到 takes/sample-v4-en-es、takes/sample-v4-r-en-es
+  （3d/tools/preview.sh a es 会自己造）。
 """
 import argparse, array, json, os, subprocess, sys, tempfile, wave
 
@@ -44,7 +46,8 @@ TR_V2 = {
            'Una cosa más: el panel de Atlas sale con esta versión.'],
 }
 # 第三版、第四版剧本的会议台词（第四版 3.1：M1 M2 M3，Lin 答 L1，M4 备用；所有语言都叫 Lin）。顺序和 voice/M.wav 一样。
-# 译文是我们自己写的占位。
+# 译文是我们自己写的占位（真机实录里是 App 自己出的翻译，这里只给小样看样子、量排版）。
+# 西语译文是草稿（2026-12-06 改短、改口语），要请西语母语者看过；英→西小样（preview.sh a es / a en）的手机特写里用的是 M1～M3、L1、R1、R2、L2。
 LINES_V3 = [
     ('M1', 'Okay, quick update on Atlas before we run out of time.'),
     ('M2', "We're moving the launch up from Friday to Wednesday, so all testing has to finish by Monday."),
@@ -63,13 +66,15 @@ TR_V3 = {
            'Lin，你们团队能在那之前把结账测试做完吗？', '好的，明白。我们周一前完成。', '如果太紧，今天就告诉我，我们再调整安排。',
            '你好，欢迎光临！今天的特色菜是巴哈炸鱼塔可和蘑菇烩饭。', '两道都配汤或沙拉。您想要哪个？', '烩饭，谢谢。配沙拉。',
            '有什么过敏需要我告诉厨房吗？'],
-    'es': ['Bueno, una actualización rápida de Atlas antes de que se nos acabe el tiempo.',
-           'Adelantamos el lanzamiento del viernes al miércoles, así que todas las pruebas tienen que terminar el lunes.',
-           'Lin, ¿tu equipo puede terminar las pruebas del pago para entonces?', 'Sí, entendido. Terminamos para el lunes.',
-           'Si es muy justo, dímelo hoy y reorganizamos las cosas.',
-           '¡Hola, bienvenida! Los especiales de hoy son tacos de pescado estilo Baja y un risotto de champiñones.',
-           'Los dos vienen con sopa o ensalada. ¿Cuál prefiere?', 'El risotto, por favor. Con ensalada.',
-           '¿Y alguna alergia que deba avisar a la cocina?'],
+    'es': ['Bueno, un repaso rápido de Atlas antes de que se nos acabe el tiempo.',                       # M1（草稿）
+           'Adelantamos el lanzamiento del viernes al miércoles, así que todas las pruebas tienen que estar listas para el lunes.',  # M2
+           'Lin, ¿tu equipo puede terminar las pruebas de pago para entonces?',                                # M3
+           'Sí, entendido. Lo terminamos para el lunes.',                                                       # L1
+           'Si es muy justo, dímelo hoy y reorganizamos las cosas.',                                            # M4（片子不用）
+           '¡Hola, bienvenidos! Los especiales de hoy son tacos de pescado estilo Baja y un risotto de champiñones.',  # R1
+           'Los dos vienen con sopa o ensalada. ¿Cuál le gustaría?',                                            # R2
+           'El risotto, por favor. Con ensalada.',                                                              # L2
+           '¿Alguna alergia de la que deba avisar a la cocina?'],                                                 # R3（片子不用）
 }
 LINES, TR = LINES_V2, TR_V2
 RATE = 16000
