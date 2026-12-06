@@ -20,6 +20,7 @@ window.CARDS = (function () {
   /* 占位标记：数据是造出来的（manifest.meta.placeholder），每一帧左上、右下两个角都写，片尾也不例外 */
   const placeholder = (force = false) => {
     if (!force && !D.placeholder()) return '';
+    if (D.clean()) return '';        // CLEAN=1 的网站临时版：不压
     const tl = TEXT[D.textLang()];
     return `<div class="ph-tag tl">${W.esc(tl.placeholder)}<small>${W.esc(tl.placeholderSub)}</small></div>
       <div class="ph-tag br">${W.esc(tl.placeholder)}</div>`;

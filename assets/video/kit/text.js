@@ -37,8 +37,8 @@ window.TEXT = {
     small: 'Gratis 3 minutos al día · Sin cuenta · Requiere iOS 18 o posterior',
     badgeFile: 'app-store-en.svg',   // 仓库里没有西语徽章，先用英文的（剧本：只用 website/static/badges/ 里已有的）
     lane: { speech: 'Habla', caps: 'En el iPhone', source: 'Subtítulos', target: 'Traducción', end: 'Termina', sec: 's' },
-    placeholder: '占位，非真实速度',
-    placeholderSub: 'Placeholder · not real speed',
+    placeholder: 'Provisional · velocidad no real',     // 占位标记（2026-12-06 起各语言版写自己的话；西语草稿）
+    placeholderSub: 'No publicar',
   },
   en: {
     a1: 'In an English meeting, set your iPhone beside you.',
@@ -55,8 +55,8 @@ window.TEXT = {
     small: 'Free for 3 minutes a day · No account needed · Requires iOS 18 or later',
     badgeFile: 'app-store-en.svg',
     lane: { speech: 'Speaking', caps: 'On iPhone', source: 'Captions', target: 'Translation', end: 'Stops', sec: 's' },
-    placeholder: '占位，非真实速度',
-    placeholderSub: 'Placeholder · not real speed',
+    placeholder: 'Placeholder · not real speed',
+    placeholderSub: 'Do not publish',
   },
 };
 

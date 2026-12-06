@@ -34,7 +34,7 @@ window.PHONE = (function () {
       <div class="cl-lang">${W.esc(ui.pair[D.target()] || '')}</div>
       <div class="cl-rows">${body}</div>
       <div class="cl-bottom"><div class="cl-stop">${ui.stop}</div><div class="cl-left">${ui.left} —</div></div>
-      <div class="cl-ph"><span>${W.esc(tl.placeholder)}</span><small>手机画面是网页画的占位，正式片换真机录屏</small></div>
+      ${D.clean() ? '' : `<div class="cl-ph"><span>${W.esc(tl.placeholder)}</span><small>手机画面是网页画的占位，正式片换真机录屏</small></div>`}
     </div>`;
   };
 

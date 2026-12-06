@@ -6,6 +6,9 @@
         --take takes/sample-v4-en-zh --voice voice/M.wav [--cues out/3d/draft/cues.json --text zh] \
         [--label out/3d/draft/label/000000.png] --out out/3d/draft/meeting-draft-2.mp4
 
+--shots：镜头在哪个文件夹；可以给几个，冒号隔开，按先后找（各语言版：手机看得清的 m_talk、r_talk 在那种实录自己的文件夹，
+  别的镜头共用主版的，preview.sh 给的是 out/3d/draft/en-es:out/3d/draft）。叠加层的逐格图存在第一个文件夹里。
+--text zh|es|en：画面上的字用哪一份（kit/text.js 的 TEXT_V4）。
 --start：第一个镜头第一格在会话的钟上是第几秒（preview.sh 从 run.py --need-frames 拿）。镜头之间没有空档、会话的钟一直往前走，
 所以语音只要整体挪一下：它在会话的钟上从 manifest 的 audio.offset_ms 开始。语音用录制日的原文件（不是 take 里 16 kHz 的那份），
 只放 take 里有的几句，最后一句说完 0.5 秒以后静音（A 版不用 M4）。路径相对 assets/video/。
@@ -18,7 +21,7 @@
   用 3d/tools/overlay.html（透明底）逐格截图，再叠上去。
 --audio-end：语音放到哪一句说完后 0.5 秒（默认这条实录里最后一句），之后静音。
 """
-import argparse, glob, json, os, shutil, subprocess, urllib.parse
+import argparse, glob, json, os, shutil, subprocess, sys, urllib.parse
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))      # assets/video
 FF = ['ffmpeg', '-v', 'error', '-y']
@@ -59,12 +62,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--shots', required=True); ap.add_argument('--order', required=True); ap.add_argument('--start', type=float, required=True)
     ap.add_argument('--take', required=True); ap.add_argument('--voice', required=True); ap.add_argument('--label'); ap.add_argument('--out', required=True)
-    ap.add_argument('--cues'); ap.add_argument('--text', default='zh'); ap.add_argument('--fps', type=int, default=30)
+    ap.add_argument('--cues'); ap.add_argument('--text', default='zh', choices=['zh', 'es', 'en']); ap.add_argument('--fps', type=int, default=30)
     ap.add_argument('--crf', default='20'); ap.add_argument('--scene', default='meeting', choices=['meeting', 'restaurant'])
     ap.add_argument('--audio-end', help='语音放到这一句说完后 0.5 秒（句子编号，如 L2），默认实录里最后一句')
     a = ap.parse_args()
     P = lambda p: os.path.join(ROOT, p)
-    shots = [P(os.path.join(a.shots, s + '.mp4')) for s in a.order.split(',')]
+    dirs = a.shots.split(':')
+    find = lambda s: next((p for p in (P(os.path.join(d, s + '.mp4')) for d in dirs) if os.path.exists(p)), None) or sys.exit(f'找不到镜头 {s}.mp4（在 {a.shots}）')
+    shots = [find(s) for s in a.order.split(',')]
     total = sum(dur(s) for s in shots)
     man = json.load(open(P(os.path.join(a.take, 'manifest.json'))))
     vj = json.load(open(os.path.splitext(P(a.voice))[0] + '.json'))
@@ -80,7 +85,7 @@ def main():
     W, H = map(int, subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', shots[0]]).decode().strip().split(','))
     if a.cues:
         cues = overlay_cues(json.load(open(P(a.cues))), a.start, total, a.scene, real=not man['meta'].get('placeholder'))
-        odir = P(os.path.join(a.shots, 'overlay-' + a.scene)); shutil.rmtree(odir, ignore_errors=True)
+        odir = P(os.path.join(dirs[0], 'overlay-' + a.scene + ('' if a.text == 'zh' else '-' + a.text))); shutil.rmtree(odir, ignore_errors=True)
         times = ','.join(f'{i / a.fps:.4f}' for i in range(round(total * a.fps)))
         url = '3d/tools/overlay.html?' + urllib.parse.urlencode({'cues': json.dumps(cues, separators=(',', ':')), 'text': a.text})
         subprocess.run(['node', P('3d/tools/screens.mjs'), url, os.path.relpath(odir, ROOT), str(W), str(H), '1', times], check=True, stdout=subprocess.DEVNULL)
