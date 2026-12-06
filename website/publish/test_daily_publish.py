@@ -163,7 +163,7 @@ class DailyPublishTest(unittest.TestCase):
 
         # headers on the new files
         _, extra = s3.objects[(SITE_B, 'guides/daily-publish-test.html')]
-        self.assertEqual(extra, {'ContentType': 'text/html; charset=utf-8', 'CacheControl': 'public, max-age=3600'})
+        self.assertEqual(extra, {'ContentType': 'text/html; charset=utf-8', 'CacheControl': 'public, max-age=0, s-maxage=86400, must-revalidate'})
         _, extra = s3.objects[(SITE_B, 'guides/daily-publish-test.md')]
         self.assertEqual(extra['ContentType'], 'text/markdown; charset=utf-8')
 

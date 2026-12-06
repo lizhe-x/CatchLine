@@ -31,7 +31,7 @@ CatchLine 的官网。托管照搬 CouchShip：私有 S3 + CloudFront + ACM 证�
 
 | 文件 | Cache-Control |
 |---|---|
-| `.html`、`.md`、`.txt`、`.xml` | `public, max-age=3600`（`audit_site.py --live` 认为低于 1 小时算太短；每次发布都会清 CloudFront） |
+| `.html`、`.md`、`.txt`、`.xml` | `public, max-age=0, s-maxage=86400, must-revalidate`：浏览器每次打开都向 CloudFront 确认有没有新版本（没变只回一个很小的 304），发布后访客刷新或再打开就是新页面（负责人 2026-12-06）；CloudFront 自己缓存一天，每次发布都会清。`audit_site.py --live` 看 `s-maxage`，低于 1 小时算太短 |
 | `.css`、`.js` | `public, max-age=86400`（文件名没带版本号，不敢放更长） |
 | 图片、图标 | `public, max-age=604800` |
 

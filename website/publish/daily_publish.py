@@ -26,7 +26,7 @@ UA = 'catchline-daily-publish/1.0'
 # File type -> (Content-Type, Cache-Control). website/deploy.sh uploads with the same table; change both.
 # Pages and text: 1 hour (audit_site.py --live flags less; every publish invalidates CloudFront anyway).
 # CSS / JS: 1 day (their names carry no version). Images and icons: 7 days.
-PAGE_CACHE = 'public, max-age=3600'
+PAGE_CACHE = 'public, max-age=0, s-maxage=86400, must-revalidate'
 TYPES = {
     '.html': ('text/html; charset=utf-8', PAGE_CACHE),
     '.md': ('text/markdown; charset=utf-8', PAGE_CACHE),
