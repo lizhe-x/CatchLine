@@ -35,6 +35,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{company}}      the seller name (COMPANY)
   {{try_demo}}     the "Try it" block (demo_block; empty until DEMO_API and TURNSTILE_SITE_KEY are set)
   {{try_link}}     the hero's "Try it here" button down to #try (try_link; empty when {{try_demo}} is)
+  {{hero_video}}   the promo film under the home headline (hero_video; needs static/video/home-<lang>.mp4 and .jpg)
 The build stops when a placeholder is left, or when an English or Spanish page shows Chinese text.
 Standard library only.
 """
@@ -192,6 +193,36 @@ def try_link(lang):
     text = {'en': f'Try it here for {DEMO_MAX_SECONDS} seconds', 'zh-Hans': f'在网页上试 {DEMO_MAX_SECONDS} 秒',
             'es': f'Pruébalo aquí {DEMO_MAX_SECONDS} segundos'}[lang]  # Spanish: AI translation (website-seo.md 4)
     return f'<a class="btn light try-jump" href="#try" hidden>{text}</a>'
+
+
+# The promo film (version A: silent loop, docs/marketing/video/script-v4.md) under the home page headline. The owner
+# (2026-12-06): like apple.com, the film must be on the first screen; a language gets it once its render exists and
+# keeps the drawn phone until then. A home page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg
+# (the first frame, shown until the film plays).
+HERO_VIDEO_LABEL = {
+    'en': 'Promo film: in an English video meeting and at a restaurant, an iPhone beside her shows each line as '
+          'captions with the translation underneath.',
+    'zh-Hans': '宣传片：英文视频会议和餐厅点菜，旁边的 iPhone 把对方说的每句话变成字幕，中文翻译就在下面。',
+    'es': 'Vídeo: en una videollamada en inglés y en un restaurante, el iPhone a su lado muestra cada frase como '
+          'subtítulo, con la traducción debajo.',  # AI translation (website-seo.md 4)
+}
+
+
+def hero_video(lang):
+    code = {'en': 'en', 'zh-Hans': 'zh', 'es': 'es'}[lang]
+    mp4, jpg = f'video/home-{code}.mp4', f'video/home-{code}.jpg'
+    missing = [n for n in (mp4, jpg) if not (STATIC / n).is_file()]
+    if missing:
+        problems.append(f'{{{{hero_video}}}} on the {lang} home page needs static/{", static/".join(missing)}')
+        return ''
+    # Muted + playsinline: iPhone Safari autoplays it. With "reduce motion" on, it stops on the first frame and
+    # shows the controls instead. role="img" + label: screen readers and the .md copy get one line about it.
+    return (f'<figure class="hero-video" role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
+            f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1280" height="720" '
+            'autoplay muted loop playsinline preload="auto"></video></figure>\n'
+            '<script>(function(){var v=document.querySelector(".hero-video video");'
+            'if(v&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");'
+            'v.pause();v.controls=true;}})();</script>')
 
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
@@ -374,6 +405,8 @@ def fill(t, lang, page):
         vals['try_demo'] = demo_block(lang)
     if '{{try_link}}' in t:
         vals['try_link'] = try_link(lang)
+    if '{{hero_video}}' in t:
+        vals['hero_video'] = hero_video(lang)
     t = re.sub(r'\{\{store:([a-z0-9-]+)\}\}', lambda m: store_url('site-' + m.group(1)), t)
     return re.sub(r'\{\{([a-z_]+)\}\}', lambda m: vals.get(m.group(1), m.group(0)), t)
 
@@ -1144,6 +1177,8 @@ def build(dst):
     for f in ('site.css', 'lang-hint.js') + (('try-demo.js',) if demo_config() else ()):
         shutil.copy(STATIC / f, dst / 'assets' / f)
     shutil.copytree(STATIC / 'badges', dst / 'assets' / 'badges')
+    if (STATIC / 'video').is_dir():
+        shutil.copytree(STATIC / 'video', dst / 'assets' / 'video')
     shutil.copytree(STATIC / 'icon', dst / 'icon')
     if (STATIC / 'share').is_dir():
         shutil.copytree(STATIC / 'share', dst / 'share')
