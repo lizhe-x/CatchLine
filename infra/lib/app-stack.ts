@@ -81,10 +81,15 @@ export class AppStack extends Stack {
     // SPA fallback done at the edge for the site behavior only, so /api/*
     // errors are never rewritten into index.html.
     const spaRewrite = new CloudFrontFunction(this, 'SpaRewrite', {
-      comment: 'Serve index.html for client-side routes',
+      comment: 'Root to product page; index.html for client-side routes',
       code: FunctionCode.fromInline(`
 function handler(event) {
   var request = event.request;
+  // The bare domain is the public product page (App Store marketing URL,
+  // ICP footer); the signed-in web app lives at /app.
+  if (request.uri === '/') {
+    return { statusCode: 302, statusDescription: 'Found', headers: { location: { value: '/support.html' } } };
+  }
   var last = request.uri.split('/').pop();
   if (last.indexOf('.') === -1) request.uri = '/index.html';
   return request;

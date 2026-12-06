@@ -11,3 +11,6 @@ p, li { color: var(--text); }
 a { color: var(--accent); }
 header { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; font-weight: 700; }
 header img { width: 32px; height: 32px; border-radius: 8px; }
+footer.beian { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 13px; }
+footer.beian a { color: var(--muted); text-decoration: none; }
+a.store { display: inline-block; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; font-weight: 600; }
