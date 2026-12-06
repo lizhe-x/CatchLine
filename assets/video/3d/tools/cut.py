@@ -20,6 +20,8 @@
   角标 K「真机实录，未加速」只在真机实录时出：占位实录（manifest 的 meta.placeholder）不出。
   用 3d/tools/overlay.html（透明底）逐格截图，再叠上去。
 --audio-end：语音放到哪一句说完后 0.5 秒（默认这条实录里最后一句），之后静音。
+--audio-wav：另外把同一条声音（同样的裁剪、淡出、挪位、补静音，长度和画面一样）存一份无损 wav，
+  给 preview.sh 的 AUDIO=1 接整条有声版用（免得从 AAC 再压一遍）。
 """
 import argparse, glob, json, os, shutil, subprocess, sys, urllib.parse
 
@@ -65,6 +67,7 @@ def main():
     ap.add_argument('--cues'); ap.add_argument('--text', default='zh', choices=['zh', 'es', 'en']); ap.add_argument('--fps', type=int, default=30)
     ap.add_argument('--crf', default='20'); ap.add_argument('--scene', default='meeting', choices=['meeting', 'restaurant'])
     ap.add_argument('--audio-end', help='语音放到这一句说完后 0.5 秒（句子编号，如 L2），默认实录里最后一句')
+    ap.add_argument('--audio-wav', help='同一条声音另存一份无损 wav（48 kHz 单声道，长度和画面一样）')
     a = ap.parse_args()
     P = lambda p: os.path.join(ROOT, p)
     dirs = a.shots.split(':')
@@ -96,11 +99,14 @@ def main():
         ins += ['-i', P(a.label)]; fl.append(f'{v}[{n}:v]overlay=14:14[lab]'); v = '[lab]'; n += 1
     fl.append(f'{v}format=yuv420p[vout]')
     ins += ['-i', P(a.voice)]
-    fl.append(f'[{n}:a]atrim=0:{quiet:.3f},afade=t=out:st={quiet - .08:.3f}:d=0.08,adelay={max(0, round(delay))}:all=1,apad[aout]')
+    achain = f'atrim=0:{quiet:.3f},afade=t=out:st={quiet - .08:.3f}:d=0.08,adelay={max(0, round(delay))}:all=1,apad'
+    fl.append(f'[{n}:a]{achain}[aout]')
     out = P(a.out); os.makedirs(os.path.dirname(out), exist_ok=True)
     subprocess.run(FF + ins + ['-filter_complex', ';'.join(fl), '-map', '[vout]', '-map', '[aout]', '-t', f'{total:.3f}',
                                '-c:v', 'libx264', '-preset', 'medium', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                                '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', out], check=True)
+    if a.audio_wav:
+        subprocess.run(FF + ['-i', P(a.voice), '-af', achain, '-t', f'{total:.3f}', '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', P(a.audio_wav)], check=True)
     t = 0
     for s in shots:
         d = dur(s); print(f'  {os.path.basename(s):12s} {t:6.2f}–{t + d:6.2f}  ({d:.2f} 秒)'); t += d

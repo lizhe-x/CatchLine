@@ -17,6 +17,7 @@ window.TEXT = {
     b8: ['人名、术语先加上', '锁屏后继续', '导出，带时间戳'],
     tagline: '每一句，都跟得上。',
     small: '每天免费 3 分钟 · 不用注册 · 需要 iOS 18 或更高版本',
+    aiVoice: '英语配音为 AI 合成',   // 片尾小字 2 的后半句（剧本第三版 3.3）；只在有声版出（&audio=1），前半句「真机实录」等真机实录有了再加
     badgeFile: 'app-store-zh-Hans.svg',
     lane: { speech: '她在说', caps: '手机上', source: '英文字幕', target: '中文翻译', end: '说完', sec: '秒' },
     placeholder: '占位，非真实速度',
@@ -35,6 +36,7 @@ window.TEXT = {
     b8: ['Añade nombres y términos', 'Sigue con la pantalla bloqueada', 'Exporta con marcas de tiempo'],
     tagline: 'Catch every line.',
     small: 'Gratis 3 minutos al día · Sin cuenta · Requiere iOS 18 o posterior',
+    aiVoice: 'Voces en inglés generadas con IA',
     badgeFile: 'app-store-en.svg',   // 仓库里没有西语徽章，先用英文的（剧本：只用 website/static/badges/ 里已有的）
     lane: { speech: 'Habla', caps: 'En el iPhone', source: 'Subtítulos', target: 'Traducción', end: 'Termina', sec: 's' },
     placeholder: 'Provisional · velocidad no real',     // 占位标记（2026-12-06 起各语言版写自己的话；西语草稿）
@@ -53,6 +55,7 @@ window.TEXT = {
     b8: ['Add names and terms', 'Keeps going when the screen locks', 'Export with timestamps'],
     tagline: 'Catch every line.',
     small: 'Free for 3 minutes a day · No account needed · Requires iOS 18 or later',
+    aiVoice: 'English voices are AI-generated',
     badgeFile: 'app-store-en.svg',
     lane: { speech: 'Speaking', caps: 'On iPhone', source: 'Captions', target: 'Translation', end: 'Stops', sec: 's' },
     placeholder: 'Placeholder · not real speed',

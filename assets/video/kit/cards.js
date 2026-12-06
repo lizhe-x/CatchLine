@@ -38,7 +38,7 @@ window.CARDS = (function () {
       <div class="ec-name">CatchLine</div>
       <div class="ec-tag">${W.esc(tl.tagline)}</div>
       <img class="ec-badge" src="${BADGES}${tl.badgeFile}">
-      <div class="ec-small">${W.esc(tl.small)}</div></div></div>`;
+      <div class="ec-small">${W.esc(tl.small)}</div>${D.audio() ? `<div class="ec-small ec-note">${W.esc(tl.aiVoice)}</div>` : ''}</div></div>`;
   };
   return { caption, badge, placeholder, card, end };
 })();
