@@ -212,10 +212,12 @@ HERO_VIDEO_LABEL = {
 }
 
 
-SOUND_LABEL = {  # the speaker button on the film: (turn sound on, turn sound off)
-    'en': ('Turn sound on', 'Turn sound off'),
-    'zh-Hans': ('打开声音', '关闭声音'),
-    'es': ('Activar sonido', 'Silenciar'),  # AI translation (website-seo.md 4)
+SOUND_LABEL = {  # the speaker button on the film: (turn sound on, turn sound off, note shown while the sound is on)
+    # The note: the owner wants AI voices declared (2026-12-05); the end card says it too, but someone who turns
+    # the sound on midway may never reach the end card. Same wording as the end card of the -audio films.
+    'en': ('Turn sound on', 'Turn sound off', 'English voices are AI-generated'),
+    'zh-Hans': ('打开声音', '关闭声音', '英语配音为 AI 合成'),
+    'es': ('Activar sonido', 'Silenciar', 'Voces en inglés generadas con IA'),  # AI translation (website-seo.md 4)
 }
 SPEAKER = ('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" '
@@ -241,9 +243,10 @@ def hero_video(lang):
     # on, starting the film from the beginning the first time so the whole conversation is heard.
     btn = ''
     if has_audio(STATIC / mp4):
-        on, off = SOUND_LABEL[lang]
+        on, off, note = SOUND_LABEL[lang]
         btn = (f'<button type="button" class="hv-sound" aria-pressed="false" aria-label="{esc(on)}" '
-               f'data-on="{esc(on)}" data-off="{esc(off)}">{SPEAKER}</button>')
+               f'data-on="{esc(on)}" data-off="{esc(off)}">{SPEAKER}</button>'
+               f'<span class="hv-note">{esc(note)}</span>')
     return (f'<figure class="hero-video"><div role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
             f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1280" height="720" '
             f'autoplay muted loop playsinline preload="auto"></video></div>{btn}</figure>\n'

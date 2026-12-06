@@ -152,6 +152,10 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 .hv-sound:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .hv-sound .on, .hv-sound[aria-pressed="true"] .off { display: none; }
 .hv-sound[aria-pressed="true"] .on { display: inline; }
+/* "AI voices" note beside the speaker, only while the sound is on */
+.hv-note { position: absolute; right: 64px; bottom: 22px; padding: 3px 9px; border-radius: 999px; font-size: 12px;
+  line-height: 1.4; color: #fff; background: rgba(10, 26, 28, .62); white-space: nowrap; display: none; }
+.hv-sound[aria-pressed="true"] + .hv-note { display: block; }
 .hero-foot { max-width: 1040px; margin: 0 auto; }
 .hero-film .pts { margin: 26px auto 0; text-align: left; max-width: 26em; }
 .hero-film .note { text-align: center; }
