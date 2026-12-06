@@ -289,6 +289,10 @@ function SettingsPanel({ settings, onChange }: { settings: Settings; onChange: (
 
 const STICK_THRESHOLD_PX = 48
 
+// Newest caption on top: the in-progress (grey) line, then finished rows
+// newest → oldest. While following, the list stays at the top; scrolling
+// down into older lines stops following until the user scrolls back up or
+// taps the jump button. Export is unaffected (`rows` stays chronological).
 function Captions(props: {
   rows: readonly Row[]
   liveSource: string
@@ -299,21 +303,31 @@ function Captions(props: {
   const { rows, liveSource, liveTarget, fontScale, waiting } = props
   const scrollRef = useRef<HTMLElement>(null)
   const [stick, setStick] = useState(true)
+  const lastHeight = useRef(0)
 
   const onScroll = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
-    setStick(el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD_PX)
+    setStick(el.scrollTop < STICK_THRESHOLD_PX)
   }, [])
 
-  const scrollToEnd = useCallback(() => {
+  const scrollToTop = useCallback(() => {
     const el = scrollRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (el) el.scrollTop = 0
   }, [])
 
   useLayoutEffect(() => {
-    if (stick) scrollToEnd()
-  }, [rows, liveSource, liveTarget, fontScale, stick, scrollToEnd])
+    const el = scrollRef.current
+    if (!el) return
+    if (stick) {
+      el.scrollTop = 0
+    } else {
+      // New rows arrive above what the user is reading: keep the distance
+      // from the bottom the same so their lines don't slide away.
+      el.scrollTop += el.scrollHeight - lastHeight.current
+    }
+    lastHeight.current = el.scrollHeight
+  }, [rows, liveSource, liveTarget, fontScale, stick])
 
   const last = rows.at(-1)
   // Live text continues the last row unless that row is already finished.
@@ -322,17 +336,22 @@ function Captions(props: {
 
   return (
     <main className="captions" ref={scrollRef} onScroll={onScroll} style={{ '--scale': fontScale } as React.CSSProperties}>
+      {!stick && (
+        <div className="jump-wrap">
+          <button
+            className="jump"
+            onClick={() => {
+              setStick(true)
+              scrollToTop()
+            }}
+          >
+            回到最新 ↑
+          </button>
+        </div>
+      )}
       {rows.length === 0 && !liveSource && (
         <p className="empty">{waiting ? '正在听…开始说话吧' : '字幕会显示在这里'}</p>
       )}
-      {rows.map((row) => (
-        <RowView
-          key={row.id}
-          row={row}
-          liveSource={row === last && liveInLast ? liveSource : ''}
-          liveTarget={row === last && liveInLast ? liveTarget : ''}
-        />
-      ))}
       {liveRowNeeded && (
         <div className="row">
           <p className="src">
@@ -345,17 +364,17 @@ function Captions(props: {
           )}
         </div>
       )}
-      {!stick && (
-        <button
-          className="jump"
-          onClick={() => {
-            setStick(true)
-            scrollToEnd()
-          }}
-        >
-          回到最新 ↓
-        </button>
-      )}
+      {rows
+        .slice()
+        .reverse()
+        .map((row) => (
+          <RowView
+            key={row.id}
+            row={row}
+            liveSource={row === last && liveInLast ? liveSource : ''}
+            liveTarget={row === last && liveInLast ? liveTarget : ''}
+          />
+        ))}
     </main>
   )
 }
