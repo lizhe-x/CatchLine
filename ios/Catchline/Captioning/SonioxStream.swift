@@ -64,10 +64,16 @@ nonisolated final class SonioxStream: Sendable {
     func open(config: SonioxConfig) async throws {
         task.resume()
         let json = try JSONEncoder().encode(config)
+        #if DEBUG
+        SessionRecorder.current?.streamOpened(self, config: json)
+        #endif
         try await task.send(.string(String(decoding: json, as: UTF8.self)))
     }
 
     func send(audio: Data) async throws {
+        #if DEBUG
+        SessionRecorder.current?.sent(audio, on: self)
+        #endif
         try await task.send(.data(audio))
     }
 
@@ -80,12 +86,18 @@ nonisolated final class SonioxStream: Sendable {
     func receive() async throws -> SonioxResponse {
         while true {
             let message = try await task.receive()
+            #if DEBUG
+            let receivedAt = SessionRecorder.current?.now()
+            #endif
             let data: Data
             switch message {
             case let .string(text): data = Data(text.utf8)
             case let .data(bytes): data = bytes
             @unknown default: continue
             }
+            #if DEBUG
+            if let receivedAt { SessionRecorder.current?.received(data, on: self, at: receivedAt) }
+            #endif
             let response = try JSONDecoder().decode(SonioxResponse.self, from: data)
             if let code = response.errorCode {
                 throw SonioxServerError(code: code, message: response.errorMessage ?? "Soniox error \(code)")

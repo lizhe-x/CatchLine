@@ -95,6 +95,9 @@ struct SettingsSheet: View {
                     }
                     .listRowBackground(Color.clear)
                 }
+                #if DEBUG
+                SessionRecorderSection()
+                #endif
             }
             .task { isMainlandChina = await AppConfig.isMainlandChinaStorefront() }
             .navigationTitle("Settings")

@@ -386,8 +386,10 @@ final class Captioner {
 
     private static func makeSource() -> AudioSource {
         #if DEBUG
-        if let path = AppConfig.audioFilePath { return FileSource(path: path) }
-        #endif
+        let source: AudioSource = AppConfig.audioFilePath.map { FileSource(path: $0) } ?? MicrophoneSource()
+        return SessionRecorder.wrap(source)
+        #else
         return MicrophoneSource()
+        #endif
     }
 }

@@ -33,6 +33,19 @@ targets:
           CODE_SIGN_ENTITLEMENTS: Catchline/Catchline.Debug.entitlements
         Release:
           CODE_SIGN_ENTITLEMENTS: Catchline/Catchline.Release.entitlements
+    postBuildScripts:
+      # Debug only: show Documents (the "record this session" folders) in the
+      # Files app and Finder. Release builds skip this, so their Info.plist
+      # has neither key.
+      - name: Debug-only file sharing
+        basedOnDependencyAnalysis: false
+        script: |
+          [ "$CONFIGURATION" = Debug ] || exit 0
+          plist="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
+            /usr/libexec/PlistBuddy -c "Delete :$key" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :$key bool true" "$plist"
+          done
     info:
       path: Catchline/Info.plist
       properties:
