@@ -79,9 +79,9 @@ APP_ID = '6821463028'
 APP_STORE_PAGE = 'https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028'
 DEVELOPER_PAGE = 'https://apps.apple.com/us/developer/lengjie-beijing-technology-co-ltd/id6773654466'
 # Campaign links (plan.md 2.8): App Store Connect › App Analytics › Acquisition › Campaigns counts downloads by ct=.
-# Apple's link generator also adds pt=<provider token>; fill it in here once read from App Store Connect
-# (it is the same number for every app of the team). Until then the links carry ct= only.
-APP_STORE_PT = ''
+# Apple's link generator also adds pt=<provider token> (the same number for every app of the team; read from
+# App Store Connect › App Analytics › Campaigns › Generate a Campaign Link on 2026-12-06).
+APP_STORE_PT = '128959488'
 OLD_SITE = 'https://catchline.deskfox.cn'           # stays: privacy policy, fair use, help (plan.md 已定的事)
 LINKS = {'privacy': OLD_SITE + '/privacy.html', 'fair_use': OLD_SITE + '/fair-use.html',
          'help': OLD_SITE + '/support.html', 'email': EMAIL}
