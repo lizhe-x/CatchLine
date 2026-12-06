@@ -69,6 +69,7 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
   text-decoration: none; border: 1.5px solid currentColor; }
 .btn.light { color: #fff; }
 .btn.light:hover { color: var(--sun); }
+.btn[hidden] { display: none; }
 
 /* ---- home: hero */
 .hero { background: radial-gradient(120% 90% at 85% 0%, #2a6066 0%, rgba(42, 96, 102, 0) 60%),
@@ -83,6 +84,8 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 .hero .pts { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; color: #d7e6e8; max-width: 34em; }
 .hero .pts strong { color: #fff; }
 .hero .note { margin: 18px 0 0; font-size: 15px; color: #a9c3c6; }
+.hero .note a { color: #fff; font-weight: 600; }
+.hero .note a:hover { color: var(--sun); }
 @media (min-width: 900px) {
   .hero .wrap { grid-template-columns: 1.1fr .9fr; align-items: center; padding-top: 72px; padding-bottom: 84px; }
 }
