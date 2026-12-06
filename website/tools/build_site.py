@@ -212,6 +212,22 @@ HERO_VIDEO_LABEL = {
 }
 
 
+SOUND_LABEL = {  # the speaker button on the film: (turn sound on, turn sound off)
+    'en': ('Turn sound on', 'Turn sound off'),
+    'zh-Hans': ('打开声音', '关闭声音'),
+    'es': ('Activar sonido', 'Silenciar'),  # AI translation (website-seo.md 4)
+}
+SPEAKER = ('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+           'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" '
+           'fill="currentColor"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'
+           '</g><g class="off"><path d="m16 9 6 6"/><path d="m22 9-6 6"/></g></svg>')
+
+
+def has_audio(path):
+    """True when an MP4 has a sound track: a 'hdlr' box whose handler type is 'soun'."""
+    return re.search(rb'hdlr.{8}soun', path.read_bytes(), re.S) is not None
+
+
 def hero_video(lang):
     code = {'en': 'en', 'zh-Hans': 'zh', 'es': 'es'}[lang]
     mp4, jpg = f'video/home-{code}.mp4', f'video/home-{code}.jpg'
@@ -221,12 +237,25 @@ def hero_video(lang):
         return ''
     # Muted + playsinline: iPhone Safari autoplays it. With "reduce motion" on, it stops on the first frame and
     # shows the controls instead. role="img" + label: screen readers and the .md copy get one line about it.
-    return (f'<figure class="hero-video" role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
+    # Sound (owner, 2026-12-06): silent by default; when the file has a sound track, a speaker button turns it
+    # on, starting the film from the beginning the first time so the whole conversation is heard.
+    btn = ''
+    if has_audio(STATIC / mp4):
+        on, off = SOUND_LABEL[lang]
+        btn = (f'<button type="button" class="hv-sound" aria-pressed="false" aria-label="{esc(on)}" '
+               f'data-on="{esc(on)}" data-off="{esc(off)}">{SPEAKER}</button>')
+    return (f'<figure class="hero-video"><div role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
             f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1280" height="720" '
-            'autoplay muted loop playsinline preload="auto"></video></figure>\n'
-            '<script>(function(){var v=document.querySelector(".hero-video video");'
-            'if(v&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");'
-            'v.pause();v.controls=true;}})();</script>')
+            f'autoplay muted loop playsinline preload="auto"></video></div>{btn}</figure>\n'
+            '<script>(function(){var f=document.querySelector(".hero-video"),v=f&&f.querySelector("video");'
+            'if(!v)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");'
+            'v.pause();v.controls=true;}'
+            'var b=f.querySelector(".hv-sound"),heard=false;if(!b)return;'
+            'b.addEventListener("click",function(){var on=v.muted;v.muted=!on;'
+            'if(on&&!heard){heard=true;v.currentTime=0;}'
+            'if(on){var p=v.play();if(p&&p.catch)p.catch(function(){});}'
+            'b.setAttribute("aria-pressed",on?"true":"false");'
+            'b.setAttribute("aria-label",on?b.dataset.off:b.dataset.on);});})();</script>')
 
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
