@@ -127,3 +127,33 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/*
+ * Home page top links are anchors to its own sections (build_site.HOME_NAV, owner 2026-12-06): mark the link of
+ * the section that is on screen (aria-current), and scroll the link row so it stays in view on a phone.
+ */
+(function () {
+  function start() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bar .links a[href^="#"]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var seen = secs.map(function () { return false; });
+    var on = -1;
+    function mark(i) {
+      if (i === on) return;
+      on = i;
+      links.forEach(function (a, j) {
+        if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      var a = links[i], row = a && a.parentNode;
+      if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = a.offsetLeft - row.offsetLeft - 8;
+    }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen[secs.indexOf(e.target)] = e.isIntersecting; });
+      mark(seen.indexOf(true));
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    secs.forEach(function (s) { if (s) io.observe(s); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
