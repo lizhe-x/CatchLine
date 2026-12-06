@@ -343,6 +343,11 @@ th { background: var(--paper); font-weight: 600; }
   padding-top: 18px; }
 .site-foot .langs a { display: inline; }
 .site-foot .langs a[aria-current] { color: #fff; font-weight: 600; }
+/* friend links (build_site.FRIENDS), one quiet row under the languages */
+.site-foot .friends { max-width: var(--wrap); margin: 14px auto 0; display: flex; flex-wrap: wrap; gap: 6px 16px;
+  font-size: 14px; color: #86a3a7; }
+.site-foot .friends a { color: #b7cdd0; text-decoration: none; }
+.site-foot .friends a:hover { color: #fff; }
 .site-foot .legal { max-width: var(--wrap); margin: 16px auto 0; font-size: 13px; color: #86a3a7; line-height: 1.5; }
 
 /* ---- download page: headline, one line, the download block and the facts on the left, a real App Store screenshot

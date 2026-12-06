@@ -475,7 +475,7 @@ def audit_local(site, out):
                 add('link-redirect', url, f'{href} -> {path} ({zone})')
             if kind in ('ok', 'redirect'):
                 target = path if kind == 'ok' else path
-                if target != url and not url.endswith('/sitemap') and lang_of_url(target) == lang:
+                if target != url and not url.endswith(('/sitemap', '/articles')) and lang_of_url(target) == lang:
                     incoming[target] += 1
                     if zone == 'article':
                         from_article[target] += 1
@@ -554,7 +554,7 @@ def audit_local(site, out):
             if b_ > a_ + 1:
                 add('heading-skip', url, f'h{a_} -> h{b_}')
                 break
-        is_content = path not in CORE_PATHS and path != '/sitemap'
+        is_content = path not in CORE_PATHS and path not in ('/sitemap', '/articles')
         art = norm(''.join(p.art_text))
         nwords = len(words(art, lang))
         p_stat = {'lang': lang, 'bytes': len(p.raw.encode()), 'gzip': len(zlib.compress(p.raw.encode(), 6)),
@@ -642,7 +642,7 @@ def audit_local(site, out):
                     for u in us:
                         add(code, u, f'same as {[x for x in us if x != u]}')
         sh = {u: shingles(norm(''.join(pages[u].art_text)), lang) for u in urls
-              if strip_lang(u) not in CORE_PATHS and not u.endswith('/') and not u.endswith('/sitemap')}
+              if strip_lang(u) not in CORE_PATHS and not u.endswith('/') and not u.endswith(('/sitemap', '/articles'))}
         keys = sorted(sh)
         for i, a_ in enumerate(keys):
             for b_ in keys[i + 1:]:
@@ -659,7 +659,7 @@ def audit_local(site, out):
                 add('hreflang-not-reciprocal', url, f'{h} does not list this page')
             elif h != SITE + url and (c, h) not in {(cc, hh) for cc, hh in q.alts if hh == h}:
                 add('hreflang-not-reciprocal', url, f'{h} calls itself something else than {c}')
-        if url not in incoming and strip_lang(url) not in ('/',) and not url.endswith('/sitemap'):
+        if url not in incoming and strip_lang(url) not in ('/',) and not url.endswith(('/sitemap', '/articles')):
             add('orphan', url)
         sp = strip_lang(url)
         if sp.endswith('/') and sp != '/':
@@ -706,7 +706,7 @@ def audit_local(site, out):
                 add('llms-missing-page', u, LANG_PREFIX[lang] + '/llms.txt')
     full = (site / 'llms-full.txt').read_text(encoding='utf-8')
     for u in by_lang['en']:
-        if strip_lang(u) in CORE_PATHS or u.endswith('/sitemap'):
+        if strip_lang(u) in CORE_PATHS or u.endswith(('/sitemap', '/articles')):
             if f'{SITE}{u}\n' not in full:
                 add('llms-full-missing-page', u)
         elif f'· {SITE}{u}\n' not in full:
