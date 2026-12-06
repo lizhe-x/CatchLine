@@ -122,7 +122,9 @@ class Diner:
     TT = 4.75; SEAT = 3.4
     # 桌牌和手机（第四版 4.1「越肩」「看手机」）：从 Lin 正前方挪到桌子靠 Sam 那边一点，整个转过来，屏幕对着 Lin 的脸。
     # 这样越肩机位（Lin 身后、靠 Sam 那一侧）看得到屏幕和 Sam 的脸，看手机机位里 Sam 的围裙、点菜本在手机左上方的背景里
-    PHONE_AT = (1.7, .5, .75)
+    # 第二版小样：屏幕不再正对 Lin 的脸（那样「看手机」正着拍就得穿过她的头），往卡座那边转回来一点，朝着 Lin 左肩后面的越肩机位；
+    # Lin 斜着 30 度看它，「越肩」推进去就是一条直线，推到头手机正对镜头
+    PHONE_AT = (1.0, .5, .22)
     MENU_DOWN = (-1.15, 1.6, 4.81)        # 菜单放下后在哪（Lin 面前的桌上）            # 桌牌中心 x、y，转多少（弧度，正数 = 屏幕往 Lin 那边转）
     FLOOR = 2.25          # 地面抬到这儿：坐着的人脚正好踩在地上（小人腿短，不抬地面脚就吊在半空，像小孩坐高凳）。桌面、凳面、镜头都不动
     def __init__(self, ms):
@@ -183,6 +185,32 @@ class Diner:
             lathe('bulb', [(0, .25), (.3, .45), (0, .7)], mat('bulbm', '#FFF1D6', .3, emis='#FFD9A0', strength=6), 20).location = (x, .6, 12.15)
             l = bpy.data.lights.new('pend', 'POINT'); l.energy = 650; l.color = srgb('#FFCF96')[:3]; l.shadow_soft_size = .6; o = bpy.data.objects.new('pend', l); bpy.context.scene.collection.objects.link(o); o.location = (x, .6, 12.3)
         world('#FBF3E8', .75)
+
+    def front(self):
+        """店的另一头（-Y，Lin 对面）：越肩、看手机往那边看，背景要有东西。全景、侧面双人的机位都在它前面，看不到它。
+        奶白的墙、下半截深青色护墙板（和窗户那面一样）、一条长吧台、墙上一排搁板（瓶瓶罐罐是色块）、两幅色块画、两盆绿植。离得远，景深会虚掉"""
+        F = self.FLOOR; Y = -24.0
+        wm = mat('dwallF', '#F6EFE3', .9, spec=.2); low = clay('wainsF', C['teal'], .55, bump=.04); bw = wood('barw', '#E1C29A', '#C9A57B')
+        rbox('wallFr', (70, .5, 26), (0, Y, 13), wm, 0); rbox('wainsF', (70, .3, 6.2-F+F), (0, Y+.35, 3.1), low, .05, 2)
+        rbox('bar', (22, 2.6, 5.0), (2, Y+5.5, F+2.5), bw, .15, 4); rbox('bartop', (22.6, 3.0, .35), (2, Y+5.5, F+5.15), clay('bartop', C['cream'], .5, bump=0), .12, 3)
+        sh = wood('fshelf', '#EBD3B0', '#D8B88E')
+        for z in (11.0, 13.6):
+            rbox('fsh', (16, 1.0, .28), (2, Y+.8, z), sh, .08, 3)
+            for i in range(9):
+                c = (C['coral'], C['sun'], '#9DBBE3', C['cream'], C['teal'], '#A9C8A0')[(i*5+int(z)) % 6]; h = .9+.35*((i*7+int(z)) % 3)
+                rbox('jar', (.8, .7, h), (-4.8+i*1.65, Y+.8, z+.14+h/2), clay('jar'+c, c, .5, bump=0), .3, 4)
+        for (x, z, w, h, c) in ((-14, 11.5, 4.5, 3.4, C['sky']), (17, 11.8, 3.6, 4.4, C['coral'])):
+            rbox('fpic', (w+.4, .2, h+.4), (x, Y+.4, z), clay('fpicf', '#FFFFFF', .5, bump=0), .08, 3); rbox('fpica', (w, .1, h), (x, Y+.55, z), clay('fpic'+c, c, .7, bump=0), .3, 4)
+        plant(-9.5, Y+1.2, F, 2.6, C['coral']); plant(13.5, Y+1.2, F, 2.2, C['sun'])
+        for x in (-6, 2, 10):
+            lathe('fcord', [(0, 0), (.04, 0), (.04, 8), (0, 8)], clay('cord', '#2B2B2B', .5, bump=0), 8).location = (x, Y+5.5, 14.5)
+            lathe('fshade', [(.0, 1.25), (.25, 1.2), (.9, .55), (1.25, 0), (1.18, -.02), (.85, .5), (.2, 1.12), (0, 1.15)], clay('shadem', C['sun'], .45, bump=0), 36).location = (x, Y+5.5, 13.3)
+            lathe('fbulb', [(0, .25), (.3, .45), (0, .7)], mat('bulbm', '#FFF1D6', .3, emis='#FFD9A0', strength=6), 20).location = (x, Y+5.5, 13.15)
+
+    def hide_from_camera(self, *prefixes):
+        """镜头在它们后面（越肩机位在 Lin 身后的窗外）：这些东西镜头看不到，但还挡光、投影子。不并进 merge_static"""
+        for o in bpy.context.scene.objects:
+            if o.name.startswith(prefixes): o.visible_camera = False; o['keep'] = 1
 
     def make_menu(self):
         """对折的菜单：两片薄板，里面几条色块当菜名，不写真字。返回整个菜单的父级（Lin 手里拿着、或放在桌上）。

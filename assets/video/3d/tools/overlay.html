@@ -19,6 +19,7 @@
               box-shadow: 0 8px 30px rgba(0,0,0,.20); white-space: nowrap; }
   .bub .box i { font-style: normal; opacity: 0; }
   .bub.side .box { font-size: 40px; padding: 18px 30px 20px; border-radius: 34px; }      /* 旁边的气泡挤在脸和画面右沿之间，字小一号 */
+  .bub.side.sm .box { font-size: 34px; padding: 15px 26px 17px; border-radius: 30px; }  /* 餐厅：气泡挤在 Lin 的脸和 Sam 的脸之间，再小一号，不压 Sam 的脸 */
   svg.tail { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.14)); }
 </style>
 </head>
@@ -29,10 +30,10 @@
   /* ?cues=<json>&text=zh：cues 是一串 {k: 't'|'k'|'bub', …}，时间都是片子的秒（cut.py 排好的）：
        {k:'t', id:'t2', t0, t1}            T 字（TEXT_V4[text][id]），前后各淡 0.25 秒
        {k:'k', t0, t1}                     角标 K（cut.py 只在真机实录时排，占位实录不出）
-       {k:'bub', words:[…], t0, t1, t2, mouth:[x,y], face:[x,y], top:[x,y], mode:'side'|'above'}
+       {k:'bub', words:[…], t0, t1, t2, mouth:[x,y], face:[x,y], top:[x,y], mode:'side'|'side-small'|'above'}
                                            气泡：t0 开口，t1 说完，t2 镜头结束；字按 [t0, t1] 平均一个词一个词出（两句话分两行）。
                                            mouth、face、top 是 Lin 的嘴、脸最前面、头顶在画面里的位置（0～1，镜头的 cues() 算的）。
-                                           side：气泡在她脸朝的那一边、嘴的高度往上一点（开会）；above：在她头顶上方、往脸朝的那边偏（餐厅）。
+                                           side：气泡在她脸朝的那一边、嘴的高度往上一点（开会）；side-small：一样，字再小一号（餐厅，夹在两张脸中间）；above：在她头顶上方、往脸朝的那边偏。
                                            尖角从脸前面绕过来，尖儿落在嘴角，不压脸 */
   const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues') || '[]'), L = TEXT_V4[q.get('text') || 'zh'];
   const st = document.getElementById('st'); st.style.transform = `scale(${innerWidth / 1920})`;
@@ -50,7 +51,7 @@
         const n = c.words.length, shown = Math.min(n, Math.floor((t - c.t0) / Math.max(.01, c.t1 - c.t0) * n) + 1);
         const long = c.words.join(' ').length > 24;
         const words = c.words.map((w, i) => (i < shown ? esc(w) : `<i>${esc(w)}</i>`) + (long && i < n - 1 && /[.!?]$/.test(w) ? '<br>' : ' ')).join('');
-        h += `<svg class="tail" width="1920" height="1080"><path/></svg><div class="bub${c.mode === 'above' ? '' : ' side'}"><div class="box">${words}</div></div>`;
+        h += `<svg class="tail" width="1920" height="1080"><path/></svg><div class="bub${c.mode === 'above' ? '' : c.mode === 'side-small' ? ' side sm' : ' side'}"><div class="box">${words}</div></div>`;
         bubs.push(c);
       }
     }

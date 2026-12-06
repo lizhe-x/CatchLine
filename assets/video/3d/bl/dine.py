@@ -23,14 +23,14 @@ TALK0 = A                           # r_talk 第 0 秒 = a
 OPEN0 = TALK0-OPEN_DUR*1000
 PUSH, PUSH_DUR = S[0]+1000, .9      # s1+1.0 起 0.9 秒推到手机上（「越肩」1.5 秒）
 PULL_DUR = .9                       # PULL 起 0.9 秒拉回「越肩」
-REPLY0 = PULL+900                   # r_reply 第 0 秒（拉回一停就切）
+REPLY0 = PULL+1100                  # r_reply 第 0 秒：拉回 0.9 秒，停 0.2 秒再切（同开会的拉回；第二版小样：拉到头就切，看不清 Lin 抬头）
 TALK_DUR = (REPLY0-TALK0)/1000
 REPLY_DUR = (E3+600-REPLY0)/1000    # A 版：到 L2 说完后 0.6 秒
 REPLY_DUR_B = (E3+2600-REPLY0)/1000 # B 版：到 e3+2.6（Sam 合上本子，转身）
 END = REPLY0+REPLY_DUR*1000
 
 LX, LY = -1.3, 3.75                 # Lin 坐在哪
-SX, SY = 4.6, .95                 # Sam 停在哪：桌子靠窗那头的外边，比第三版近一点（越肩、看手机里都要看得到她）
+SX, SY = 5.5, 1.1                  # Sam 停在哪：桌子外头那一端的外边（桌沿 x = 3.0），点菜本离桌沿留一掌宽，不压到桌面上
 SAM = 8.2                           # Sam 比 Lin 大一号：站着的服务员要比坐着的客人高出一个头
 LYAW = .08
 
@@ -84,13 +84,15 @@ def menu_pose(R, ms):
 
 def sam_pose(sam, ms):
     """Sam 在会话 ms 那一刻的样子：
-    r_open：从画面右边走进来（0.4～1.9），停在桌边，举手打招呼（1.85 起），笑。
-    r_talk：a−0.2 起手放下来，两只手在胸前拿着本子；s1 开口，嘴 = 音量，本子往下点一下；s2 两只手左右各摊一下（汤、沙拉）。
-    r_reply：看着 Lin；e3+0.2 点头，低头在本子上写（张开的那只手在本子上来回动）；B 版 e3+1.4 合上本子，转身。"""
+    r_open：从画面右边滑进来（0.4～1.9，身子轻轻一颠一颠，不迈步），停在桌边，举手打招呼（1.85 起），笑。
+    r_talk：a−0.2 起手放下来，两只手在腰前拿着本子（低过桌面）；s1 开口，嘴 = 音量，本子往下点一下；s2 两只手左右各轻轻摊一下（汤、沙拉；幅度小，贴着身子，不伸进「看手机」的画面）。
+    r_reply：（PULL+0.85 起身子往外转一点）看着 Lin；e3+0.2 点头，低头在本子上写（张开的那只手在本子上来回动）；B 版 e3+1.4 合上本子，转身。"""
     t = s_(ms); o = _rel(ms); s1, s2 = s_(S[0]), s_(S[1]); e3 = s_(E3)
-    walk = 1-ramp(o, 1.6, 1.9); x = lerp(10.5, SX, ramp(o, .4, 1.9, 'out')); y = lerp(1.9, SY, ramp(o, .4, 1.9, 'out')); ph = o*2*math.pi*1.25
-    hold = ramp(t, s_(TALK0)-.2, s_(TALK0)+.35)                                         # 打完招呼，手放下来扶着本子
-    wave = ramp(o, 1.85, 2.15)*(1-hold); wv = math.sin((o-1.9)*9)*.05*wave
+    walk = 1-ramp(o, 1.6, 1.95); k = ramp(o, .4, 1.9, 'out'); x = lerp(10.5, SX, k); y = lerp(1.9, SY, k)
+    bob = .018*abs(math.sin(o*2*math.pi*1.6))*walk                                      # 滑进来，身子一颠一颠（脚不迈步：小人腿短，迈步像踢腿）
+    drop = ramp(o, 2.5, 2.8)                                                            # 打完招呼，手先从外侧放下来（不从脸前面划过去）
+    hold = ramp(t, s_(TALK0)-.25, s_(TALK0)+.25)                                        # 再收到腰前扶着本子
+    wave = ramp(o, 1.85, 2.15)*(1-drop); wv = math.sin((o-1.9)*9)*.05*wave
     dip = kf(t, (s1+.05, 0), (s1+.18, 1), (s1+.36, 0))                                  # 本子往下点一下（笔点本子）
     soup = kf(t, (s2+.30, 0), (s2+.55, 1), (s2+.90, 0))                                 # 「soup」：张开的那只手往外摊
     salad = kf(t, (s2+.85, 0), (s2+1.10, 1), (s2+1.45, 0))                              # 「salad」：拿本子的那只手往外摊
@@ -99,15 +101,15 @@ def sam_pose(sam, ms):
     scrib = math.sin(t*2*math.pi*3.2)*.014*write
     turn = ramp(t, e3+1.6, e3+2.4)                                                       # B 版：转身
     # 右手（hand[0]，拿本子）在胸前；左手（hand[1]，张开的）：走路时垂着 → 举到脸旁边打招呼 → 放下来扶着本子 → 摊手 → 写字
-    hl = Vector((-.07, -.21, .33-.025*dip-.035*write)).lerp(Vector((-.25, -.16, .30)), salad)
-    walkp, wavep, holdp = Vector((.22, -.05, .20)), Vector((.345+wv, -.12, .64)), Vector((.04+scrib, -.23, .35-.03*write))
-    hr = walkp.lerp(wavep, ramp(o, 1.85, 2.15)).lerp(holdp, hold).lerp(Vector((.28, -.17, .33)), soup)
+    hl = Vector((-.06, -.15, .29-.025*dip-.03*write)).lerp(Vector((-.10, -.12, .35)), salad)      # 拿本子的手在腰上，低过桌面、不伸到桌子上方
+    walkp, wavep, holdp = Vector((.22, -.05, .20)), Vector((.345+wv, -.12, .64)), Vector((.05+scrib, -.16, .31-.025*write))
+    hr = walkp.lerp(wavep, ramp(o, 1.85, 2.15)).lerp(Vector((.30, -.06, .24)), drop).lerp(holdp, hold).lerp(Vector((.10, -.12, .37)), soup)
     # 张开的手怎么转：走路、打招呼时顺着胳膊（people.Person.pose 的默认算法，肩在 (.124, 0, .395)），扶本子时手心朝下，中间慢慢转过去（不跳）
     q0 = (hr-Vector((.124, 0, .395))).to_track_quat('Z', 'Y'); hrr = q0.slerp(Euler((-.9, 0, -.3)).to_quaternion(), hold).to_euler()
     face = ramp(t, s_(TALK0)-.5, s_(TALK0)+.3)                                          # 打完招呼转过来正对着 Lin（越肩里看得到她的脸）
-    sam.pose(pos=(x, y, sets.Diner.FLOOR), yaw=-math.pi/2+.22-.60*face+turn*2.4, size=SAM,
-             fl=(-.085, -.02+.10*math.sin(ph)*walk, .045+.05*max(0, math.cos(ph))*walk), fr=(.085, -.02-.10*math.sin(ph)*walk, .045+.05*max(0, -math.cos(ph))*walk),
-             kl=(0, -.05, 0), kr=(0, -.05, 0),
+    front = ramp(t, s_(PULL)+.85, s_(PULL)+1.4)                                          # 切到侧面双人前后：身子往外（-Y）转一点，准备记单（侧面双人里看得到她的脸和本子）
+    sam.pose(pos=(x, y, sets.Diner.FLOOR), yaw=-math.pi/2+.22-.60*face+.60*front+turn*2.4, size=SAM,
+             hop=bob, fl=(-.085, -.02, .045), fr=(.085, -.02, .045), kl=(0, -.05, 0), kr=(0, -.05, 0),
              hl=tuple(hl), hlr=(-1.15+.25*write, 0, .25), bl=(-.06, -.04, -.08),
              hr=tuple(hr), hrr=tuple(hrr), br=lerp((.10, .02, -.06), (.15, .03, -.12), wave),
              head=(.08+.14*nod+.20*write, -.10*wave, -.10), look=(-.012, -.004-.014*write),

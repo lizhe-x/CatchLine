@@ -2,8 +2,8 @@
 # 第四版 A 版的低清小样，有声音、有字，一条命令从头出到尾（照 CouchShip team/tools/preview.sh）：
 #   zsh assets/video/3d/tools/preview.sh [meeting|restaurant|a] [清晰度 960x540] [采样 16] [每秒格数 30]
 #   meeting（默认）：开会 A1～A3（m_open 后 2 秒 → m_talk → m_turn），出 out/3d/draft/meeting-draft-3.mp4
-#   restaurant：餐厅 A4～A6（r_open 后 2 秒 → r_talk → r_reply），出 out/3d/draft/restaurant-draft-1.mp4
-#   a：两段都出，再接片尾 A7（scenes/end.html 截 3 秒），出整条 A 版 out/3d/draft/a-draft-1.mp4
+#   restaurant：餐厅 A4～A6（r_open 后 2 秒 → r_talk → r_reply），出 out/3d/draft/restaurant-draft-2.mp4
+#   a：两段都出，再接片尾 A7（scenes/end.html 截 3 秒），出整条 A 版 out/3d/draft/a-draft-2.mp4
 #   ONLY="m_talk r_talk"：只重渲这几个镜头，别的镜头用 out/3d/draft/ 里已经渲好的（不在就照样渲）
 # 每一段的顺序：
 #   1. 占位实录：录制日的真语音（voice/M.wav 或 voice/R.wav）+ sample_take.py 编的识别和翻译，每句开口、说完照语音的 json；
@@ -22,7 +22,7 @@ cd ${0:A:h}/../..                                   # assets/video
 part=meeting; [[ $1 == (meeting|restaurant|a) ]] && { part=$1; shift }
 OUT=${OUT:-out/3d/draft}; FS=${FS:-1.2}; TEXT=${TEXT:-zh}
 TAKE_M=${TAKE:-takes/sample-v4-en-zh}; TAKE_R=${TAKE_R:-takes/sample-v4-r-en-zh}
-NAME_M=${NAME_M:-meeting-draft-3}; NAME_R=${NAME_R:-restaurant-draft-1}; NAME_A=${NAME_A:-a-draft-1}; END_DUR=${END_DUR:-3.0}
+NAME_M=${NAME_M:-meeting-draft-3}; NAME_R=${NAME_R:-restaurant-draft-2}; NAME_A=${NAME_A:-a-draft-2}; END_DUR=${END_DUR:-3.0}
 res=${1:-960x540}; spp=${2:-16}; fps=${3:-30}
 only=(${=ONLY:-})
 typeset -A from; from=(m_open 2.0 r_open 1.0)       # A 版：全景只用后 2.0 秒（开会 m_open 4 秒里的后 2 秒，餐厅 r_open 3 秒里的后 2 秒）
