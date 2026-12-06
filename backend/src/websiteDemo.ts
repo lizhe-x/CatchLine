@@ -1,4 +1,4 @@
-// "Try it" on catchlineapp.com: up to 15 seconds of real captions and translation
+// "Try it" on catchlineapp.com: up to 30 seconds of real captions and translation
 // for a visitor, without an account. Stack CatchlineWebsiteDemo, website/README.md.
 //
 // Gates, in order (each one is cheaper than the next):
@@ -7,7 +7,7 @@
 //   3. Per-IP daily count (the IP is stored only as an HMAC), then the site-wide daily count.
 //   4. Only then a Soniox temporary key: single use, expires in a minute, and the stream it
 //      opens is cut by Soniox after maxSeconds.
-// Daily speech ceiling = siteDaily x maxSeconds (600 x 15 s = 150 minutes by default).
+// Daily speech ceiling = siteDaily x maxSeconds (600 x 30 s = 300 minutes by default).
 //
 // Everything that talks to the outside is injected, so the tests run with fakes.
 import { createHmac } from 'node:crypto'

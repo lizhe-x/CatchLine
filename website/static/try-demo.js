@@ -1,5 +1,5 @@
 /*
- * "Try it" on the home page (website/README.md, 试用功能): up to 15 seconds of real captions and translation.
+ * "Try it" on the home page (website/README.md, 试用功能): up to 30 seconds of real captions and translation.
  *
  * Flow: Start -> Cloudflare Turnstile (interaction-only, loaded on the first click, never before)
  *   -> microphone permission -> POST the token to the demo endpoint (stack CatchlineWebsiteDemo), which checks it
@@ -266,7 +266,7 @@
     var ws = new WebSocket(key.websocketUrl);
     ws.binaryType = 'arraybuffer';
     r.ws = ws;
-    r.max = key.maxSeconds || 15;
+    r.max = key.maxSeconds || 30;
     r.remaining = typeof key.remainingToday === 'number' ? key.remainingToday : 0;
     ws.onopen = function () {
       if (r.over) return;
@@ -290,7 +290,7 @@
       var msg;
       try { msg = JSON.parse(e.data); } catch (err) { return; }
       if (msg.error_code !== undefined || msg.error_message) {
-        // Hitting the 15-second cap at the very end is the normal ending, not an error.
+        // Hitting the 30-second cap at the very end is the normal ending, not an error.
         if (nearEnd(r)) finish(r); else fail(r, T.service);
         return;
       }

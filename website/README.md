@@ -205,7 +205,7 @@ fields @timestamp, outcome, reason
 |---|---|---|
 | `perIpDaily` | 6 | 每个 IP 每天几次 |
 | `siteDaily` | 600 | 全站每天几次；每天识别上限 = `siteDaily` × `maxSeconds` |
-| `maxSeconds` | 15 | 每次最长几秒（服务端硬上限）；改了同时改 `build_site.py` 的 `DEMO_MAX_SECONDS`（页面文字） |
+| `maxSeconds` | 30 | 每次最长几秒（服务端硬上限）；改了同时改 `build_site.py` 的 `DEMO_MAX_SECONDS`（页面文字） |
 | `keyExpiresSeconds` | 60 | 密钥多久内必须连上 |
 
 然后 `npx cdk deploy CatchlineWebsiteDemo --exclusively --profile catchline`，几十秒生效，不用重新发布网站。

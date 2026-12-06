@@ -100,7 +100,7 @@ MIN_OS = 'iOS 18'
 # override these (TURNSTILE_SITE_KEY "fake" skips Turnstile; tools/fake_demo_api.py is a fake endpoint).
 DEMO_API = 'https://ffequpm7hietjjmtei23eo6w3m0anbrt.lambda-url.us-east-1.on.aws/'  # CatchlineWebsiteDemo.DemoApiUrl (deployed 2026-12-05)
 TURNSTILE_SITE_KEY = '0x4AAAAAAGhkzHX3yvY1htAv'  # widget for catchlineapp.com, Invisible (2026-12-05)
-DEMO_MAX_SECONDS = 15  # infra/cdk.json catchline:websiteDemo.maxSeconds
+DEMO_MAX_SECONDS = 30  # infra/cdk.json catchline:websiteDemo.maxSeconds
 # Translation targets offered in the block (Soniox language codes), in the page's language (en, zh-Hans, es).
 DEMO_TARGETS = [('zh', 'Chinese', '中文', 'chino'), ('en', 'English', '英语', 'inglés'),
                 ('es', 'Spanish', '西班牙语', 'español'), ('ja', 'Japanese', '日语', 'japonés'),
