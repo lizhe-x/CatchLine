@@ -45,8 +45,9 @@ verify:
   - claim: "Google Translate live translate on iOS lists 73 entries (70 languages); App Store says up to 249 languages with feature support varying"
     why: "From Google's help page and App Store page on 2026-12-06; re-check on publish day"
 related: [/features, /download, /faq]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-12
+publish_on: 2027-01-12   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Which Languages Do Caption and Translation Apps Support?
@@ -143,6 +144,7 @@ The App Store "Languages" field lists the languages of CatchLine's own menus and
 
 ## Next steps
 
+- [Which iPhones Have Live Translation for Phone Calls?](/learn/which-iphones-have-live-translation)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine support and getting started](https://catchline.deskfox.cn/)

@@ -59,8 +59,9 @@ verify:
   - claim: "CatchLine captions a call played on speaker from a laptop or another phone, with the translation under each line, in 60 languages; button names Settings, Keywords, Start, Stop, Export"
     why: "From the App Store description and the help page; not tried on a real device for this page"
 related: [/features, /download, /faq, /pricing]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-19
+publish_on: 2027-01-19   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Can WhatsApp or FaceTime Calls Be Translated or Captioned?
@@ -146,6 +147,7 @@ On a supported Galaxy phone, Galaxy AI Live Translate is built in and works in W
 
 ## Next steps
 
+- [Best Apps to Translate Phone Calls, Compared](/compare/best-phone-call-translation-apps)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine pricing](/pricing)

@@ -57,8 +57,9 @@ verify:
   - claim: "CatchLine in a face-to-face conversation: phone placed between two people, screen toward the reader, captions within a second or two, translation line under each caption; the translation line can be set to the reader's language; Start, Stop, Export, Settings"
     why: "From the App Store page and help page; not tested face to face on a real device. Also confirm what the translation line shows when the listening and translation languages are the same, and whether text size can be enlarged in the app"
 related: [/features, /download, /faq]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-14
+publish_on: 2027-01-14   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Is There an App to Communicate with a Deaf Person?
@@ -92,7 +93,7 @@ Use what's already on the phones first:
 |---|---|---|---|
 | Notes or any text app | You both type on one screen | Free | Short questions, names, numbers, addresses |
 | iPhone Live Captions (Microphone) | Turns speech near the iPhone into text; iPhone 11 or later, not in every language or region | Free, built in | Longer talk when the person reads captions |
-| iPhone Live Speech | Speaks typed text aloud from the iPhone speaker; also works in FaceTime and phone calls | Free, built in | When the deaf person prefers to type their reply |
+| iPhone Live Speech | Speaks typed text aloud from the iPhone speaker; also works in FaceTime and phone calls | Free, built in | When the person you're talking with prefers to type |
 | Google Live Transcribe | Speech to text on screen; Android only | No price on Google's help page | When the person uses an Android phone |
 | Rogervoice Live tab, Rylo Live Transcribe | In-person captions in apps built for deaf and hard of hearing users | Rogervoice's Live tab is free | The person may already have one installed |
 | CatchLine | Live captions on iPhone, with a translation in one of 60 languages under each line | Free 3 minutes a day; Pro from $9.99 a month | When the person reads another language more easily than yours |
@@ -101,7 +102,7 @@ To turn on Live Speech, open Settings, tap Accessibility, then Live Speech. Trip
 
 ## How do I use a caption app in a conversation?
 
-Put your phone where the deaf person can read it, and speak normally. These steps use CatchLine, and the same idea works with Live Captions:
+Put your phone where the other person can read it, and speak normally. These steps use CatchLine, and the same idea works with Live Captions:
 
 1. Ask first whether they'd like captions. Some people prefer lipreading or writing.
 2. Open CatchLine. In Settings, choose the language you speak and the language to show under each line. Pick the language the reader is most comfortable reading.
@@ -127,7 +128,7 @@ Good times to book an interpreter, on site or by video:
 - Job interviews, performance reviews and HR meetings
 - School meetings about a child
 
-If you're unsure, ask the deaf person what they need.
+If you're unsure, ask the person what they need.
 
 ## How do I talk with a deaf person over the phone?
 
@@ -161,6 +162,7 @@ Call or text their number as usual. If they use a relay or caption service, the 
 
 ## Next steps
 
+- [Best iPhone Apps for People Who Are Hard of Hearing](/use-cases/hard-of-hearing-conversations)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [Download CatchLine](/download)

@@ -11,7 +11,7 @@ answer: >-
   When Live Captions isn't working on iPhone, the cause is usually one of five things: an iPhone older than
   iPhone 11, a language or region Apple doesn't cover, captions paused or set to the wrong audio source, a
   call setting that clears captions, or FaceTime captions not turned on inside the call. Check them in that
-  order; each fix takes a minute or two.
+  order; each fix takes a minute or two. If you also need translation, CatchLine is a separate app that adds it.
 who_for: "iPhone users whose built-in Live Captions is missing, blank, in the wrong language or stops, and who want the cause and the fix."
 not_for: "You need a translation under the captions or your language isn't on Apple's list (a caption and translation app such as CatchLine fits better), or you're deaf or hard of hearing in the US and need dependable call captions (IP CTS services, free for eligible users, such as InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice)."
 schema: [TechArticle, FAQPage, BreadcrumbList]
@@ -56,13 +56,14 @@ verify:
   - claim: "CatchLine: captions with a translation under each line in 60 languages, calls on speaker on another device, export with timestamps, free 3 minutes a day"
     why: "From the App Store description and help page; not tried on a real device for this page"
 related: [/features, /faq, /download]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-21
+publish_on: 2027-01-21   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Live Captions Not Working on iPhone? Causes and Fixes
 
-When Live Captions isn't working on iPhone, the cause is usually one of five things: an iPhone older than iPhone 11, a language or region Apple doesn't cover, captions paused or set to the wrong audio source, a call setting that clears captions, or FaceTime captions not turned on inside the call. Check them in that order; each fix takes a minute or two.
+When Live Captions isn't working on iPhone, the cause is usually one of five things: an iPhone older than iPhone 11, a language or region Apple doesn't cover, captions paused or set to the wrong audio source, a call setting that clears captions, or FaceTime captions not turned on inside the call. Check them in that order; each fix takes a minute or two. If you also need translation, CatchLine is a separate app that adds it.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** CatchLine is an independent app; Apple doesn't make or endorse it. Everything below about Live Captions comes from Apple's iPhone User Guide and feature availability page, checked Dec 6, 2026.
 
@@ -164,6 +165,7 @@ No. Apple lists 18 language regions, including English, Spanish, French, German,
 
 ## Next steps
 
+- [How to Turn On iPhone Live Captions, and Their Limits](/guides/iphone-live-captions)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine help](https://catchline.deskfox.cn/support.html)

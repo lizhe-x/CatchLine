@@ -49,8 +49,9 @@ verify:
   - claim: "CatchLine hears meeting audio from a computer's speakers, not through headphones"
     why: "Follows from listening through the iPhone microphone; confirm on a real device"
 related: [/features, /pricing, /download, /faq]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-13
+publish_on: 2027-01-13   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Otter Alternative for Live Captions: Otter vs CatchLine
@@ -131,6 +132,7 @@ It depends on the job. For meeting notes and summaries, Otter is built for that.
 
 ## Next steps
 
+- [Best Live Transcription Apps for iPhone, Compared](/compare/best-speech-to-text-apps-iphone)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

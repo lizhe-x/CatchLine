@@ -53,8 +53,9 @@ verify:
   - claim: "CatchLine: captions with a translation under each line, 60 languages, Settings, Keywords, Start, Stop, Export with timestamps, free 3 minutes a day"
     why: "From the App Store description and help page; not tried on a real device for this page"
 related: [/features, /pricing, /faq, /download]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-15
+publish_on: 2027-01-15   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Can iPhone Transcribe a Phone Call? Yes, Two Ways
@@ -152,6 +153,7 @@ On iPhone, Apple's built-in Live Captions does it for calls on that iPhone. For 
 
 ## Next steps
 
+- [Why CatchLine can't caption calls on the same iPhone](/learn/can-catchline-caption-calls-on-same-iphone)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

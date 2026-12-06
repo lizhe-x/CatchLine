@@ -50,8 +50,9 @@ verify:
   - claim: "Otter Basic includes 5 custom vocabulary terms; Google Live Transcribe (Android) has Custom words; iPhone Live Captions has no custom word setting"
     why: "From the official pages on 2026-12-06; re-check on publish day"
 related: [/features, /download, /faq]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-18
+publish_on: 2027-01-18   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How to Get Better Captions for Names, Jargon and Accents
@@ -126,7 +127,7 @@ Several do, with different limits (official pages, checked Dec 6, 2026):
 | App | Custom word setting | Notes |
 |---|---|---|
 | CatchLine (iPhone) | Keywords, plus Background (optional) | Set before a session starts; stays saved for the next session |
-| iPhone Live Captions | None listed in Apple's iPhone User Guide | Free and built in; captions calls on the same iPhone |
+| iPhone Live Captions | None listed in Apple's iPhone User Guide | Free and built in; captions calls on the iPhone itself |
 | Otter.ai | Custom vocabulary for names, jargon and acronyms | 5 terms on the free Basic plan; more on paid plans |
 | Live Transcribe (Google) | Custom words, under Additional settings | Android only |
 
@@ -148,6 +149,7 @@ No. Keywords and Background can't be changed once a session starts. Tap Stop, ed
 
 ## Next steps
 
+- [How to Understand Native Speakers Who Talk Fast](/learn/understand-fast-speech-and-accents)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine support and getting started](https://catchline.deskfox.cn/)

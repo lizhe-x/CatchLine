@@ -62,8 +62,9 @@ verify:
   - claim: "CatchLine needs an internet connection"
     why: "competitors.md says cloud recognition; confirm in the shipping app"
 related: [/features, /pricing, /download, /faq]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-11
+publish_on: 2027-01-11   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Best Apps to Translate Phone Calls, Compared
@@ -147,6 +148,7 @@ No. iOS doesn't let apps hear phone-call audio, so CatchLine can't translate a c
 
 ## Next steps
 
+- [CatchLine vs iPhone Live Translation: Which to Use](/compare/catchline-vs-iphone-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)
 - [Common questions about CatchLine](/faq)

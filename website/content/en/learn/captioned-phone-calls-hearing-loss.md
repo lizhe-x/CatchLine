@@ -11,7 +11,7 @@ answer: >-
   A captioned phone or app sends the other caller's words to a captioning service, which shows them as text on
   your screen a moment later, typed by a live operator or produced by speech recognition. In the US the service
   is called IP CTS, and it's free for people with hearing loss who register. InnoCaption, CaptionCall,
-  ClearCaptions, Rylo and Rogervoice offer it as iPhone apps.
+  ClearCaptions, Rylo and Rogervoice offer it as iPhone apps. CatchLine can caption a call on speaker from another phone.
 who_for: "People with hearing loss, and family members, who want to understand phone calls by reading them, and want to know how captioned phone services work and what they cost."
 not_for: "You need captions for a conversation in the same room rather than a phone call (iPhone Live Captions with the Microphone option is free), or you have an emergency (don't rely on captions; call 911 or your local emergency number)."
 schema: [Article, FAQPage, BreadcrumbList]
@@ -67,13 +67,14 @@ verify:
   - claim: "CatchLine captions a call on speaker on a landline or another phone placed near the iPhone, captions within a second or two, with a translation under each line; free 3 minutes a day; no account"
     why: "From the App Store page and help page; not tested with a landline speakerphone on a real device for this page"
 related: [/features, /download, /faq, /pricing]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-08
+publish_on: 2027-01-08   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # How Do Captioned Phones Work for People with Hearing Loss?
 
-A captioned phone or app sends the other caller's words to a captioning service, which shows them as text on your screen a moment later, typed by a live operator or produced by speech recognition. In the US the service is called IP CTS, and it's free for people with hearing loss who register. InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice offer it as iPhone apps.
+A captioned phone or app sends the other caller's words to a captioning service, which shows them as text on your screen a moment later, typed by a live operator or produced by speech recognition. In the US the service is called IP CTS, and it's free for people with hearing loss who register. InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice offer it as iPhone apps. CatchLine can caption a call on speaker from another phone.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** We make CatchLine. For most people with hearing loss in the US, a free captioned phone service is the better choice for phone calls, so this page covers those first. Facts about other services come from their official pages, checked Dec 6, 2026.
 
@@ -173,6 +174,7 @@ On iPhone: InnoCaption, CaptionCall, ClearCaptions, Rylo (formerly Nagish) and R
 
 ## Next steps
 
+- [Best iPhone Apps for People Who Are Hard of Hearing](/use-cases/hard-of-hearing-conversations)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine pricing](/pricing)

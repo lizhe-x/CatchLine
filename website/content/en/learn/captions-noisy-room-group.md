@@ -50,8 +50,9 @@ verify:
   - claim: "Ava: people join a room by link and speak into their own phone's mic; speakers identified by name and color"
     why: "From Ava's pricing page on 2026-12-06; re-check on publish day"
 related: [/features, /download, /faq]
-updated: 2026-12-06
-status: backlog
+updated: 2027-01-20
+publish_on: 2027-01-20   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Do Caption Apps Work in Noisy Rooms and Groups?
@@ -124,6 +125,8 @@ Noise masks the quieter parts of speech, and other voices compete with the one y
 
 ## Next steps
 
+- [How to Translate English Meetings in Real Time](/use-cases/meeting-live-translation)
+- [How to Get Better Captions for Names, Jargon and Accents](/features/custom-vocabulary)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [CatchLine support and setup](https://catchline.deskfox.cn/)
