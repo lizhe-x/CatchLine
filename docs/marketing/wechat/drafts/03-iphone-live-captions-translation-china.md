@@ -81,6 +81,8 @@ CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻�
 
 打开 iPhone 上的 App Store，搜「CatchLine」就能找到。需要 iOS 18 或更高版本。
 
+也可以长按识别下面的二维码，或者点文末的「阅读原文」，直接打开 App Store 下载页。
+
 不用注册账号，打开就能用，每天免费 3 分钟。可以在电脑上放一段英文视频，把 iPhone 放在旁边试试，看看字幕和翻译是不是你需要的样子。
 
 CatchLine 只做一件事：帮你听懂。它不会替你说话，也不会替你回答。
@@ -95,4 +97,4 @@ CatchLine 只做一件事：帮你听懂。它不会替你说话，也不会替�
 - [在 iPhone 上使用实时翻译](https://support.apple.com/en-us/123720)
 - [Apple Intelligence 入门（机型和地区）](https://support.apple.com/121115)
 - [在 AirPods 上使用实时翻译](https://support.apple.com/en-us/123185)
-- CatchLine 功能和免费额度：[App Store：CatchLine](https://apps.apple.com/cn/app/id6821463028)
+- CatchLine 功能和免费额度：[App Store：CatchLine](https://apps.apple.com/cn/app/catchline/id6821463028)

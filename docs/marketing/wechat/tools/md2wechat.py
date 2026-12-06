@@ -20,6 +20,9 @@ import pathlib
 import re
 import sys
 
+# China mainland App Store page (live since 2026-11-15). appstore-cn-qr.png encodes the same URL.
+APP_STORE_CN = 'https://apps.apple.com/cn/app/catchline/id6821463028'
+
 S = {
     'p': 'margin:0 0 1em;font-size:16px;line-height:1.8;color:#222;',
     'h2': 'margin:1.6em 0 .8em;font-size:19px;font-weight:bold;color:#1f4b4f;line-height:1.5;',
@@ -149,7 +152,8 @@ def main(paths):
 <div style="background:#fff8e6;border:1px solid #f0d48a;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.7;color:#5a4a1a;">
 <b>公众号标题</b>（填进编辑器的标题栏）：{html.escape(pub)}<br>
 <b>摘要</b>（填进摘要栏，可改短）：{html.escape(summ)}<br>
-<b>阅读原文</b>：https://apps.apple.com/cn/app/id6821463028<br>
+<b>阅读原文</b>（填进「原文链接」，发表后不能补）：{APP_STORE_CN}<br>
+<b>二维码</b>：粘贴正文后，在「长按识别下面的二维码」那段下面，用编辑器的「图片」插入 <code>docs/marketing/wechat/appstore-cn-qr.png</code>（扫出来就是上面这个链接）。<br>
 用法：选中下面虚线框里的全部内容，复制，粘贴到公众号编辑器正文。上面这块不要复制。
 </div>
 <section style="background:#fff;border:2px dashed #bbb;border-radius:8px;padding:20px 18px;">
