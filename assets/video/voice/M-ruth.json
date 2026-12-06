@@ -1,0 +1,53 @@
+{
+ "file": "M-ruth.wav",
+ "voice": "Ruth",
+ "language": "en-US",
+ "engine": "generative",
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "ffmpeg atempo=1.25",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "lead_sec": 0.5,
+ "gap_sec": 0.7,
+ "date": "2026-12-05",
+ "use": "英→西 会议",
+ "duration": 14.395,
+ "words": 51,
+ "speaking_sec": 11.295,
+ "wpm": 270.9,
+ "wpm_with_gaps": 228.4,
+ "sentences": [
+  {
+   "id": "M1",
+   "text": "Okay, quick update on Atlas before we run out of time.",
+   "start": 0.5,
+   "end": 3.025,
+   "raw_sec": 3.15,
+   "words": 11
+  },
+  {
+   "id": "M2",
+   "text": "We're moving the launch up from Friday to Wednesday, so all testing has to finish by Monday.",
+   "start": 3.725,
+   "end": 7.625,
+   "raw_sec": 4.87,
+   "words": 17
+  },
+  {
+   "id": "M3",
+   "text": "Mateo, can your team get the checkout tests done by then?",
+   "start": 8.325,
+   "end": 10.665,
+   "raw_sec": 2.92,
+   "words": 11
+  },
+  {
+   "id": "M4",
+   "text": "If that's too tight, tell me today and we'll shift things around.",
+   "start": 11.365,
+   "end": 13.895,
+   "raw_sec": 3.15,
+   "words": 12
+  }
+ ]
+}

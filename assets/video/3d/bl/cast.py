@@ -8,6 +8,7 @@ from people import Person, clay, ball, lathe, fuse, Tube
 C = dict(
     teal='#1F4A4E', teal_dk='#123236', coral='#FF9A7A', sun='#FFD27A', sky='#9DBBE3', paper='#F4F7FB', cream='#F6EFE3',
     mustard='#D9A441', apron='#2F3640', shirt='#F7F5F0',
+    lin_hair='#211D1F',             # 黑发：软的近黑，不是纯黑，软陶的高光还在
 )
 
 # ---------- 发型 ----------
@@ -35,11 +36,15 @@ def melt_hair(name, parts, m, vox=.009, it=10):
 def fringe(z0, k, y0=-.2, back=.8): return ((0, y0, z0), (-k, back, 1))
 
 HAIR = {
-    # Lin：黑色齐肩短发，斜刘海从她左边分过来盖到右边；右边垂下来盖住耳朵，左边别到耳后，露出耳朵和珊瑚色耳钉
-    'bob': [(.238, (1.04, 1.0, 1.0), (0, .012, .205), [fringe(.268, .26)]),       # 头顶到后脑，前面斜着切出刘海
-            (.21, (1.12, 1.0, 1.0), (0, .06, .12), [((0, -.02, 0), (0, 1, .15))]),     # 后面垂到肩上
-            (.10, (.62, 1.30, 1.80), (-.192, -.012, .085), []),                       # 右边垂下来
-            (.085, (.55, 1.25, 1.55), (.180, .105, .105), []),                        # 左边别到耳后
+    # Lin：黑色齐肩短发（波波头）。头发从她右边（-X）分开，斜刘海往她左边扫；左边垂下来盖住耳朵，右边别到耳后，露出耳朵和珊瑚色耳钉。
+    # 发尾一圈大致齐平（z ≈ -.045，落在肩上），只比头大一层，不是一大坨。别到耳后的一边朝着镜头（书桌两个机位、餐厅都在她右边）。
+    'bob': [(.232, (1.03, 1.0, 1.0), (0, .010, .200), [fringe(.262, -.24, back=.75),                       # 头顶到后脑，前面斜着切出刘海（她左边低）
+                                                       ((-.172, .0, .228), (.55, .30, .78))]),              # 右边耳朵上面剪掉，头发贴着头往后走
+            (.25, (.96, .84, 1.0), (.0, .030, .095), [((0, -.070, 0), (0, 1, -.10)),                       # 后面和左边垂下来的一圈：前面切开露脸
+                                                      ((0, 0, -.045), (0, .05, 1)),                         # 发尾齐平
+                                                      ((-.150, .055, 0), (1, .62, 0))]),                     # 右边：耳朵前面没有头发
+            (.10, (.62, 1.25, 1.50), (.196, -.045, .085), [((0, 0, -.045), (0, .05, 1))]),                  # 左边垂下来，盖住耳朵，发尾和后面一样高
+            (.075, (.55, 1.0, 1.75), (-.168, .118, .085), [((0, 0, -.040), (0, .05, 1))]),                   # 右边别到耳后的那一缕，在耳朵后面
             ],
     # Priya：黑发往后梳，低发髻
     'lowbun': [(.236, (1.04, 1.0, 1.0), (0, .012, .205), [((0, -.2, .295), (0, .8, 1))]),
@@ -50,8 +55,34 @@ HAIR = {
 CURLY = tuple((.20*math.cos(a), .05+.15*math.sin(a)*.6, .33+.05*math.sin(a*3), .088, 1, 1, 0) for a in [k*.6 for k in range(11)]) \
     + tuple((-.15+.075*k, -.14, .36-.012*abs(k-2), .064, 1, 1, 0) for k in range(5)) + ((0, .02, .42, .12, 1.4, 1, 0), (-.11, .0, .40, .10, 1, 1, 0), (.11, .0, .40, .10, 1, 1, 0))
 
+def hair_mat(name, color, part=None, n=44):
+    """头发的软陶：一道道很浅的发丝沟（绕着分线那根竖轴转一圈 n 道），加一条分线。没有贴图，全是程序纹理。
+    part = (x, y)：分线在头的父级里的位置（从额头往后到头顶），None 就不要分线"""
+    from kit3d import bsdf
+    m = clay(name, color, .5, sheen=.25, bump=.10); N = m.node_tree.nodes; L = m.node_tree.links; b = bsdf(m)
+    bp = next(n_ for n_ in N if n_.type == 'BUMP'); nz = bp.inputs['Height'].links[0].from_socket
+    tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sp.inputs[0])
+    def op(o, a, b_=None):
+        n_ = N.new('ShaderNodeMath'); n_.operation = o
+        for i, v in enumerate((a, b_)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n_.inputs[i].default_value = v
+            else: L.new(v, n_.inputs[i])
+        return n_.outputs[0]
+    px, py = part or (0, 0)
+    ang = op('ARCTAN2', op('SUBTRACT', sp.outputs['X'], px), op('SUBTRACT', sp.outputs['Y'], py))
+    gro = op('MULTIPLY', op('POWER', op('ABSOLUTE', op('SINE', op('MULTIPLY', ang, n/2))), .45), .9)      # 1 是发丝的背，0 是沟
+    h = op('ADD', op('MULTIPLY', nz, .25), gro)
+    if part:      # 分线：额头到头顶一条窄沟，越往后越浅
+        d = op('DIVIDE', op('SUBTRACT', sp.outputs['X'], px), .011)
+        line = op('EXPONENT', op('MULTIPLY', op('MULTIPLY', d, d), -1))
+        mask = op('MULTIPLY', op('GREATER_THAN', sp.outputs['Z'], .30), op('LESS_THAN', sp.outputs['Y'], .06))
+        h = op('SUBTRACT', h, op('MULTIPLY', op('MULTIPLY', line, mask), 1.2))
+    L.new(h, bp.inputs['Height']); bp.inputs['Strength'].default_value = .32; bp.inputs['Distance'].default_value = .006
+    return m
+
 def hair(p, name, style, color):
-    hm = bpy.data.materials.get(name+'_hair') or clay(name+'_hair', color, .55, bump=.18); T = []
+    hm = hair_mat(name+'_hairG', color, part=(-.085, -.05)) if style == 'bob' else (bpy.data.materials.get(name+'_hair') or clay(name+'_hair', color, .55, bump=.18)); T = []
     if style == 'curly':
         for x, y, z, r, sx, sz, ry in CURLY:
             b = ball(name+'t', r, hm, (sx, .8, sz), (x, y, z), 24); b.rotation_euler = (0, ry, 0); b.parent = p.headp; T.append(b)
@@ -86,7 +117,7 @@ def person(name, style, top, skin, hair_c, inner=None, earrings=None, opening=Fa
 
 def lin():
     """主角 Lin（英→中）：三十出头，黑色齐肩短发一边别在耳后，不戴眼镜；米白上衣，深青色开衫，珊瑚色小耳钉"""
-    return person('lin', 'bob', C['teal'], '#EDC09A', '#33261F', inner=C['cream'], earrings=C['coral'], opening=True)
+    return person('lin', 'bob', C['teal'], '#EDC09A', C['lin_hair'], inner=C['cream'], earrings=C['coral'], opening=True)
 
 def priya():
     """同事 Priya（Kiara 的声音）：四十多岁，黑发低发髻，芥末黄西装外套；只出现在会议窗口里"""
@@ -95,6 +126,7 @@ def priya():
 def sam():
     """服务员 Sam（Matthew 的声音）：二十七八，棕色卷发，白衬衫卷袖，深色围裙，拿着点菜本和笔"""
     p = person('sam', 'curly', C['shirt'], '#E3A77C', '#6B4128')
+    open_hand(p, 1)                                # 左手张开，打招呼用
     ap = clay('sam_apron', C['apron'], .7, bump=.15)
     a = lathe('sam_ap', [(0, .135), (.112, .137), (.158, .155), (.172, .20), (.170, .27), (.163, .305), (0, .31)], ap, 40); a.scale = (1.04, .90, 1); a.parent = p.body
     s = rbox('sam_str', (.30, .02, .012), (0, -.02, .312), ap, .006, 2); s.parent = p.body
@@ -107,5 +139,29 @@ def sam():
     return p
 
 def extra(name, top, skin, hair_c, style='lowbun'):
-    """远处的客人：不动、虚掉，只要一个轮廓"""
+    """远处的客人：不动、虚掉，只要一个轮廓。和主角一样的小人、一样大，坐着脚踩地（用 sit），衣服用灰一点的颜色，不抢眼"""
     return person(name, style, top, skin, hair_c)
+
+FOOT_H = .062*.72          # 鞋的半高（小人自己的单位）：people.Person 的脚是 .062 的球压扁到 .72
+
+def sit(p, pos, yaw, size, floor, fy=-.30, fx=.10, **kw):
+    """坐下：屁股在 pos（凳面），两只脚平放在 floor 那么高的地上（不吊在半空）。fy 脚往前多远、fx 两脚分开多少（小人自己的单位）。
+    其余姿势参数（手、头、眼睛…）照 Person.pose 传。"""
+    fz = (floor-pos[2])/size+FOOT_H
+    kz = max(.10, min(.16, .10-fz*.1))
+    kw.setdefault('kl', (0, -.14, kz)); kw.setdefault('kr', (0, -.14, kz))
+    p.pose(pos=pos, yaw=yaw, size=size, hip=kw.pop('hip', .145), fl=(-fx, fy, fz), fr=(fx, fy, fz), **kw)
+
+def open_hand(p, i, s=1.2):
+    """张开的手（打招呼）：扁的手掌、四根短香肠手指、一根拇指，照 CouchShip hand.py 的做法用软管捏。
+    手自己的坐标：手指朝 +Z，手心朝 -Y（摆姿势时用 hlr / hrr 转），拇指在靠身体中线那一边。换掉原来那个球。"""
+    e = p.hand[i]; sk = next(c for c in e.children).data.materials[0]
+    for c in list(e.children): bpy.data.objects.remove(c, do_unlink=True)
+    sx = 1 if i == 1 else -1                     # i=1 是小人的左手（+X），拇指朝 -X
+    P = [ball('oh_palm', .046, sk, (1.0, .42, 1.0), (0, 0, .004), 28)]
+    for k, (x, ln) in enumerate(((-.027, .040), (-.009, .048), (.009, .046), (.026, .036))):
+        t = Tube('oh_f', sk, .0115, .0105, 12, 12); fx = x*sx; spread = fx*.9
+        t.set((fx, .0, .025), (fx+spread*.3, -.002, .025+ln*.4), (fx+spread*.65, -.004, .025+ln*.75), (fx+spread, -.006, .025+ln)); P.append(t.o)
+    th = Tube('oh_t', sk, .0135, .0115, 12, 12); th.set((-sx*.030, -.004, -.010), (-sx*.045, -.010, .004), (-sx*.058, -.014, .020), (-sx*.066, -.016, .036)); P.append(th.o)
+    for o in P: o.parent = e
+    f = fuse(e, P); f.scale = (s,)*3       # 比原来那个球大一点，远景里也看得出是手

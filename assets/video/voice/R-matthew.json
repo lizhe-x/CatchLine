@@ -1,0 +1,45 @@
+{
+ "file": "R-matthew.wav",
+ "voice": "Matthew",
+ "language": "en-US",
+ "engine": "generative",
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "ffmpeg atempo=1.25",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "lead_sec": 0.5,
+ "gap_sec": 0.7,
+ "date": "2026-12-05",
+ "use": "两版的餐厅",
+ "duration": 10.129,
+ "words": 35,
+ "speaking_sec": 7.729,
+ "wpm": 271.7,
+ "wpm_with_gaps": 230.0,
+ "sentences": [
+  {
+   "id": "R1",
+   "text": "Hi, welcome in! Our specials today are the Baja fish tacos and a mushroom risotto.",
+   "start": 0.5,
+   "end": 4.559,
+   "raw_sec": 5.07,
+   "words": 15
+  },
+  {
+   "id": "R2",
+   "text": "Both come with soup or salad. Which would you like?",
+   "start": 5.259,
+   "end": 7.249,
+   "raw_sec": 2.48,
+   "words": 10
+  },
+  {
+   "id": "R3",
+   "text": "And any allergies I should let the kitchen know about?",
+   "start": 7.949,
+   "end": 9.629,
+   "raw_sec": 2.1,
+   "words": 10
+  }
+ ]
+}

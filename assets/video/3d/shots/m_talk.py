@@ -25,12 +25,12 @@ def build():
     merge_static([D.lap, lin.root])
     cam = camera((3, -6, 9.6), (1, 4.7, 7.3), 50, 4.0)
     bpy.context.view_layer.update()
-    # 肩后：从 Lin 右肩后面看，电脑屏幕和手机都在画面里，她的头和肩在左下角
-    SHOULDER = dict(loc=Vector((12.6, -18.6, 14.2)), tgt=Vector((2.05, 4.4, 7.75)), lens=100, f=.55)
-    # 手机特写：手机占画面高度八成，正对屏幕，左边留一条电脑屏幕
+    # 肩后：从 Lin 右肩后面、偏右一点看，电脑屏幕（连同屏幕前支架上的手机）整块露出来，她的头和肩只在画面左边沿
+    SHOULDER = dict(loc=Vector((23.0, -19.0, 28.5)), tgt=Vector((1.2, 5.0, 7.05)), lens=158, f=.55)
+    # 手机特写：手机占画面高度八成多，从手机右前方看（Lin 坐在手机正前方，镜头不能穿过她），左上留一条会议窗口
     M = D.phone.matrix_world; c = M.translation.copy(); n = (M.to_3x3() @ Vector((0, 0, 1))).normalized(); up = (M.to_3x3() @ Vector((0, 1, 0))).normalized(); right = n.cross(up).normalized()*-1
-    CLOSE = dict(loc=c+n*6.3+right*1.15, tgt=c-right*.55, lens=50, f=.5)
-    CLOSE2 = dict(loc=c+n*5.75+right*1.05+up*.05, tgt=c-right*.45+up*.05, lens=50, f=.5)
+    CLOSE = dict(loc=c+n*4.7+right*3.0+up*.15, tgt=c-right*.62-up*.02, lens=50, f=.5)
+    CLOSE2 = dict(loc=c+n*4.6+right*2.9+up*.15, tgt=c-right*.55+up*.0, lens=50, f=.5)
     D.focus = c
 
 def aim_at(v):
@@ -48,7 +48,7 @@ def pose(t):
     lin.pose(pos=(0, 0, sets.Desk.SEAT), yaw=math.pi, size=sets.SQ, hip=.145,
              hl=(-.125, -.30, .09), hr=(.125, -.30, .09), bl=(-.10, .02, -.06), br=(.10, .02, -.06),
              fl=(-.10, -.38, -.12), fr=(.10, -.38, -.12), kl=(0, -.14, .10), kr=(0, -.14, .10), lean=(.05, 0),
-             head=(.05+.06*nod, 0, -.40*look), look=(-.020*look, -.006+.004*brow), blink=blink(t, 2), smile=.55+.25*brow)
+             head=(.05+.08*look+.06*nod, 0, -.13*look), look=(-.022*look, -.006-.012*look+.004*brow), blink=blink(t, 2), smile=.55+.25*brow)
     lin.mouthK.set(0)
     k1 = ramp(t, T['push'], T['push']+1.2); k2 = ramp(t, T['push2'], T['push2']+1.0)
     aim_at(mix(mix(SHOULDER, CLOSE, k1), CLOSE2, k2))

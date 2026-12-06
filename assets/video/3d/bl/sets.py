@@ -34,23 +34,28 @@ def mug(x, y, z, color, s=1.0, yaw=0):
     cf = lathe('coffee', [(0, .78), (.365, .78), (0, .781)], clay('coffee', '#6B4A33', .25, bump=0), 32)
     g = parent([o, h, cf], 'mug'); g.location = (x, y, z); g.scale = (s,)*3; g.rotation_euler = (0, 0, yaw); return g
 
-def clip_phone(lid_group, ms):
-    """侧夹手机架：一个小夹子夹在屏幕盖右边沿，伸出一块小托板，手机竖着贴在屏幕右边，顶边和屏幕齐平，略朝人转 8 度。
-    坐标在屏幕盖里（米，没放大）：x 右，y 往上，z 朝人。"""
-    W, LH = .3126, .2180; PW, PH, PD = .0719, .1496, .0082
-    cm = clay('clip', '#2E3B3D', .45, bump=.03)
+def stand_phone(lap_group, ms, x=.094, tilt=10, turn=-6):
+    """手机支架：立在笔记本键盘区最上沿（合页和键盘之间），手机竖着、略偏右、往后仰 tilt 度、朝 Lin 转一点（负数 = 朝她那边）。
+    Lin 看手机时眼睛还落在屏幕那一块，看起来是在「看会议」。坐标在笔记本里（米，没放大）：x 右，y 往屏幕那边是 +，z 上；键帽顶约 z .0135。
+    支架是软陶的：底板压在最上面一两排键上（键被盖住，不穿插），后面一块斜撑，前面一道小托边托住手机底边。"""
+    PW, PH, PD = .0719, .1496, .0082
+    cm = clay('pstandc', '#2E3B3D', .45, bump=.03)
+    st = bpy.data.objects.new('pstand', None); bpy.context.scene.collection.objects.link(st); st.parent = lap_group
+    st.location = (x, -.031, .0137); st.rotation_euler = (0, 0, math.radians(turn))
+    up = Vector((0, math.sin(math.radians(tilt)), math.cos(math.radians(tilt)))); back = Vector((0, math.cos(math.radians(tilt)), -math.sin(math.radians(tilt))))
+    bot = Vector((0, .002, .0075))                                           # 手机底边（背面那条棱往前一点）
+    c = bot+up*(PH/2)+back*(PD/2)
     ph, node, sm = phone(tex.path('phone', ms), strength=screen_strength()); bsdf(sm).inputs['Specular IOR Level'].default_value = .05
-    cx = W/2+.0045+PW/2; cy = LH-PH/2; cz = .0068
-    ph.location = (cx, cy, cz); ph.rotation_euler = (0, math.radians(-8), 0); ph.parent = lid_group
-    P = [rbox('clamp', (.016, .026, .0105), (W/2+.002, cy+.01, .0003), cm, .003, 3),                 # 夹住屏幕盖边沿
-         rbox('arm', (.030, .016, .004), (W/2+.016, cy+.01, -.0035), cm, .0015, 3),                  # 从盖子背面伸到手机背后
-         rbox('plate', (.046, .060, .0035), (cx, cy+.01, cz-PD/2-.0016), cm, .0014, 3),             # 托住手机背面
-         rbox('ledge', (.050, .0045, .010), (cx, cy-PH/2-.0022, cz-.001), cm, .0015, 3)]             # 手机底边下的小托板
-    for o in P: o.parent = lid_group; o.rotation_euler = (0, math.radians(-8), 0) if o.name.startswith(('plate', 'ledge')) else (0, 0, 0)
-    return ph, node
+    ph.parent = st; ph.location = c; ph.rotation_euler = (math.radians(90-tilt), 0, 0)
+    P = [rbox('sbase', (.064, .036, .0045), (0, .001, .00225), cm, .0018, 3),                                   # 底板
+         rbox('slip', (.060, .0055, .0075), (0, bot.y-.0030, .0045+.0030), cm, .0022, 3),                     # 前面托住手机底边的小托边
+         rbox('sback', (.050, .0045, .085), tuple(bot+up*.046+back*(PD+.0024)), cm, .0018, 3, (math.radians(-tilt), 0, 0)),   # 斜撑，贴着手机背面
+         rbox('sfoot', (.040, .016, .006), (0, .010, .0045+.003), cm, .002, 3)]                               # 斜撑脚下的一块
+    for o in P: o.parent = st
+    return ph, node, st
 
 class Desk:
-    """家里的工作角：浅木桌、浅灰蓝的墙（#F4F7FB）、左边一扇窗。笔记本开着会议窗口，手机侧夹在屏幕右边。
+    """家里的工作角：浅木桌、浅灰蓝的墙（#F4F7FB）、左边一扇窗。笔记本开着会议窗口，手机立在键盘区最上沿的小支架上（屏幕前面、略偏右）。
     Lin 坐在原点，脸朝 +Y（看笔记本）；她的右手边是 +X，手机也在 +X 那边。"""
     SEAT = 5.4; TOP = 5.75; LAPY = 4.4      # 椅面高、桌面高、笔记本合页离 Lin 多远
     def __init__(self, ms, call_ms=None):
@@ -81,7 +86,7 @@ class Desk:
         g, lid, node, sm = laptop(tex.path('call', call_ms if call_ms is not None else ms), strength=screen_strength()*.92, lid_angle=LID, color='#C4C7CB'); g.scale = (K,)*3; g.location = (0, self.LAPY, T)
         bsdf(sm).inputs['Specular IOR Level'].default_value = .08
         self.lap, self.lid, self.call = g, lid, node
-        self.phone, self.screen = clip_phone(lid, ms)
+        self.phone, self.screen, self.pstand = stand_phone(g, ms)
         # 桌上的东西：珊瑚色马克杯、本子和笔、小绿植
         mug(-4.3, 2.9, T, C['coral'], 1.0, .5)
         nb = rbox('notebook', (2.2, 2.9, .14), (3.9, 1.9, T+.07), clay('nb', C['sky'], .6, bump=.02), .06, 3, (0, 0, -.18)); rbox('pages', (2.05, 2.75, .02), (3.9, 1.9, T+.15), clay('pg', '#FFFDF7', .7, bump=0), .01, 2, (0, 0, -.18))
@@ -114,9 +119,11 @@ class Diner:
     靠窗卡座：Lin 坐在长凳上，脸朝 -Y；桌子在她前面；窗在她身后那面墙（+Y），窗外是虚掉的街；窗光从右边（+X）来，头顶两盏暖色吊灯。
     手机斜靠在桌上的三角桌牌上，屏幕朝 Lin；菜单对折，上面只有色块，不写真字。"""
     TT = 4.75; SEAT = 3.4
+    FLOOR = 2.25          # 地面抬到这儿：坐着的人脚正好踩在地上（小人腿短，不抬地面脚就吊在半空，像小孩坐高凳）。桌面、凳面、镜头都不动
     def __init__(self, ms):
         T = self.TT
-        rbox('floor', (70, 60, .4), (0, 0, -.2), wood('dfloor', '#D2B38C', '#B8946A', (.3, 2.5, 1)), 0)
+        F = self.FLOOR
+        rbox('floor', (70, 60, .4), (0, 0, F-.2), wood('dfloor', '#D2B38C', '#B8946A', (.3, 2.5, 1)), 0)
         wm = mat('dwall', '#F6EFE3', .9, spec=.2); low = clay('wains', C['teal'], .55, bump=.04)
         # 后墙（窗户那面）：窗台以下是深青色护墙板，上面一整排大窗
         WY = 8.5; WZ0, WZ1 = 6.2, 16.5
@@ -130,14 +137,14 @@ class Diner:
             rbox('bld', (w, 1, h), (x, 70, h/2-6), mat('bld%d' % i, '#000000', 1, emis=c, strength=1.25), .2, 2)
         # 卡座：长凳 + 深青色软包靠背
         uph = clay('booth', C['teal'], .62, bump=.15); bw = wood('boothw', '#E1C29A', '#C9A57B')
-        rbox('benchBase', (9.0, 3.0, self.SEAT-.5), (-1.0, 3.9, (self.SEAT-.5)/2), bw, .1, 3)
+        rbox('benchBase', (9.0, 3.0, self.SEAT-.5-F), (-1.0, 3.9, F+(self.SEAT-.5-F)/2), bw, .1, 3)
         rbox('benchSeat', (9.0, 3.0, .7), (-1.0, 3.9, self.SEAT-.3), uph, .3, 5)
         rbox('benchBack', (9.0, .9, 4.6), (-1.0, 5.45, self.SEAT+2.0), uph, .42, 6, (math.radians(-6), 0, 0))
         for x in (-4.2, -1.0, 2.2): rbox('tuft', (.12, .1, 3.8), (x, 4.98, self.SEAT+2.0), clay('tuftc', C['teal_dk'], .6, bump=0), .05, 2, (math.radians(-6), 0, 0))
         # 桌子：浅木桌面，一根柱子
         tw = wood('dtable', '#EBCFA6', '#D4B184')
         rbox('dtop', (7.6, 4.2, .32), (-.8, .3, T-.16), tw, .12, 4)
-        lathe('ped', [(0, 0), (1.5, 0), (1.5, .2), (.35, .45), (.3, T-.4), (0, T-.4)], clay('ped', '#3B4650', .4), 40).location = (-.8, .3, 0)
+        lathe('ped', [(0, 0), (.85, 0), (.85, .14), (.32, .34), (.3, T-.4-F), (0, T-.4-F)], clay('ped', '#3B4650', .4), 40).location = (-.8, .3, F)
         # 桌上：对折的菜单（色块，不写字）、两杯水、珊瑚色餐巾卷、盐和胡椒瓶、三角桌牌和靠着它的手机
         self.menu = self.make_menu()
         g1 = lathe('glass', [(0, 0), (.34, 0), (.37, .02), (.42, 1.25), (.38, 1.25), (.33, .06), (0, .06)], glass('glassm'), 40); g1.location = (1.6, -.3, T)
@@ -157,8 +164,8 @@ class Diner:
         ph.parent = st_; ph.location = (0, .0748+.0006, -.0041); self.phone, self.screen, self.stand = ph, node, st_
         cb = rbox('cambump', (.026, .026, .0018), (.019, .057, -.0049), clay('cbump', '#3A4042', .35, bump=0), .006, 3); cb.parent = ph      # 背面的镜头模组：从背后看也认得出是手机（不画任何标志）
         # 远处一桌客人的位置（不动，虚掉）：安静的白天
-        rbox('dtop2', (5, 3.4, .3), (16, 3.2, T-.15), tw, .12, 4); lathe('ped2', [(0, 0), (1.3, 0), (1.3, .2), (.3, .45), (.26, T-.3), (0, T-.3)], clay('ped', '#3B4650', .4), 32).location = (16, 3.2, 0)
-        rbox('bench2', (6, 2.6, self.SEAT), (16, 5.9, self.SEAT/2), uph, .3, 4); rbox('back2', (6, .8, 4.2), (16, 7.3, self.SEAT+1.9), uph, .4, 5)
+        rbox('dtop2', (5, 3.4, .3), (16, 3.2, T-.15), tw, .12, 4); lathe('ped2', [(0, 0), (.55, 0), (.55, .12), (.26, .3), (.26, T-.3-F), (0, T-.3-F)], clay('ped', '#3B4650', .4), 32).location = (16, 3.2, F)
+        rbox('bench2', (6, 2.6, self.SEAT-F), (16, 5.9, F+(self.SEAT-F)/2), uph, .3, 4); rbox('back2', (6, .8, 4.2), (16, 7.3, self.SEAT+1.9), uph, .4, 5)
         rbox('cup2', (.6, .6, .7), (15.1, 2.9, T+.35), clay('cup2', C['sun'], .5), .25, 4); rbox('cup3', (.6, .6, .7), (17.0, 3.3, T+.35), clay('cup3', C['cream'], .5), .25, 4)
         # 光：右边窗光（主光）、后窗透进来的天光、两盏暖色吊灯、一点前面的补光
         self.key = area('dkey', (18, -2, 15), (-1, 1.5, 6), 12, 7200, srgb('#FFF1DC')[:3], 12)
