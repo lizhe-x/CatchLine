@@ -831,6 +831,38 @@ def ld_script(graph):
     return f'<script type="application/ld+json">{ld}</script>\n'
 
 
+# Languages that have articles today (set by build() from the content it publishes). Articles are written in English
+# only (website-article skill), so /zh and /es link to the English /articles page until they have their own.
+ARTICLE_LANGS = set()
+ARTICLES_TEXT = {
+    'en': {'title': 'Articles', 'lede': 'Every article on the CatchLine website, newest first.', 'by_section': 'By section',
+           'link': 'Articles', 'link_other': 'Articles'},
+    'zh-Hans': {'title': '文章', 'lede': 'CatchLine 官网的所有文章，最新的在前。', 'by_section': '按栏目看',
+                'link': '文章', 'link_other': '文章（英文）'},
+    'es': {'title': 'Artículos', 'lede': 'Todos los artículos del sitio web de CatchLine, los más nuevos primero.',
+           'by_section': 'Por sección', 'link': 'Artículos', 'link_other': 'Artículos (en inglés)'},  # AI translation
+}
+
+
+def articles_link(lang, prefix):
+    """(href, text) of the articles page for this language's pages, or None while no article is live."""
+    if lang in ARTICLE_LANGS:
+        return url_of(prefix, '/articles'), ARTICLES_TEXT[lang]['link']
+    if 'en' in ARTICLE_LANGS:
+        return '/articles', ARTICLES_TEXT[lang]['link_other']
+    return None
+
+
+# Friend links in the footer (owner, 2026-12-06): the same row maosika.com has, plus maosika.com itself.
+FRIENDS_LABEL = {'en': 'Friends', 'zh-Hans': '友情链接', 'es': 'Sitios amigos'}  # Spanish: AI translation
+FRIENDS = [  # (url, name on Chinese pages, name elsewhere)
+    ('https://www.maosika.com/', '猫斯卡', 'Maosika'),
+    ('https://couchship.com/', 'CouchShip', 'CouchShip'),
+    ('https://deskfox.cn/foxtake/', 'FoxTake', 'FoxTake'),
+    ('https://deskfox.ai/', 'DeskFox', 'DeskFox'),
+]
+
+
 # The home page's top links: (section id in pages/*/home.html, label). Section ids are the same in every language.
 HOME_NAV = {
     'en': [('uses', 'Uses'), ('how', 'How it works'), ('features', 'Features'), ('pricing', 'Pricing'), ('faq', 'FAQ')],
@@ -852,6 +884,9 @@ def top_bar(lang, prefix, page_ct, cur=None):
     else:
         links = ''.join(f'<a href="{url_of(prefix, core_path(k))}"' + (' aria-current="page"' if k == cur else '')
                         + f'>{u[k]}</a>' for k in ('features', 'pricing', 'faq'))
+        if lang in ARTICLE_LANGS:  # only where the articles are in this page's language
+            links += (f'<a href="{url_of(prefix, "/articles")}"' + (' aria-current="page"' if cur == 'articles' else '')
+                      + f'>{ARTICLES_TEXT[lang]["link"]}</a>')
     return (lang_bar(lang) +
             f'<header class="top"><nav class="bar" aria-label="{u["menu"]}">'
             f'<a class="brand" href="{url_of(prefix, "/")}"><img src="/icon/catchline-192.png" alt="CatchLine icon" width="32" height="32">'
@@ -909,7 +944,12 @@ def footer(lang, prefix, sections_here, page_ct='site'):
     prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{u[k]}</a>' for k in ('features', 'pricing', 'download', 'faq'))
     learn = ''.join(f'<a href="{url_of(prefix, "/" + s + "/")}">{SECTION_TEXT[lang][s][0]}</a>'
                     for s in SECTION_KEYS if s and s in sections_here)
+    art = articles_link(lang, prefix)
+    if art:
+        learn = f'<a href="{art[0]}">{art[1]}</a>' + learn
     learn += f'<a href="{url_of(prefix, "/sitemap")}">{u["sitemap"]}</a>'
+    friends = ''.join(f'<a href="{url}" target="_blank" rel="noopener">{esc(zh if lang == "zh-Hans" else other)}</a>'
+                      for url, zh, other in FRIENDS)
     comp = (f'<a href="{url_of(prefix, "/about")}">{u["about"]}</a><a href="{LINKS["help"]}">{u["help"]}</a>'
             f'<a href="{LINKS["privacy"]}">{u["privacy"]}</a>'
             f'<a href="{url_of(prefix, "/website-privacy")}">{u["website-privacy"]}</a>'
@@ -922,6 +962,7 @@ def footer(lang, prefix, sections_here, page_ct='site'):
             f'<div><b>{u["company"]}</b>{comp}</div>'
             f'<div class="foot-get"><b>{u["get"]}</b>{get(lang, store_url(page_ct + "-foot"), "foot")}</div></div>'
             f'<div class="langs">{langs}</div>'
+            f'<div class="friends"><span>{FRIENDS_LABEL[lang]}</span>{friends}</div>'
             f'<p class="legal">{esc(u["legal"])}</p></footer>\n')
 
 
@@ -1327,6 +1368,8 @@ def build(dst):
                 sections_here[lang].add(sec)
                 if '/' in sec:
                     sections_here[lang].add(sec.split('/')[0])
+    ARTICLE_LANGS.clear()
+    ARTICLE_LANGS.update(c for c in sections_here if sections_here[c])
 
     # ---- content pages
     for path in sorted(pages, key=lambda p: (order.get(p, 10_000), p)):
@@ -1412,6 +1455,8 @@ def build(dst):
 
     write(dst / '404.html', not_found_page())
     for lang, prefix, _, _ in LANGS:
+        if lang in ARTICLE_LANGS:
+            articles_page(dst, lang, prefix, published, sections_here[lang])
         sitemap_page(dst, lang, prefix, published, sections_here[lang])
     sitemap_xml(dst, published)
     llms(dst, published)
@@ -1440,6 +1485,43 @@ def not_found_page():
             '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/icon/catchline.svg" type="image/svg+xml">\n'
             f'<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="stylesheet" href="{asset_url("site.css")}">\n'
             '</head>\n<body>\n' + top_bar('en', '', 'site-404') + body + '\n' + footer('en', '', ()) + '</body>\n</html>\n')
+
+
+def articles_page(dst, lang, prefix, published, sections_here):
+    """/articles: every article of this language, newest first, with the section it is in (owner, 2026-12-06: a
+    link to the articles, like maosika.com's 文章 / 干货). Only for a language that has articles."""
+    t = ARTICLES_TEXT[lang]
+    secs = [s for s in SECTION_KEYS if s]
+    rows = sorted((e for e in published[lang] if e[3] in secs and not e[0].endswith('/')),
+                  key=lambda e: (e[4] or '', e[1]), reverse=True)
+    hubs = [s for s in secs if s in sections_here and '/' not in s]
+    newest = max([e[4] for e in rows if e[4]] or [AS_OF])
+    me = url_of(prefix, '/articles')
+    lang_urls = {c: url_of(p, '/articles') for c, p, _, _ in LANGS if c in ARTICLE_LANGS}
+    u = UI[lang]
+    hub_links = ' · '.join(f'<a href="{url_of(prefix, "/" + s + "/")}">{SECTION_TEXT[lang][s][0]}</a>' for s in hubs)
+    li = ''.join(f'<li><a href="{e[0]}">{esc(e[1])}</a><span>{SECTION_TEXT[lang][e[3]][0]}'
+                 + (f' · <time datetime="{e[4]}">{fmt_date(e[4], lang)}</time>' if e[4] else '')
+                 + (f' · {esc(e[2])}' if e[2] else '') + '</span></li>' for e in rows)
+    body = (f'<main class="art"><article>\n<nav class="crumbs" aria-label="Breadcrumb"><a href="{url_of(prefix, "/")}">{u["home"]}</a></nav>\n'
+            f'<h1>{t["title"]}</h1>\n<p>{t["lede"]} <strong>{esc(DEFINITION[lang])}</strong></p>\n'
+            + (f'<p>{t["by_section"]}: {hub_links}</p>\n' if hub_links else '')
+            + f'<ul class="map">{li}</ul>\n'
+            f'<p class="meta">{u["updated"]}: <time datetime="{newest}">{fmt_date(newest, lang)}</time> · {u["team"]}</p>\n'
+            '</article></main>')
+    graph = site_ld(lang, prefix) + [
+        {'@type': 'CollectionPage', 'name': t['title'], 'url': SITE + me, 'inLanguage': lang, 'description': t['lede']},
+        crumbs_ld([(u['home'], url_of(prefix, '/')), (t['title'], me)])]
+    page = page_html(lang, f'{t["title"]} | {NAME}', t['lede'], me, lang_urls, md_url_of(me), graph, body,
+                     'website', CT[lang] + 'articles', sections_here=sections_here, prefix=prefix)
+    check(page, f'{lang} articles', lang)
+    write(out_file(dst, me, '.html'), page)
+    md = (f'# {t["title"]}\n\n{t["lede"]} **{DEFINITION[lang]}**\n\n'
+          + '\n'.join(f'- [{e[1]}]({SITE}{e[5]})' + (f' ({e[4]})' if e[4] else '') + (f': {e[2]}' if e[2] else '') for e in rows)
+          + f'\n\n---\n\n{NAME} · {SITE}{me}\n')
+    write(out_file(dst, me, '.md'), md)
+    # listed with the main pages ('' section: site map page, llms.txt); lastmod = when the list last changed
+    published[lang].append((me, t['title'], t['lede'], '', newest, md_url_of(me), md))
 
 
 def sitemap_page(dst, lang, prefix, published, sections_here):
