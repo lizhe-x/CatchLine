@@ -11,7 +11,8 @@ stream_audio / message / stop，全在同一个单调钟 t_ms 上，Soniox 的�
   2. 造会话文件夹 session/：mic.wav（会话开头先空 1.2 秒再放示范语音）+ session.jsonl + info.json；
   3. 跑 envelope.py、manifest.py（offset 不给，让 align.py 自己比对 mic.wav 和 M.wav，顺带检查它）。
 
-用法：python3 -I assets/video/tools/sample_take.py [--pair en-zh|en-es] [--out assets/video/takes/sample-en-zh]
+用法：python3 -I assets/video/tools/sample_take.py [--pair en-zh|en-es] [--script v2|v3] [--out assets/video/takes/sample-en-zh]
+（--script v3 用第三版剧本的台词，默认存到 takes/sample-v3-en-zh，三维片的屏幕贴图用）
 """
 import argparse, array, json, os, subprocess, sys, tempfile, wave
 
@@ -19,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from envelope import pcm, envelope  # noqa: E402
 
-LINES = [
+LINES_V2 = [
     ('M1', "Morning, everyone. Let's start with the launch date."),
     ('M2', "We're moving it from Friday to next Wednesday."),
     ('M3', 'Lin, can your team finish testing by Monday?'),
@@ -27,13 +28,29 @@ LINES = [
     ('M5', 'One more thing: the Atlas dashboard ships with this release.'),
 ]
 # 占位译文（我们自己写的，不是 App 出的）
-TR = {
+TR_V2 = {
     'zh': ['大家早上好。我们先说上线日期。', '我们把它从周五改到下周三。', 'Lin，你们团队周一前能测完吗？',
            '如果不行，今天告诉我，我们来调整计划。', '还有一件事：Atlas 仪表盘会随这个版本一起发布。'],
     'es': ['Buenos días a todos. Empecemos con la fecha de lanzamiento.', 'La vamos a mover del viernes al próximo miércoles.',
            'Lin, ¿tu equipo puede terminar las pruebas para el lunes?', 'Si no, avísame hoy y ajustamos el plan.',
            'Una cosa más: el panel de Atlas sale con esta versión.'],
 }
+# 第三版剧本（docs/marketing/video/script-v3.md 第 2 节）的会议台词。英→西版把 Lin 换成 Mateo。译文是我们自己写的占位。
+LINES_V3 = [
+    ('M1', 'Okay, quick update on Atlas before we run out of time.'),
+    ('M2', "We're moving the launch up from Friday to Wednesday, so all testing has to finish by Monday."),
+    ('M3', 'Lin, can your team get the checkout tests done by then?'),
+    ('M4', "If that's too tight, tell me today and we'll shift things around."),
+]
+TR_V3 = {
+    'zh': ['好，趁时间还够，快速说一下 Atlas 的进展。', '我们把上线从周五提前到周三，所以所有测试必须在周一前完成。',
+           'Lin，你们团队能在那之前把结账测试做完吗？', '如果太紧，今天就告诉我，我们再调整安排。'],
+    'es': ['Bueno, una actualización rápida de Atlas antes de que se nos acabe el tiempo.',
+           'Adelantamos el lanzamiento del viernes al miércoles, así que todas las pruebas tienen que terminar el lunes.',
+           'Mateo, ¿tu equipo puede terminar las pruebas del pago para entonces?',
+           'Si es muy justo, dímelo hoy y reorganizamos las cosas.'],
+}
+LINES, TR = LINES_V2, TR_V2
 RATE = 16000
 CHUNK = 1600                     # App 每块声音约 100 毫秒（1600 个采样）
 LEAD_MS, GAP_MS, TAIL_MS, SESSION_LEAD_MS = 700, 1300, 1500, 1200
@@ -73,9 +90,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pair', default='en-zh', choices=['en-zh', 'en-es'])
     ap.add_argument('--out')
+    ap.add_argument('--script', default='v2', choices=['v2', 'v3'], help='用哪一版剧本的台词（v3：三维片 script-v3.md）')
     a = ap.parse_args()
     tgt = a.pair.split('-')[1]
-    out = os.path.abspath(a.out or os.path.join(HERE, '..', 'takes', f'sample-{a.pair}'))
+    global LINES, TR
+    if a.script == 'v3':
+        LINES, TR = LINES_V3, TR_V3
+        if tgt == 'es':
+            LINES = [(k, t.replace('Lin,', 'Mateo,')) for k, t in LINES]
+    tag = '' if a.script == 'v2' else a.script + '-'
+    out = os.path.abspath(a.out or os.path.join(HERE, '..', 'takes', f'sample-{tag}{a.pair}'))
     sess = os.path.join(out, 'session')
     os.makedirs(sess, exist_ok=True)
 
@@ -123,7 +147,7 @@ def main():
         events.append((t, {'type': 'audio', 't_ms': t, 'sample': k * CHUNK, 'frames': CHUNK}))
     config = {'model': 'stt-rt-v5', 'audio_format': 'pcm_s16le', 'sample_rate': RATE, 'num_channels': 1,
               'language_hints': ['en'], 'enable_endpoint_detection': True, 'enable_language_identification': True,
-              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': ['Atlas', 'Lin']}}
+              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': ['Atlas', 'Mateo' if tgt == 'es' and a.script == 'v3' else 'Lin']}}
     events.append((STREAM_OPEN, {'type': 'stream_open', 't_ms': float(STREAM_OPEN), 'stream': 1, 'config': config}))
     events.append((STREAM_OPEN + .4, {'type': 'stream_audio', 't_ms': STREAM_OPEN + .4, 'stream': 1, 'stream_ms': 0.0, 'sample': 0}))
 

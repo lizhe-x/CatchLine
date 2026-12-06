@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchLine video · 会议窗口（三维片贴图）</title>
+<link rel="stylesheet" href="../kit/video.css">
+<style>
+  /* 只有笔记本屏幕里的会议窗口（kit/meeting.js），截成图贴到 Blender 里 kit3d.laptop() 的屏幕上 */
+  html, body { overflow: hidden; background: #F7F9FB; }
+</style>
+</head>
+<body>
+<div id="scr"></div>
+<script src="../kit/text.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/replay.js"></script>
+<script src="../kit/world.js"></script>
+<script src="../kit/talker.js"></script>
+<script src="../kit/wave.js"></script>
+<script src="../kit/meeting.js"></script>
+<!-- 用法：screen-call.html?take=takes/sample-v3-en-zh&name=Priya&img=../out/3d/tex/bust/{ms}.png&t=秒
+     t 是会话的钟（秒）。img 是三维的同事半身图（镜头 call_bust 渲的，相对本页），不给就用二维简笔画。
+     窗口大小照 kit/world.js 的笔记本屏幕（W.L.scr），截图时按 1.5 倍出。 -->
+<script>
+  const el = document.getElementById('scr');
+  const name = D.q.get('name') || 'Priya', img = D.q.get('img');
+  /* img 里可以写 {ms}：换成这一刻的毫秒（6 位）（半身图一刻一张，文件名是会话的毫秒） */
+  const imgAt = (t) => (img ? new URL(img.replace('{ms}', String(Math.round(t * 1000)).padStart(6, '0')), location.href).href : null);
+  window.renderAt = (t) => { el.innerHTML = MEETING.screen(t * 1000, t, { name, img: imgAt(t) }); };
+  window.frameReady = () => Promise.all([...el.querySelectorAll('img')].map((im) => (im.complete && im.naturalWidth ? null : im.decode().catch(() => null))));
+  window.renderAt(+(D.q.get('t') || 0));
+</script>
+</body>
+</html>

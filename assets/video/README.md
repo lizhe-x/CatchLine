@@ -79,3 +79,23 @@ takes/              每条实录一个目录（manifest.json、notes.md、sessio
 ## 占位样片
 
 `tools/sample_take.py` 造的数据 `meta.placeholder = true`：示范语音是 macOS `say` 念的，识别结果和翻译是脚本按假设的延迟编的，手机画面是网页画的。只用来看节奏和样子。片子每一帧左上、右下角都写「占位，非真实速度」，「真机实录，未加速」角标不出现。**不能拿去发布。**
+
+## 三维片（剧本第三版，`docs/marketing/video/script-v3.md`）
+
+做法照 CouchShip（`PocketPane/docs/video.md` 10.3）：Blender 5.2 无界面渲，场景、人物全用代码搭，不下载模型、贴图、字体；每个镜头一个文件，`build()` 搭一次、`pose(t)` 摆成 t 秒的样子，画面只由时间决定。手机和笔记本屏幕不手画：用套件的网页（`scenes/screen-phone.html`、`scenes/screen-call.html`）按会话的钟截成图，贴到三维的屏幕上。
+
+```sh
+zsh assets/video/3d/tools/stills.sh                          # 看样子的静帧（960×540，采样 16）→ out/3d/stills/
+zsh assets/video/3d/tools/stills.sh 1920x1080 48             # 正式清晰度
+zsh assets/video/3d/tools/stills.sh 960x540 8 out/3d/draft m_talk   # 只出一个镜头
+```
+
+Blender 不在 `/Applications` 时用 `BLENDER=路径`（默认是这台 Mac 外接盘上的 `/Volumes/zheli/Applications/Blender.app`）。实录用 `TAKE=takes/<编号>`，默认是 `sample_take.py --script v3` 造的占位数据，手机屏幕右上角压一个小「占位」。
+
+```
+3d/bl/        kit3d.py、anim.py、people.py 照搬 CouchShip（people.py 加了 pocket、cap 两个开关）；
+              cast.py 人物（Lin、Priya、Sam，发型另做）；sets.py 场景（Desk 书桌、Diner 餐厅、侧夹手机架）；
+              tex.py 读 manifest、envelope，按会话的钟找屏幕图；run.py 渲染入口
+3d/shots/     m_talk（肩后 → 手机特写）、m_turn（正面）、r_open（餐厅全景）、call_bust（会议窗口里的同事）、cast_sheet（自查用）
+3d/tools/     stills.sh 出静帧；screens.mjs 截套件屏幕网页
+```
