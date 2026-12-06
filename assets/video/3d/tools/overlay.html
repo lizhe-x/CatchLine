@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>三维片的二维叠加层（透明底）</title>
+<style>
+  /* 剧本第四版 4.5：T 字在左上，角标 K 在右下，Lin 开口时出对话气泡。透明底，由 3d/tools/cut.py 用 screens.mjs 逐格截下来叠到片子上。
+     按 1920×1080 排，窗口多大就整体缩放（小样 960×540 是一半）。 */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  #st { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  .t { position: absolute; left: 48px; top: 112px; max-width: 1100px; padding: 14px 28px 16px; border-radius: 18px; background: rgba(31, 74, 78, .88);
+       color: #fff; font: 600 50px/1.3 -apple-system, "PingFang SC", sans-serif; letter-spacing: .02em; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .k { position: absolute; right: 40px; bottom: 36px; padding: 8px 18px; border-radius: 12px; background: rgba(255, 255, 255, .92); color: #1F4A4E;
+       font: 600 30px/1.3 -apple-system, "PingFang SC", sans-serif; box-shadow: 0 3px 12px rgba(0,0,0,.15); }
+  /* 气泡：白底圆角、深色字、一个小尖角指向 Lin 的嘴。和手机上的字幕（白底黑字、无尖角、在手机框里）一眼分得开。
+     尖角从她脸前面那一侧过来，尖儿停在嘴角上，不压脸（第四版小样意见：第二版小样的尖角压在眼睛上） */
+  .bub { position: absolute; }
+  .bub .box { position: relative; padding: 22px 34px 24px; border-radius: 40px; background: #fff; color: #1D1C1A; font: 600 46px/1.28 -apple-system, "SF Pro Rounded", sans-serif;
+              box-shadow: 0 8px 30px rgba(0,0,0,.20); white-space: nowrap; }
+  .bub .box i { font-style: normal; opacity: 0; }
+  .bub.side .box { font-size: 40px; padding: 18px 30px 20px; border-radius: 34px; }      /* 旁边的气泡挤在脸和画面右沿之间，字小一号 */
+  .bub.side.sm .box { font-size: 34px; padding: 15px 26px 17px; border-radius: 30px; }  /* 餐厅：气泡挤在 Lin 的脸和 Sam 的脸之间，再小一号，不压 Sam 的脸 */
+  svg.tail { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.14)); }
+</style>
+</head>
+<body>
+<div id="st"></div>
+<script src="../../kit/text.js"></script>
+<script>
+  /* ?cues=<json>&text=zh：cues 是一串 {k: 't'|'k'|'bub', …}，时间都是片子的秒（cut.py 排好的）：
+       {k:'t', id:'t2', t0, t1}            T 字（TEXT_V4[text][id]），前后各淡 0.25 秒
+       {k:'k', t0, t1}                     角标 K（cut.py 只在真机实录时排，占位实录不出）
+       {k:'bub', words:[…], t0, t1, t2, mouth:[x,y], face:[x,y], top:[x,y], mode:'side'|'side-small'|'above'}
+                                           气泡：t0 开口，t1 说完，t2 镜头结束；字按 [t0, t1] 平均一个词一个词出（两句话分两行）。
+                                           mouth、face、top 是 Lin 的嘴、脸最前面、头顶在画面里的位置（0～1，镜头的 cues() 算的）。
+                                           side：气泡在她脸朝的那一边、嘴的高度往上一点（开会）；side-small：一样，字再小一号（餐厅，夹在两张脸中间）；above：在她头顶上方、往脸朝的那边偏。
+                                           尖角从脸前面绕过来，尖儿落在嘴角，不压脸 */
+  const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues') || '[]'), L = TEXT_V4[q.get('text') || 'zh'];
+  const st = document.getElementById('st'); st.style.transform = `scale(${innerWidth / 1920})`;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const fade = (t, a, b, d = .25) => Math.max(0, Math.min(1, (t - a) / d, (b - t) / d));
+  const P = (v) => [v[0] * 1920, v[1] * 1080];
+  window.renderAt = (t) => {
+    let h = ''; const bubs = [];
+    for (const c of cues) {
+      if (t < c.t0 - .01 || t > (c.t2 ?? c.t1) + .01) continue;
+      if (c.k === 't' || c.k === 'k') {
+        const o = fade(t, c.t0, c.t1);
+        if (o > 0) h += `<div class="${c.k}" style="opacity:${o.toFixed(3)}">${esc(c.k === 't' ? L[c.id] : L.k)}</div>`;
+      } else if (c.k === 'bub') {
+        const n = c.words.length, shown = Math.min(n, Math.floor((t - c.t0) / Math.max(.01, c.t1 - c.t0) * n) + 1);
+        const long = c.words.join(' ').length > 24;
+        const words = c.words.map((w, i) => (i < shown ? esc(w) : `<i>${esc(w)}</i>`) + (long && i < n - 1 && /[.!?]$/.test(w) ? '<br>' : ' ')).join('');
+        h += `<svg class="tail" width="1920" height="1080"><path/></svg><div class="bub${c.mode === 'above' ? '' : c.mode === 'side-small' ? ' side sm' : ' side'}"><div class="box">${words}</div></div>`;
+        bubs.push(c);
+      }
+    }
+    st.innerHTML = h;
+    // 气泡排版：先放进去量出大小，再定位置、画尖角
+    const els = st.querySelectorAll('.bub'), tails = st.querySelectorAll('svg.tail path');
+    bubs.forEach((c, i) => {
+      const el = els[i], w = el.offsetWidth, hh = el.offsetHeight;
+      const [mx, my] = P(c.mouth), [fx] = P(c.face), [, ty] = P(c.top), s = fx >= mx ? 1 : -1;
+      const tip = [mx + s * 8, my + 4];
+      let left, bottom;
+      if (c.mode === 'above') { bottom = ty - 30; left = s > 0 ? fx - 40 : fx + 40 - w; }
+      else { bottom = my - 26; left = s > 0 ? fx + 55 : fx - 55 - w; }
+      left = Math.max(40, Math.min(1880 - w, left)); const top = bottom - hh;
+      // 尖角的根：上方气泡在下沿靠脸那一头，旁边的气泡在靠脸那条竖边的下半截；两条边各弯一点，尖儿落在嘴角
+      const side = c.mode !== 'above', ex = s > 0 ? left + 6 : left + w - 6;
+      const r0 = side ? [ex, bottom - 16] : [s > 0 ? left + 46 : left + w - 46, bottom - 4];
+      const r1 = side ? [ex, bottom - 62] : [r0[0] + s * 70, bottom - 4];
+      const m0 = side ? [(r0[0] + tip[0]) / 2, (r0[1] + tip[1]) / 2 + 6] : [fx + s * 66, (bottom + tip[1]) / 2];
+      const m1 = side ? [(r1[0] + tip[0]) / 2 + s * 10, (r1[1] + tip[1]) / 2 - 8] : [fx + s * 110, (bottom + tip[1]) / 2 - 10];
+      const pop = Math.min(1, (t - c.t0) / .18), k = .6 + .4 * (1 - (1 - pop) ** 3);
+      el.style.cssText = `left:${left}px;top:${top}px;transform-origin:${r0[0] - left}px ${r0[1] - top}px;transform:scale(${k.toFixed(3)});opacity:${pop.toFixed(3)}`;
+      const sc = (p) => [r0[0] + (p[0] - r0[0]) * k, r0[1] + (p[1] - r0[1]) * k].map((v) => v.toFixed(1)).join(' ');
+      tails[i].setAttribute('d', `M ${sc(r0)} Q ${sc(m0)} ${sc(tip)} Q ${sc(m1)} ${sc(r1)} Z`);
+      tails[i].setAttribute('fill', '#fff'); tails[i].parentNode.style.opacity = pop.toFixed(3);
+    });
+  };
+  window.renderAt(+(q.get('t') || 0));
+</script>
+</body>
+</html>

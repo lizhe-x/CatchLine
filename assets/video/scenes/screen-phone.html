@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchLine video · 手机屏幕（三维片贴图）</title>
+<link rel="stylesheet" href="../kit/video.css">
+<style>
+  /* 只有手机屏幕本身，393×852 点，没有手机框：截成图贴到 Blender 里的 kit3d.phone() 上（剧本第三版 5.1 第 3 步） */
+  html, body { width: 393px; height: 852px; overflow: hidden; background: #fff; }
+  #scr { position: relative; width: 393px; height: 852px; overflow: hidden; }
+  /* 占位：二维片里压在屏幕正中的大红字换成右上角一个小标，特写里不挡字幕，但一眼看得出不是真机画面 */
+  #scr .cl-ph { display: none; }
+  .ph-mini { position: absolute; right: 18px; top: 92px; padding: 2px 8px; border-radius: 6px; background: #D63020; color: #fff;
+    font: 700 13px/18px -apple-system, "PingFang SC", sans-serif; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div id="scr"></div>
+<script src="../kit/text.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/replay.js"></script>
+<script src="../kit/world.js"></script>
+<script src="../kit/phone.js"></script>
+<!-- 用法：screen-phone.html?take=takes/sample-v4-en-zh&t=秒[&fs=1.2]
+     t 是会话的钟（秒），不是片子的钟：三维镜头自己把片子的秒换成会话的毫秒，再来取这一张。
+     有真机录屏时 PHONE.screen 放录屏帧；没有时放 replay.js 重画的占位画面，右上角压「占位」。 -->
+<script>
+  /* &fs=1.2：字号倍数，照 App 的 A+（CaptionScreen.swift：每点一下 +0.1，字幕 22×、翻译 18×、行距 10×）。
+     第四版第 7 节：录制前点两下 A+，所以小样用 1.2，和录制日一样大。 */
+  const fs = +(D.q.get('fs') || 1);
+  if (fs !== 1) document.head.insertAdjacentHTML('beforeend', `<style>.cl-src{font-size:${22 * fs}px}.cl-tgt{font-size:${18 * fs}px}.cl-row{padding:${10 * fs}px 0}</style>`);
+  const el = document.getElementById('scr');
+  window.renderAt = (t) => {
+    el.innerHTML = PHONE.screen(t * 1000) + (D.placeholder() && !D.man.screen ? '<span class="ph-mini">占位</span>' : '');
+  };
+  window.frameReady = () => Promise.all([...el.querySelectorAll('img')].map((im) => (im.complete && im.naturalWidth ? null : im.decode().catch(() => null))));
+  window.renderAt(+(D.q.get('t') || 0));
+</script>
+</body>
+</html>

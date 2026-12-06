@@ -55,12 +55,12 @@ html, body { margin: 0; padding: 0; background: var(--paper); }
 .cl-btn { font-weight: 600; color: #007aff; padding: 0 4px; }
 .cl-gear { width: 20px; height: 20px; border-radius: 50%; border: 2.5px dotted #007aff; }
 .cl-lang { padding: 4px 20px 10px; font-size: 15px; color: #007aff; border-bottom: 1px solid #eee; flex: none; }
-.cl-rows { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 20px; }
-.cl-row { padding: 10px 0; border-bottom: 1px solid #eee; }
+.cl-rows { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; padding: 0 20px; }   /* 最新的在最上面（kit/phone.js） */
+.cl-row { flex: none; padding: 10px 0; border-bottom: 1px solid #eee; }
 .cl-src { font-size: 22px; font-weight: 500; line-height: 1.28; }
 .cl-tgt { font-size: 18px; line-height: 1.32; color: #6b6b70; margin-top: 4px; }
 .cl-src i, .cl-tgt i { font-style: normal; color: #c7c7cc; }
-.cl-empty { color: #8a8a8e; font-size: 17px; text-align: center; margin-bottom: 300px; }
+.cl-empty { color: #8a8a8e; font-size: 17px; text-align: center; margin-top: 200px; }
 .cl-bottom { flex: none; padding: 12px 20px 30px; }
 .cl-stop { height: 50px; border-radius: 25px; background: #ff3b30; color: #fff; font-weight: 600; font-size: 17px; display: grid; place-items: center; }
 .cl-left { text-align: center; font-size: 13px; color: #8a8a8e; margin-top: 8px; }

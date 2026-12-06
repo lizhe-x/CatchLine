@@ -33,9 +33,11 @@ node assets/video/tools/render.mjs scenes/a-home.html --query "…" --info     #
 | Google Chrome | 有（158，`/Applications`） | 无头模式逐帧截图；别的 Chromium 系浏览器用 `CHROME=路径` |
 | Python 3 | 有（3.9，系统自带） | `manifest.py`、`envelope.py`、`align.py`、`sample_take.py` |
 | numpy | **没有** | 不需要：比对和音量曲线是纯 Python 写的（比对 30 秒声音约几秒） |
-| say（macOS 自带） | 有 | 只给占位样片念示范语音 |
+| say（macOS 自带） | 有 | 只给最早的二维占位样片念示范语音（三维片的占位用 `voice/M.wav`、`voice/R.wav`） |
 
-**还缺的**（不是本机软件，是素材）：真人示范语音 `voice/M.wav`、`voice/I.wav`；App 调试版「录下这次会话」（PR #21，要先合并、装到 iPhone 16 上）；真机录屏。见 `recording-day.md`。B 版的旁白（豆包密钥只能负责人自己用）和配乐工具还没搬，等 A 版点头。
+**示范语音**已经合成好：`voice/M.wav`（开会）、`voice/R.wav`（餐厅），Amazon Polly generative 加快到 1.25 倍，由 `tools/tts.py` 出（有缓存，重跑基本不花钱）；`.wav` 不进 git，每句的时间 `voice/*.json` 和 `voice/notes.md` 进 git。
+
+**还缺的**（不是本机软件，是素材）：App 调试版「录下这次会话」（PR #21，装到 iPhone 16 上）；英→中真机录屏 M-zh、R-zh 各 5 条。见 `recording-day.md`。B 版的旁白（豆包密钥只能负责人自己用）和配乐工具还没搬，等 A 版点头。
 
 ## 文件
 
@@ -68,7 +70,8 @@ tools/
   align.py          mic.wav 和示范语音比对，算 audio.offset_ms
   manifest.py       App 调试版存的会话文件夹（info.json + mic.wav + session.jsonl）→ manifest.json，顺带打出每句三个延迟（PR #21 写的，并进了片子要的选项）
   test_manifest.py  manifest.py 的测试：python3 -m unittest discover -s assets/video/tools -v
-  sample_take.py    造占位实录（say 念示范语音 + 编的识别结果），会话文件夹和 App 存的格式一样，再走 manifest.py
+  tts.py            用 Amazon Polly 合成示范语音 voice/M.wav、voice/R.wav（1.25 倍），旁边出每句时间和音量曲线
+  sample_take.py    造占位实录（say 或 --voice 给的合成语音 + 编的识别结果），会话文件夹和 App 存的格式一样，再走 manifest.py
 manifest-format.md  App 调试版存什么、manifest.json 长什么样（和 App 那边对齐用）
 recording-day.md    录制日清单
 takes/              每条实录一个目录（manifest.json、notes.md、session.jsonl 进 git；录屏帧、声音不进）
@@ -79,3 +82,23 @@ takes/              每条实录一个目录（manifest.json、notes.md、sessio
 ## 占位样片
 
 `tools/sample_take.py` 造的数据 `meta.placeholder = true`：示范语音是 macOS `say` 念的，识别结果和翻译是脚本按假设的延迟编的，手机画面是网页画的。只用来看节奏和样子。片子每一帧左上、右下角都写「占位，非真实速度」，「真机实录，未加速」角标不出现。**不能拿去发布。**
+
+## 三维片（剧本第三版，`docs/marketing/video/script-v3.md`）
+
+做法照 CouchShip（`PocketPane/docs/video.md` 10.3）：Blender 5.2 无界面渲，场景、人物全用代码搭，不下载模型、贴图、字体；每个镜头一个文件，`build()` 搭一次、`pose(t)` 摆成 t 秒的样子，画面只由时间决定。手机和笔记本屏幕不手画：用套件的网页（`scenes/screen-phone.html`、`scenes/screen-call.html`）按会话的钟截成图，贴到三维的屏幕上。
+
+```sh
+zsh assets/video/3d/tools/stills.sh                          # 看样子的静帧（960×540，采样 16）→ out/3d/stills/
+zsh assets/video/3d/tools/stills.sh 1920x1080 48             # 正式清晰度
+zsh assets/video/3d/tools/stills.sh 960x540 8 out/3d/draft m_talk   # 只出一个镜头
+```
+
+Blender 不在 `/Applications` 时用 `BLENDER=路径`（默认是这台 Mac 外接盘上的 `/Volumes/zheli/Applications/Blender.app`）。实录用 `TAKE=takes/<编号>`，默认是 `sample_take.py --script v3` 造的占位数据，手机屏幕右上角压一个小「占位」。
+
+```
+3d/bl/        kit3d.py、anim.py、people.py 照搬 CouchShip（people.py 加了 pocket、cap 两个开关）；
+              cast.py 人物（Lin、Priya、Sam，发型另做）；sets.py 场景（Desk 书桌、Diner 餐厅、侧夹手机架）；
+              tex.py 读 manifest、envelope，按会话的钟找屏幕图；run.py 渲染入口
+3d/shots/     m_talk（肩后 → 手机特写）、m_turn（正面）、r_open（餐厅全景）、call_bust（会议窗口里的同事）、cast_sheet（自查用）
+3d/tools/     stills.sh 出静帧；screens.mjs 截套件屏幕网页
+```

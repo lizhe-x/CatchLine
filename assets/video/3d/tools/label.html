@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>小样角标</title>
+<style>
+  /* 小样左上角的小标：tools/preview.sh 用 screens.mjs 截成图，cut.py 叠到片子上。?text= 改字 */
+  html, body { margin: 0; background: #1F4A4E; overflow: hidden; }
+  div { font: 600 15px/30px -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; color: #fff; text-align: center; letter-spacing: .5px; }
+</style>
+</head>
+<body>
+<div id="l"></div>
+<script>
+  document.getElementById('l').textContent = new URLSearchParams(location.search).get('text') || '小样 · 占位实录';
+  window.renderAt = () => {};
+</script>
+</body>
+</html>

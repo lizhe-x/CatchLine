@@ -1,0 +1,93 @@
+{
+ "file": "R.wav",
+ "engine": "generative",
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "ffmpeg atempo=1.25",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "lead_sec": 0.5,
+ "gap_sec": 0.7,
+ "gap_before": {
+  "L1": 3.5,
+  "L2": 3.2,
+  "M4": 1.0,
+  "R3": 1.0
+ },
+ "date": "2026-12-05",
+ "use": "餐厅（所有语言共用；R3 备用，片子不用）",
+ "duration": 15.86,
+ "speakers": {
+  "sam": {
+   "voice": "Danielle",
+   "language": "en-US",
+   "lines": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "words": 35,
+   "speaking_sec": 8.39,
+   "wpm": 250.3
+  },
+  "lin": {
+   "voice": "Jasmine",
+   "language": "en-SG",
+   "lines": [
+    "L2"
+   ],
+   "words": 5,
+   "speaking_sec": 1.57,
+   "wpm": 191.1
+  }
+ },
+ "sentences": [
+  {
+   "id": "R1",
+   "who": "sam",
+   "voice": "Danielle",
+   "language": "en-US",
+   "text": "Hi, welcome in! Our specials today are the Baja fish tacos and a mushroom risotto.",
+   "start": 0.5,
+   "end": 4.85,
+   "gap_before": 0.5,
+   "raw_sec": 5.44,
+   "words": 15
+  },
+  {
+   "id": "R2",
+   "who": "sam",
+   "voice": "Danielle",
+   "language": "en-US",
+   "text": "Both come with soup or salad. Which would you like?",
+   "start": 5.55,
+   "end": 7.72,
+   "gap_before": 0.7,
+   "raw_sec": 2.71,
+   "words": 10
+  },
+  {
+   "id": "L2",
+   "who": "lin",
+   "voice": "Jasmine",
+   "language": "en-SG",
+   "text": "The risotto, please. With salad.",
+   "start": 10.92,
+   "end": 12.49,
+   "gap_before": 3.2,
+   "raw_sec": 1.97,
+   "words": 5
+  },
+  {
+   "id": "R3",
+   "who": "sam",
+   "voice": "Danielle",
+   "language": "en-US",
+   "text": "And any allergies I should let the kitchen know about?",
+   "start": 13.49,
+   "end": 15.36,
+   "gap_before": 1.0,
+   "raw_sec": 2.33,
+   "words": 10
+  }
+ ]
+}

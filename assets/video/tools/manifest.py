@@ -359,8 +359,16 @@ def build_manifest(folder: Path, video: dict | None = None) -> dict:
     sentences = [s for s in sentences if s["source"] or s["target"]]
     # Script line labels (M1, M2, ...) go on the sentences that have timed speech, in order.
     labels = list(video.get("lines") or [])
+    # Who says each line (script v4): from the demo speech's json (tts.py writes "who"), else by the label's
+    # first letter: M -> priya, R -> sam, L -> lin.
+    who_of = {}
+    if video.get("audio"):
+        demo_json = Path(video["audio"]).with_suffix(".json")
+        if demo_json.exists():
+            who_of = {x["id"]: x.get("who") for x in json.loads(demo_json.read_text(encoding="utf-8")).get("sentences", [])}
     for s in sentences:
         s["line"] = labels.pop(0) if labels and s["speech_start_ms"] is not None else None
+        s["who"] = (who_of.get(s["line"]) or {"M": "priya", "R": "sam", "L": "lin"}.get(s["line"][0])) if s["line"] else None
 
     config = configs.get(min(configs)) if configs else {}
     translation = config.get("translation") or {}

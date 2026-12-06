@@ -60,6 +60,25 @@ window.TEXT = {
   },
 };
 
+/* 第四版（docs/marketing/video/script-v4.md 4.5）改的和新加的字：开会一段的 T1～T4、T8，餐厅一段的 T5～T7，角标 K，时间条轨名。西语是草稿。
+   服务员 Sam 第四版是女性：T6、轨名都写「她」。3d/tools/overlay.html 用。 */
+window.TEXT_V4 = {
+  zh: { t1: '英文会议，手机立在屏幕前。', t2: '她说得很快，字幕跟着到。', t3: '翻译紧跟在每一句下面。', t4: '问到你了。你看懂了。',
+        t8: '然后，你自己答。', k: '真机实录，未加速',
+        t5: '出门点餐，也一样。', t6: '看一眼，就知道她说了什么。', t7: '它只帮你听懂，开口的还是你。',
+        lane: { speech: '她在说', caps: '手机上' } },
+  en: { t1: 'In an English meeting, stand your iPhone in front of the screen.', t2: 'She talks fast. The captions keep up.',
+        t3: 'The translation follows right under each line.', t4: 'Your turn. You caught the question.',
+        t8: 'Then you answer, in your own words.', k: 'Real iPhone recording. Not sped up.',
+        t5: 'Ordering at a restaurant works the same way.', t6: 'One glance, and you know what she said.',
+        t7: 'It only helps you understand. You do the talking.', lane: { speech: "She's speaking", caps: 'On the phone' } },
+  es: { t1: 'En una reunión en inglés, pon tu iPhone delante de la pantalla.', t2: 'Habla rápido. Los subtítulos le siguen el ritmo.',
+        t3: 'La traducción aparece justo debajo de cada frase.', t4: 'Te toca. Entendiste la pregunta.',
+        t8: 'Y respondes tú.', k: 'Grabado en un iPhone real. Sin acelerar.',
+        t5: 'Al pedir en un restaurante, igual.', t6: 'Una mirada y sabes lo que dijo.', t7: 'Solo te ayuda a entender. Hablas tú.',
+        lane: { speech: 'Ella habla', caps: 'En el teléfono' } },
+};
+
 /* 占位手机画面（没有真机录屏时）用的 App 界面字，照 App 自己的语言包（Localizable.xcstrings）。
    英→中录制用中文界面，英→西用英文界面（剧本第 7 节第 6 条）。 */
 window.APPUI = {
