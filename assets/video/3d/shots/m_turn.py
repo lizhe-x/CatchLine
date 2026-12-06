@@ -3,7 +3,7 @@
 # e4+0.2 笑，肩膀松下来。到 e4+0.6 结束。动作都在 bl/meet.py 的 lin_pose（和 m_talk 同一个函数、同一个钟，切过来时姿势接得上）。
 # 片子第 0 秒 = PULL+1.1（会话的钟）。屏幕贴图照这一刻取（从这边看不到屏幕，只为前后一致）。
 # 电脑屏幕盖比她的眼睛高，正后方拍会被挡住，所以机位在手机那一侧、电脑后面斜着看她；手机背面和支架从盖子右沿旁边露出来。
-# cues()：Lin 的嘴在画面里的位置（0～1），给 3d/tools/cut.py 摆对话气泡的尖角。
+# cues()：Lin 的嘴、脸前面、头顶在画面里的位置（0～1），给 3d/tools/cut.py 摆对话气泡：气泡在她脸朝的那一边（画面右边），尖角从旁边指到嘴，不压脸。
 import math
 from kit3d import *
 from people import *
@@ -27,9 +27,9 @@ def pose(t):
     meet.lin_pose(lin, ms)
 
 def cues():
-    """L1 说到一半时 Lin 的嘴、头顶在画面里的位置（x 从左往右、y 从上往下，0～1）"""
+    """L1 说到一半时 Lin 的嘴、脸前面、头顶在画面里的位置（x 从左往右、y 从上往下，0～1）"""
     from bpy_extras.object_utils import world_to_camera_view
     pose((meet.S4+meet.E4)/2000-T0/1000); bpy.context.view_layer.update(); sc = bpy.context.scene
     def at(v): p = world_to_camera_view(sc, cam, v); return [round(p.x, 4), round(1-p.y, 4)]
     mo = lin.mouthK.o.matrix_world.translation; hp = lin.headp.matrix_world
-    return dict(mouth=at(mo), head_top=at(hp @ Vector((0, 0, .46))), head_left=at(hp @ Vector((.25, 0, .19))))
+    return dict(mouth=at(mo), face_front=at(hp @ Vector((0, -.26, .13))), head_top=at(hp @ Vector((0, 0, .46))), bubble='side')

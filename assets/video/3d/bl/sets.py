@@ -120,6 +120,10 @@ class Diner:
     靠窗卡座：Lin 坐在长凳上，脸朝 -Y；桌子在她前面；窗在她身后那面墙（+Y），窗外是虚掉的街；窗光从右边（+X）来，头顶两盏暖色吊灯。
     手机斜靠在桌上的三角桌牌上，屏幕朝 Lin；菜单对折，上面只有色块，不写真字。"""
     TT = 4.75; SEAT = 3.4
+    # 桌牌和手机（第四版 4.1「越肩」「看手机」）：从 Lin 正前方挪到桌子靠 Sam 那边一点，整个转过来，屏幕对着 Lin 的脸。
+    # 这样越肩机位（Lin 身后、靠 Sam 那一侧）看得到屏幕和 Sam 的脸，看手机机位里 Sam 的围裙、点菜本在手机左上方的背景里
+    PHONE_AT = (1.7, .5, .75)
+    MENU_DOWN = (-1.15, 1.6, 4.81)        # 菜单放下后在哪（Lin 面前的桌上）            # 桌牌中心 x、y，转多少（弧度，正数 = 屏幕往 Lin 那边转）
     FLOOR = 2.25          # 地面抬到这儿：坐着的人脚正好踩在地上（小人腿短，不抬地面脚就吊在半空，像小孩坐高凳）。桌面、凳面、镜头都不动
     def __init__(self, ms):
         T = self.TT
@@ -148,19 +152,20 @@ class Diner:
         lathe('ped', [(0, 0), (.85, 0), (.85, .14), (.32, .34), (.3, T-.4-F), (0, T-.4-F)], clay('ped', '#3B4650', .4), 40).location = (-.8, .3, F)
         # 桌上：对折的菜单（色块，不写字）、两杯水、珊瑚色餐巾卷、盐和胡椒瓶、三角桌牌和靠着它的手机
         self.menu = self.make_menu()
-        g1 = lathe('glass', [(0, 0), (.34, 0), (.37, .02), (.42, 1.25), (.38, 1.25), (.33, .06), (0, .06)], glass('glassm'), 40); g1.location = (1.6, -.3, T)
-        lathe('water', [(0, .06), (.33, .06), (.39, .9), (0, .9)], glass('waterm', '#CFE6EE'), 32).location = (1.6, -.3, T)
+        g1 = lathe('glass', [(0, 0), (.34, 0), (.37, .02), (.42, 1.25), (.38, 1.25), (.33, .06), (0, .06)], glass('glassm'), 40); g1.location = (-2.1, -1.2, T)
+        lathe('water', [(0, .06), (.33, .06), (.39, .9), (0, .9)], glass('waterm', '#CFE6EE'), 32).location = (-2.1, -1.2, T)
         g2 = lathe('glass', [(0, 0), (.34, 0), (.37, .02), (.42, 1.25), (.38, 1.25), (.33, .06), (0, .06)], glass('glassm2'), 40); g2.location = (-3.3, 1.5, T)
         rbox('napkin', (1.6, .42, .42), (-3.6, -.6, T+.21), clay('napk', C['coral'], .7, bump=.1), .2, 5, (0, 0, .25))
         for i, c in enumerate(('#FFFFFF', '#3B3B3B')):
             s = lathe('shaker', [(0, 0), (.20, 0), (.22, .05), (.22, .55), (.16, .66), (.10, .70), (0, .72)], clay('sh'+c, c, .35, bump=0), 24); s.location = (-4.1+i*.55, 1.95, T)
         # 三角桌牌（只有一个色块圆点，不写餐厅名）和斜靠在上面的手机，屏幕朝 Lin
-        PX, PY = -.55, .15; lean = math.radians(66)
+        PX, PY, PR = self.PHONE_AT; lean = math.radians(66)
+        tg = bpy.data.objects.new('tentg', None); bpy.context.scene.collection.objects.link(tg); tg.location = (PX, PY, T); tg.rotation_euler = (0, 0, PR)
         cm = clay('tent', C['cream'], .55, bump=0)
         for sgn in (-1, 1):
-            rbox('tentS', (1.15, .07, .95), (PX, PY-.62+sgn*.15, T+.44), cm, .03, 2, (sgn*math.radians(17), 0, 0))
-        ball('tentDot', .17, clay('tdot', C['coral'], .5, bump=0), (1, .3, 1), (PX, PY-.62-.31, T+.48))
-        st_ = bpy.data.objects.new('pstand', None); bpy.context.scene.collection.objects.link(st_); st_.location = (PX, PY+.02, T+.02); st_.rotation_euler = (lean, 0, math.pi); st_.scale = (K,)*3
+            rbox('tentS', (1.15, .07, .95), (0, -.62+sgn*.15, .44), cm, .03, 2, (sgn*math.radians(17), 0, 0)).parent = tg
+        ball('tentDot', .17, clay('tdot', C['coral'], .5, bump=0), (1, .3, 1), (0, -.62-.31, .48)).parent = tg
+        st_ = bpy.data.objects.new('pstand', None); bpy.context.scene.collection.objects.link(st_); st_.location = (0, .02, .02); st_.rotation_euler = (lean, 0, math.pi); st_.scale = (K,)*3; st_.parent = tg
         ph, node, sm = phone(tex.path('phone', ms), strength=screen_strength()); bsdf(sm).inputs['Specular IOR Level'].default_value = .05
         ph.parent = st_; ph.location = (0, .0748+.0006, -.0041); self.phone, self.screen, self.stand = ph, node, st_
         cb = rbox('cambump', (.026, .026, .0018), (.019, .057, -.0049), clay('cbump', '#3A4042', .35, bump=0), .006, 3); cb.parent = ph      # 背面的镜头模组：从背后看也认得出是手机（不画任何标志）
@@ -180,12 +185,13 @@ class Diner:
         world('#FBF3E8', .75)
 
     def make_menu(self):
-        """对折的菜单：两片薄板，里面几条色块当菜名，不写真字。返回整个菜单的父级（Lin 手里拿着、或放在桌上）"""
+        """对折的菜单：两片薄板，里面几条色块当菜名，不写真字。返回整个菜单的父级（Lin 手里拿着、或放在桌上）。
+        两片的父级在 self.mhalves：拿着时折成 14 度，放到桌上时摊平（dine.menu_pose），不然外沿会插进桌面"""
         pm = clay('menuP', '#FFFBF3', .6, bump=0); cv = clay('menuC', C['teal'], .55, bump=.05)
-        g = bpy.data.objects.new('menu', None); bpy.context.scene.collection.objects.link(g)
+        g = bpy.data.objects.new('menu', None); bpy.context.scene.collection.objects.link(g); self.mhalves = []
         rows = {-1: (C['coral'], '#C9D3D8', '#C9D3D8', C['teal'], '#C9D3D8'), 1: ('#C9D3D8', C['sun'], '#C9D3D8', '#C9D3D8', C['coral'])}
         for side in (-1, 1):
-            h = bpy.data.objects.new('mhalf', None); bpy.context.scene.collection.objects.link(h); h.parent = g; h.rotation_euler = (0, side*math.radians(14), 0)
+            h = bpy.data.objects.new('mhalf', None); bpy.context.scene.collection.objects.link(h); h.parent = g; h.rotation_euler = (0, side*math.radians(14), 0); h['side'] = side; self.mhalves.append(h)
             c = rbox('mcover', (1.75, 2.5, .06), (side*.9, 0, -.03), cv, .03, 2); c.parent = h
             pg = rbox('mpage', (1.62, 2.36, .02), (side*.88, 0, .01), pm, .01, 2); pg.parent = h
             for k in range(5):

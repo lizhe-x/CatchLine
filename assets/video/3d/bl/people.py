@@ -155,7 +155,7 @@ class Person:
             if kind != 'win':
                 h1 = lathe(n+'_hat', [(hr_*1.30, -.005), (hr_*1.31, .012), (hr_*1.02, .022), (hr_*1.0, .05), (hr_*.93, .12), (hr_*.72, .178), (hr_*.4, .21), (0, .22)], S['hat']); h1.scale = (1, .97, 1); h1.location = (0, 0, hz); h1.parent = self.headp
                 rg = rbox(n+'_hr', (.05, hr_*1.75, .045), (0, 0, hz+.185), S['hat'], .02, 4); rg.parent = self.headp; rg.scale = (1, .8, 1)
-        self.eyes = []; self.blushes = []
+        self.eyes = []; self.blushes = []; self.earrings = []      # earrings：cast.py 挂上的耳钉，pose(ear=0) 藏起来
         for sx in (-1, 1):
             e = ball(n+'_eye', self.er, S['ink'], (.86, .42, 1.18), (sx*self.ex, self.fy, self.fz), 20); e.parent = self.headp; self.eyes.append(e)
             g = ball(n+'_gl', self.er*.3, S['white'], (1, .5, 1), (sx*self.ex+self.er*.26, self.fy-self.er*.36, self.fz+self.er*.5), 10); g.parent = self.headp; self.eyes.append(g)
@@ -193,7 +193,7 @@ class Person:
     def smile(self, k, w=.034):
         if self.kind == 'human': f = clamp(k/.75); w = lerp(.019, w, f); self.mouth.location = (0, self.fy-.004+.0125*(1-f), self.fz-.052-.037*(1-f))      # 不笑时嘴小一点、往下挪，别贴着鼻子
         self.mouthT.set((-w, 0, .006*k), (-w*.35, 0, -.018*k), (w*.35, 0, -.018*k), (w, 0, .006*k))
-    def pose(self, pos=(0, 0, 0), yaw=0, size=None, hl=None, hr=None, fl=None, fr=None, bl=None, br=None, lean=(0, 0), hop=0, squash=1, head=(0, 0, 0), look=(0, 0), blink=0, smile=1, q=0, ok=0, hlr=None, hrr=None, hip=0, kl=None, kr=None, bubz=0, blush=1):
+    def pose(self, pos=(0, 0, 0), yaw=0, size=None, hl=None, hr=None, fl=None, fr=None, bl=None, br=None, lean=(0, 0), hop=0, squash=1, head=(0, 0, 0), look=(0, 0), blink=0, smile=1, q=0, ok=0, hlr=None, hrr=None, hip=0, kl=None, kr=None, bubz=0, blush=1, ear=1):
         """hl/hr 左右手位置，fl/fr 左右脚，bl/br 手臂往哪边弯；q / ok 问号和对号气泡的大小 0～1；hip 屁股放低多少（坐下）"""
         R = self.root; R.location = pos; R.rotation_euler = (0, 0, yaw)
         if size: R.scale = (size,)*3
@@ -212,6 +212,7 @@ class Person:
             else: e.location = (bx, self.fy, bz); e.scale = (.86+.30*blink, .42, 1.18*(1-blink)+.22*blink)
         self.smile(smile)
         for b in self.blushes: b.hide_render = blush < .5
+        for b in self.earrings: b.hide_render = ear < .5
         if self.bub:
             self.bub.location = (0, 0, z+self.neck+self.htop*(1 if self.kind != 'bean' else 1)+.22+bubz); self.bq.scale = (max(q, .0001),)*3; self.bc.scale = (max(ok, .0001),)*3
             self.bq.hide_render = q < .01; self.bc.hide_render = ok < .01

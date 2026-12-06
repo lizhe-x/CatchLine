@@ -29,8 +29,8 @@ END = TURN0+TURN_DUR*1000
 
 def s_(ms): return ms/1000          # 会话毫秒 → 秒（ramp、kf 用秒）
 
-def lin_pose(lin, ms, blush=1):
-    """Lin 在会话 ms 那一刻的样子。三个镜头都调它。blush=0：从背后拍的镜头把腮红关掉（第四版第 8 节第 3 条）。
+def lin_pose(lin, ms, blush=1, ear=1):
+    """Lin 在会话 ms 那一刻的样子。三个镜头都调它。blush=0：从背后拍的镜头把腮红关掉（第四版第 8 节第 3 条）；ear=0：耳钉也藏起来（离镜头近时像一颗大球）。
     s1+0.4 头往下、往右转向手机；手机特写期间只呼吸、眨眼（看不到她，不安排要紧的动作）；
     PULL+0.5 点头（幅度是第三版的两倍，肩膀跟着往前一点，从背后也看得出）；PULL+0.8 起头转回屏幕，m_turn 第 0 秒已经看着 Priya；
     s4−0.3 吸一口气、身子直一点；s4～e4 说 L1：嘴 = 她那句的音量，「Yes」时轻点头，右手抬起比划一下；e4+0.2 笑，肩膀松下来。"""
@@ -49,7 +49,7 @@ def lin_pose(lin, ms, blush=1):
              fl=(-.10, -.38, -.12), fr=(.10, -.38, -.12), kl=(0, -.14, .10), kr=(0, -.14, .10),
              lean=(.05+.006*breath+.045*nod-.025*up+.012*relax, 0),
              head=(.05+.10*look+.12*nod+.05*yes-.012*breath-.02*up, 0, -.15*look), look=(-.022*look, -.006-.014*look),
-             blink=blink(t, 2), smile=.55+.3*relax+.1*clamp(talk*3), blush=blush)
+             blink=blink(t, 2), smile=.55+.3*relax+.1*clamp(talk*3), blush=blush, ear=ear)
     lin.mouthK.set(talk)
 
 def priya_motion(ms):

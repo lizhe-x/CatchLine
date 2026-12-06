@@ -5,7 +5,7 @@
 #                 推到手机上时 M1 还没说完。停留期间一直很慢地推近，到 PULL 时到 PHONE2（再近 8%，往下一点，最新一句留在画面里）。
 #   PULL 起拉 0.9 秒 → 拉回 BACK：比「看屏幕」宽 15%、往左偏，Lin 的头和右肩占左边三分之一，屏幕里的 Priya、手机都在。
 #                 Lin 在拉的最后点头（PULL+0.5），头转回屏幕（PULL+0.8）。停 0.2 秒切 m_turn。
-# 从背后拍，Lin 的腮红关掉。
+# 从背后拍，Lin 的腮红、耳钉关掉。
 import math
 from kit3d import *
 from people import *
@@ -28,9 +28,10 @@ def build():
     cam = camera((3, -6, 9.6), (1, 4.7, 7.3), 50, 4.0)
     bpy.context.view_layer.update()
     M = D.phone.matrix_world; c = M.translation.copy(); n = (M.to_3x3() @ Vector((0, 0, 1))).normalized(); up = (M.to_3x3() @ Vector((0, 1, 0))).normalized(); right = n.cross(up).normalized()*-1
-    # 看屏幕：Lin 的头心约在 z 8.9；机位和她的头一样高、在她右后方，只往下看十来度。50 毫米在她正后方拍，她的头会挡住半个画面，
-    # 所以机位偏到右边（斜着看屏幕约 30 度），她的后脑勺、耳朵只在画面最左边一条
-    SCREEN = dict(loc=Vector((5.0, -2.5, 8.7)), tgt=Vector((.3, 4.6, 7.1)), lens=50, f=2.4, foc=c)
+    # 看屏幕：Lin 的头心约在 z 8.9；机位比她的头略高、在她右后方，只往下看十来度。她正对着屏幕坐，在她正后方拍，她的头会挡住半个屏幕
+    # （转向手机时更挡），所以机位只能偏到右边。比第二版小样往后退、镜头 50 → 60 毫米：斜着看屏幕从约 33 度收到约 27 度，屏幕占画面六成，
+    # 她的后脑勺、耳朵只占左边四分之一。再正就挡住 Priya（试过 18～23 度的几个机位，都挡）
+    SCREEN = dict(loc=Vector((5.2, -4.6, 9.3)), tgt=Vector((.4, 4.6, 7.2)), lens=60, f=2.4, foc=c)
     # 看手机：从手机右前方看（Lin 坐在手机正前方，镜头不能穿过她），手机占画面高度 85%，在右半边，左边留会议窗口
     PHONE = dict(loc=c+n*4.65+right*3.02+up*.12, tgt=c-right*.60-up*.02, lens=50, f=.5, foc=c)
     tg2 = c-right*.56-up*.07; PHONE2 = dict(loc=tg2+(PHONE['loc']-tg2)*.92, tgt=tg2, lens=50, f=.5, foc=c)      # 再近 8%，往下一点
@@ -47,7 +48,7 @@ def mix(a, b, k): return dict(loc=a['loc'].lerp(b['loc'], k), tgt=a['tgt'].lerp(
 def pose(t):
     ms = MS(t)
     tex.show(D.screen, 'phone', ms); tex.show(D.call, 'call', ms)
-    meet.lin_pose(lin, ms, blush=0)
+    meet.lin_pose(lin, ms, blush=0, ear=0)
     k1 = ramp(t, T['push'], T['push']+meet.PUSH_DUR)                     # 推，缓起缓停
     k2 = ramp(t, T['push']+meet.PUSH_DUR, T['pull'], 'lin')               # 停留期间很慢地推近
     k3 = ramp(t, T['pull'], T['pull']+meet.PULL_DUR)                      # 拉回

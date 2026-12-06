@@ -18,7 +18,9 @@ stream_audio / message / stop，全在同一个单调钟 t_ms 上，Soniox 的�
   每句的开口、说完照那份 json，识别和翻译的延迟还是按下面假设的编。Lin 自己的 L1 也照 App 的样子出字幕（第四版 3.3：App 谁说话都听）。
   --lines M1,M2,M3,L1 只要这几句（A 版不用 M4）；--lead-ms 会话开头空多久再放语音（三维小样 m_open 要在开口前 4 秒就有画面）。
   例：python3 -I tools/sample_take.py --script v3 --voice voice/M.wav --lines M1,M2,M3,L1 --lead-ms 4200 --out takes/sample-v4-en-zh
-  （餐厅 R1 R2 L2 的占位还没做。）
+  餐厅（第四版第 10 节）：同一份台词表里也有 R1 R2 L2 R3 和译文，用 --lines 选，关键词不填（--terms ''）：
+  python3 -I tools/sample_take.py --script v3 --voice voice/R.wav --lines R1,R2,L2 --lead-ms 3200 --terms '' --out takes/sample-v4-r-en-zh
+  （--script v3 不给 --lines 时只出开会那五句，和以前一样。）
 """
 import argparse, array, json, os, subprocess, sys, tempfile, wave
 
@@ -49,14 +51,25 @@ LINES_V3 = [
     ('M3', 'Lin, can your team get the checkout tests done by then?'),
     ('L1', "Yes, understood. We'll finish by Monday."),
     ('M4', "If that's too tight, tell me today and we'll shift things around."),
+    # 餐厅（voice/R.wav：R1 R2 L2 R3）
+    ('R1', 'Hi, welcome in! Our specials today are the Baja fish tacos and a mushroom risotto.'),
+    ('R2', 'Both come with soup or salad. Which would you like?'),
+    ('L2', 'The risotto, please. With salad.'),
+    ('R3', 'And any allergies I should let the kitchen know about?'),
 ]
+MEETING_V3 = ['M1', 'M2', 'M3', 'L1', 'M4']
 TR_V3 = {
     'zh': ['好，趁时间还够，快速说一下 Atlas 的进展。', '我们把上线从周五提前到周三，所以所有测试必须在周一前完成。',
-           'Lin，你们团队能在那之前把结账测试做完吗？', '好的，明白。我们周一前完成。', '如果太紧，今天就告诉我，我们再调整安排。'],
+           'Lin，你们团队能在那之前把结账测试做完吗？', '好的，明白。我们周一前完成。', '如果太紧，今天就告诉我，我们再调整安排。',
+           '你好，欢迎光临！今天的特色菜是巴哈炸鱼塔可和蘑菇烩饭。', '两道都配汤或沙拉。您想要哪个？', '烩饭，谢谢。配沙拉。',
+           '有什么过敏需要我告诉厨房吗？'],
     'es': ['Bueno, una actualización rápida de Atlas antes de que se nos acabe el tiempo.',
            'Adelantamos el lanzamiento del viernes al miércoles, así que todas las pruebas tienen que terminar el lunes.',
            'Lin, ¿tu equipo puede terminar las pruebas del pago para entonces?', 'Sí, entendido. Terminamos para el lunes.',
-           'Si es muy justo, dímelo hoy y reorganizamos las cosas.'],
+           'Si es muy justo, dímelo hoy y reorganizamos las cosas.',
+           '¡Hola, bienvenida! Los especiales de hoy son tacos de pescado estilo Baja y un risotto de champiñones.',
+           'Los dos vienen con sopa o ensalada. ¿Cuál prefiere?', 'El risotto, por favor. Con ensalada.',
+           '¿Y alguna alergia que deba avisar a la cocina?'],
 }
 LINES, TR = LINES_V2, TR_V2
 RATE = 16000
@@ -102,6 +115,7 @@ def main():
     ap.add_argument('--voice', help='用这个语音文件当示范语音（旁边要有同名 .json：每句 start / end，秒）')
     ap.add_argument('--lines', help='只要这几句，逗号隔开，如 M1,M2,M3')
     ap.add_argument('--lead-ms', type=int, help='会话开头空多久再放示范语音，毫秒（默认 1200）')
+    ap.add_argument('--terms', default='Atlas,Lin', help="App 里填的关键词，逗号隔开（餐厅不填：--terms ''）")
     a = ap.parse_args()
     global SESSION_LEAD_MS
     if a.lead_ms is not None:
@@ -110,8 +124,8 @@ def main():
     global LINES, TR
     if a.script == 'v3':
         LINES, TR = LINES_V3, TR_V3
-    if a.lines:
-        keep = a.lines.split(',')
+    keep = a.lines.split(',') if a.lines else (MEETING_V3 if a.script == 'v3' else None)
+    if keep:
         TR = {g: [x for (k, _), x in zip(LINES, v) if k in keep] for g, v in TR.items()}
         LINES = [(k, t) for k, t in LINES if k in keep]
     tag = '' if a.script == 'v2' else a.script + '-'
@@ -177,7 +191,7 @@ def main():
                     st = t0 + dur * acc // total
                     acc += len(w) + 1
                     words.append({'line': k, 'text': (' ' if (k or j) else '') + w, 'start_ms': st, 'end_ms': t0 + dur * acc // total - 30})
-    clean = os.path.join(out, 'M.wav')
+    clean = os.path.join(out, os.path.basename(a.voice) if a.voice else 'M.wav')
     write_wav(clean, speech)
     mic = array.array('h', [0] * (SESSION_LEAD_MS * RATE // 1000)) + speech
     mic.extend([0] * (-len(mic) % CHUNK))              # 凑满整块
@@ -200,7 +214,7 @@ def main():
         events.append((t, {'type': 'audio', 't_ms': t, 'sample': k * CHUNK, 'frames': CHUNK}))
     config = {'model': 'stt-rt-v5', 'audio_format': 'pcm_s16le', 'sample_rate': RATE, 'num_channels': 1,
               'language_hints': ['en'], 'enable_endpoint_detection': True, 'enable_language_identification': True,
-              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': ['Atlas', 'Lin']}}
+              'translation': {'type': 'one_way', 'target_language': tgt}, 'context': {'terms': [x for x in a.terms.split(',') if x]}}
     events.append((STREAM_OPEN, {'type': 'stream_open', 't_ms': float(STREAM_OPEN), 'stream': 1, 'config': config}))
     events.append((STREAM_OPEN + .4, {'type': 'stream_audio', 't_ms': STREAM_OPEN + .4, 'stream': 1, 'stream_ms': 0.0, 'sample': 0}))
 

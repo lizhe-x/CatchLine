@@ -50,8 +50,17 @@ HAIR = {
     'lowbun': [(.236, (1.04, 1.0, 1.0), (0, .012, .205), [((0, -.2, .295), (0, .8, 1))]),
                (.17, (1.08, .9, .75), (0, .09, .12), [((0, -.02, 0), (0, 1, .1))]),
                (.085, (1.15, .95, .95), (0, .225, .075), [])],
+    # Sam（第四版：女服务员）：棕发全往后梳，额头露出来，在后脑勺高处扎一个马尾，马尾先往后翘一点再垂到后颈。
+    # 和 Lin 的齐肩波波头（盖住脸两边）、Priya 贴着后颈的低发髻，侧影一眼分得开
+    'pony': [(.236, (1.04, 1.0, 1.0), (0, .012, .205), [((0, -.2, .300), (.22, .75, 1)),                     # 发际线：额头露出来，往她右边斜一点（侧分）
+                                                        ((0, 0, .02), (0, .35, 1))]),                         # 后面剪到后颈上
+             (.075, (1.05, 1.0, 1.0), (0, .150, .405), []),                                                    # 头顶偏后扎马尾的地方（正面看从头顶冒出来一点）
+             (.090, (.90, 1.05, 1.25), (0, .265, .345), []),                                                   # 马尾往后翘
+             (.080, (.86, .95, 1.30), (0, .305, .265), []),                                                    # 两段之间接上，不是一节一节的
+             (.078, (.82, .92, 1.60), (0, .330, .175), [((0, 0, .015), (0, -.25, 1))]),                        # 往下垂，发尾到后颈
+             ],
 }
-# Sam：棕色卷发，一团一团的才像卷（照 CouchShip 的 curly 排法，不抹圆）
+# Sam 原来是棕色卷发（第三版），第四版改成女服务员、马尾；CURLY 远处的客人还在用，一团一团的才像卷（照 CouchShip 的 curly 排法，不抹圆）
 CURLY = tuple((.20*math.cos(a), .05+.15*math.sin(a)*.6, .33+.05*math.sin(a*3), .088, 1, 1, 0) for a in [k*.6 for k in range(11)]) \
     + tuple((-.15+.075*k, -.14, .36-.012*abs(k-2), .064, 1, 1, 0) for k in range(5)) + ((0, .02, .42, .12, 1.4, 1, 0), (-.11, .0, .40, .10, 1, 1, 0), (.11, .0, .40, .10, 1, 1, 0))
 
@@ -82,7 +91,7 @@ def hair_mat(name, color, part=None, n=44):
     return m
 
 def hair(p, name, style, color):
-    hm = hair_mat(name+'_hairG', color, part=(-.085, -.05)) if style == 'bob' else (bpy.data.materials.get(name+'_hair') or clay(name+'_hair', color, .55, bump=.18)); T = []
+    hm = hair_mat(name+'_hairG', color, part=(-.085, -.05)) if style == 'bob' else hair_mat(name+'_hairG', color, n=56) if style == 'pony' else (bpy.data.materials.get(name+'_hair') or clay(name+'_hair', color, .55, bump=.18)); T = []
     if style == 'curly':
         for x, y, z, r, sx, sz, ry in CURLY:
             b = ball(name+'t', r, hm, (sx, .8, sz), (x, y, z), 24); b.rotation_euler = (0, ry, 0); b.parent = p.headp; T.append(b)
@@ -100,10 +109,10 @@ class Mouth:
 def person(name, style, top, skin, hair_c, inner=None, earrings=None, opening=False, bubble=False, earring_r=.019):
     p = Person('human', top, skin=skin, hair=hair_c, name=name, bubble=bubble, pocket=False, cap=(style == 'curly'))
     bpy.context.view_layer.update(); X = hair(p, name, style, hair_c)
-    if earrings:
-        em = clay(name+'_er', earrings, .35, bump=0)
-        for sx in (-1, 1): X.append(ball(name+'_er', earring_r, em, (1, 1, 1), (sx*.214, -.004, .112), 14)); X[-1].parent = p.headp
     fuse(p.headp, X+[c for c in p.headp.children if c.name.startswith(name+'_h_f')])
+    if earrings:                    # 耳钉单独留着（不并进头里）：pose(ear=0) 能藏起来，从背后拍的镜头里它离镜头太近，像一颗大球
+        em = clay(name+'_er', earrings, .35, bump=0)
+        for sx in (-1, 1): e = ball(name+'_er', earring_r, em, (1, 1, 1), (sx*.214, -.004, .112), 14); e.parent = p.headp; p.earrings.append(e)
     if inner:                       # 开衫 / 西装里面露出来的浅色上衣：V 领，开衫的话往下还有一条
         im = clay(name+'_in', inner, .55, bump=.08); B = []
         v = lathe(name+'_in', [(0, .325), (.03, .355), (.062, .41), (.07, .44), (0, .441)], im, 28); v.scale = (1, .34, 1); v.location = (0, -.118, 0); B.append(v)
@@ -124,15 +133,23 @@ def priya():
     return person('priya', 'lowbun', C['mustard'], '#B47A55', '#1B1414', inner='#FBF6EC', earrings='#F3D9A0')
 
 def sam():
-    """服务员 Sam（Matthew 的声音）：二十七八，棕色卷发，白衬衫卷袖，深色围裙，拿着点菜本和笔"""
-    p = person('sam', 'curly', C['shirt'], '#E3A77C', '#6B4128')
+    """服务员 Sam（第四版：女性，Danielle 的声音）：二十七八，棕发高马尾、珊瑚色发圈，小金耳钉；白衬衫，深色围裙，拿着点菜本和笔"""
+    p = person('sam', 'pony', C['shirt'], '#E3A77C', '#6B4128', earrings='#F3D9A0', earring_r=.016)
+    sc = ball('sam_scr', .052, clay('sam_scr', C['coral'], .7, bump=.2), (1.15, .75, 1.15), (0, .185, .425), 20)       # 发圈：扎马尾的地方一圈珊瑚色
+    sc.rotation_euler = (math.radians(-35), 0, 0); sc.parent = p.headp
+    fuse(p.headp, [sc]+[c for c in p.headp.children if c.name.startswith('sam_h_f')])
+    # 睫毛：每只眼睛外上角两根短短的小翘，远景里也看得出是女孩子
+    lm = bpy.data.materials['ink']
+    for sx in (-1, 1):
+        for k, (dx, dz, rz) in enumerate(((.022, .028, .55), (.030, .016, .95))):
+            l = ball('sam_lash', .0075, lm, (2.0, .7, .75), (sx*(p.ex+dx), p.fy+.004, p.fz+dz), 10); l.rotation_euler = (0, -sx*rz, 0); l.parent = p.headp
     open_hand(p, 1)                                # 左手张开，打招呼用
     ap = clay('sam_apron', C['apron'], .7, bump=.15)
     a = lathe('sam_ap', [(0, .135), (.112, .137), (.158, .155), (.172, .20), (.170, .27), (.163, .305), (0, .31)], ap, 40); a.scale = (1.04, .90, 1); a.parent = p.body
     s = rbox('sam_str', (.30, .02, .012), (0, -.02, .312), ap, .006, 2); s.parent = p.body
     for sx in (-1, 1): b = rbox('sam_nk', (.02, .02, .14), (sx*.06, -.10, .38), ap, .008, 2, (math.radians(-18), 0, sx*.2)); b.parent = p.body
     fuse(p.body, [c for c in p.body.children if c.name.startswith('sam_')])
-    # 点菜本和笔：挂在手上（摆姿势时跟着手走）
+    # 点菜本和笔：挂在右手（hand[0]）上，摆姿势时跟着手走；左手（hand[1]）是张开的那只，打招呼、摊手用
     pad = rbox('sam_pad', (.11, .15, .018), (0, 0, 0), clay('pad', '#FFFDF7', .6, bump=0), .006, 2); pad.parent = p.hand[0]; pad.location = (.03, -.03, .05)
     pen = rbox('sam_pen', (.012, .012, .13), (0, 0, 0), clay('pen', C['teal_dk'], .4, bump=0), .005, 2); pen.parent = p.hand[0]; pen.location = (.06, -.05, .07); pen.rotation_euler = (0, 1.2, 0)
     p.pad, p.pen = pad, pen

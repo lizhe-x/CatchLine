@@ -19,7 +19,7 @@ if a.need_frames:   # 出视频要的每一格的屏幕图时刻（会话的钟�
     t1 = S.DUR if a.t1 < 0 else a.t1
     print('NEED', ','.join(f'{S.MS(a.t0+i/a.fps)/1000:.3f}' for i in range(round((t1-a.t0)*a.fps))), flush=True); sys.exit(0)
 if a.cues:      # 画面上的字要的时刻（bl/meet.py 的 CUES，会话的毫秒）和镜头自己的 cues()（比如人嘴在画面里的位置），给 3d/tools/cut.py
-    import json; d = dict(getattr(sys.modules.get('meet'), 'CUES', {}))
+    import json; d = dict(getattr(sys.modules.get('meet') or sys.modules.get('dine'), 'CUES', {}))
     if hasattr(S, 'cues'): S.build(); d.update(S.cues())
     print('CUES', json.dumps(d), flush=True); sys.exit(0)
 t = time.time(); S.build(); print('BUILT', a.shot, round(time.time()-t, 1), 's', flush=True)
