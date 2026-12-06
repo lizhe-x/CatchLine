@@ -31,3 +31,13 @@
 | A-023 | `/learn/free-live-caption-apps-iphone` | What is the best free app for live captions? | E-439, E-443, E-442, E-444, E-446, E-449 | [Google People also ask](https://www.google.com/search?q=best+live+caption+app+for+hard+of+hearing&hl=en&gl=us) | A-006、A-007 是全品类对比和听障选择；这篇只答「免费的有哪些、免费到什么程度」，按免费额度列表 | 弃：复核认为和 A-006 `/compare/best-speech-to-text-apps-iphone`、A-007、A-003 大半重复（同样几家 App、同样的「先用哪个」），文件已删；用户抱怨「年付也有时长上限」（E-444、E-446、E-449）以后可另写 | 2026-12-05 |
 | A-024 | `/compare/catchline-vs-google-translate` | google translate conversation mode | E-241, E-253, E-247, E-251, E-250, E-256 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=google+translate+conversation+mode) | A-002 是全品类清单，A-004 是面对面场景；这篇是 G12 原计划的一对一对比：Google 翻译各模式怎么用、什么时候用它、什么时候用 CatchLine | 排期 2027-01-05（G12，2026-12-05 核对） | 2026-12-05 |
 | A-025 | `/learn/airpods-live-translation-vs-caption-app` | can airpods translate spanish to english in real time | E-560, E-471, E-474, E-475, E-477, E-469, E-479 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=can+translate+spanish+to+english+real+time) | A-004 只有一行讲 AirPods，A-012 是电话实时翻译对比；这篇专答 AirPods 实时翻译（西班牙语）要什么、怎么开、什么时候改看屏幕字幕（替 A-023） | 排期 2027-01-04（G35，2026-12-05 核对） | 2026-12-05 |
+| A-026 | `/learn/captioned-phone-calls-hearing-loss` | （写作中） | — | 问题库 G18 | 占题 | 占题 | 2026-12-06 |
+| A-027 | `/use-cases/talk-with-deaf-person` | （写作中） | — | 问题库 G37 | 占题 | 占题 | 2026-12-06 |
+| A-028 | `/compare/best-phone-call-translation-apps` | （写作中） | — | 问题库 G09 | 占题 | 占题 | 2026-12-06 |
+| A-029 | `/learn/translate-whatsapp-facetime-calls` | （写作中） | — | 问题库 G38 | 占题 | 占题 | 2026-12-06 |
+| A-030 | `/guides/troubleshooting/iphone-live-captions-not-working` | （写作中） | — | 问题库 G05 | 占题 | 占题 | 2026-12-06 |
+| A-031 | `/learn/transcribe-phone-call-iphone` | （写作中） | — | 问题库 G15 | 占题 | 占题 | 2026-12-06 |
+| A-032 | `/compare/catchline-vs-otter` | （写作中） | — | 问题库 G23 | 占题 | 占题 | 2026-12-06 |
+| A-033 | `/learn/captions-noisy-room-group` | （写作中） | — | 问题库 G33 | 占题 | 占题 | 2026-12-06 |
+| A-034 | `/features/custom-vocabulary` | （写作中） | — | 问题库 G31 | 占题 | 占题 | 2026-12-06 |
+| A-035 | `/learn/live-translation-languages` | （写作中） | — | 问题库 G34 | 占题 | 占题 | 2026-12-06 |
