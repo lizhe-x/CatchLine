@@ -34,6 +34,12 @@
 #   镜头、贴图放 out/3d/clean（不碰小样的），成片和封面放 out/3d/release-interim/：home-<语言>.mp4、.png、.jpg。
 #   封面是 m_talk 自己钟上 COVER_AT 秒（默认 12.7：三句英文和翻译都在手机上）的干净三维画面，不叠字。例如
 #   CLEAN=1 zsh 3d/tools/preview.sh a zh 1280x720 20
+# AUDIO=1（和 CLEAN=1 一起用）：网站首页的有声版（静音版自动播放，点喇叭从 0 秒重放有声的）。画面和静音版一样，只是片尾小字下面
+#   多一行「英语配音为 AI 合成」/ English voices are AI-generated / Voces en inglés generadas con IA（end.html 的 &audio=1；
+#   不写「真机实录」那半句，手机画面还是网页画的）。声音就是小样那条（M.wav、R.wav，已经 1.25 倍，不重合成、不挪），
+#   cut.py --audio-wav 存无损的，接上片尾 3 秒静音，loudnorm 两遍到 -16 LUFS、真峰值 -2 dBTP，开头 15 毫秒淡入、结尾淡出，AAC 128k。
+#   出 release-interim/home-<语言>-audio.mp4，不碰静音的 home-<语言>.mp4 和封面。镜头已经渲好就加 ONLY=-，每种语言一条命令：
+#   CLEAN=1 AUDIO=1 ONLY=- zsh 3d/tools/preview.sh a zh 1280x720 20     （es、en 同样，换语言）
 setopt err_exit
 BLENDER=${BLENDER:-/Volumes/zheli/Applications/Blender.app/Contents/MacOS/Blender}
 cd ${0:A:h}/../..                                   # assets/video
@@ -41,6 +47,7 @@ part=meeting; [[ $1 == (meeting|restaurant|a) ]] && { part=$1; shift }
 lang=zh; [[ $1 == (zh|es|en) ]] && { lang=$1; shift }
 TEXT=$lang; pair=en-zh; [[ $lang == zh ]] || pair=en-es
 CLEAN=${CLEAN:-0}; CQ=; [[ $CLEAN == 1 ]] && CQ='&clean=1'     # 网页场景的 &clean=1（kit/data.js 的 D.clean()）
+AUDIO=${AUDIO:-0}; [[ $AUDIO == 1 && $CLEAN != 1 ]] && { echo "AUDIO=1 只给网站版用，要和 CLEAN=1 一起"; exit 1 }
 OUT=${OUT:-out/3d/draft}; [[ $CLEAN == 1 ]] && OUT=${OUT:#out/3d/draft} && OUT=${OUT:-out/3d/clean}; FS=${FS:-1.2}
 REL=${REL:-out/3d/release-interim}; COVER_AT=${COVER_AT:-12.7}; WEB_CRF=${WEB_CRF:-24}
 LOUT=$OUT; [[ $pair == en-zh ]] || LOUT=$OUT/$pair    # 这条实录自己的镜头、贴图、排字时刻放哪；主版（英→中）就是 $OUT
@@ -109,7 +116,7 @@ segment() {
     echo "   $s 渲了 $(( $(date +%s)-ts )) 秒"
   done
   # 5. 接起来、叠字、配语音（镜头先在 $LOUT 找，再在 $OUT 找）
-  local extra=(); [[ $scene == restaurant ]] && extra=(--audio-end L2)
+  local extra=(); [[ $scene == restaurant ]] && extra=(--audio-end L2); [[ $AUDIO == 1 ]] && extra+=(--audio-wav $OUT/$name.wav)
   local search=$LOUT; [[ $LOUT == $OUT ]] || search=$LOUT:$OUT
   python3 -I 3d/tools/cut.py --shots $search --order ${(j:,:)shots} --start $start --take $TAKE --voice $VOICE --cues $LOUT/cues-$scene.json --scene $scene \
     --text $TEXT --fps $fps $labarg $extra --out $OUT/$name.mp4
@@ -120,10 +127,41 @@ segment() {
 
 if [[ $part == a ]]; then
   # 片尾 A7：scenes/end.html 逐格截 END_DUR 秒（占位实录时左上、右下压着那种语言的「占位」），静音；再把三段背靠背接起来
-  W=${res%x*}; H=${res#*x}; END=end-$lang; rm -rf $OUT/$END; ends=$(python3 -c "print(','.join(f'{i/$fps:.4f}' for i in range(round($END_DUR*$fps))))")
-  node 3d/tools/screens.mjs "scenes/end.html?text=$TEXT&take=$TAKE_R$CQ" $OUT/$END 1920 1080 $(python3 -c "print($W/1920)") $ends | tail -1
+  W=${res%x*}; H=${res#*x}; END=end-$lang; EQ=; [[ $AUDIO == 1 ]] && { END=end-$lang-audio; EQ='&audio=1' }; rm -rf $OUT/$END; ends=$(python3 -c "print(','.join(f'{i/$fps:.4f}' for i in range(round($END_DUR*$fps))))")
+  node 3d/tools/screens.mjs "scenes/end.html?text=$TEXT&take=$TAKE_R$CQ$EQ" $OUT/$END 1920 1080 $(python3 -c "print($W/1920)") $ends | tail -1
   ffmpeg -v error -y -framerate $fps -pattern_type glob -i "$OUT/$END/*.png" -f lavfi -t $END_DUR -i anullsrc=r=48000:cl=mono \
     -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 128k -shortest $OUT/$END.mp4
+  if [[ $AUDIO == 1 ]]; then
+    # 网站有声版：画面和静音版同样接、同样压（片尾换成带 AI 配音那行的），声音 = 两段的无损 wav + 片尾静音，loudnorm 两遍
+    mkdir -p $REL; HOME_A=$REL/home-$lang-audio; RAW=$OUT/home-$lang-audio-raw.wav; FULL=$OUT/home-$lang-audio-full.mp4
+    ffmpeg -v error -y -i $OUT/$NAME_M.wav -i $OUT/$NAME_R.wav -f lavfi -t $END_DUR -i anullsrc=r=48000:cl=mono \
+      -filter_complex "[0:a][1:a][2:a]concat=n=3:v=0:a=1[a]" -map "[a]" -c:a pcm_s16le $RAW
+    LN="I=-16:TP=-2:LRA=11"
+    m=$(ffmpeg -hide_banner -i $RAW -af loudnorm=$LN:print_format=json -f null - 2>&1 | python3 -c "import sys,json; t=sys.stdin.read(); d=json.loads(t[t.rindex('{'):t.rindex('}')+1]); print(':'.join(f'measured_{k}={d[\"input_\"+k]}' for k in ('i','tp','lra','thresh'))+f':offset={d[\"target_offset\"]}')")
+    adur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $RAW)
+    ffmpeg -v error -y -i $OUT/$NAME_M.mp4 -i $OUT/$NAME_R.mp4 -i $OUT/$END.mp4 -i $RAW \
+      -filter_complex "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v];[3:a]loudnorm=${LN}:${m}:linear=true,aresample=48000,afade=t=in:d=0.015,afade=t=out:st=$(( adur - 0.05 )):d=0.05[a]" \
+      -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf $WEB_CRF -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+      -c:a aac -b:a 128k -ar 48000 -ac 1 -t $adur -movflags +faststart $FULL
+    # 片尾之前的画面要和静音版逐格一样：x264 往后看几十格，片尾一换，片尾前一秒多的压缩噪声就跟着变。所以片尾之前直接抄静音版的
+    # 码流（片尾第一格两边都是关键帧才行），片尾这几秒用新压的，声音用新压的。没有静音版、或者片尾那格不是关键帧，就用整条新压的
+    K=$(python3 -c "print(round(sum(float(x) for x in '$(ffprobe -v error -show_entries format=duration -of csv=p=0 $OUT/$NAME_M.mp4) $(ffprobe -v error -show_entries format=duration -of csv=p=0 $OUT/$NAME_R.mp4)'.split()) * $fps))")
+    key() { ffprobe -v error -select_streams v -show_entries frame=key_frame -of csv=p=0 $1 | sed -n "$((K+1))p" }
+    if [[ -f $REL/home-$lang.mp4 && $(key $REL/home-$lang.mp4) == 1 && $(key $FULL) == 1 ]]; then
+      SP=$OUT/splice-$lang; rm -rf $SP; mkdir -p $SP
+      ffmpeg -v error -i $REL/home-$lang.mp4 -map 0:v -c copy -f segment -segment_frames $K -reset_timestamps 1 $SP/silent-%d.mp4
+      ffmpeg -v error -i $FULL -map 0:v -c copy -f segment -segment_frames $K -reset_timestamps 1 $SP/audio-%d.mp4
+      printf "file '%s'\nfile '%s'\n" ${SP:A}/silent-0.mp4 ${SP:A}/audio-1.mp4 > $SP/list.txt
+      ffmpeg -v error -y -f concat -safe 0 -i $SP/list.txt -i $FULL -map 0:v -map 1:a -c copy -movflags +faststart $HOME_A.mp4
+      echo "片尾之前（0～$((K-1)) 格）抄静音版 $REL/home-$lang.mp4 的码流，片尾和声音新压"
+    else
+      cp $FULL $HOME_A.mp4; echo "注意：静音版不在或片尾第 $K 格不是关键帧，整条新压（片尾前一秒多的画面和静音版有压缩上的细小差别）"
+    fi
+    printf '  %-44s %s KB\n' $HOME_A.mp4 $(( $(stat -f %z $HOME_A.mp4) / 1024 ))
+    echo "$HOME_A.mp4：$(ffprobe -v error -show_entries format=duration -of csv=p=0 $HOME_A.mp4) 秒"
+    ffmpeg -hide_banner -i $HOME_A.mp4 -vn -af loudnorm=print_format=json -f null - 2>&1 | python3 -c "import sys,json; t=sys.stdin.read(); d=json.loads(t[t.rindex('{'):t.rindex('}')+1]); print(f'  响度 {d[\"input_i\"]} LUFS，真峰值 {d[\"input_tp\"]} dBTP，LRA {d[\"input_lra\"]} LU')"
+    echo "全部 $(( $(date +%s)-t0 )) 秒"; exit 0
+  fi
   if [[ $CLEAN == 1 ]]; then
     # 网站临时版：直接从三段接成静音的成片（不要音轨），网页码率；封面单独渲一张 m_talk 的干净静帧（不叠字）
     mkdir -p $REL; HOME_V=$REL/home-$lang

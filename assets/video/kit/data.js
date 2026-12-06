@@ -61,5 +61,7 @@ window.D = (function () {
     /* &clean=1（preview.sh 的 CLEAN=1，只有明说才开）：网站临时版不压「占位」标记——片尾两角的标、手机屏幕上的小标。
        数据还是占位的：placeholder() 照样是真，所以照样不出「真机实录，未加速」角标，也不加任何「真机实录」的话 */
     clean: () => q.get('clean') === '1',
+    /* &audio=1（preview.sh 的 AUDIO=1）：有声版，片尾多一行「英语配音为 AI 合成」（只这半句，不写「真机实录」） */
+    audio: () => q.get('audio') === '1',
   };
 })();
