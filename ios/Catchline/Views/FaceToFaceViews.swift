@@ -173,7 +173,7 @@ struct TalkBar: View {
                 }
         )
         .accessibilityElement()
-        .accessibilityLabel(Text("Hold to talk"))
+        .accessibilityLabel(Text("Hold to Talk"))
         .accessibilityHint(Text("Hold, speak, then let go to read it aloud in their language."))
         .accessibilityAddTraits(.isButton)
     }
