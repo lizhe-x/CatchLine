@@ -98,7 +98,7 @@ struct CaptionScreen: View {
                 faceToFace.dismissPick()
             }
         }
-        .fullScreenCover(item: Binding(get: { faceToFace.fullScreen }, set: { faceToFace.fullScreen = $0 })) { sentence in
+        .fullScreenCover(item: Binding(get: { faceToFace.fullScreen }, set: { if $0 == nil { faceToFace.closeFullScreen() } })) { sentence in
             FullScreenSentence(sentence: sentence)
         }
         .onChange(of: mode) { _, newMode in
@@ -434,7 +434,9 @@ private struct CaptionList: View {
                             sentence: sentence,
                             isPlaying: sentence != nil && faceToFace.playingID == sentence?.id,
                             onReplay: { sentence.map(faceToFace.toggle) },
-                            onFullScreen: { faceToFace.fullScreen = sentence }
+                            onFullScreen: { faceToFace.showFullScreen(sentence) },
+                            showsTip: faceToFace.tipRowID == row.id,
+                            onDismissTip: { faceToFace.dismissTip() }
                         )
                         Divider()
                     }
@@ -508,6 +510,9 @@ private struct CaptionRowView: View {
     var isPlaying = false
     var onReplay: () -> Void = {}
     var onFullScreen: () -> Void = {}
+    /// The one-off "Too noisy to hear?" tip, under this row's full-screen button.
+    var showsTip = false
+    var onDismissTip: () -> Void = {}
 
     var body: some View {
         let lines = CaptionLines(source: source, target: target, liveSource: liveSource, liveTarget: liveTarget, mode: mode)
@@ -524,6 +529,23 @@ private struct CaptionRowView: View {
         .padding(.vertical, 10 * fontScale)
 
         if sentence != nil {
+            VStack(alignment: .trailing, spacing: 0) {
+                ownRow(text)
+                if showsTip {
+                    FullScreenTipView(onOpen: onFullScreen, onDismiss: onDismissTip)
+                        .padding(.bottom, 10)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: showsTip)
+        } else if mode == .captions {
+            text.textSelection(.enabled)
+        } else {
+            text
+        }
+    }
+
+    private func ownRow(_ text: some View) -> some View {
             HStack(alignment: .top, spacing: 8) {
                 text
                     .contentShape(.rect)
@@ -548,10 +570,5 @@ private struct CaptionRowView: View {
                 .buttonStyle(.borderless)
                 .padding(.top, 4 * fontScale)
             }
-        } else if mode == .captions {
-            text.textSelection(.enabled)
-        } else {
-            text
-        }
     }
 }

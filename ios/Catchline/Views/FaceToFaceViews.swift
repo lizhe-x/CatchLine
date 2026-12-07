@@ -386,12 +386,63 @@ struct SpeechEngineDebugSection: View {
                     Text(verbatim: "Release → first sound")
                 }
             }
+            Button {
+                faceToFace.resetTips()
+            } label: {
+                Text(verbatim: "Reset face-to-face tips")
+            }
         } header: {
             Text(verbatim: "Face to Face (Debug)")
         }
     }
 }
 #endif
+
+/// "Too noisy to hear? Tap here to show this sentence full screen." An inline
+/// callout under a row, pointing up at its full-screen button (F2F-06). Not
+/// a popover: nothing is covered or blocked, the talk bar keeps working.
+struct FullScreenTipView: View {
+    /// Tapping the callout itself also opens full screen.
+    var onOpen: () -> Void
+    var onDismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            // Arrow under the full-screen button (the rightmost 44 pt button).
+            Image(systemName: "arrowtriangle.up.fill")
+                .font(.caption)
+                .foregroundStyle(.tint)
+                .frame(width: 44)
+                .padding(.bottom, -3)
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.headline)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Too noisy to hear?")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Tap here to show this sentence full screen.")
+                        .font(.subheadline)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+                .onTapGesture(perform: onOpen)
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.bold))
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Close")
+            }
+            .foregroundStyle(.white)
+            .padding(.leading, 12)
+            .padding(.vertical, 8)
+            .padding(.trailing, 4)
+            .background(.tint, in: .rect(cornerRadius: 12))
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
 
 /// First time in face to face: how it works, once (F2F-01).
 struct FaceToFaceHint: View {

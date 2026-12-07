@@ -39,7 +39,9 @@ final class FaceToFace {
 
     private(set) var talk: TalkState = .idle
     var pendingPick: PendingPick?
-    var fullScreen: Sentence?
+    private(set) var fullScreen: Sentence?
+    /// The row whose full-screen button carries the "Too noisy to hear?" tip.
+    private(set) var tipRowID: Int?
     /// A short message for the user (e.g. "didn't catch that").
     var notice: String?
     /// Release → first sound of the last sentence, for measurements.
@@ -77,12 +79,20 @@ final class FaceToFace {
     /// Keep the microphone muted briefly after speaking (room echo).
     static let muteTail: Duration = .milliseconds(300)
 
+    @ObservationIgnored private var tipRule: FullScreenTipRule
+    /// The sentence most recently handed to the player.
+    @ObservationIgnored private var playbackKey: String?
+
     init(captioner: Captioner, player: SpeechPlayer, api: APIClient?, defaults: UserDefaults = .standard, engine: SpeechEngine? = nil) {
         self.captioner = captioner
         self.player = player
         self.api = api
         self.defaults = defaults
         engineOverride = engine
+        tipRule = FullScreenTipRule(
+            displays: defaults.integer(forKey: Prefs.fullScreenTipDisplays),
+            finished: defaults.bool(forKey: Prefs.fullScreenTipFinished)
+        )
         captioner.onStreamEvent = { [weak self] in self?.handle($0) }
         captioner.onTwoWayUnsupported = { [weak self] in self?.twoWayRefused($0) }
         player.onPlayingChanged = { [weak self] in self?.playingChanged($0) }
@@ -140,6 +150,7 @@ final class FaceToFace {
         detector = nil
         gesture = HoldGesture()
         holdMarkers = nil
+        tipRowID = nil
         captioner.transcript.endHold()
         talk = .idle
         captioner.micMuted = false
@@ -172,6 +183,7 @@ final class FaceToFace {
         guard captioner.isFaceToFace, captioner.isRunning, !gesture.isPressed else { return }
         gesture.press(at: .now)
         talk = .holding
+        if tipRowID != nil { tipRowID = nil } // not while holding the bar
         guard let open = captioner.pressToTalk() else { return }
         timeout?.cancel()
         if notice != nil { notice = nil }
@@ -403,7 +415,7 @@ final class FaceToFace {
         notice = nil
         releasedAt = nil
         if let audio = cache[cacheKey(sentence)] {
-            player.play(key: sentence.id, audio: Self.stream(audio))
+            startPlayback(sentence.id, Self.stream(audio))
         } else {
             play(sentence, segments: [engine.synthesize(sentence.text, language: sentence.language)])
         }
@@ -435,7 +447,7 @@ final class FaceToFace {
             }
             continuation.onTermination = { _ in work.cancel() }
         }
-        player.play(key: sentence.id, audio: joined)
+        startPlayback(sentence.id, joined)
     }
 
     private func cacheKey(_ sentence: Sentence) -> String { "\(sentence.language)|\(sentence.text)" }
@@ -475,7 +487,73 @@ final class FaceToFace {
                 guard !Task.isCancelled else { return }
                 self?.captioner.micMuted = false
             }
+            // Switching sentences also passes through "not playing": decide
+            // once that has settled.
+            let finished = playbackKey
+            Task { @MainActor [weak self] in self?.sentenceFinished(finished) }
         }
+    }
+
+    private func startPlayback(_ key: String, _ audio: AsyncThrowingStream<Data, Error>) {
+        tipRowID = nil // never alongside audio
+        playbackKey = key
+        player.play(key: key, audio: audio)
+    }
+
+    // MARK: - Full-screen tip (F2F-06)
+
+    /// Opens the full-screen view (button or double tap); the tip is done for good.
+    func showFullScreen(_ sentence: Sentence?) {
+        fullScreen = sentence
+        guard sentence != nil else { return }
+        tipRule.fullScreenOpened()
+        tipRowID = nil
+        saveTip()
+    }
+
+    func closeFullScreen() {
+        fullScreen = nil
+    }
+
+    func dismissTip() {
+        tipRule.dismissed()
+        tipRowID = nil
+        saveTip()
+    }
+
+    #if DEBUG
+    /// Settings (Debug): show the face-to-face hint and full-screen tip again.
+    func resetTips() {
+        tipRule = FullScreenTipRule(displays: 0, finished: false)
+        tipRowID = nil
+        saveTip()
+        defaults.set(false, forKey: Prefs.faceToFaceHintShown)
+    }
+    #endif
+
+    private func sentenceFinished(_ key: String?) {
+        let row = key.flatMap(row(for:))
+        let moment = FullScreenTipRule.Moment(
+            faceToFace: captioner.isFaceToFace,
+            holding: gesture.isPressed || talk == .holding || talk == .cancelArmed,
+            playing: player.isPlaying,
+            hintVisible: !defaults.bool(forKey: Prefs.faceToFaceHintShown),
+            ownSentence: row != nil
+        )
+        guard tipRule.sentenceFinished(moment) else { return }
+        tipRowID = row
+        saveTip()
+    }
+
+    private func row(for key: String) -> Int? {
+        if let row = sentencesByRow.first(where: { $0.value.id == key })?.key { return row }
+        if key.hasPrefix("row-") { return Int(key.dropFirst(4)) }
+        return nil
+    }
+
+    private func saveTip() {
+        defaults.set(tipRule.displays, forKey: Prefs.fullScreenTipDisplays)
+        defaults.set(tipRule.finished, forKey: Prefs.fullScreenTipFinished)
     }
 
     // MARK: - Engine choice

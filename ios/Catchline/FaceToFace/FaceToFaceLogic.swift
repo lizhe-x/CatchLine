@@ -333,6 +333,53 @@ struct TalkPad {
     }
 }
 
+/// When to show the "Too noisy to hear?" tip on a sentence's full-screen
+/// button (F2F-06): at the moment of need — right after one of the user's
+/// own sentences finished playing in face to face — never while holding the
+/// bar, while audio plays, or alongside the F2F-01 hint card. At most once
+/// per app session and `maxDisplays` times ever; never again once the user
+/// has opened full screen (button or double tap) or closed the tip.
+///
+/// Counted here rather than by TipKit: TipKit's `MaxDisplayCount` has been
+/// reported to show fewer times than configured, it has no "once per
+/// session" rule, and its popover is modal (the first touch on the talk bar
+/// would only dismiss it). Presentation is a plain inline callout.
+struct FullScreenTipRule {
+    static let maxDisplays = 3
+
+    /// Times shown so far (persisted).
+    var displays: Int
+    /// Used or dismissed: never show again (persisted).
+    var finished: Bool
+    /// Shown in this app session already (not persisted).
+    var shownThisSession = false
+
+    struct Moment {
+        var faceToFace: Bool
+        var holding: Bool
+        var playing: Bool
+        /// The F2F-01 "hold below to talk" card is on screen.
+        var hintVisible: Bool
+        /// The sentence that just finished is the user's own (has a row with the button).
+        var ownSentence: Bool
+    }
+
+    /// One of the user's sentences just finished playing. True = show the tip now.
+    mutating func sentenceFinished(_ moment: Moment) -> Bool {
+        guard moment.faceToFace, moment.ownSentence, !moment.holding, !moment.playing, !moment.hintVisible,
+              !finished, !shownThisSession, displays < Self.maxDisplays else { return false }
+        displays += 1
+        shownThisSession = true
+        return true
+    }
+
+    /// Full screen opened, by the button or by double tap.
+    mutating func fullScreenOpened() { finished = true }
+
+    /// The tip's close button.
+    mutating func dismissed() { finished = true }
+}
+
 /// The speaker button toggles (F2F-05): a stop icon while its sentence plays.
 enum SpeakerButton {
     static func symbol(playing: Bool) -> String {

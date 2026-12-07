@@ -92,6 +92,9 @@ enum Prefs {
     static let recentTheirLangs = "recentTheirLangs"
     /// The one-time "hold below to talk" hint was shown.
     static let faceToFaceHintShown = "faceToFaceHintShown"
+    /// Full-screen tip (F2F-06): times shown, and whether it's done for good.
+    static let fullScreenTipDisplays = "fullScreenTipDisplays"
+    static let fullScreenTipFinished = "fullScreenTipFinished"
     /// `SpeechEngineKind` raw value (Debug builds can switch it in Settings).
     static let speechEngine = "speechEngine"
 }

@@ -795,4 +795,135 @@ struct SpeakerToggleTests {
     }
 }
 
+// MARK: - Full-screen tip (F2F-06)
+
+@MainActor
+struct FullScreenTipRuleTests {
+    private let ready = FullScreenTipRule.Moment(faceToFace: true, holding: false, playing: false, hintVisible: false, ownSentence: true)
+
+    /// Feeds one "sentence finished" moment (outside #expect: it mutates).
+    private func fire(_ rule: inout FullScreenTipRule, _ moment: FullScreenTipRule.Moment) -> Bool {
+        rule.sentenceFinished(moment)
+    }
+
+    @Test func showsAfterTheFirstOwnSentenceFinishes() {
+        var rule = FullScreenTipRule(displays: 0, finished: false)
+        let shown = fire(&rule, ready)
+        #expect(shown)
+        #expect(rule.displays == 1)
+    }
+
+    @Test func neverAtTheWrongMoment() {
+        var rule = FullScreenTipRule(displays: 0, finished: false)
+        var moments: [FullScreenTipRule.Moment] = []
+        var m = ready; m.faceToFace = false; moments.append(m) // caption mode
+        m = ready; m.holding = true; moments.append(m)
+        m = ready; m.playing = true; moments.append(m)
+        m = ready; m.hintVisible = true; moments.append(m) // never together with the F2F-01 card
+        m = ready; m.ownSentence = false; moments.append(m)
+        let shown = moments.map { fire(&rule, $0) }
+        #expect(shown == [false, false, false, false, false])
+        #expect(rule.displays == 0)
+    }
+
+    @Test func stopsForGoodOnceFullScreenIsOpened() {
+        var rule = FullScreenTipRule(displays: 1, finished: false)
+        rule.fullScreenOpened()
+        var next = FullScreenTipRule(displays: rule.displays, finished: rule.finished) // next launch
+        let shown = fire(&next, ready)
+        #expect(!shown)
+    }
+
+    @Test func stopsForGoodOnceDismissed() {
+        var rule = FullScreenTipRule(displays: 1, finished: false)
+        rule.dismissed()
+        var next = FullScreenTipRule(displays: rule.displays, finished: rule.finished)
+        let shown = fire(&next, ready)
+        #expect(!shown)
+    }
+
+    @Test func onceperSessionAndThreeTimesAtMost() {
+        var displays = 0
+        var shown = 0
+        for _ in 0..<5 { // five app sessions, several sentences each
+            var rule = FullScreenTipRule(displays: displays, finished: false)
+            for _ in 0..<4 where rule.sentenceFinished(ready) { shown += 1 }
+            displays = rule.displays
+        }
+        #expect(shown == 3)
+        #expect(displays == FullScreenTipRule.maxDisplays)
+    }
+}
+
+@MainActor
+struct FullScreenTipControllerTests {
+    private func make(hintShown: Bool = true, faceToFace: Bool = true) -> (FaceToFace, FakeOutput, UserDefaults) {
+        let defaults = UserDefaults(suiteName: "f2f-tip-\(UUID().uuidString)")!
+        defaults.set("zh", forKey: Prefs.targetLang)
+        defaults.set("es", forKey: Prefs.theirLang)
+        defaults.set(hintShown, forKey: Prefs.faceToFaceHintShown)
+        let output = FakeOutput()
+        let captioner = Captioner(api: APIClient())
+        if faceToFace {
+            captioner.startForTesting(config: CaptionSettings(sourceLang: "auto", targetLang: "zh", terms: "", background: "").faceToFaceConfig(theirs: "es"))
+        }
+        let f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: FakeEngine())
+        return (f2f, output, defaults)
+    }
+
+    private let mine = FaceToFace.Sentence(id: "row-5", text: "Hola", language: "es")
+
+    private func playToEnd(_ f2f: FaceToFace, _ output: FakeOutput) async {
+        let before = output.scheduled.count
+        f2f.replay(mine)
+        await waitUntil { output.scheduled.count > before }
+        #expect(f2f.tipRowID == nil) // not while audio plays
+        output.finish()
+        await waitUntil { f2f.playingID == nil }
+        try? await Task.sleep(for: .milliseconds(30))
+    }
+
+    @Test func appearsOnTheRowWhenItsSentenceFinishes() async {
+        let (f2f, output, defaults) = make()
+        #expect(f2f.tipRowID == nil) // never before
+        await playToEnd(f2f, output)
+        #expect(f2f.tipRowID == 5)
+        #expect(defaults.integer(forKey: Prefs.fullScreenTipDisplays) == 1)
+        // Playing again hides it; once per session: not back after that sentence.
+        await playToEnd(f2f, output)
+        #expect(f2f.tipRowID == nil)
+        #expect(defaults.integer(forKey: Prefs.fullScreenTipDisplays) == 1)
+    }
+
+    @Test func notInCaptionMode() async {
+        let (f2f, output, _) = make(faceToFace: false)
+        await playToEnd(f2f, output)
+        #expect(f2f.tipRowID == nil)
+    }
+
+    @Test func notWhileTheModeHintIsShowing() async {
+        let (f2f, output, _) = make(hintShown: false)
+        await playToEnd(f2f, output)
+        #expect(f2f.tipRowID == nil)
+    }
+
+    /// The button and the double tap both call `showFullScreen`.
+    @Test func openingFullScreenEndsItForGood() async {
+        let (f2f, output, defaults) = make()
+        await playToEnd(f2f, output)
+        f2f.showFullScreen(mine)
+        #expect(f2f.tipRowID == nil)
+        #expect(f2f.fullScreen == mine)
+        #expect(defaults.bool(forKey: Prefs.fullScreenTipFinished))
+    }
+
+    @Test func dismissingEndsItForGood() async {
+        let (f2f, output, defaults) = make()
+        await playToEnd(f2f, output)
+        f2f.dismissTip()
+        #expect(f2f.tipRowID == nil)
+        #expect(defaults.bool(forKey: Prefs.fullScreenTipFinished))
+    }
+}
+
 private final class FixtureToken {}
