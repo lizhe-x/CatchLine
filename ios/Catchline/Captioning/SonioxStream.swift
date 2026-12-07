@@ -1,6 +1,7 @@
 import Foundation
 
-/// Session config sent as the first WebSocket message.
+/// Session config sent as the first WebSocket message. The API key is not
+/// part of it: it goes with the connection (`SonioxStream.request`).
 /// https://soniox.com/docs/stt/api-reference/websocket-api
 nonisolated struct SonioxConfig: Encodable, Sendable {
     struct Translation: Encodable, Sendable {
@@ -14,7 +15,6 @@ nonisolated struct SonioxConfig: Encodable, Sendable {
         var text: String?
     }
 
-    var apiKey = ""
     let model: String
     let audioFormat = StreamAudioFormat.sonioxName
     let sampleRate = Int(StreamAudioFormat.sampleRate)
@@ -28,7 +28,7 @@ nonisolated struct SonioxConfig: Encodable, Sendable {
     let context: Context?
 
     enum CodingKeys: String, CodingKey {
-        case apiKey = "api_key", model, audioFormat = "audio_format", sampleRate = "sample_rate"
+        case model, audioFormat = "audio_format", sampleRate = "sample_rate"
         case numChannels = "num_channels", languageHints = "language_hints"
         case enableEndpointDetection = "enable_endpoint_detection"
         case enableLanguageIdentification = "enable_language_identification", translation, context
@@ -57,8 +57,17 @@ nonisolated struct SonioxServerError: Error, Sendable {
 nonisolated final class SonioxStream: Sendable {
     private let task: URLSessionWebSocketTask
 
-    init() {
-        task = URLSession.shared.webSocketTask(with: AppConfig.sonioxWebSocketURL)
+    init(apiKey: String) {
+        task = URLSession.shared.webSocketTask(with: Self.request(apiKey: apiKey))
+    }
+
+    /// The key travels in the upgrade request. Soniox refuses a connection
+    /// that sends it only in the config message from 2027-01-15:
+    /// https://docs.soniox.com/authentication/migrate-websocket-authentication
+    static func request(apiKey: String) -> URLRequest {
+        var request = URLRequest(url: AppConfig.sonioxWebSocketURL)
+        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        return request
     }
 
     func open(config: SonioxConfig) async throws {

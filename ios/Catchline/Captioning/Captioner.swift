@@ -214,11 +214,10 @@ final class Captioner {
             if status != .interrupted { status = failures == 0 ? .starting : .reconnecting }
             var openedAt: Date?
             do {
-                guard var config else { return }
+                guard let config else { return }
                 let lease = try await api.startSession()
                 plan = lease.plan
-                config.apiKey = lease.apiKey
-                let stream = SonioxStream()
+                let stream = SonioxStream(apiKey: lease.apiKey)
                 try await stream.open(config: config)
 
                 transcript.sessionRestarted()

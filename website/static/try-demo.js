@@ -8,7 +8,7 @@
  *
  * Audio capture follows web/src/mic.ts (16 kHz mono Int16 PCM from an AudioWorklet; the AudioContext is created
  * inside the click so iOS Safari lets it run). The wire protocol is the one @soniox/client speaks
- * (web/src/captioner.ts): a JSON config first, then binary audio, then an empty frame to finish.
+ * (web/src/captioner.ts): the key in the protocols list, a JSON config first, then binary audio, then an empty frame to finish.
  *
  * Local preview without the real services: data-try-sitekey="fake" skips Turnstile, and
  * website/tools/fake_demo_api.py stands in for the endpoint and the speech WebSocket.
@@ -263,7 +263,9 @@
     if (to !== 'en') hints.push(to);
     if (ZH && hints.indexOf('zh') < 0) hints.push('zh');
     if (ES && hints.indexOf('es') < 0) hints.push('es');
-    var ws = new WebSocket(key.websocketUrl);
+    // The key goes with the connection, as the protocols list (a browser cannot set headers); the service refuses a
+    // key sent only in the config message from 2027-01-15.
+    var ws = new WebSocket(key.websocketUrl, ['soniox-api-key', key.apiKey]);
     ws.binaryType = 'arraybuffer';
     r.ws = ws;
     r.max = key.maxSeconds || 30;
@@ -271,7 +273,6 @@
     ws.onopen = function () {
       if (r.over) return;
       ws.send(JSON.stringify({
-        api_key: key.apiKey,
         model: key.model || 'stt-rt-v5',
         audio_format: 'pcm_s16le',
         sample_rate: SAMPLE_RATE,
