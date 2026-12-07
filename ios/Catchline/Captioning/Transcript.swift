@@ -6,14 +6,21 @@ nonisolated struct SonioxToken: Decodable, Equatable, Sendable {
     let text: String
     let isFinal: Bool
     let translationStatus: String?
-    /// Detected language of a spoken token (with language identification on).
+    /// Detected language of a spoken token (with language identification on);
+    /// for a translation token, the language it was translated into.
     var language: String? = nil
+    /// Translation tokens: the language of the speech that was translated.
+    var sourceLanguage: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case text, language
         case isFinal = "is_final"
         case translationStatus = "translation_status"
+        case sourceLanguage = "source_language"
     }
+
+    /// Soniox's marker for "everything up to a `finalize` request is final".
+    var isFinalizeMarker: Bool { text == "<fin>" }
 
     var isTranslation: Bool { translationStatus == "translation" }
     /// Spoken in the target language already, so Soniox won't translate it.
@@ -49,6 +56,13 @@ struct CaptionRow: Identifiable, Equatable {
     var closed: Bool
     /// Whether any translation arrived (the next source text starts a new row).
     var hasTranslation = false
+    /// Characters of finalized speech per detected language.
+    var spokenLanguages: [String: Int] = [:]
+
+    /// The language most of this row was spoken in, if identified.
+    var sourceLanguage: String? {
+        spokenLanguages.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
+    }
 
     /// The translation line. Empty when nothing needs translating (it would
     /// just repeat the source). Stops before a segment whose translation
@@ -98,6 +112,9 @@ final class Transcript {
                 appendTarget(token.text, now: now)
             } else {
                 appendSource(token.text, untranslated: token.isUntranslated, now: now)
+                if let language = token.language, let i = rows.indices.last {
+                    rows[i].spokenLanguages[language, default: 0] += token.text.count
+                }
                 if !token.isUntranslated, let language = token.language {
                     spokenCharacters[language, default: 0] += token.text.count
                 }
@@ -134,6 +151,14 @@ final class Transcript {
         guard total >= minCharacters, let top = spokenCharacters.max(by: { $0.value < $1.value }),
               Double(top.value) >= Double(total) * 0.8 else { return nil }
         return top.key
+    }
+
+    /// Face-to-face: drops rows that are about to be captioned again (the user's
+    /// words, replayed into a new two-way stream once their language is known).
+    func removeRows(_ ids: Set<Int>) {
+        guard !ids.isEmpty else { return }
+        rows.removeAll { ids.contains($0.id) }
+        closeLastRow() // the next words start a row of their own
     }
 
     func reset() {

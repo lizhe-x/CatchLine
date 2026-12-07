@@ -1,0 +1,522 @@
+import Foundation
+import Testing
+@testable import Catchline
+
+// Face-to-face mode (docs/face-to-face/requirements.md): the parts that
+// don't need a device or the network.
+
+private func chunk(_ n: Int, ms: Int = 100) -> Data {
+    Data(repeating: UInt8(n), count: ms * 32) // 16 kHz Int16: 32 bytes per ms
+}
+
+private func spoken(_ text: String, _ language: String, status: String = "original") -> SonioxToken {
+    SonioxToken(text: text, isFinal: true, translationStatus: status, language: language)
+}
+
+private func translated(_ text: String, into language: String, from source: String) -> SonioxToken {
+    SonioxToken(text: text, isFinal: true, translationStatus: "translation", language: language, sourceLanguage: source)
+}
+
+private let fin = SonioxToken(text: "<fin>", isFinal: true, translationStatus: "original", language: "zh")
+
+@MainActor
+struct HoldbackLineTests {
+    @Test func captionModePassesEveryChunkStraightThrough() {
+        var line = HoldbackLine()
+        #expect(line.push(chunk(1)) == [.audio(chunk(1))])
+        #expect(line.push(chunk(2)) == [.audio(chunk(2))])
+    }
+
+    /// F2F-04: "按晚了也不丢字：往前多取约 0.3 秒" — the press marker lands
+    /// before the newest 0.3 s, so those chunks belong to the window.
+    @Test func pressMarkerLandsBeforeTheLast300ms() {
+        var line = HoldbackLine(holdbackBytes: HoldbackLine.faceToFaceHoldback, trailingBytes: HoldbackLine.faceToFaceTrailing)
+        var out: [Outgoing] = []
+        for n in 1...5 { out += line.push(chunk(n)) }
+        #expect(out == [.audio(chunk(1)), .audio(chunk(2))]) // 3, 4, 5 held back
+        out += line.open(id: 7)
+        out += line.push(chunk(6))
+        #expect(out == [.audio(chunk(1)), .audio(chunk(2)), .finalize(id: 7), .audio(chunk(3))])
+    }
+
+    @Test func releaseFlushesThenFinalizesAfter200msMoreAudio() {
+        var line = HoldbackLine(holdbackBytes: HoldbackLine.faceToFaceHoldback, trailingBytes: HoldbackLine.faceToFaceTrailing)
+        for n in 1...5 { _ = line.push(chunk(n)) }
+        _ = line.open(id: 1)
+        _ = line.push(chunk(6))
+        #expect(line.close(id: 2) == [.audio(chunk(4)), .audio(chunk(5)), .audio(chunk(6))])
+        #expect(line.push(chunk(7)) == [.audio(chunk(7))])
+        #expect(line.push(chunk(8)) == [.audio(chunk(8)), .finalize(id: 2)])
+        // Afterwards the line holds back again.
+        #expect(line.push(chunk(9)) == [])
+        // The window: pre-roll (3–5), the hold (6) and the trailing audio (7–8).
+        #expect(line.takeWindow() == [chunk(3), chunk(4), chunk(5), chunk(6), chunk(7), chunk(8)])
+        #expect(line.takeWindow() == [])
+    }
+
+    /// F2F-07: while the phone speaks, the microphone becomes silence.
+    @Test func mutedMicrophoneSendsSilence() {
+        var line = HoldbackLine()
+        line.muted = true
+        #expect(line.push(chunk(9)) == [.audio(Data(count: 3200))])
+        line.muted = false
+        #expect(line.push(chunk(9)) == [.audio(chunk(9))])
+    }
+
+    @Test func pressingAgainBeforeTheCloseWentOutClosesItFirst() {
+        var line = HoldbackLine(holdbackBytes: 0, trailingBytes: 6400)
+        _ = line.open(id: 1)
+        _ = line.push(chunk(1))
+        _ = line.close(id: 2)
+        #expect(line.open(id: 3) == [.finalize(id: 2), .finalize(id: 3)])
+    }
+}
+
+@MainActor
+struct UtteranceSlicerTests {
+    /// Replays the token stream the way `Captioner` delivers it: each `<fin>`
+    /// becomes the next marker id.
+    private func run(_ messages: [[SonioxToken]], slicers: inout [UtteranceSlicer], firstMarker: Int = 1) {
+        var marker = firstMarker
+        for tokens in messages {
+            var run: [SonioxToken] = []
+            for token in tokens {
+                if token.isFinalizeMarker {
+                    for i in slicers.indices { slicers[i].apply(run) }
+                    run = []
+                    for i in slicers.indices { slicers[i].reached(marker: marker) }
+                    marker += 1
+                } else {
+                    run.append(token)
+                }
+            }
+            for i in slicers.indices { slicers[i].apply(run) }
+        }
+    }
+
+    /// Recorded 2026-12-06 against stt-rt-v5, two-way zh↔es: press, Chinese
+    /// question, release; a Spanish answer (not held); press, the question
+    /// again, release. Markers: 1 press, 2 release, 3 press, 4 release.
+    @Test func realTwoWayStreamSlicesOnlyMyHeldWords() throws {
+        let url = try #require(Bundle(for: FixtureToken.self).url(forResource: "soniox-two-way-zh-es", withExtension: "json"))
+        let messages = try JSONDecoder().decode([[SonioxToken]].self, from: Data(contentsOf: url))
+        var first = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        first.released(closeMarker: 2)
+        var second = UtteranceSlicer(openMarker: 3, myLanguage: "zh", expectsTranslation: true)
+        second.released(closeMarker: 4)
+        var slicers = [first, second]
+        run(messages, slicers: &slicers)
+
+        #expect(slicers[0].isComplete)
+        #expect(slicers[0].original == "你好，请问去火车站怎么走？")
+        #expect(slicers[0].translation == "Hola, ¿por dónde se va a la estación de tren?")
+        #expect(slicers[1].isComplete)
+        #expect(slicers[1].translation.trimmingCharacters(in: .whitespaces) == "Hola, ¿por dónde se va a la estación de tren?")
+        // The other person's Spanish answer (between the windows) is in neither.
+        #expect(!slicers[0].translation.contains("Siga"))
+        #expect(!slicers[1].original.contains("Siga"))
+    }
+
+    @Test func theOtherPersonTalkingDuringTheHoldIsLeftOut() {
+        var s = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        s.reached(marker: 1)
+        s.apply([spoken("请问", "zh"), spoken(" Sí", "es")])
+        s.apply([translated("Disculpe", into: "es", from: "zh"), translated("是", into: "zh", from: "es")])
+        s.released(closeMarker: 2)
+        s.reached(marker: 2)
+        #expect(s.original == "请问")
+        #expect(s.translation == "Disculpe")
+        #expect(s.isComplete)
+    }
+
+    @Test func wordsBeforeThePressMarkerDontCount() {
+        var s = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        s.apply([spoken("刚才的话", "zh"), translated("Lo de antes", into: "es", from: "zh")])
+        s.reached(marker: 1)
+        s.apply([spoken("现在", "zh"), translated("Ahora", into: "es", from: "zh")])
+        #expect(s.translation == "Ahora")
+    }
+
+    /// A translation that arrives after the closing `<fin>` still belongs to
+    /// the window; the window isn't complete until it has.
+    @Test func lateTranslationAfterTheClosingMarker() {
+        var s = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        s.reached(marker: 1)
+        s.released(closeMarker: 2)
+        s.apply([spoken("谢谢", "zh")])
+        s.reached(marker: 2)
+        #expect(!s.isComplete)
+        s.apply([translated("Gracias", into: "es", from: "zh")])
+        #expect(s.isComplete)
+        #expect(s.translation == "Gracias")
+        // Later speech of mine (not held) is not added.
+        s.apply([spoken("再见", "zh"), translated("Adiós", into: "es", from: "zh")])
+        #expect(s.translation == "Gracias")
+    }
+
+    /// Their language unknown: one-way into my language marks my words
+    /// "none" and nothing gets translated.
+    @Test func oneWayWindowCollectsMyUntranslatedWords() {
+        var s = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: false)
+        s.reached(marker: 1)
+        s.apply([SonioxToken(text: "请问厕所在哪", isFinal: true, translationStatus: "none", language: "zh")])
+        s.released(closeMarker: 2)
+        s.reached(marker: 2)
+        #expect(s.isComplete)
+        #expect(s.hasSpeech)
+        #expect(s.original == "请问厕所在哪")
+        #expect(s.translation.isEmpty)
+    }
+
+    @Test func emptyWindowHasNoSpeech() {
+        var s = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        s.reached(marker: 1)
+        s.released(closeMarker: 2)
+        s.reached(marker: 2)
+        #expect(s.isComplete)
+        #expect(!s.hasSpeech)
+    }
+
+    @Test func finishedSentencesCanBeSynthesizedBeforeRelease() {
+        var s = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        s.reached(marker: 1)
+        s.apply([spoken("你好。", "zh"), translated("Hola.", into: "es", from: "zh")])
+        s.apply([spoken("请问", "zh")])
+        #expect(s.takeFinishedSentences() == nil) // translation of "请问" still on its way
+        s.apply([translated(" Disculpe,", into: "es", from: "zh")])
+        #expect(s.takeFinishedSentences() == "Hola.")
+        #expect(s.takeFinishedSentences() == nil)
+        s.apply([spoken("车站在哪？", "zh"), translated(" ¿dónde está la estación?", into: "es", from: "zh")])
+        #expect(s.takeRest() == " Disculpe, ¿dónde está la estación?")
+        #expect(s.takeRest() == nil)
+    }
+}
+
+@MainActor
+struct HoldGestureTests {
+    private let t0 = Date(timeIntervalSince1970: 1000)
+
+    @Test func pressUnder300msDoesNothing() {
+        var g = HoldGesture()
+        g.press(at: t0)
+        #expect(g.release(at: t0.addingTimeInterval(0.29)) == .tooShort)
+    }
+
+    @Test func holdAndReleaseSpeaks() {
+        var g = HoldGesture()
+        g.press(at: t0)
+        #expect(g.release(at: t0.addingTimeInterval(0.31)) == .speak)
+        #expect(!g.isPressed)
+    }
+
+    @Test func slidingOffTheBarCancels() {
+        var g = HoldGesture()
+        g.press(at: t0)
+        let crossed = g.move(inside: false) // edge crossed: haptic tick
+        let again = g.move(inside: false) // no change
+        #expect(crossed)
+        #expect(!again)
+        #expect(g.isOutside)
+        #expect(g.release(at: t0.addingTimeInterval(2)) == .cancelled)
+    }
+
+    @Test func slidingBackOnTheBarStillSpeaks() {
+        var g = HoldGesture()
+        g.press(at: t0)
+        g.move(inside: false)
+        g.move(inside: true)
+        #expect(g.release(at: t0.addingTimeInterval(2)) == .speak)
+    }
+
+    @Test func releasePositionDecides() {
+        var g = HoldGesture()
+        g.press(at: t0)
+        #expect(g.release(at: t0.addingTimeInterval(2), inside: false) == .cancelled)
+    }
+}
+
+@MainActor
+struct TheirLanguageTests {
+    /// Measured 2026-12-06: a lone "¿Sí?" came back as English "See?".
+    @Test func aVeryShortFirstReplyDoesntLockTheLanguage() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        #expect(d.observe([spoken("See?", "en")]) == nil)
+        #expect(d.observe([spoken("Claro.", "es")]) == nil) // en 3 vs es 5 letters: too little of either
+        #expect(d.observe([spoken(" Gracias.", "es")]) == "es") // es 12 of 15 letters (80%)
+    }
+
+    @Test func locksOnceOneLanguageHasEightLettersAndDominates() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        #expect(d.observe([spoken("Claro.", "es")]) == nil)
+        #expect(d.observe([spoken(" Gracias.", "es")]) == "es")
+        #expect(d.detected == "es")
+        #expect(d.observe([spoken("Hello there friend", "en")]) == nil) // locked once
+    }
+
+    @Test func myOwnWordsAndTranslationsNeverCount() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        #expect(d.observe([spoken("你好你好你好你好你好", "zh"), translated("Hola hola hola hola", into: "es", from: "zh")]) == nil)
+        #expect(d.letters.isEmpty)
+    }
+
+    @Test func aMixedStartWaitsForAClearWinner() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        #expect(d.observe([spoken("Okay okay", "en"), spoken(" Gracias", "es")]) == nil) // 8 vs 7
+        #expect(d.observe([spoken(" muchas gracias señor, es usted muy amable", "es")]) == "es")
+    }
+
+    @Test func unsupportedLanguagesAreIgnored() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        d.supported.remove("es")
+        #expect(d.observe([spoken("Muchas gracias amigo", "es")]) == nil)
+    }
+
+    @Test func recentLanguagesNewestFirst() {
+        var stored = ""
+        stored = RecentLanguages.adding("es", to: stored)
+        stored = RecentLanguages.adding("fr", to: stored)
+        stored = RecentLanguages.adding("es", to: stored)
+        #expect(stored == "es,fr")
+        let choices = RecentLanguages.quickChoices(recent: stored, myLanguage: "zh")
+        #expect(Array(choices.prefix(2)) == ["es", "fr"])
+        #expect(!choices.contains("zh"))
+        #expect(Set(choices).count == choices.count)
+    }
+}
+
+@MainActor
+struct FaceToFaceConfigTests {
+    private let settings = CaptionSettings(sourceLang: "en", targetLang: "zh", terms: "", background: "")
+
+    private func json(_ config: SonioxConfig) throws -> [String: Any] {
+        try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(config)) as? [String: Any])
+    }
+
+    @Test func autoRunsOneWayIntoMyLanguage() throws {
+        let config = settings.faceToFaceConfig(theirs: Language.auto, recent: ["es"])
+        let translation = try #require(try json(config)["translation"] as? [String: String])
+        #expect(translation == ["type": "one_way", "target_language": "zh"])
+        #expect(config.languageHints.first == "zh")
+        #expect(config.languageHints.contains("es"))
+    }
+
+    @Test func knownLanguageRunsTwoWay() throws {
+        let config = settings.faceToFaceConfig(theirs: "es")
+        let object = try json(config)
+        #expect(object["translation"] as? [String: String] == ["type": "two_way", "language_a": "zh", "language_b": "es"])
+        #expect(object["language_hints"] as? [String] == ["zh", "es"])
+        #expect(config.isTwoWay)
+    }
+
+    /// Caption mode must send exactly what it sent before.
+    @Test func captionModeConfigIsUnchanged() throws {
+        let object = try json(settings.sonioxConfig())
+        #expect(object["translation"] as? [String: String] == ["type": "one_way", "target_language": "zh"])
+        #expect(object["language_hints"] as? [String] == ["en"])
+        #expect(object["enable_language_identification"] as? Bool == true)
+        let same = CaptionSettings(sourceLang: "zh", targetLang: "zh", terms: "", background: "").sonioxConfig()
+        #expect(try json(same)["translation"] == nil)
+    }
+
+    @Test func unsupportedPairIsRecognized() {
+        #expect(SonioxConfig.isUnsupportedTwoWay(SonioxServerError(code: 400, message: "Two way translation between zh and cy is not supported.")))
+        #expect(!SonioxConfig.isUnsupportedTwoWay(SonioxServerError(code: 400, message: "Invalid language hint.")))
+        #expect(!SonioxConfig.isUnsupportedTwoWay(SonioxServerError(code: 402, message: "Two way translation between zh and cy is not supported.")))
+    }
+}
+
+@MainActor
+struct CaptionLinesTests {
+    @Test func captionModeShowsSpeechBig() {
+        let lines = CaptionLines(source: "Hola", target: "你好", liveSource: "", liveTarget: "", mode: .captions)
+        #expect(lines.big == "Hola")
+        #expect(lines.small == "你好")
+    }
+
+    @Test func faceToFaceShowsTranslationBig() {
+        let lines = CaptionLines(source: "Hola", target: "你好", liveSource: " que", liveTarget: "吗", mode: .faceToFace)
+        #expect(lines == CaptionLines(big: "你好", bigLive: "吗", small: "Hola", smallLive: " que"))
+    }
+
+    @Test func faceToFaceRowWithoutTranslationShowsSpeechBig() {
+        let lines = CaptionLines(source: "我说的话", target: "", liveSource: "", liveTarget: "", mode: .faceToFace)
+        #expect(lines.big == "我说的话")
+        #expect(lines.small.isEmpty)
+    }
+}
+
+@MainActor
+struct TranscriptLanguageTests {
+    @Test func rowsKnowWhichLanguageTheyWereSpokenIn() {
+        let t = Transcript()
+        t.apply([spoken("你好", "zh"), translated("Hola", into: "es", from: "zh")])
+        t.apply([spoken("Sí claro", "es")])
+        #expect(t.rows.map(\.sourceLanguage) == ["zh", "es"])
+    }
+
+    @Test func removedRowsDontSwallowTheNextWords() {
+        let t = Transcript()
+        t.apply([spoken("一", "zh")])
+        t.apply([spoken("二", "zh"), SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)])
+        t.apply([spoken("三", "zh")])
+        let last = t.rows.last!.id
+        t.removeRows([last])
+        t.apply([spoken("四", "zh")])
+        #expect(t.rows.map(\.source) == ["一二", "四"])
+    }
+}
+
+// MARK: - Playback
+
+/// Records what would have been played; `finish()` plays everything queued.
+@MainActor
+final class FakeOutput: AudioOutput {
+    var scheduled: [Data] = []
+    var stops = 0
+    private var queue: [() -> Void] = []
+
+    func start() throws {}
+    func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {
+        scheduled.append(pcm)
+        queue.append(played)
+    }
+    func stop() {
+        stops += 1
+        queue = [] // AVAudioPlayerNode.stop drops what's queued
+    }
+    func finish() {
+        let pending = queue
+        queue = []
+        pending.forEach { $0() }
+    }
+}
+
+/// A speech engine that "synthesizes" instantly and counts calls.
+@MainActor
+final class FakeEngine: SpeechEngine {
+    let kind = SpeechEngineKind.system
+    var calls: [String] = []
+    func prepare(language: String) {}
+    func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
+        calls.append(text)
+        return AsyncThrowingStream { c in
+            c.yield(Data(text.utf8))
+            c.finish()
+        }
+    }
+}
+
+private func waitUntil(_ condition: @MainActor () -> Bool) async {
+    for _ in 0..<200 where !condition() { try? await Task.sleep(for: .milliseconds(10)) }
+}
+
+@MainActor
+struct PlaybackTests {
+    /// F2F-05: "点重播时，正在播的立刻停，新的开始播".
+    @Test func playingAnotherSentenceStopsTheCurrentOneAtOnce() async {
+        let output = FakeOutput()
+        let player = SpeechPlayer(output: output)
+        let (slow, slowFeed) = AsyncThrowingStream.makeStream(of: Data.self, throwing: Error.self)
+        player.play(key: "A", audio: slow)
+        slowFeed.yield(Data([1]))
+        await waitUntil { output.scheduled.count == 1 }
+        #expect(player.playingKey == "A")
+
+        let (fast, fastFeed) = AsyncThrowingStream.makeStream(of: Data.self, throwing: Error.self)
+        player.play(key: "B", audio: fast)
+        #expect(output.stops == 1)
+        #expect(player.playingKey == "B")
+        slowFeed.yield(Data([2])) // late audio of A: ignored
+        fastFeed.yield(Data([3]))
+        fastFeed.finish()
+        await waitUntil { output.scheduled.count == 2 }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(output.scheduled == [Data([1]), Data([3])])
+
+        output.finish()
+        await waitUntil { !player.isPlaying }
+        #expect(player.playingKey == nil)
+    }
+
+    @Test func playingStateFollowsTheAudio() async {
+        let output = FakeOutput()
+        let player = SpeechPlayer(output: output)
+        var changes: [Bool] = []
+        player.onPlayingChanged = { changes.append($0) }
+        player.play(key: "A", audio: AsyncThrowingStream { c in
+            c.yield(Data([1]))
+            c.yield(Data([2]))
+            c.finish()
+        })
+        await waitUntil { output.scheduled.count == 2 }
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(player.isPlaying) // queued, not yet heard
+        output.finish()
+        await waitUntil { !player.isPlaying }
+        #expect(changes == [true, false])
+    }
+}
+
+@MainActor
+struct FaceToFaceControllerTests {
+    private func make() -> (FaceToFace, FakeOutput, FakeEngine, Captioner, UserDefaults) {
+        let defaults = UserDefaults(suiteName: "f2f-tests-\(UUID().uuidString)")!
+        defaults.set("zh", forKey: Prefs.targetLang)
+        defaults.set("es", forKey: Prefs.theirLang)
+        let output = FakeOutput()
+        let engine = FakeEngine()
+        let captioner = Captioner(api: APIClient())
+        let f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: engine)
+        return (f2f, output, engine, captioner, defaults)
+    }
+
+    /// F2F-07: the microphone is muted while the phone speaks, and a moment after.
+    @Test func microphoneIsMutedWhileSpeaking() async {
+        let (f2f, output, _, captioner, _) = make()
+        f2f.replay(.init(id: "s1", text: "Hola", language: "es"))
+        await waitUntil { output.scheduled.count == 1 }
+        #expect(captioner.micMuted)
+        output.finish()
+        await waitUntil { f2f.playingID == nil }
+        #expect(captioner.micMuted) // room echo tail
+        await waitUntil { !captioner.micMuted }
+        #expect(!captioner.micMuted)
+    }
+
+    /// F2F-05: synthesized once, replayed from the cache.
+    @Test func replayUsesTheCache() async {
+        let (f2f, output, engine, _, _) = make()
+        let sentence = FaceToFace.Sentence(id: "s1", text: "Hola", language: "es")
+        f2f.replay(sentence)
+        await waitUntil { output.scheduled.count == 1 }
+        output.finish()
+        await waitUntil { f2f.playingID == nil }
+        try? await Task.sleep(for: .milliseconds(20))
+        f2f.replay(sentence)
+        await waitUntil { output.scheduled.count == 2 }
+        #expect(engine.calls == ["Hola"])
+        #expect(output.scheduled == [Data("Hola".utf8), Data("Hola".utf8)])
+    }
+
+    @Test func replayButtonOnlyOnMyOwnTranslatedRows() {
+        let (f2f, _, _, _, _) = make()
+        var mine = CaptionRow(id: 1, at: .now, source: "你好", closed: true)
+        mine.spokenLanguages = ["zh": 2]
+        mine.segments = [.init(translated: true, text: "Hola")]
+        var theirs = CaptionRow(id: 2, at: .now, source: "Hola", closed: true)
+        theirs.spokenLanguages = ["es": 4]
+        theirs.segments = [.init(translated: true, text: "你好")]
+        #expect(f2f.sentence(for: mine) == .init(id: "row-1", text: "Hola", language: "es"))
+        #expect(f2f.sentence(for: theirs) == nil)
+    }
+
+    /// Soniox refusing the pair: a clear message, back to Auto (one-way captions).
+    @Test func unsupportedPairFallsBackToOneWay() {
+        let (f2f, _, _, captioner, defaults) = make()
+        captioner.onTwoWayUnsupported?("Two way translation between zh and es is not supported.")
+        #expect(defaults.string(forKey: Prefs.theirLang) == Language.auto)
+        #expect(f2f.notice?.isEmpty == false)
+    }
+}
+
+private final class FixtureToken {}

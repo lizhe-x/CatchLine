@@ -7,6 +7,8 @@ struct LanguagePicker: View {
     /// Offer "Auto-detect" at the top (listening language only).
     var allowsAuto = false
     var suggested: [String] = []
+    /// Languages not to offer (face to face: their language can't be mine).
+    var excluded: Set<String> = []
     @State private var query = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -20,7 +22,7 @@ struct LanguagePicker: View {
                 }
                 if !suggested.isEmpty {
                     Section("Suggested") {
-                        ForEach(suggested, id: \.self) { code in
+                        ForEach(suggested.filter { !excluded.contains($0) }, id: \.self) { code in
                             row(code, label: Text(Language(code: code).label))
                         }
                     }
@@ -40,7 +42,7 @@ struct LanguagePicker: View {
     }
 
     private var matches: [Language] {
-        let all = Language.all
+        let all = Language.all.filter { !excluded.contains($0.code) }
         guard !query.isEmpty else { return all }
         return all.filter { $0.label.localizedStandardContains(query) || $0.code.hasPrefix(query.lowercased()) }
     }

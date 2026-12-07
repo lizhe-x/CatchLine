@@ -1,0 +1,396 @@
+import Foundation
+
+// Face-to-face (面对面) mode: the decisions that don't need a device, kept
+// free of audio and UI so the unit tests can drive them directly.
+// Spec: docs/face-to-face/requirements.md (F2F-01 … F2F-07).
+
+/// Which screen the caption page shows. Remembered between launches.
+enum CaptionMode: String, CaseIterable, Identifiable {
+    case captions
+    case faceToFace
+    var id: String { rawValue }
+}
+
+// MARK: - Audio path
+
+/// What goes to Soniox, in order: audio, and `finalize` requests that mark
+/// the start and end of a hold-to-talk window (`id` ties the `<fin>` back).
+nonisolated enum Outgoing: Equatable, Sendable {
+    case audio(Data)
+    case finalize(id: Int)
+
+    var audioBytes: Int {
+        if case let .audio(data) = self { data.count } else { 0 }
+    }
+}
+
+/// The face-to-face audio path between the microphone and the stream.
+///
+/// - Mutes: while the phone is speaking, chunks become silence (F2F-07), so
+///   its own voice isn't captioned. Silence rather than nothing keeps the
+///   stream's clock running.
+/// - Holds back the newest `holdbackBytes` (~0.3 s) of audio, so a press can
+///   place its `finalize` slightly in the past: words started just before the
+///   finger landed still count (F2F-04 pre-roll). Captions lag by the same.
+/// - On release, flushes, lets `trailingBytes` more through (the end of the
+///   last word; Soniox advises ~200 ms of silence before finalizing), then
+///   places the closing `finalize`.
+/// - Keeps a copy of everything between the two markers, so the window can
+///   be sent again once the other person's language is known (F2F-02).
+///
+/// Caption mode uses `holdbackBytes = 0`: every chunk passes straight through.
+struct HoldbackLine {
+    /// 16 kHz mono Int16: 32 bytes per millisecond.
+    static let bytesPerSecond = Int(StreamAudioFormat.sampleRate) * 2
+    static let faceToFaceHoldback = bytesPerSecond * 3 / 10
+    static let faceToFaceTrailing = bytesPerSecond * 2 / 10
+
+    var holdbackBytes: Int
+    var trailingBytes: Int
+    /// The phone is speaking: microphone audio is replaced with silence.
+    var muted = false
+
+    private var held: [Data] = []
+    private var heldBytes = 0
+    /// Release in progress: pass through this many more bytes, then finalize.
+    private var closing: (id: Int, remaining: Int)?
+    private(set) var isRecordingWindow = false
+    private var window: [Data] = []
+
+    init(holdbackBytes: Int = 0, trailingBytes: Int = 0) {
+        self.holdbackBytes = holdbackBytes
+        self.trailingBytes = trailingBytes
+    }
+
+    /// One microphone chunk in; whatever is now due to go out.
+    mutating func push(_ chunk: Data) -> [Outgoing] {
+        let chunk = muted ? Data(count: chunk.count) : chunk
+        var out: [Outgoing] = []
+        if var closing {
+            emit(.audio(chunk), into: &out)
+            closing.remaining -= chunk.count
+            if closing.remaining <= 0 {
+                emit(.finalize(id: closing.id), into: &out)
+                self.closing = nil
+            } else {
+                self.closing = closing
+            }
+            return out
+        }
+        held.append(chunk)
+        heldBytes += chunk.count
+        while heldBytes > holdbackBytes, !held.isEmpty {
+            let first = held.removeFirst()
+            heldBytes -= first.count
+            emit(.audio(first), into: &out)
+        }
+        return out
+    }
+
+    /// Press: the marker goes out ahead of the held-back audio, i.e. ~0.3 s
+    /// before now. Starts recording the window.
+    mutating func open(id: Int) -> [Outgoing] {
+        var out: [Outgoing] = []
+        if let closing {
+            // Pressed again before the previous release finished: close it now.
+            out.append(.finalize(id: closing.id))
+            self.closing = nil
+            isRecordingWindow = false
+        }
+        window = []
+        isRecordingWindow = true
+        out.append(.finalize(id: id))
+        return out
+    }
+
+    /// Release: everything held goes out now; the closing marker follows
+    /// after `trailingBytes` more audio.
+    mutating func close(id: Int) -> [Outgoing] {
+        var out: [Outgoing] = []
+        for chunk in held { emit(.audio(chunk), into: &out) }
+        held = []
+        heldBytes = 0
+        if trailingBytes <= 0 {
+            emit(.finalize(id: id), into: &out)
+        } else {
+            closing = (id, trailingBytes)
+        }
+        return out
+    }
+
+    /// The audio of the last window (pre-roll to trailing audio), once closed.
+    mutating func takeWindow() -> [Data] {
+        defer { window = [] }
+        return isRecordingWindow ? [] : window
+    }
+
+    private mutating func emit(_ item: Outgoing, into out: inout [Outgoing]) {
+        out.append(item)
+        guard isRecordingWindow else { return }
+        switch item {
+        case let .audio(data): window.append(data)
+        case .finalize: isRecordingWindow = false // only the closing marker can come through here
+        }
+    }
+}
+
+// MARK: - The hold window in the token stream
+
+/// Collects what the user said while holding the bar (F2F-04).
+///
+/// Press and release each send a `finalize`; Soniox answers each with a
+/// `<fin>`. Between the two, final translation tokens whose source is the
+/// user's language are the sentence to speak. The other person's words in
+/// the same window are ignored.
+///
+/// Measured (zh↔es, 2026-12-06): the window's translation arrives just
+/// before the closing `<fin>`, but a translation may trail it, so the
+/// window only counts as complete once the user's last words have their
+/// translation (or the caller gives up waiting).
+struct UtteranceSlicer {
+    let openMarker: Int
+    private(set) var closeMarker: Int?
+    let myLanguage: String
+    /// False while the other language is unknown: the stream is one-way into
+    /// the user's language, so their own words come back untranslated.
+    let expectsTranslation: Bool
+
+    private(set) var started = false
+    private(set) var ended = false
+    /// Translation of the user's words, in the other person's language.
+    private(set) var translation = ""
+    /// The user's words as recognized.
+    private(set) var original = ""
+    /// The last of the user's tokens in the window was speech whose
+    /// translation hasn't arrived yet.
+    private(set) var awaitingTranslation = false
+    /// How much of `translation` has been handed out already (pre-synthesis).
+    private var handedOut = 0
+
+    init(openMarker: Int, myLanguage: String, expectsTranslation: Bool) {
+        self.openMarker = openMarker
+        self.myLanguage = myLanguage
+        self.expectsTranslation = expectsTranslation
+    }
+
+    mutating func released(closeMarker: Int) {
+        self.closeMarker = closeMarker
+    }
+
+    mutating func reached(marker: Int) {
+        if marker == openMarker { started = true }
+        if marker == closeMarker { started = true; ended = true }
+    }
+
+    /// Final tokens between markers, in arrival order. Returns whether any of
+    /// them were the user's.
+    @discardableResult
+    mutating func apply(_ tokens: [SonioxToken]) -> Bool {
+        guard started else { return false }
+        var mine = false
+        for token in tokens where token.isFinal && !token.text.hasPrefix("<") {
+            if token.isTranslation {
+                guard isMine(translation: token) else { continue }
+                // Late translation of the window's speech is still the window's.
+                guard !ended || awaitingTranslation else { continue }
+                translation += token.text
+                awaitingTranslation = false
+                mine = true
+            } else {
+                guard !ended, isMine(spoken: token) else { continue }
+                original += token.text
+                if expectsTranslation && !token.isUntranslated { awaitingTranslation = true }
+                mine = true
+            }
+        }
+        return mine
+    }
+
+    /// Closing marker seen and nothing still on its way.
+    var isComplete: Bool { ended && !awaitingTranslation }
+
+    var hasSpeech: Bool {
+        !original.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || !translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// While still holding: translated text that ends a sentence and can be
+    /// synthesized already (F2F-07 "start synthesizing early").
+    mutating func takeFinishedSentences() -> String? {
+        guard !awaitingTranslation else { return nil }
+        let pending = translation.dropFirst(handedOut)
+        guard let end = pending.lastIndex(where: { Self.sentenceEnds.contains($0) }) else { return nil }
+        let piece = String(pending[...end])
+        guard !piece.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        handedOut += piece.count
+        return piece
+    }
+
+    /// Whatever hasn't been handed out yet.
+    mutating func takeRest() -> String? {
+        let rest = String(translation.dropFirst(handedOut))
+        handedOut = translation.count
+        return rest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : rest
+    }
+
+    private static let sentenceEnds: Set<Character> = [".", "?", "!", "。", "？", "！", "…", "؟", "।"]
+
+    private func isMine(spoken token: SonioxToken) -> Bool {
+        // One-way into my language marks my own words "none" (nothing to translate).
+        token.language == myLanguage || token.isUntranslated
+    }
+
+    private func isMine(translation token: SonioxToken) -> Bool {
+        if let source = token.sourceLanguage { return source == myLanguage }
+        // Older responses without source_language: a translation out of my
+        // language is one into another language.
+        return token.language != nil && token.language != myLanguage
+    }
+}
+
+// MARK: - The press itself
+
+/// Press / slide / release rules for the talk bar (F2F-04).
+struct HoldGesture {
+    /// Shorter presses do nothing.
+    static let minimumHold: TimeInterval = 0.3
+
+    enum Outcome: Equatable {
+        case speak
+        /// Under `minimumHold`: an accidental touch.
+        case tooShort
+        /// Released outside the bar: the user changed their mind.
+        case cancelled
+    }
+
+    private(set) var pressedAt: Date?
+    /// The finger has slid off the bar; releasing now cancels.
+    private(set) var isOutside = false
+
+    var isPressed: Bool { pressedAt != nil }
+
+    mutating func press(at date: Date) {
+        pressedAt = date
+        isOutside = false
+    }
+
+    /// Returns true when the inside/outside state changed (for a haptic tick).
+    @discardableResult
+    mutating func move(inside: Bool) -> Bool {
+        guard isPressed, isOutside == inside else { return false }
+        isOutside = !inside
+        return true
+    }
+
+    mutating func release(at date: Date, inside: Bool? = nil) -> Outcome {
+        defer { pressedAt = nil; isOutside = false }
+        guard let pressedAt else { return .tooShort }
+        if let inside { isOutside = !inside }
+        if isOutside { return .cancelled }
+        return date.timeIntervalSince(pressedAt) < Self.minimumHold ? .tooShort : .speak
+    }
+}
+
+// MARK: - The other person's language
+
+/// "Them: Auto" — finds the other person's language from what they say
+/// (F2F-02). Very short first replies are unreliable: in a test on
+/// 2026-12-06 a synthetic "¿Sí?" came back as English "See?" with zh/en
+/// hints, while "Claro." and longer were Spanish. So a language only locks
+/// in after `minimumLetters` letters of it, and only if it clearly dominates.
+struct TheirLanguageDetector {
+    let myLanguage: String
+    var minimumLetters = 8
+    var supported: Set<String> = Set(Language.sonioxCodes)
+    private(set) var letters: [String: Int] = [:]
+    private(set) var detected: String?
+
+    init(myLanguage: String) {
+        self.myLanguage = myLanguage
+    }
+
+    /// Feeds final tokens; returns the language the first time it's certain.
+    mutating func observe(_ tokens: [SonioxToken]) -> String? {
+        guard detected == nil else { return nil }
+        for token in tokens where token.isFinal && !token.isTranslation && !token.text.hasPrefix("<") {
+            guard let language = token.language, language != myLanguage, supported.contains(language) else { continue }
+            letters[language, default: 0] += token.text.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+        }
+        let total = letters.values.reduce(0, +)
+        guard let top = letters.max(by: { $0.value < $1.value }), top.value >= minimumLetters,
+              Double(top.value) >= Double(total) * 0.8 else { return nil }
+        detected = top.key
+        return top.key
+    }
+}
+
+/// Recently used "their" languages, newest first (quick picker, F2F-02).
+enum RecentLanguages {
+    static let limit = 5
+
+    static func decode(_ stored: String) -> [String] {
+        stored.split(separator: ",").map(String.init).filter { Language.sonioxCodes.contains($0) }
+    }
+
+    static func adding(_ code: String, to stored: String) -> String {
+        ([code] + decode(stored).filter { $0 != code }).prefix(limit).joined(separator: ",")
+    }
+
+    /// Recent languages first, then the usual guesses; never my language.
+    @MainActor
+    static func quickChoices(recent: String, myLanguage: String) -> [String] {
+        var seen: Set<String> = [myLanguage]
+        return (decode(recent) + Language.likelySources(target: myLanguage)).filter { seen.insert($0).inserted }
+    }
+}
+
+extension CaptionSettings {
+    /// Face-to-face stream config: two-way between my language and theirs
+    /// once theirs is known; until then (Auto) the same one-way captions as
+    /// caption mode, which is also the fallback if the pair is unsupported.
+    func faceToFaceConfig(theirs: String, recent: [String] = []) -> SonioxConfig {
+        guard theirs != Language.auto, theirs != targetLang else {
+            var auto = self
+            auto.sourceLang = Language.auto
+            var config = auto.sonioxConfig()
+            // Bias detection toward languages this user met before.
+            var seen = Set<String>()
+            config.languageHints = Array((config.languageHints + recent).filter { seen.insert($0).inserted }.prefix(6))
+            return config
+        }
+        var two = self
+        two.sourceLang = theirs
+        var config = two.sonioxConfig()
+        config.languageHints = [targetLang, theirs]
+        config.translation = .init(languageA: targetLang, languageB: theirs)
+        return config
+    }
+}
+
+// MARK: - Display
+
+/// Which line of a caption is big (F2F-03): caption mode shows what was said
+/// big and the translation small; face-to-face shows the translation big
+/// (the original small). A row without translation shows its speech big.
+struct CaptionLines: Equatable {
+    var big: String
+    var bigLive: String
+    var small: String
+    var smallLive: String
+
+    init(big: String, bigLive: String, small: String, smallLive: String) {
+        self.big = big
+        self.bigLive = bigLive
+        self.small = small
+        self.smallLive = smallLive
+    }
+
+    init(source: String, target: String, liveSource: String, liveTarget: String, mode: CaptionMode) {
+        let translated = !target.isEmpty || !liveTarget.isEmpty
+        if mode == .faceToFace && translated {
+            self.init(big: target, bigLive: liveTarget, small: source, smallLive: liveSource)
+        } else {
+            self.init(big: source, bigLive: liveSource, small: target, smallLive: liveTarget)
+        }
+    }
+}

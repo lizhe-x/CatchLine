@@ -1,0 +1,461 @@
+import Foundation
+import Observation
+
+/// Face-to-face mode (面对面, docs/face-to-face/requirements.md): the user
+/// holds the talk bar and speaks; on release the phone reads the translation
+/// aloud in the other person's language. The other person just talks; their
+/// words are captioned like in caption mode.
+///
+/// Sits beside `Captioner`: the captioner keeps the microphone and stream
+/// running (and the transcript), this decides what to speak and when.
+@MainActor
+@Observable
+final class FaceToFace {
+    enum TalkState: Equatable {
+        case idle
+        case holding
+        /// The finger slid off the bar: releasing cancels.
+        case cancelArmed
+        /// Released; waiting for the last words, the translation and the voice.
+        case preparing
+        case speaking
+    }
+
+    /// One sentence for the other person.
+    struct Sentence: Equatable, Identifiable {
+        let id: String
+        let text: String
+        let language: String
+    }
+
+    /// The user spoke before the other person's language was known: ask which
+    /// language, then translate and speak those words without a repeat.
+    struct PendingPick: Identifiable {
+        let id = UUID()
+        let audio: [Data]
+        let original: String
+        let rowIDs: Set<Int>
+    }
+
+    private(set) var talk: TalkState = .idle
+    var pendingPick: PendingPick?
+    var fullScreen: Sentence?
+    /// A short message for the user (e.g. "didn't catch that").
+    var notice: String?
+    /// Release → first sound of the last sentence, for measurements.
+    private(set) var lastLatency: TimeInterval?
+    private(set) var lastEngine: SpeechEngineKind?
+
+    var playingID: String? { player.playingKey }
+
+    @ObservationIgnored let captioner: Captioner
+    @ObservationIgnored let player: SpeechPlayer
+    @ObservationIgnored private let api: APIClient?
+    @ObservationIgnored private var engines: [SpeechEngineKind: SpeechEngine] = [:]
+    @ObservationIgnored private var engineOverride: SpeechEngine?
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var gesture = HoldGesture()
+    @ObservationIgnored private var slicer: UtteranceSlicer?
+    @ObservationIgnored private var presynthesized: [AsyncThrowingStream<Data, Error>] = []
+    @ObservationIgnored private var windowRows: Set<Int> = []
+    @ObservationIgnored private var detector: TheirLanguageDetector?
+    /// Languages Soniox refused to pair with the user's this session.
+    @ObservationIgnored private var unsupported: Set<String> = []
+    @ObservationIgnored private var sentencesByRow: [Int: Sentence] = [:]
+    @ObservationIgnored private var cache: [String: Data] = [:]
+    @ObservationIgnored private var releasedAt: Date?
+    @ObservationIgnored private var timeout: Task<Void, Never>?
+    @ObservationIgnored private var unmute: Task<Void, Never>?
+    @ObservationIgnored private var currentSentence: String?
+
+    /// How long to wait for the closing `<fin>` and translation after release.
+    static let releaseTimeout: Duration = .seconds(4)
+    /// Includes a reconnect when the user's words are sent again.
+    static let replayTimeout: Duration = .seconds(8)
+    /// Keep the microphone muted briefly after speaking (room echo).
+    static let muteTail: Duration = .milliseconds(300)
+
+    init(captioner: Captioner, player: SpeechPlayer, api: APIClient?, defaults: UserDefaults = .standard, engine: SpeechEngine? = nil) {
+        self.captioner = captioner
+        self.player = player
+        self.api = api
+        self.defaults = defaults
+        engineOverride = engine
+        captioner.onStreamEvent = { [weak self] in self?.handle($0) }
+        captioner.onTwoWayUnsupported = { [weak self] in self?.twoWayRefused($0) }
+        player.onPlayingChanged = { [weak self] in self?.playingChanged($0) }
+        player.onFirstSound = { [weak self] in self?.firstSound($0) }
+    }
+
+    // MARK: - Languages
+
+    var myLanguage: String { defaults.string(forKey: Prefs.targetLang) ?? Language.systemTarget }
+    var theirLanguage: String { defaults.string(forKey: Prefs.theirLang) ?? Language.auto }
+    var recentTheirLanguages: String { defaults.string(forKey: Prefs.recentTheirLangs) ?? "" }
+
+    func config(for settings: CaptionSettings) -> SonioxConfig {
+        settings.faceToFaceConfig(theirs: theirLanguage, recent: RecentLanguages.decode(recentTheirLanguages))
+    }
+
+    func fallbackConfig(for settings: CaptionSettings) -> SonioxConfig {
+        settings.faceToFaceConfig(theirs: Language.auto, recent: RecentLanguages.decode(recentTheirLanguages))
+    }
+
+    /// The chip "Them: Spanish" / "Them: Auto" (F2F-02).
+    func setTheirLanguage(_ code: String, settings: CaptionSettings) {
+        remember(code)
+        sessionLanguageChanged(settings: settings)
+    }
+
+    // MARK: - Session
+
+    func start(settings: CaptionSettings) async {
+        resetSession()
+        await captioner.start(config: config(for: settings), faceToFace: true, twoWayFallback: fallbackConfig(for: settings))
+        if captioner.status.isActive { sessionStarted() }
+    }
+
+    /// Captions ↔ face to face while listening (F2F-01: one tap, no restart).
+    func switchMode(to mode: CaptionMode, settings: CaptionSettings) {
+        guard captioner.status.isActive else { return }
+        resetSession()
+        if mode == .faceToFace {
+            captioner.switchMode(faceToFace: true, config: config(for: settings), twoWayFallback: fallbackConfig(for: settings))
+            sessionStarted()
+        } else {
+            captioner.switchMode(faceToFace: false, config: settings.sonioxConfig(), twoWayFallback: nil)
+        }
+    }
+
+    /// Listening stopped (or face to face left).
+    func resetSession() {
+        player.stop()
+        timeout?.cancel()
+        slicer = nil
+        presynthesized = []
+        pendingPick = nil
+        fullScreen = nil
+        detector = nil
+        gesture = HoldGesture()
+        talk = .idle
+        captioner.micMuted = false
+    }
+
+    private func sessionStarted() {
+        detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
+        if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
+    }
+
+    private func sessionLanguageChanged(settings: CaptionSettings) {
+        guard captioner.status.isActive, captioner.isFaceToFace else { return }
+        detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
+        captioner.reconfigure(config(for: settings), twoWayFallback: fallbackConfig(for: settings))
+    }
+
+    private func remember(_ code: String) {
+        defaults.set(code, forKey: Prefs.theirLang)
+        if code != Language.auto {
+            defaults.set(RecentLanguages.adding(code, to: recentTheirLanguages), forKey: Prefs.recentTheirLangs)
+        }
+    }
+
+    // MARK: - Talk bar (F2F-04)
+
+    func press() {
+        guard captioner.isFaceToFace, captioner.status.isActive, !gesture.isPressed else { return }
+        player.stop()
+        notice = nil
+        timeout?.cancel()
+        gesture.press(at: .now)
+        talk = .holding
+        guard let open = captioner.pressToTalk() else { return }
+        slicer = UtteranceSlicer(openMarker: open, myLanguage: myLanguage, expectsTranslation: captioner.config?.isTwoWay == true)
+        presynthesized = []
+        windowRows = []
+        if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
+    }
+
+    /// Returns true when the finger crossed the bar's edge (for a haptic tick).
+    @discardableResult
+    func move(inside: Bool) -> Bool {
+        guard gesture.move(inside: inside) else { return false }
+        talk = inside ? .holding : .cancelArmed
+        return true
+    }
+
+    func release(inside: Bool) {
+        guard gesture.isPressed else { return }
+        let outcome = gesture.release(at: .now, inside: inside)
+        let close = captioner.releaseToTalk()
+        guard outcome == .speak, let close, slicer != nil else {
+            slicer = nil
+            presynthesized = []
+            talk = .idle
+            return
+        }
+        slicer?.released(closeMarker: close)
+        releasedAt = .now
+        talk = .preparing
+        armTimeout(Self.releaseTimeout)
+        finishIfComplete()
+    }
+
+    // MARK: - Stream events
+
+    private func handle(_ event: Captioner.StreamEvent) {
+        switch event {
+        case let .tokens(tokens):
+            if let language = detector?.observe(tokens) {
+                detector = nil
+                theirLanguageFound(language)
+            }
+            guard var slicer else { return }
+            if slicer.apply(tokens), let row = captioner.transcript.rows.last?.id { windowRows.insert(row) }
+            if talk == .holding || talk == .cancelArmed, let piece = slicer.takeFinishedSentences() {
+                // Already final while the finger is down: start the voice early.
+                presynthesized.append(engine.synthesize(piece, language: theirLanguage))
+                engine.prepare(language: theirLanguage)
+            }
+            self.slicer = slicer
+            finishIfComplete()
+        case let .marker(id):
+            slicer?.reached(marker: id)
+            finishIfComplete()
+        }
+    }
+
+    private func finishIfComplete(force: Bool = false) {
+        guard talk == .preparing, let slicer, force || slicer.isComplete else { return }
+        timeout?.cancel()
+        self.slicer = nil
+        var done = slicer
+        guard done.hasSpeech else {
+            presynthesized = []
+            talk = .idle
+            notice = String(localized: "Didn’t catch that. Hold the bar and speak again.")
+            return
+        }
+        if !done.expectsTranslation {
+            // Their language unknown: the words came back untranslated.
+            let pick = PendingPick(audio: captioner.takeTalkWindow(), original: done.original, rowIDs: windowRows)
+            talk = .idle
+            if theirLanguage != Language.auto, !unsupported.contains(theirLanguage) {
+                translateAgain(pick, into: theirLanguage)
+            } else {
+                pendingPick = pick
+            }
+            return
+        }
+        var segments = presynthesized
+        presynthesized = []
+        if let rest = done.takeRest() { segments.append(engine.synthesize(rest, language: theirLanguage)) }
+        let text = done.translation.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !segments.isEmpty, !text.isEmpty else {
+            talk = .idle
+            notice = String(localized: "Didn’t catch that. Hold the bar and speak again.")
+            return
+        }
+        let sentence = Sentence(id: UUID().uuidString, text: text, language: theirLanguage)
+        for row in windowRows { sentencesByRow[row] = sentence }
+        play(sentence, segments: segments)
+    }
+
+    private func armTimeout(_ duration: Duration) {
+        timeout?.cancel()
+        timeout = Task { [weak self] in
+            try? await Task.sleep(for: duration)
+            guard !Task.isCancelled else { return }
+            self?.finishIfComplete(force: true)
+        }
+    }
+
+    // MARK: - Their language
+
+    private func theirLanguageFound(_ language: String) {
+        guard theirLanguage == Language.auto, !unsupported.contains(language) else { return }
+        print("[f2f] their language:", language)
+        remember(language)
+        if let pick = pendingPick {
+            pendingPick = nil
+            translateAgain(pick, into: language)
+        } else {
+            reconfigureTwoWay()
+        }
+    }
+
+    /// The quick picker's answer (F2F-02).
+    func pick(_ language: String) {
+        guard let pick = pendingPick else { return }
+        pendingPick = nil
+        remember(language)
+        detector = nil
+        translateAgain(pick, into: language)
+    }
+
+    func dismissPick() {
+        pendingPick = nil
+    }
+
+    /// Reopens the stream two-way and sends the user's words again first, so
+    /// they're translated and spoken without saying them twice.
+    private func translateAgain(_ pick: PendingPick, into language: String) {
+        guard let settings = currentSettings() else { return }
+        captioner.transcript.removeRows(pick.rowIDs)
+        let markers = captioner.reconfigure(config(for: settings), twoWayFallback: fallbackConfig(for: settings), replay: pick.audio)
+        guard let markers else { return }
+        var slicer = UtteranceSlicer(openMarker: markers.open, myLanguage: myLanguage, expectsTranslation: true)
+        slicer.released(closeMarker: markers.close)
+        self.slicer = slicer
+        presynthesized = []
+        windowRows = []
+        releasedAt = .now
+        talk = .preparing
+        engine.prepare(language: language)
+        armTimeout(Self.replayTimeout)
+    }
+
+    private func reconfigureTwoWay() {
+        guard let settings = currentSettings() else { return }
+        captioner.reconfigure(config(for: settings), twoWayFallback: fallbackConfig(for: settings))
+        engine.prepare(language: theirLanguage)
+    }
+
+    private func twoWayRefused(_ message: String) {
+        let language = theirLanguage
+        unsupported.insert(language)
+        defaults.set(Language.auto, forKey: Prefs.theirLang)
+        var detector = TheirLanguageDetector(myLanguage: myLanguage)
+        detector.supported.subtract(unsupported)
+        self.detector = detector
+        if talk == .preparing { talk = .idle }
+        slicer = nil
+        notice = String(localized: "CatchLine can’t translate between \(Language(code: myLanguage).name) and \(Language(code: language).name) in both directions yet. Showing one-way captions.")
+    }
+
+    /// Settings as they are now (languages and keywords) for a new config.
+    private func currentSettings() -> CaptionSettings? {
+        guard captioner.status.isActive else { return nil }
+        return CaptionSettings(
+            sourceLang: defaults.string(forKey: Prefs.sourceLang) ?? Language.auto,
+            targetLang: myLanguage,
+            terms: defaults.string(forKey: Prefs.terms) ?? "",
+            background: defaults.string(forKey: Prefs.background) ?? ""
+        )
+    }
+
+    // MARK: - Speaking (F2F-05/07)
+
+    /// The sentence a row's replay button / double tap stands for: the whole
+    /// spoken sentence for rows the user said while holding, otherwise the
+    /// row's own translation. Only the user's own rows have one.
+    func sentence(for row: CaptionRow) -> Sentence? {
+        if let sentence = sentencesByRow[row.id] { return sentence }
+        guard theirLanguage != Language.auto, row.sourceLanguage == myLanguage, !row.target.isEmpty else { return nil }
+        return Sentence(id: "row-\(row.id)", text: row.target, language: theirLanguage)
+    }
+
+    func replay(_ sentence: Sentence) {
+        notice = nil
+        releasedAt = nil
+        if let audio = cache[cacheKey(sentence)] {
+            player.play(key: sentence.id, audio: Self.stream(audio))
+        } else {
+            play(sentence, segments: [engine.synthesize(sentence.text, language: sentence.language)])
+        }
+    }
+
+    func stopSpeaking() {
+        player.stop()
+    }
+
+    private func play(_ sentence: Sentence, segments: [AsyncThrowingStream<Data, Error>]) {
+        currentSentence = sentence.id
+        let key = cacheKey(sentence)
+        let joined = AsyncThrowingStream<Data, Error> { continuation in
+            let work = Task { @MainActor [weak self] in
+                var all = Data()
+                do {
+                    for segment in segments {
+                        for try await chunk in segment {
+                            all.append(chunk)
+                            continuation.yield(chunk)
+                        }
+                    }
+                    // Synthesized once: replays are instant and cost nothing (F2F-05).
+                    if !all.isEmpty { self?.cache[key] = all }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in work.cancel() }
+        }
+        player.play(key: sentence.id, audio: joined)
+    }
+
+    private func cacheKey(_ sentence: Sentence) -> String { "\(sentence.language)|\(sentence.text)" }
+
+    private static func stream(_ audio: Data) -> AsyncThrowingStream<Data, Error> {
+        AsyncThrowingStream { continuation in
+            let chunk = Int(SpeechAudioFormat.sampleRate / 5) * 2 // 200 ms
+            var offset = 0
+            while offset < audio.count {
+                let end = min(offset + chunk, audio.count)
+                continuation.yield(audio.subdata(in: offset..<end))
+                offset = end
+            }
+            continuation.finish()
+        }
+    }
+
+    private func firstSound(_ key: String) {
+        if talk == .preparing, key == currentSentence { talk = .speaking }
+        if let releasedAt, key == currentSentence {
+            lastLatency = Date.now.timeIntervalSince(releasedAt)
+            lastEngine = (engine as? FallbackSpeechEngine)?.lastUsed ?? engine.kind
+            print(String(format: "[f2f] release → first sound: %.0f ms (%@)", lastLatency! * 1000, lastEngine?.rawValue ?? "?"))
+            self.releasedAt = nil
+        }
+    }
+
+    /// The phone's own voice must not be captioned as the other person (F2F-07).
+    private func playingChanged(_ playing: Bool) {
+        unmute?.cancel()
+        if playing {
+            captioner.micMuted = true
+        } else {
+            if talk == .speaking || talk == .preparing { talk = .idle }
+            unmute = Task { [weak self] in
+                try? await Task.sleep(for: Self.muteTail)
+                guard !Task.isCancelled else { return }
+                self?.captioner.micMuted = false
+            }
+        }
+    }
+
+    // MARK: - Engine choice
+
+    private var engine: SpeechEngine {
+        if let engineOverride { return engineOverride }
+        let kind = defaults.string(forKey: Prefs.speechEngine).flatMap(SpeechEngineKind.init(rawValue:)) ?? AppConfig.defaultSpeechEngine
+        if let engine = engines[kind] { return engine }
+        let system = engines[.system] ?? SystemSpeechEngine()
+        engines[.system] = system
+        let made: SpeechEngine
+        switch kind {
+        case .system:
+            made = system
+        case .soniox:
+            let api = api
+            made = FallbackSpeechEngine(
+                primary: SonioxSpeechEngine(fetchKey: {
+                    guard let api else { throw SpeechError(message: "No backend") }
+                    return try await api.ttsKey()
+                }),
+                backup: system
+            )
+        }
+        engines[kind] = made
+        return made
+    }
+}

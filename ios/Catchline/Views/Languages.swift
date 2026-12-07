@@ -84,4 +84,14 @@ enum Prefs {
     static let sourceTipAnswered = "sourceTipAnswered"
     /// China mainland storefront: the user agreed to audio being processed in the US.
     static let crossBorderConsent = "crossBorderConsent"
+    /// `CaptionMode` raw value: the caption page opens in the mode used last.
+    static let captionMode = "captionMode"
+    /// Face to face: the other person's language, or `Language.auto`.
+    static let theirLang = "theirLang"
+    /// Face to face: their languages used before, newest first, comma separated.
+    static let recentTheirLangs = "recentTheirLangs"
+    /// The one-time "hold below to talk" hint was shown.
+    static let faceToFaceHintShown = "faceToFaceHintShown"
+    /// `SpeechEngineKind` raw value (Debug builds can switch it in Settings).
+    static let speechEngine = "speechEngine"
 }

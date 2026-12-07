@@ -76,16 +76,56 @@ final class Captioner {
     /// When the current lease started, for the local countdown between server updates.
     private(set) var leaseStartedAt: Date?
 
+    /// What the stream returns, in order, for face-to-face mode: tokens (after
+    /// the transcript has applied them) and `finalize` markers coming back.
+    enum StreamEvent {
+        case tokens([SonioxToken])
+        /// Soniox's `<fin>` for this `finalize` id: everything sent before it is
+        /// final. Also sent when a stream ends with the marker unanswered.
+        case marker(Int)
+    }
+
+    var onStreamEvent: ((StreamEvent) -> Void)?
+    /// Soniox refused a two-way pair; captions fell back to one-way.
+    var onTwoWayUnsupported: ((String) -> Void)?
+    /// Face-to-face: the phone is speaking, so the microphone is replaced by
+    /// silence (F2F-07).
+    var micMuted: Bool {
+        get { line.muted }
+        set { line.muted = newValue }
+    }
+
+    private(set) var isFaceToFace = false
+    /// The stream config in effect (the next stream opens with it).
+    private(set) var config: SonioxConfig?
+
     private let api: APIClient
-    private var config: SonioxConfig?
     private var source: AudioSource?
-    private var audioContinuation: AsyncStream<AudioCaptureEvent>.Continuation?
+    private var audioContinuation: AsyncStream<PumpItem>.Continuation?
     private var pumpTask: Task<Void, Never>?
     private var runTask: Task<Void, Never>?
     /// The stream currently accepting audio; nil while (re)connecting.
     private var stream: SonioxStream?
-    private var pending: [Data] = []
+    private var pending: [Outgoing] = []
     private var wantRunning = false
+    /// Face-to-face audio path (caption mode: straight through).
+    private var line = HoldbackLine()
+    /// Config to use if Soniox refuses the current two-way pair.
+    private var twoWayFallback: SonioxConfig?
+    /// Bumped on every reconfigure, so a stream opened with an old config is dropped.
+    private var configVersion = 0
+    private var nextMarker = 1
+    /// `finalize` requests sent and not yet answered, per stream, oldest first.
+    private var markersInFlight: [(stream: ObjectIdentifier, id: Int)] = []
+    /// The talk bar is held: keeps the stream from closing for silence.
+    private var holding = false
+
+    /// Microphone events and face-to-face commands, handled strictly in order.
+    private enum PumpItem: Sendable {
+        case capture(AudioCaptureEvent)
+        case open(Int)
+        case close(Int)
+    }
     /// Closed for silence: audio only feeds `preroll` until something loud.
     private var dormant = false
     private var preroll: [Data] = []
@@ -120,6 +160,12 @@ final class Captioner {
     }
 
     func start(with settings: CaptionSettings) async {
+        await start(config: settings.sonioxConfig(), faceToFace: false, twoWayFallback: nil)
+    }
+
+    /// Face-to-face starts with its own config (two-way once the other
+    /// language is known) and plays through the loudspeaker.
+    func start(config newConfig: SonioxConfig, faceToFace: Bool, twoWayFallback fallback: SonioxConfig?) async {
         guard !wantRunning else { return }
         guard await MicrophonePermission.request() else {
             status = .error
@@ -132,17 +178,23 @@ final class Captioner {
         preroll = []
         dormant = false
         lastSoundAt = .now
-        config = settings.sonioxConfig()
+        config = newConfig
+        twoWayFallback = fallback
+        configVersion += 1
+        markersInFlight = []
+        holding = false
+        isFaceToFace = faceToFace
+        line = Self.line(faceToFace: faceToFace)
         startedAt = .now
         endedAt = nil
         message = nil
         wantRunning = true
 
-        let (events, continuation) = AsyncStream.makeStream(of: AudioCaptureEvent.self)
+        let (events, continuation) = AsyncStream.makeStream(of: PumpItem.self)
         audioContinuation = continuation
-        let source = Self.makeSource()
+        let source = Self.makeSource(loudspeaker: faceToFace)
         do {
-            try source.start { continuation.yield($0) }
+            try source.start { continuation.yield(.capture($0)) }
         } catch {
             wantRunning = false
             status = .error
@@ -154,8 +206,15 @@ final class Captioner {
 
         // Only the pump sends audio, so chunks always go out in order.
         pumpTask = Task { [weak self] in
-            for await event in events {
-                await self?.handle(event)
+            for await item in events {
+                guard let self else { return }
+                switch item {
+                case let .capture(event): await self.handle(event)
+                case let .open(id):
+                    self.wakeForPress()
+                    await self.route(self.line.open(id: id))
+                case let .close(id): await self.route(self.line.close(id: id))
+                }
             }
         }
         runTask = Task { [weak self] in
@@ -199,6 +258,141 @@ final class Captioner {
         if let latest = try? await api.endSession() { plan = latest }
     }
 
+    // MARK: - Face to face
+
+    /// Finger down on the talk bar: a `finalize` ~0.3 s back marks the start
+    /// of the window. Returns the marker id (answered via `onStreamEvent`).
+    func pressToTalk() -> Int? {
+        guard wantRunning, isFaceToFace, let audioContinuation else { return nil }
+        holding = true
+        lastSoundAt = .now
+        let id = nextMarker
+        nextMarker += 1
+        audioContinuation.yield(.open(id))
+        return id
+    }
+
+    /// Finger up: the closing `finalize` follows the last ~0.2 s of audio.
+    func releaseToTalk() -> Int? {
+        guard wantRunning, isFaceToFace, let audioContinuation else { return nil }
+        holding = false
+        lastSoundAt = .now
+        let id = nextMarker
+        nextMarker += 1
+        audioContinuation.yield(.close(id))
+        return id
+    }
+
+    /// The audio of the last closed talk window (pre-roll included).
+    func takeTalkWindow() -> [Data] {
+        line.takeWindow()
+    }
+
+    /// Switches captions ↔ face to face without stopping: the microphone
+    /// restarts with the matching audio route and a new stream opens with
+    /// `config`. Captions so far stay.
+    func switchMode(faceToFace: Bool, config newConfig: SonioxConfig, twoWayFallback fallback: SonioxConfig?) {
+        guard wantRunning else { return }
+        if faceToFace != isFaceToFace {
+            isFaceToFace = faceToFace
+            holding = false
+            line = Self.line(faceToFace: faceToFace)
+            if let continuation = audioContinuation {
+                source?.stop()
+                let source = Self.makeSource(loudspeaker: faceToFace)
+                do {
+                    try source.start { continuation.yield(.capture($0)) }
+                    self.source = source
+                } catch {
+                    self.source = nil
+                    message = String(localized: "Couldn’t start the microphone: \(error.localizedDescription)")
+                }
+            }
+        }
+        reconfigure(newConfig, twoWayFallback: fallback)
+    }
+
+    /// Reopens the stream with a new config (e.g. one-way → two-way once the
+    /// other person's language is known). Audio meanwhile waits in `pending`,
+    /// so nothing is lost. `replay` goes first on the new stream, between two
+    /// markers whose ids are returned: the user's words from a talk window,
+    /// sent again so they get translated (F2F-02).
+    @discardableResult
+    func reconfigure(_ newConfig: SonioxConfig, twoWayFallback fallback: SonioxConfig?, replay: [Data] = []) -> (open: Int, close: Int)? {
+        guard wantRunning else { return nil }
+        config = newConfig
+        twoWayFallback = fallback
+        configVersion += 1
+        var markers: (open: Int, close: Int)?
+        var front: [Outgoing] = []
+        if !replay.isEmpty {
+            let ids = (open: nextMarker, close: nextMarker + 1)
+            nextMarker += 2
+            markers = ids
+            front = [.finalize(id: ids.open)] + replay.map(Outgoing.audio) + [.finalize(id: ids.close)]
+        }
+        if dormant {
+            if !front.isEmpty {
+                dormant = false
+                pending = front + preroll.map(Outgoing.audio)
+                preroll = []
+                lastSoundAt = .now
+                resumeWake()
+            }
+        } else {
+            pending = front + pending
+            if let stream {
+                // Same hand-over as a lease rotation: new audio queues, the old
+                // stream finalizes what it has, the run loop opens the next one.
+                self.stream = nil
+                Task { await stream.finish() }
+            }
+        }
+        return markers
+    }
+
+    private static func line(faceToFace: Bool) -> HoldbackLine {
+        faceToFace
+            ? HoldbackLine(holdbackBytes: HoldbackLine.faceToFaceHoldback, trailingBytes: HoldbackLine.faceToFaceTrailing)
+            : HoldbackLine()
+    }
+
+    private func wakeForPress() {
+        guard dormant else { return }
+        print("[captioner] talk bar: reopening")
+        dormant = false
+        pending = preroll.map(Outgoing.audio)
+        preroll = []
+        resumeWake()
+    }
+
+    /// Hands tokens to the face-to-face observer, turning each `<fin>` back
+    /// into the id of the `finalize` it answers.
+    private func deliver(_ tokens: [SonioxToken], from stream: SonioxStream) {
+        guard let onStreamEvent else { return }
+        var run: [SonioxToken] = []
+        for token in tokens {
+            if token.isFinal && token.isFinalizeMarker {
+                if !run.isEmpty { onStreamEvent(.tokens(run)); run = [] }
+                let key = ObjectIdentifier(stream)
+                if let i = markersInFlight.firstIndex(where: { $0.stream == key }) {
+                    onStreamEvent(.marker(markersInFlight.remove(at: i).id))
+                }
+            } else {
+                run.append(token)
+            }
+        }
+        if !run.isEmpty { onStreamEvent(.tokens(run)) }
+    }
+
+    /// A stream is gone: whatever it was going to finalize, it has.
+    private func releaseMarkers(of stream: SonioxStream) {
+        let key = ObjectIdentifier(stream)
+        let done = markersInFlight.filter { $0.stream == key }.map(\.id)
+        markersInFlight.removeAll { $0.stream == key }
+        for id in done { onStreamEvent?(.marker(id)) }
+    }
+
     // MARK: - Run loop
 
     private func runLoop() async {
@@ -215,11 +409,17 @@ final class Captioner {
             var openedAt: Date?
             do {
                 guard var config else { return }
+                let version = configVersion
                 let lease = try await api.startSession()
                 plan = lease.plan
                 config.apiKey = lease.apiKey
                 let stream = SonioxStream()
                 try await stream.open(config: config)
+                if version != configVersion {
+                    // Reconfigured while connecting: open again with the new config.
+                    stream.close()
+                    continue
+                }
 
                 transcript.sessionRestarted()
                 self.stream = stream
@@ -258,10 +458,14 @@ final class Captioner {
                     if self.stream === stream { self.stream = nil }
                     stream.close()
                     leaseStartedAt = nil
+                    releaseMarkers(of: stream)
                 }
                 while true {
                     let response = try await stream.receive()
-                    if let tokens = response.tokens, !tokens.isEmpty { transcript.apply(tokens) }
+                    if let tokens = response.tokens, !tokens.isEmpty {
+                        transcript.apply(tokens)
+                        deliver(tokens, from: stream)
+                    }
                     if response.finished == true { break }
                 }
                 // Server ended the stream: our stop(), silence, or the lease
@@ -274,6 +478,15 @@ final class Captioner {
             } catch APIError.attestationUnsupported {
                 fail(.error, String(localized: "This device doesn’t support App Attest, which CatchLine requires"))
                 return
+            } catch let error as SonioxServerError where config?.isTwoWay == true && SonioxConfig.isUnsupportedTwoWay(error) && twoWayFallback != nil {
+                // The two languages can't be translated both ways: keep going as
+                // one-way captions instead of stopping (face to face).
+                print("[captioner] two-way refused:", error.message)
+                config = twoWayFallback
+                twoWayFallback = nil
+                configVersion += 1
+                failures = 0
+                onTwoWayUnsupported?(error.message)
             } catch let error as SonioxServerError where error.code == 400 || error.code == 402 {
                 // Bad config or Soniox balance/budget exhausted: retrying won't help.
                 fail(.error, "Soniox：\(error.message)")
@@ -294,43 +507,19 @@ final class Captioner {
     private func handle(_ event: AudioCaptureEvent) async {
         switch event {
         case let .chunk(data):
-            if Self.rms(data) >= Self.soundRMS {
+            // The phone's own voice (muted) never counts as sound.
+            if !line.muted, Self.rms(data) >= Self.soundRMS {
                 lastSoundAt = .now
                 if dormant {
                     print("[captioner] sound: reopening")
                     dormant = false
-                    pending = preroll
+                    pending = preroll.map(Outgoing.audio)
                     preroll = []
                     resumeWake()
                 }
             }
-            if dormant {
-                preroll.append(data)
-                var total = preroll.reduce(0) { $0 + $1.count }
-                while total > Self.prerollBytes, preroll.count > 1 {
-                    total -= preroll.removeFirst().count
-                }
-                return
-            }
-            guard let stream else {
-                pending.append(data)
-                var total = pending.reduce(0) { $0 + $1.count }
-                while total > Self.maxPendingBytes, !pending.isEmpty {
-                    total -= pending.removeFirst().count
-                }
-                return
-            }
-            do {
-                if !pending.isEmpty {
-                    let backlog = pending
-                    pending = []
-                    for chunk in backlog { try await stream.send(audio: chunk) }
-                }
-                try await stream.send(audio: data)
-            } catch {
-                // The receive side sees the same failure and reconnects.
-                pending.append(data)
-            }
+            if holding { lastSoundAt = .now }
+            await route(line.push(data))
         case .interrupted:
             status = .interrupted
             message = String(localized: "The microphone is in use by the system (e.g. a call). Captions resume automatically afterwards.")
@@ -341,6 +530,73 @@ final class Captioner {
             }
         case let .failed(reason):
             message = String(localized: "Microphone error: \(reason)")
+        }
+    }
+
+    /// Sends audio and markers on to the stream, or keeps them while there is
+    /// none (dormant: audio only feeds `preroll`; connecting: `pending`).
+    private func route(_ items: [Outgoing]) async {
+        for item in items {
+            if dormant {
+                switch item {
+                case let .audio(data):
+                    preroll.append(data)
+                    var total = preroll.reduce(0) { $0 + $1.count }
+                    while total > Self.prerollBytes, preroll.count > 1 {
+                        total -= preroll.removeFirst().count
+                    }
+                case let .finalize(id):
+                    // No stream to finalize: nothing more will come for this window.
+                    onStreamEvent?(.marker(id))
+                }
+                continue
+            }
+            guard let stream else {
+                pending.append(item)
+                trimPending()
+                continue
+            }
+            do {
+                if !pending.isEmpty {
+                    let backlog = pending
+                    pending = []
+                    for queued in backlog { try await send(queued, on: stream) }
+                }
+                try await send(item, on: stream)
+            } catch {
+                // The receive side sees the same failure and reconnects.
+                pending.append(item)
+            }
+        }
+    }
+
+    private func send(_ item: Outgoing, on stream: SonioxStream) async throws {
+        switch item {
+        case let .audio(data):
+            try await stream.send(audio: data)
+        case let .finalize(id):
+            // Recorded before sending: the `<fin>` may arrive before send returns.
+            markersInFlight.append((ObjectIdentifier(stream), id))
+            do {
+                try await stream.finalize()
+            } catch {
+                markersInFlight.removeAll { $0.id == id }
+                throw error
+            }
+        }
+    }
+
+    /// Drops the oldest audio beyond `maxPendingBytes`; markers stay.
+    private func trimPending() {
+        var total = pending.reduce(0) { $0 + $1.audioBytes }
+        var i = 0
+        while total > Self.maxPendingBytes, i < pending.count {
+            if case let .audio(data) = pending[i] {
+                total -= data.count
+                pending.remove(at: i)
+            } else {
+                i += 1
+            }
         }
     }
 
@@ -384,12 +640,13 @@ final class Captioner {
         }
     }
 
-    private static func makeSource() -> AudioSource {
+    private static func makeSource(loudspeaker: Bool) -> AudioSource {
         #if DEBUG
-        let source: AudioSource = AppConfig.audioFilePath.map { FileSource(path: $0) } ?? MicrophoneSource()
+        let source: AudioSource = AppConfig.audioFilePath.map { FileSource(path: $0, loudspeaker: loudspeaker) }
+            ?? MicrophoneSource(loudspeaker: loudspeaker)
         return SessionRecorder.wrap(source)
         #else
-        return MicrophoneSource()
+        return MicrophoneSource(loudspeaker: loudspeaker)
         #endif
     }
 }

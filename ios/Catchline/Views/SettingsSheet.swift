@@ -97,6 +97,7 @@ struct SettingsSheet: View {
                 }
                 #if DEBUG
                 SessionRecorderSection()
+                SpeechEngineDebugSection()
                 #endif
             }
             .task { isMainlandChina = await AppConfig.isMainlandChinaStorefront() }

@@ -24,6 +24,13 @@ nonisolated enum AppConfig {
     static let sonioxWebSocketURL = URL(string: "wss://stt-rt.soniox.com/transcribe-websocket")!
     /// Current real-time model per GET https://api.soniox.com/v1/models (2026-10).
     static let sonioxModel = "stt-rt-v5"
+    /// Face-to-face speech (GET https://api.soniox.com/v1/tts-models, 2026-12).
+    static let sonioxTTSWebSocketURL = URL(string: "wss://tts-rt.soniox.com/tts-websocket")!
+    static let sonioxTTSModel = "tts-rt-v2"
+    /// Face-to-face voice. Soniox (measured release → first sound ≈ 0.6 s from
+    /// a Mac, more natural) by default; the system voice is the backup and
+    /// can be chosen in Debug builds' Settings.
+    static let defaultSpeechEngine = SpeechEngineKind.soniox
 
     #if DEBUG
     /// Launch with `-CatchlineLocalMock YES` to use the Vite dev mock at

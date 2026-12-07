@@ -219,6 +219,13 @@ nonisolated final class SessionRecorder: @unchecked Sendable {
         if let line { write(line) }
     }
 
+    /// A control message (e.g. face-to-face `finalize`) sent on a stream.
+    func sentControl(_ name: String, on stream: AnyObject) {
+        let t = now()
+        let number = lock.withLock { streamNumbers[ObjectIdentifier(stream)] }
+        write(["type": "stream_control", "t_ms": t, "stream": number as Any, "control": name])
+    }
+
     /// A raw message from Soniox, stamped the moment it arrived.
     func received(_ raw: Data, on stream: AnyObject, at t: Double) {
         let number = lock.withLock { streamNumbers[ObjectIdentifier(stream)] }
