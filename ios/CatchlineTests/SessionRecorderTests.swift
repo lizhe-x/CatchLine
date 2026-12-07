@@ -29,7 +29,9 @@ import Testing
         let chunks = (1...6).map { chunk(Int16($0)) }
 
         for c in chunks.prefix(3) { recorder.captured(c) }
-        recorder.streamOpened(stream1, config: Data(#"{"api_key":"secret","model":"stt-rt-v5"}"#.utf8))
+        // The real config message: the key goes in the connection's header, not here.
+        let realConfig = try JSONEncoder().encode(CaptionSettings(sourceLang: "en", targetLang: "zh", terms: "", background: "").sonioxConfig())
+        recorder.streamOpened(stream1, config: realConfig)
         for c in chunks.prefix(3) { recorder.sent(c, on: stream1) } // backlog, then live
         let t = recorder.now()
         recorder.received(Data(#"{"tokens":[{"text":"Hi","start_ms":10,"end_ms":90,"is_final":true}]}"#.utf8), on: stream1, at: t)
@@ -58,7 +60,7 @@ import Testing
         let open = try #require(log.first { $0["type"] as? String == "stream_open" })
         let config = open["config"] as? [String: Any]
         #expect(config?["api_key"] == nil)
-        #expect(config?["model"] as? String == "stt-rt-v5")
+        #expect(config?["model"] as? String == AppConfig.sonioxModel)
 
         let message = try #require(log.first { $0["type"] as? String == "message" })
         #expect(message["t_ms"] as? Double == t)

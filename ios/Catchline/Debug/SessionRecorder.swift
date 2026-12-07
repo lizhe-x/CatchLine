@@ -183,7 +183,9 @@ nonisolated final class SessionRecorder: @unchecked Sendable {
         }
     }
 
-    /// A Soniox stream was opened with this config (the API key is dropped).
+    /// A Soniox stream was opened with this config. The key travels in the
+    /// connection's Authorization header and is never in the config; a stray
+    /// `api_key` would still be dropped, so a recording can't leak one.
     func streamOpened(_ stream: AnyObject, config: Data) {
         let t = now()
         let number = lock.withLock { () -> Int in

@@ -307,6 +307,8 @@ struct FaceToFaceConfigTests {
         #expect(object["translation"] as? [String: String] == ["type": "two_way", "language_a": "zh", "language_b": "es"])
         #expect(object["language_hints"] as? [String] == ["zh", "es"])
         #expect(config.isTwoWay)
+        #expect(object["api_key"] == nil) // the key goes in the connection's header
+        #expect(try json(settings.faceToFaceConfig(theirs: Language.auto))["api_key"] == nil)
     }
 
     /// Caption mode must send exactly what it sent before.
