@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct CaptionScreen: View {
@@ -11,6 +12,7 @@ struct CaptionScreen: View {
     @AppStorage(Prefs.background) private var background = ""
     @AppStorage(Prefs.crossBorderConsent) private var crossBorderConsent = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.requestReview) private var requestReview
     @State private var showSettings = false
     @State private var showPaywall = false
     @State private var confirmNewSession = false
@@ -61,6 +63,7 @@ struct CaptionScreen: View {
             if status == .quotaExhausted { showPaywall = true }
             if status.isActive { suggestedSource = nil }
             if old == .stopping, !status.isActive { offerDetectedSource() }
+            if old == .stopping { sessionEnded(stoppedByUser: status == .idle) }
         }
         .confirmationDialog("Starting a new session clears the current captions", isPresented: $confirmNewSession, titleVisibility: .visible) {
             Button("Clear and Start", role: .destructive) { start() }
@@ -146,6 +149,31 @@ struct CaptionScreen: View {
         .disabled(captioner.status.isActive || captioner.status == .stopping)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
+    }
+
+    /// System rating prompt after a good session; see `ReviewPrompt`.
+    private func sessionEnded(stoppedByUser: Bool) {
+        let prompt = ReviewPrompt()
+        let hasCaptions = !captioner.transcript.isEmpty
+        let liveSeconds = captioner.liveSeconds
+        func context() -> ReviewPrompt.Context {
+            ReviewPrompt.Context(
+                stoppedByUser: stoppedByUser,
+                captionSeconds: liveSeconds,
+                hasCaptions: hasCaptions,
+                busy: captioner.status != .idle || captioner.message != nil
+                    || showPaywall || showSettings || showLanguages || confirmNewSession || askCrossBorderConsent
+                    || captioner.remainingSeconds() == 0
+            )
+        }
+        guard prompt.recordSession(context()) else { return }
+        Task {
+            // Let the end of the session settle; skip if anything else came up.
+            try? await Task.sleep(for: .seconds(2))
+            guard prompt.shouldRequest(context()) else { return }
+            prompt.markRequested()
+            requestReview()
+        }
     }
 
     private func offerDetectedSource() {
