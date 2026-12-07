@@ -4428,272 +4428,84 @@
         }
       }
     },
-    "Hold the bar below and speak. When you let go, it’s read aloud in their language.": {
+    "Hold and Speak": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط مطولًا على الشريط بالأسفل وتحدث. عند رفع إصبعك تُقرأ بصوت عالٍ بلغة الطرف الآخر."
+            "value": "اضغط مطولًا وتحدث"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte die Leiste unten gedrückt und sprich. Beim Loslassen wird es in der Sprache des Gegenübers vorgelesen."
+            "value": "Halten und sprechen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantén pulsada la barra de abajo y habla. Al soltar, se lee en voz alta en su idioma."
+            "value": "Mantén y habla"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maintenez la barre ci-dessous et parlez. Quand vous relâchez, c’est lu à voix haute dans sa langue."
+            "value": "Maintenez et parlez"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "नीचे की पट्टी दबाए रखें और बोलें। छोड़ने पर यह सामने वाले की भाषा में ज़ोर से पढ़ा जाएगा।"
+            "value": "दबाए रखें और बोलें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tahan bilah di bawah dan bicaralah. Saat dilepas, ucapan Anda dibacakan dalam bahasa lawan bicara."
+            "value": "Tahan dan Bicara"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tieni premuta la barra in basso e parla. Quando rilasci, viene letto ad alta voce nella sua lingua."
+            "value": "Tieni premuto e parla"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "下のバーを押したまま話してください。指を離すと相手の言語で読み上げます。"
+            "value": "押したまま話す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아래 막대를 누른 채로 말하세요. 손을 떼면 상대 언어로 소리 내어 읽어 줍니다."
+            "value": "누른 채로 말하기"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Segure a barra abaixo e fale. Ao soltar, é lido em voz alta no idioma da outra pessoa."
+            "value": "Segure e fale"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удерживайте полосу внизу и говорите. Когда отпустите, фраза прозвучит вслух на языке собеседника."
+            "value": "Удерживайте и говорите"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alttaki çubuğu basılı tutup konuşun. Bıraktığınızda karşı tarafın dilinde sesli okunur."
+            "value": "Basılı Tut ve Konuş"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giữ thanh bên dưới và nói. Khi thả tay, câu nói được đọc to bằng ngôn ngữ của người kia."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住下方说话，松手后会用对方的语言读出来。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住下方說話，放開後會用對方的語言讀出來。"
-          }
-        }
-      }
-    },
-    "Hold the bar below to talk. Their replies appear here.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اضغط مطولًا على الشريط بالأسفل للتحدث. تظهر الردود هنا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halte die Leiste unten gedrückt, um zu sprechen. Antworten erscheinen hier."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén pulsada la barra de abajo para hablar. Sus respuestas aparecen aquí."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenez la barre ci-dessous pour parler. Ses réponses s’affichent ici."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बोलने के लिए नीचे की पट्टी दबाए रखें। जवाब यहाँ दिखेंगे।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahan bilah di bawah untuk bicara. Jawaban muncul di sini."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tieni premuta la barra in basso per parlare. Le risposte appaiono qui."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下のバーを押したまま話してください。相手の返事はここに表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아래 막대를 누른 채로 말하세요. 상대의 대답은 여기에 표시됩니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure a barra abaixo para falar. As respostas aparecem aqui."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удерживайте полосу внизу, чтобы говорить. Ответы собеседника появятся здесь."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konuşmak için alttaki çubuğu basılı tutun. Yanıtlar burada görünür."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giữ thanh bên dưới để nói. Câu trả lời hiện ở đây."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住下方说话。对方的回答会显示在这里。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住下方說話。對方的回答會顯示在這裡。"
-          }
-        }
-      }
-    },
-    "Hold to Talk": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اضغط مطولًا للتحدث"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Sprechen halten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén para hablar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenir pour parler"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बोलने के लिए दबाए रखें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahan untuk Bicara"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tieni premuto per parlare"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "押して話す"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "눌러서 말하기"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure para falar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удерживайте, чтобы говорить"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konuşmak İçin Basılı Tut"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giữ để nói"
+            "value": "Giữ và nói"
           }
         },
         "zh-Hans": {
@@ -4710,96 +4522,190 @@
         }
       }
     },
-    "Hold, speak, then let go to read it aloud in their language.": {
+    "Hold the bar while you speak to have it read aloud. Their replies appear here.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط مطولًا وتحدث ثم ارفع إصبعك لتُقرأ بلغة الطرف الآخر."
+            "value": "اضغط مطولًا على الشريط أثناء التحدث لتُقرأ بصوت عالٍ. تظهر الردود هنا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halten, sprechen, loslassen – dann wird es in der Sprache des Gegenübers vorgelesen."
+            "value": "Halte die Leiste gedrückt, während du sprichst, damit es vorgelesen wird. Antworten erscheinen hier."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantén pulsado, habla y suelta para que se lea en voz alta en su idioma."
+            "value": "Mantén pulsada la barra mientras hablas para que se lea en voz alta. Sus respuestas aparecen aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maintenez, parlez, puis relâchez pour le faire lire dans sa langue."
+            "value": "Maintenez la barre pendant que vous parlez pour le faire lire à voix haute. Ses réponses s’affichent ici."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "दबाए रखें, बोलें, फिर छोड़ें — यह सामने वाले की भाषा में पढ़कर सुनाया जाएगा।"
+            "value": "बोलते समय पट्टी दबाए रखें, छोड़ने पर यह पढ़कर सुनाया जाएगा। जवाब यहाँ दिखेंगे।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tahan, bicara, lalu lepaskan untuk dibacakan dalam bahasa lawan bicara."
+            "value": "Tahan bilah saat Anda bicara agar dibacakan. Jawaban muncul di sini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tieni premuto, parla e rilascia per farlo leggere nella sua lingua."
+            "value": "Tieni premuta la barra mentre parli per farlo leggere ad alta voce. Le risposte appaiono qui."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "押したまま話し、指を離すと相手の言語で読み上げます。"
+            "value": "話す間は下のバーを押したままにすると読み上げます。相手の返事はここに表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "누른 채로 말하고 손을 떼면 상대 언어로 읽어 줍니다."
+            "value": "말하는 동안 막대를 누르고 있으면 소리 내어 읽어 줍니다. 상대의 대답은 여기에 표시됩니다."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Segure, fale e solte para ler em voz alta no idioma da outra pessoa."
+            "value": "Segure a barra enquanto fala para que seja lido em voz alta. As respostas aparecem aqui."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удерживайте, говорите и отпустите — фраза прозвучит на языке собеседника."
+            "value": "Удерживайте полосу, пока говорите, — фраза прозвучит вслух. Ответы собеседника появятся здесь."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basılı tutun, konuşun ve bırakın; karşı tarafın dilinde sesli okunur."
+            "value": "Sesli okunması için konuşurken çubuğu basılı tutun. Yanıtlar burada görünür."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giữ, nói rồi thả tay để đọc to bằng ngôn ngữ của người kia."
+            "value": "Giữ thanh trong khi nói để được đọc to. Câu trả lời hiện ở đây."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住说话，松手后会用对方的语言读出来。"
+            "value": "说话时按住下方的条，松手就会读出来。对方的回答会显示在这里。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按住說話，放開後會用對方的語言讀出來。"
+            "value": "說話時按住下方的條，放開就會讀出來。對方的回答會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "Hold the bar while you speak. When you let go, it’s read aloud to them in their language.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط مطولًا على الشريط أثناء التحدث. عند رفع إصبعك تُقرأ بصوت عالٍ بلغة الطرف الآخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte die Leiste gedrückt, während du sprichst. Beim Loslassen wird es in der Sprache deines Gegenübers vorgelesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsada la barra mientras hablas. Al soltar, se lee en voz alta en su idioma."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez la barre pendant que vous parlez. Quand vous relâchez, c’est lu à voix haute dans sa langue."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलते समय पट्टी दबाए रखें। छोड़ने पर यह सामने वाले की भाषा में ज़ोर से पढ़ा जाएगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahan bilah saat Anda bicara. Saat dilepas, ucapan Anda dibacakan dalam bahasa lawan bicara."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuta la barra mentre parli. Quando rilasci, viene letto ad alta voce nella sua lingua."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "話す間は下のバーを押したままにしてください。指を離すと相手の言語で読み上げます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말하는 동안 아래 막대를 누르고 있으세요. 손을 떼면 상대 언어로 소리 내어 읽어 줍니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segure a barra enquanto fala. Ao soltar, é lido em voz alta no idioma da outra pessoa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте полосу, пока говорите. Когда отпустите, фраза прозвучит вслух на языке собеседника."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşurken çubuğu basılı tutun. Bıraktığınızda karşı tarafın dilinde sesli okunur."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ thanh trong khi nói. Khi thả tay, câu nói được đọc to bằng ngôn ngữ của người kia."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "说话时按住下方的条，松手后会用对方的语言读给对方听。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "說話時按住下方的條，放開後會用對方的語言讀給對方聽。"
           }
         }
       }
@@ -5838,96 +5744,96 @@
         }
       }
     },
-    "Listening… Release to Speak": {
+    "Listening…": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستمع… ارفع إصبعك للنطق"
+            "value": "يستمع…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hört zu… Loslassen zum Sprechen"
+            "value": "Hört zu…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escuchando… Suelta para hablar"
+            "value": "Escuchando…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À l’écoute… Relâchez pour parler"
+            "value": "À l’écoute…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "सुन रहा है… छोड़ें तो बोलेगा"
+            "value": "सुन रहा है…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mendengarkan… Lepas untuk Bicara"
+            "value": "Mendengarkan…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In ascolto… Rilascia per parlare"
+            "value": "In ascolto…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "聞いています… 離すと読み上げ"
+            "value": "聞いています…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "듣는 중… 손을 떼면 재생"
+            "value": "듣는 중…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvindo… Solte para falar"
+            "value": "Ouvindo…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Слушаю… Отпустите, чтобы озвучить"
+            "value": "Слушаю…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dinleniyor… Bırakınca okunur"
+            "value": "Dinleniyor…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang nghe… Thả tay để phát"
+            "value": "Đang nghe…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在听…松手播放"
+            "value": "正在听…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在聽…放開即播放"
+            "value": "正在聽…"
           }
         }
       }
@@ -9131,6 +9037,382 @@
         }
       }
     },
+    "Release to say it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع إصبعك لنطقها"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loslassen, um es zu sagen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta para decirlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relâchez pour le dire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ें, बोला जाएगा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas untuk diucapkan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilascia per dirlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離すと再生"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손을 떼면 읽기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte para falar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы сказать"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bırakınca söylenir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thả tay để nói"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手读出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放開讀出"
+          }
+        }
+      }
+    },
+    "Release to say it aloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع إصبعك لقراءتها بصوت عالٍ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loslassen, um es vorzulesen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta para decirlo en voz alta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relâchez pour le dire à voix haute"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ें, पढ़कर सुनाया जाएगा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas untuk dibacakan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilascia per dirlo ad alta voce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離すと読み上げ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손을 떼면 소리 내어 읽기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte para falar em voz alta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы озвучить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bırakınca sesli okunur"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thả tay để đọc to"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手后读给对方听"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放開後讀給對方聽"
+          }
+        }
+      }
+    },
+    "Release to say it aloud in %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع إصبعك لقراءتها بصوت عالٍ: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loslassen, um es auf %@ vorzulesen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta para decirlo en voz alta en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relâchez pour le dire à voix haute en %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ें, %@ में पढ़कर सुनाया जाएगा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas untuk dibacakan dalam bahasa %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilascia per dirlo ad alta voce in %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離すと%@で読み上げ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손을 떼면 소리 내어 읽기: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte para falar em voz alta em %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы озвучить: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bırakınca %@ sesli okunur"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thả tay để đọc to bằng %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手后用%@读给对方"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放開後用%@讀給對方"
+          }
+        }
+      }
+    },
+    "Release to say it in %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع إصبعك لنطقها: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loslassen, um es auf %@ zu sagen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta para decirlo en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relâchez pour le dire en %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ें, %@ में बोला जाएगा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lepas untuk diucapkan dalam bahasa %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilascia per dirlo in %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離すと%@で再生"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "손을 떼면 읽기: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte para falar em %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы сказать: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bırakınca %@ söylenir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thả tay để nói bằng %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手读出%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放開讀出%@"
+          }
+        }
+      }
+    },
     "Restore Purchases": {
       "localizations": {
         "ar": {
@@ -9507,6 +9789,100 @@
         }
       }
     },
+    "Saying It Aloud…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ القراءة بصوت عالٍ…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird vorgelesen…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diciéndolo en voz alta…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture à voix haute…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पढ़कर सुना रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membacakan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettura ad alta voce…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げ中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽는 중…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falando em voz alta…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Озвучиваю…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli okunuyor…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đọc to…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读出…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在讀出…"
+          }
+        }
+      }
+    },
     "Server error (%@ %@)": {
       "localizations": {
         "ar": {
@@ -9879,100 +10255,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "縮小字級"
-          }
-        }
-      }
-    },
-    "Speaking…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ النطق…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spricht…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hablando…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lecture…"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बोल रहा है…"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berbicara…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In riproduzione…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "読み上げ中…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "재생 중…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falando…"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Озвучивание…"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Okunuyor…"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang phát…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在播放…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在播放…"
           }
         }
       }

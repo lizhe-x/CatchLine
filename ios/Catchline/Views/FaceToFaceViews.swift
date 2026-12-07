@@ -138,26 +138,43 @@ struct TalkBar: View {
     /// Briefly shows "Cancelled" after a slide-off release.
     @State private var cancelledAt: Date?
 
+    @AppStorage(Prefs.theirLang) private var theirLang = Language.auto
+
     var body: some View {
         let state = shownState
+        let label = TalkBarLabel.make(
+            state,
+            cancelled: cancelledAt != nil,
+            theirLanguage: theirLang == Language.auto ? nil : Language(code: theirLang).inlineName
+        )
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(fill(state))
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 if state == .preparing {
                     ProgressView().tint(.white)
                 } else {
-                    Image(systemName: icon(state))
+                    Image(systemName: label.icon)
                         .font(.title2.weight(.semibold))
                         .symbolEffect(.variableColor.iterative, isActive: state == .holding || state == .speaking)
                 }
-                Text(label(state))
-                    .font(.headline)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                VStack(alignment: .leading, spacing: 2) {
+                    // Line 1 never truncates; line 2 may shrink and wrap.
+                    Text(label.title)
+                        .font(.title3.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if let subtitle = label.subtitle {
+                        Text(subtitle)
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .opacity(0.9)
+                    }
+                }
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             TalkTouchArea(
                 onDown: touchDown,
                 onMove: touchMoved,
@@ -169,8 +186,8 @@ struct TalkBar: View {
         .scaleEffect(pad.look == .pressed ? 0.97 : 1)
         .onAppear { haptics.prepare() }
         .accessibilityElement()
-        .accessibilityLabel(Text("Hold to Talk"))
-        .accessibilityHint(Text("Hold, speak, then let go to read it aloud in their language."))
+        .accessibilityLabel(Text(verbatim: label.subtitle.map { "\(label.title), \($0)" } ?? label.title))
+        .accessibilityHint(Text("Hold the bar while you speak. When you let go, it’s read aloud to them in their language."))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -220,25 +237,6 @@ struct TalkBar: View {
         }
     }
 
-    private func icon(_ state: FaceToFace.TalkState) -> String {
-        if cancelledAt != nil, state == .idle { return "xmark" }
-        switch state {
-        case .idle, .holding: return "mic.fill"
-        case .cancelArmed: return "xmark"
-        case .preparing, .speaking: return "speaker.wave.2.fill"
-        }
-    }
-
-    private func label(_ state: FaceToFace.TalkState) -> LocalizedStringKey {
-        if cancelledAt != nil, state == .idle { return "Cancelled" }
-        switch state {
-        case .idle: return "Hold to Talk"
-        case .holding: return "Listening… Release to Speak"
-        case .cancelArmed: return "Release to Cancel"
-        case .preparing: return "Preparing…"
-        case .speaking: return "Speaking…"
-        }
-    }
 }
 
 /// Prepared feedback generators, kept for the life of the bar so the first
@@ -452,7 +450,7 @@ struct FaceToFaceHint: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Face to Face", systemImage: "person.2.wave.2.fill")
                 .font(.headline)
-            Text("Hold the bar below and speak. When you let go, it’s read aloud in their language.")
+            Text("Hold the bar while you speak. When you let go, it’s read aloud to them in their language.")
                 .font(.subheadline)
             Text("They just talk — their words appear here in your language.")
                 .font(.subheadline)

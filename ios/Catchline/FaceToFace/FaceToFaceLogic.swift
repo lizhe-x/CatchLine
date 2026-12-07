@@ -380,6 +380,52 @@ struct FullScreenTipRule {
     mutating func dismissed() { finished = true }
 }
 
+/// What the talk bar says (F2F-04). The microphone is always on and the
+/// user's words are captioned either way; holding only decides what gets
+/// SAID aloud on release. So the bar speaks of saying it aloud, with an
+/// output icon (megaphone), never "talk" + a microphone.
+///
+/// Languages where the inserted name would need a declined form or a
+/// particle use a colon instead ("Отпустите, чтобы озвучить: испанский"):
+/// ru, ko, ar (see t8.py).
+struct TalkBarLabel: Equatable {
+    var title: String
+    var subtitle: String?
+    var icon: String
+
+    /// Idle and holding: "say it aloud". Distinct from the rows' speaker
+    /// (replay) and from the bar's own speaking state.
+    static let sayAloudIcon = "megaphone.fill"
+    static let speakingIcon = "waveform"
+
+    /// `theirLanguage`: the name as used in a sentence, nil while Auto/unknown.
+    static func make(_ state: FaceToFace.TalkState, cancelled: Bool, theirLanguage: String?) -> TalkBarLabel {
+        if cancelled, state == .idle {
+            return .init(title: String(localized: "Cancelled"), subtitle: nil, icon: "xmark")
+        }
+        switch state {
+        case .idle:
+            return .init(
+                title: String(localized: "Hold and Speak"),
+                subtitle: theirLanguage.map { String(localized: "Release to say it aloud in \($0)") } ?? String(localized: "Release to say it aloud"),
+                icon: sayAloudIcon
+            )
+        case .holding:
+            return .init(
+                title: String(localized: "Listening…"),
+                subtitle: theirLanguage.map { String(localized: "Release to say it in \($0)") } ?? String(localized: "Release to say it"),
+                icon: sayAloudIcon
+            )
+        case .cancelArmed:
+            return .init(title: String(localized: "Release to Cancel"), subtitle: nil, icon: "xmark")
+        case .preparing:
+            return .init(title: String(localized: "Preparing…"), subtitle: nil, icon: speakingIcon)
+        case .speaking:
+            return .init(title: String(localized: "Saying It Aloud…"), subtitle: nil, icon: speakingIcon)
+        }
+    }
+}
+
 /// The speaker button toggles (F2F-05): a stop icon while its sentence plays.
 enum SpeakerButton {
     static func symbol(playing: Bool) -> String {

@@ -926,4 +926,94 @@ struct FullScreenTipControllerTests {
     }
 }
 
+// MARK: - Talk bar wording (F2F-04): it says things aloud, it doesn't "talk"
+
+@MainActor
+struct TalkBarLabelTests {
+    // The test host runs in English.
+    @Test func idleKnownLanguage() {
+        let label = TalkBarLabel.make(.idle, cancelled: false, theirLanguage: "Spanish")
+        #expect(label == TalkBarLabel(title: "Hold and Speak", subtitle: "Release to say it aloud in Spanish", icon: "megaphone.fill"))
+    }
+
+    @Test func idleLanguageUnknown() {
+        let label = TalkBarLabel.make(.idle, cancelled: false, theirLanguage: nil)
+        #expect(label == TalkBarLabel(title: "Hold and Speak", subtitle: "Release to say it aloud", icon: "megaphone.fill"))
+    }
+
+    @Test func holding() {
+        #expect(TalkBarLabel.make(.holding, cancelled: false, theirLanguage: "Spanish")
+            == TalkBarLabel(title: "Listening…", subtitle: "Release to say it in Spanish", icon: "megaphone.fill"))
+        #expect(TalkBarLabel.make(.holding, cancelled: false, theirLanguage: nil)
+            == TalkBarLabel(title: "Listening…", subtitle: "Release to say it", icon: "megaphone.fill"))
+    }
+
+    @Test func otherStatesDontDependOnTheLanguage() {
+        for language in ["Spanish", nil] as [String?] {
+            #expect(TalkBarLabel.make(.cancelArmed, cancelled: false, theirLanguage: language)
+                == TalkBarLabel(title: "Release to Cancel", subtitle: nil, icon: "xmark"))
+            #expect(TalkBarLabel.make(.idle, cancelled: true, theirLanguage: language)
+                == TalkBarLabel(title: "Cancelled", subtitle: nil, icon: "xmark"))
+            #expect(TalkBarLabel.make(.preparing, cancelled: false, theirLanguage: language)
+                == TalkBarLabel(title: "Preparing…", subtitle: nil, icon: "waveform"))
+            #expect(TalkBarLabel.make(.speaking, cancelled: false, theirLanguage: language)
+                == TalkBarLabel(title: "Saying It Aloud…", subtitle: nil, icon: "waveform"))
+        }
+    }
+
+    /// The bar's icon is never the microphone, and never the rows' replay speaker.
+    @Test func iconsSayOutputNotInput() {
+        let states: [FaceToFace.TalkState] = [.idle, .holding, .cancelArmed, .preparing, .speaking]
+        let icons = states.map { TalkBarLabel.make($0, cancelled: false, theirLanguage: nil).icon }
+        #expect(!icons.contains("mic.fill"))
+        #expect(!icons.contains(SpeakerButton.symbol(playing: false)))
+        #expect(!icons.contains(SpeakerButton.symbol(playing: true)))
+    }
+
+    private static let languages = ["ar", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "pt-BR", "ru", "tr", "vi", "zh-Hans", "zh-Hant"]
+    private static let barStrings = [
+        "Hold and Speak", "Release to say it aloud in %@", "Release to say it aloud", "Listening…",
+        "Release to say it in %@", "Release to say it", "Saying It Aloud…", "Release to Cancel", "Cancelled", "Preparing…",
+        "Hold the bar while you speak. When you let go, it’s read aloud to them in their language.",
+        "Hold the bar while you speak to have it read aloud. Their replies appear here.",
+    ]
+
+    private func bundle(_ language: String) throws -> Bundle {
+        let app = Bundle(for: Captioner.self)
+        let path = try #require(app.path(forResource: language, ofType: "lproj"), "no \(language).lproj")
+        return try #require(Bundle(path: path))
+    }
+
+    @Test func everyBarStringIsTranslatedInEveryLanguage() throws {
+        for language in Self.languages {
+            let b = try bundle(language)
+            for key in Self.barStrings {
+                let value = b.localizedString(forKey: key, value: "∅", table: nil)
+                #expect(value != "∅", "\(language) is missing \(key)")
+                #expect(value.components(separatedBy: "%@").count == key.components(separatedBy: "%@").count, "\(language): \(key)")
+            }
+        }
+    }
+
+    @Test func noLeftoverHoldToTalk() throws {
+        for language in Self.languages + ["en"] {
+            guard let path = Bundle(for: Captioner.self).path(forResource: language, ofType: "lproj"), let b = Bundle(path: path) else { continue }
+            for key in ["Hold to Talk", "Listening… Release to Speak", "Speaking…"] {
+                #expect(b.localizedString(forKey: key, value: "∅", table: nil) == "∅", "\(language) still has \(key)")
+            }
+        }
+    }
+
+    /// Russian, Korean and Arabic put the language after a colon instead of
+    /// a form that would need declining or a particle.
+    @Test func inflectedLanguagesUseTheColonForm() throws {
+        for language in ["ru", "ko", "ar"] {
+            let b = try bundle(language)
+            for key in ["Release to say it aloud in %@", "Release to say it in %@"] {
+                #expect(b.localizedString(forKey: key, value: "∅", table: nil).hasSuffix(": %@"), "\(language): \(key)")
+            }
+        }
+    }
+}
+
 private final class FixtureToken {}

@@ -486,7 +486,7 @@ private struct CaptionList: View {
 
     private var emptyText: LocalizedStringKey {
         switch (mode, waiting) {
-        case (.faceToFace, true): "Hold the bar below to talk. Their replies appear here."
+        case (.faceToFace, true): "Hold the bar while you speak to have it read aloud. Their replies appear here."
         case (_, true): "Listening… start talking"
         default: "Captions will appear here"
         }

@@ -8,6 +8,9 @@ struct Language: Identifiable, Hashable {
 
     /// Name in the app's current UI language, e.g. "Japanese" / "日语".
     var name: String { Locale.current.localizedString(forLanguageCode: code)?.localizedCapitalized ?? code }
+    /// Name as used inside a sentence ("en español", "auf Spanisch"): the
+    /// UI language's own casing, not capitalized like `name`.
+    var inlineName: String { Locale.current.localizedString(forLanguageCode: code) ?? code }
     /// Name in the language itself, e.g. "日本語".
     var nativeName: String { Locale(identifier: code).localizedString(forLanguageCode: code)?.localizedCapitalized ?? code }
     /// "Japanese · 日本語" (just "English" when they're the same).
