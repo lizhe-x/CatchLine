@@ -27,10 +27,18 @@ nonisolated enum AppConfig {
     /// Face-to-face speech (GET https://api.soniox.com/v1/tts-models, 2026-12).
     static let sonioxTTSWebSocketURL = URL(string: "wss://tts-rt.soniox.com/tts-websocket")!
     static let sonioxTTSModel = "tts-rt-v2"
-    /// Face-to-face voice. Soniox (measured release → first sound ≈ 0.6 s from
-    /// a Mac, more natural) by default; the system voice is the backup and
-    /// can be chosen in Debug builds' Settings.
-    static let defaultSpeechEngine = SpeechEngineKind.soniox
+    /// Face-to-face voice. 2.0.1 ships with the system voice: the backend's
+    /// `/api/tts-key` (needed for Soniox TTS) isn't deployed, and with the
+    /// system voice as default the app never requests it. Switch back to
+    /// `.soniox` (release → first sound ≈ 0.6 s from a Mac, more natural voice)
+    /// once the endpoint is live. Debug builds can pick either in Settings.
+    static let defaultSpeechEngine = SpeechEngineKind.system
+
+    #if DEBUG
+    static let isDebugBuild = true
+    #else
+    static let isDebugBuild = false
+    #endif
 
     #if DEBUG
     /// Launch with `-CatchlineLocalMock YES` to use the Vite dev mock at

@@ -128,6 +128,8 @@ final class FaceToFace {
         let waiting = pendingPick
         abandonUtterance()
         remember(code)
+        // Load the voice as soon as the language is known (also when not listening yet).
+        if code != Language.auto { engine.prepare(language: code) }
         if let waiting, code != Language.auto, captioner.isRunning, captioner.isFaceToFace {
             // Words spoken while the language was unknown: say them in the new one.
             pendingPick = nil
@@ -202,6 +204,8 @@ final class FaceToFace {
         guard captioner.isRunning, captioner.isFaceToFace else { return }
         detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
         captioner.reconfigure(config(for: settings), twoWayFallback: fallbackConfig(for: settings))
+        // Load the voice now, so the first sentence in this language isn't slow.
+        if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
     }
 
     private func remember(_ code: String) {
@@ -645,9 +649,17 @@ final class FaceToFace {
 
     // MARK: - Engine choice
 
+    /// Which voice to use. Only Debug builds honour the Settings switch: a
+    /// choice saved by a Debug build on the same phone must not make a
+    /// release build ask the (undeployed) `/api/tts-key` for every sentence.
+    nonisolated static func engineKind(choice: String?, debugBuild: Bool) -> SpeechEngineKind {
+        guard debugBuild, let choice, let kind = SpeechEngineKind(rawValue: choice) else { return AppConfig.defaultSpeechEngine }
+        return kind
+    }
+
     private var engine: SpeechEngine {
         if let engineOverride { return engineOverride }
-        let kind = defaults.string(forKey: Prefs.speechEngine).flatMap(SpeechEngineKind.init(rawValue:)) ?? AppConfig.defaultSpeechEngine
+        let kind = Self.engineKind(choice: defaults.string(forKey: Prefs.speechEngine), debugBuild: AppConfig.isDebugBuild)
         if let engine = engines[kind] { return engine }
         let system = engines[.system] ?? SystemSpeechEngine()
         engines[.system] = system

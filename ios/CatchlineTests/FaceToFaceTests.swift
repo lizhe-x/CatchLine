@@ -1254,4 +1254,22 @@ struct SpeechEngineSafetyTests {
     }
 }
 
+// MARK: - 2.0.1: system voice by default, Soniox TTS key never requested in Release
+
+struct SpeechEngineChoiceTests {
+    @Test func releaseUsesTheSystemVoiceWhateverWasSaved() {
+        #expect(AppConfig.defaultSpeechEngine == .system)
+        #expect(FaceToFace.engineKind(choice: nil, debugBuild: false) == .system)
+        // A Debug build on the same phone may have saved "soniox": Release ignores it,
+        // so it never asks /api/tts-key.
+        #expect(FaceToFace.engineKind(choice: "soniox", debugBuild: false) == .system)
+    }
+
+    @Test func debugHonoursTheSettingsSwitch() {
+        #expect(FaceToFace.engineKind(choice: nil, debugBuild: true) == .system)
+        #expect(FaceToFace.engineKind(choice: "soniox", debugBuild: true) == .soniox)
+        #expect(FaceToFace.engineKind(choice: "bogus", debugBuild: true) == .system)
+    }
+}
+
 private final class FixtureToken {}

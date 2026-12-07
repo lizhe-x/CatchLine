@@ -48,6 +48,10 @@
 - [ ] 两边同一种语言 → 只显示字幕，不翻译
 - [ ] ⇄ 互换；收听中语言标签不可改
 
+### Soniox 连接鉴权（2.0.1 起 key 只放在 WebSocket 请求头）
+- [x] 2026-12-07 模拟器实测：只带 `Authorization: Bearer <临时 key>`、配置里没有 `api_key`，双向 zh↔es 连接正常出结果；错 key 报 401「Incorrect API key」（说明请求头确实发出去了）。复测：用后端同样方式铸一个临时 key，`TEST_RUNNER_SONIOX_TEMP_KEY=<key> xcodebuild test … -only-testing:CatchlineTests/SonioxLiveAuthTests`（不设变量时这条测试自动跳过）。
+- [ ] 真机 TestFlight 版：字幕和面对面都能连上（2027-01-15 起 Soniox 拒绝把 key 放在配置里的旧连接）
+
 ### 面对面模式（2026-12-06 新增，只能真机验）
 需要后端已部署 `POST /api/tts-key`；没部署时 App 自动改用系统语音（设置 → 开发者区「Face to Face (Debug)」能切换语音引擎、看「松手 → 出声」毫秒数，仅 Debug 包）。
 - [ ] 戴 AirPods（已连接、正在用）进面对面，按住说一句松手：声音从**手机外放**出来，不从耳机出来
