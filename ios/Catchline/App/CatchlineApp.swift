@@ -7,6 +7,7 @@ struct CatchlineApp: App {
     @State private var faceToFace: FaceToFace
 
     init() {
+        Prefs.migrateTheirLanguage()
         let store = SubscriptionStore()
         let api = APIClient()
         api.entitlementProvider = { await store.activeJWS }

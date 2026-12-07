@@ -11,11 +11,9 @@ struct CaptionScreen: View {
     @AppStorage(Prefs.background) private var background = ""
     @AppStorage(Prefs.crossBorderConsent) private var crossBorderConsent = false
     @AppStorage(Prefs.captionMode) private var mode = CaptionMode.captions
-    @AppStorage(Prefs.theirLang) private var theirLang = Language.auto
     @AppStorage(Prefs.recentTheirLangs) private var recentTheirLangs = ""
     @AppStorage(Prefs.faceToFaceHintShown) private var faceToFaceHintShown = false
     @Environment(FaceToFace.self) private var faceToFace
-    @State private var showTheirLanguages = false
     @Environment(\.openURL) private var openURL
     @State private var showSettings = false
     @State private var showPaywall = false
@@ -29,20 +27,11 @@ struct CaptionScreen: View {
         VStack(spacing: 0) {
             modePicker
             header
-            if mode == .faceToFace {
-                FaceToFaceLanguageBar(
-                    myLanguage: targetLang,
-                    theirLanguage: theirLang,
-                    canChangeMine: !captioner.status.isActive && captioner.status != .stopping,
-                    onMine: { showLanguages = true },
-                    onTheirs: { showTheirLanguages = true }
-                )
-            } else {
-                languageBar
-            }
+            languageBar
             AllowanceBar { showPaywall = true }
             Divider()
-            CaptionList(transcript: captioner.transcript, fontScale: fontScale, waiting: captioner.status == .live, mode: mode)
+            CaptionList(transcript: captioner.transcript, fontScale: fontScale, waiting: captioner.status == .live, mode: mode,
+                        listening: captioner.isRunning)
             if mode == .faceToFace, !faceToFaceHintShown {
                 FaceToFaceHint { withAnimation { faceToFaceHintShown = true } }
             }
@@ -72,6 +61,12 @@ struct CaptionScreen: View {
             controls
         }
         .task {
+            // The talk bar starts face to face itself; it must ask for the
+            // cross-border consent first where needed (after the touch).
+            let china = await AppConfig.isMainlandChinaStorefront()
+            faceToFace.consentRequired = { china && !UserDefaults.standard.bool(forKey: Prefs.crossBorderConsent) }
+            let ask = $askCrossBorderConsent
+            faceToFace.onConsentNeeded = { ask.wrappedValue = true }
             if AppConfig.autoStart && captioner.status == .idle { start() }
             if AppConfig.showSettings { showSettings = true }
             if AppConfig.showPaywall { showPaywall = true }
@@ -83,13 +78,16 @@ struct CaptionScreen: View {
             PaywallSheet()
         }
         .sheet(isPresented: $showLanguages) {
-            LanguageSheet(sourceLang: $sourceLang, targetLang: $targetLang)
+            // One sheet for both modes; face to face adds a footnote and keeps
+            // my language fixed while listening.
+            LanguageSheet(sourceLang: $sourceLang, targetLang: $targetLang, mode: mode,
+                          lockMine: mode == .faceToFace && captioner.isRunning)
         }
-        .sheet(isPresented: $showTheirLanguages) {
-            TheirLanguageSheet(selection: theirLang, myLanguage: targetLang, recent: recentTheirLangs) { code in
-                faceToFace.setTheirLanguage(code, settings: settings)
-                showTheirLanguages = false
-            }
+        .onChange(of: sourceLang) {
+            if mode == .faceToFace { faceToFace.theirLanguageSettingChanged(settings: settings) }
+        }
+        .onChange(of: targetLang) {
+            if mode == .faceToFace { faceToFace.theirLanguageSettingChanged(settings: settings) }
         }
         .sheet(item: Binding(get: { faceToFace.pendingPick }, set: { if $0 == nil { faceToFace.dismissPick() } })) { pick in
             QuickLanguagePicker(original: pick.original, myLanguage: targetLang, recent: recentTheirLangs) { code in
@@ -180,39 +178,24 @@ struct CaptionScreen: View {
         .padding(.vertical, 10)
     }
 
-    /// "Auto-detect → 中文  ⇄" — tap to change, ⇄ to swap.
+    /// "Spanish → 中文" (captions) / "Auto · Spanish ↔ 中文" (face to face):
+    /// their language left, mine right, in both modes; tap to change.
     private var languageBar: some View {
-        HStack(spacing: 8) {
-            Button {
-                showLanguages = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "globe")
-                    Text(sourceLang == Language.auto ? String(localized: "Auto-detect") : Language(code: sourceLang).name)
-                    Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                    Text(Language(code: targetLang).name)
-                    if sourceLang == targetLang {
-                        Text("Captions only").foregroundStyle(.secondary)
-                    }
-                    Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-            }
-            .accessibilityLabel("Languages")
-            Spacer()
-            Button {
-                (sourceLang, targetLang) = (targetLang, sourceLang)
-            } label: {
-                Image(systemName: "arrow.left.arrow.right")
-            }
-            .disabled(sourceLang == Language.auto || sourceLang == targetLang)
-            .accessibilityLabel("Swap languages")
-        }
-        .font(.subheadline.weight(.medium))
-        .buttonStyle(.borderless)
-        .disabled(captioner.status.isActive || captioner.status == .stopping)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        let display = LanguagePairDisplay.make(
+            mode: mode, picked: sourceLang, mine: targetLang,
+            faceToFaceTheirs: faceToFace.theirLanguageLabel
+        )
+        return LanguagePairBar(
+            mode: mode,
+            theirs: display.theirs,
+            mine: display.mine,
+            captionsOnly: display.captionsOnly,
+            onSwap: display.canSwap ? { (sourceLang, targetLang) = (targetLang, sourceLang) } : nil,
+            onOpen: { showLanguages = true }
+        )
+        // Caption mode: fixed while listening (as before). Face to face: their
+        // language can change mid-conversation; the sheet locks mine.
+        .disabled(captioner.status == .stopping || (mode == .captions && captioner.status.isActive))
     }
 
     private func offerDetectedSource() {
@@ -253,17 +236,28 @@ struct CaptionScreen: View {
     @ViewBuilder
     private var controls: some View {
         HStack(spacing: 12) {
-            if mode == .faceToFace, captioner.status.isActive, captioner.isFaceToFace {
+            if mode == .faceToFace {
+                // Face to face has no separate Start: the bar is always here and
+                // starts listening itself (hold = speak, tap = just listen).
                 TalkBar()
-                Button(role: .destructive) {
-                    Task { await captioner.stop() }
-                } label: {
-                    // The bordered style adds ~7 pt above and below: match the bar.
-                    Image(systemName: "stop.fill").frame(width: 30, height: TalkBar.height - 14)
+                if captioner.isRunning || captioner.status == .stopping {
+                    Button(role: .destructive) {
+                        Task { await captioner.stop() }
+                    } label: {
+                        // The bordered style adds ~7 pt above and below: match the bar.
+                        Image(systemName: "stop.fill").frame(width: 30, height: TalkBar.height - 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
+                    .disabled(captioner.status == .stopping)
+                    .accessibilityLabel("Stop")
+                } else if !captioner.transcript.isEmpty, let file = exportFile() {
+                    ShareLink(item: file) {
+                        Image(systemName: "square.and.arrow.up").frame(width: 30, height: TalkBar.height - 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Export")
                 }
-                .buttonStyle(.bordered)
-                .tint(.red)
-                .accessibilityLabel("Stop")
             } else if captioner.status.isActive || captioner.status == .stopping {
                 Button(role: .destructive) {
                     Task { await captioner.stop() }
@@ -396,6 +390,7 @@ private struct CaptionList: View {
     let fontScale: Double
     let waiting: Bool
     var mode: CaptionMode = .captions
+    var listening = false
     @Environment(FaceToFace.self) private var faceToFace
     @State private var stickToTop = true
     @State private var atTop = true
@@ -487,6 +482,7 @@ private struct CaptionList: View {
     private var emptyText: LocalizedStringKey {
         switch (mode, waiting) {
         case (.faceToFace, true): "Hold the bar while you speak to have it read aloud. Their replies appear here."
+        case (.faceToFace, false) where !listening: "Hold the bar below and speak, or tap it to start listening."
         case (_, true): "Listening… start talking"
         default: "Captions will appear here"
         }

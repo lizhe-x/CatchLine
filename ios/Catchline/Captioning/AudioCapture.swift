@@ -77,8 +77,19 @@ nonisolated protocol RecordingSession: AnyObject {
 extension AVAudioSession: RecordingSession {}
 
 enum MicrophonePermission {
+    enum State { case undetermined, granted, denied }
+
     static func request() async -> Bool {
         await AVAudioApplication.requestRecordPermission()
+    }
+
+    /// Without asking: whether the system prompt would still appear.
+    static var state: State {
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted: .granted
+        case .denied: .denied
+        default: .undetermined
+        }
     }
 }
 

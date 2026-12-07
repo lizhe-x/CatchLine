@@ -8,6 +8,7 @@ struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Prefs.sourceLang) private var sourceLang = Language.auto
     @AppStorage(Prefs.targetLang) private var targetLang = Language.systemTarget
+    @AppStorage(Prefs.recentTheirLangs) private var recent = ""
     @AppStorage(Prefs.terms) private var terms = ""
     @AppStorage(Prefs.background) private var background = ""
     @AppStorage(Prefs.crossBorderConsent) private var crossBorderConsent = false
@@ -17,16 +18,19 @@ struct SettingsSheet: View {
         NavigationStack {
             Form {
                 Section("Languages") {
+                    // Same names and order as the language sheet (theirs, then mine).
                     NavigationLink {
-                        LanguagePicker(title: "Language you’ll hear", selection: $sourceLang, allowsAuto: true,
-                                       suggested: Language.likelySources(target: targetLang))
+                        LanguagePicker(title: "Their language", selection: Binding(get: { sourceLang }, set: {
+                            sourceLang = $0
+                            RecentLanguages.remember($0)
+                        }), allowsAuto: true, suggested: RecentLanguages.quickChoices(recent: recent, myLanguage: targetLang))
                     } label: {
-                        LabeledContent("Listen to", value: sourceLang == Language.auto ? String(localized: "Auto-detect") : Language(code: sourceLang).label)
+                        LabeledContent("Their language", value: sourceLang == Language.auto ? String(localized: "Auto-detect") : Language(code: sourceLang).label)
                     }
                     NavigationLink {
-                        LanguagePicker(title: "Translate into", selection: $targetLang)
+                        LanguagePicker(title: "Your language", selection: $targetLang)
                     } label: {
-                        LabeledContent("Translate into", value: Language(code: targetLang).label)
+                        LabeledContent("Your language", value: Language(code: targetLang).label)
                     }
                 }
                 Section {

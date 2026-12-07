@@ -110,9 +110,43 @@ final class FaceToFace {
 
     // MARK: - Languages
 
+    // One language model for both modes (2026-12-07): "their language" is the
+    // shared setting `Prefs.sourceLang` — Auto, or a language picked by hand
+    // in either mode. In face to face, Auto means "find out this session": a
+    // detected language lives in `detectedTheirLanguage` only and is never
+    // written back; the next session starts at Auto again.
+
     var myLanguage: String { defaults.string(forKey: Prefs.targetLang) ?? Language.systemTarget }
-    var theirLanguage: String { defaults.string(forKey: Prefs.theirLang) ?? Language.auto }
+    /// The shared setting as picked by hand (or Auto).
+    var pickedTheirLanguage: String { defaults.string(forKey: Prefs.sourceLang) ?? Language.auto }
+    /// Found automatically this session (Auto only).
+    private(set) var detectedTheirLanguage: String?
     var recentTheirLanguages: String { defaults.string(forKey: Prefs.recentTheirLangs) ?? "" }
+
+    /// The other person's language for this session: picked by hand, else
+    /// detected this session, else Auto. Face to face needs two different
+    /// languages, so a pick equal to mine counts as Auto (no two-way stream
+    /// with the same language twice), as does a pair Soniox refused.
+    var theirLanguage: String {
+        let picked = pickedTheirLanguage
+        if picked != Language.auto, picked != myLanguage, !unsupported.contains(picked) { return picked }
+        if let detected = detectedTheirLanguage, detected != myLanguage, !unsupported.contains(detected) { return detected }
+        return Language.auto
+    }
+
+    /// What the header shows on the left in face to face: "Spanish",
+    /// "Auto · Spanish" (detected this session) or "Auto".
+    var theirLanguageLabel: String {
+        let picked = pickedTheirLanguage
+        if picked != Language.auto, picked != myLanguage, !unsupported.contains(picked) { return Language(code: picked).name }
+        if let detected = detectedTheirLanguage, theirLanguage == detected {
+            return String(localized: "Auto · \(Language(code: detected).name)")
+        }
+        return String(localized: "Auto")
+    }
+
+    /// The language the running session was last configured for.
+    @ObservationIgnored private var appliedTheirLanguage: String?
 
     func config(for settings: CaptionSettings) -> SonioxConfig {
         settings.faceToFaceConfig(theirs: theirLanguage, recent: RecentLanguages.decode(recentTheirLanguages))
@@ -122,19 +156,29 @@ final class FaceToFace {
         settings.faceToFaceConfig(theirs: Language.auto, recent: RecentLanguages.decode(recentTheirLanguages))
     }
 
-    /// The chip "Them: Spanish" / "Them: Auto" (F2F-02).
+    /// A pick by hand (the shared language sheet writes the setting itself
+    /// and calls `theirLanguageSettingChanged`).
     func setTheirLanguage(_ code: String, settings: CaptionSettings) {
+        remember(code)
+        theirLanguageSettingChanged(settings: settings)
+    }
+
+    /// The shared "their language" (or my language) setting changed. Only
+    /// does something if the language this session uses actually changes.
+    func theirLanguageSettingChanged(settings: CaptionSettings) {
+        let language = theirLanguage
+        // Load the voice as soon as the language is known (also when not listening yet).
+        if language != Language.auto { engine.prepare(language: language) }
+        guard captioner.isRunning, captioner.isFaceToFace, language != appliedTheirLanguage else { return }
         // Whatever was held, waiting or playing belongs to the old language.
         let waiting = pendingPick
         abandonUtterance()
-        remember(code)
-        // Load the voice as soon as the language is known (also when not listening yet).
-        if code != Language.auto { engine.prepare(language: code) }
-        if let waiting, code != Language.auto, captioner.isRunning, captioner.isFaceToFace {
+        if language == Language.auto { detectedTheirLanguage = nil }
+        if let waiting, language != Language.auto {
             // Words spoken while the language was unknown: say them in the new one.
             pendingPick = nil
             detector = nil
-            translateAgain(waiting, into: code)
+            translateAgain(waiting, into: language)
             return
         }
         sessionLanguageChanged(settings: settings)
@@ -158,10 +202,45 @@ final class FaceToFace {
 
     // MARK: - Session
 
+    /// Start listening (a tap on the bar, or after the consent / permission
+    /// prompts). Nothing is spoken.
     func start(settings: CaptionSettings) async {
         resetSession()
-        await captioner.start(config: config(for: settings), faceToFace: true, twoWayFallback: fallbackConfig(for: settings))
+        _ = await openSession(config(for: settings), fallbackConfig(for: settings), openWindow: false)
         if captioner.isRunning { sessionStarted() }
+    }
+
+    func startListening() async {
+        await start(settings: storedSettings())
+    }
+
+    /// Opens the face-to-face session. `openWindow`: the hold that started it
+    /// is already the first utterance; returns its opening marker.
+    private func openSession(_ config: SonioxConfig, _ fallback: SonioxConfig?, openWindow: Bool) async -> Int? {
+        if let starter { return await starter(config, fallback, openWindow) }
+        return await captioner.start(config: config, faceToFace: true, twoWayFallback: fallback,
+                                     keepTranscript: true, openTalkWindow: openWindow)
+    }
+
+    /// Tests: replaces `Captioner.start` (no microphone or network).
+    @ObservationIgnored var starter: ((SonioxConfig, SonioxConfig?, Bool) async -> Int?)?
+
+    /// China mainland storefront without the cross-border consent yet: the
+    /// microphone can't start until the user agrees (asked after the touch).
+    @ObservationIgnored var consentRequired: () -> Bool = { false }
+    /// Shows the consent alert; agreeing starts listening (nothing spoken).
+    @ObservationIgnored var onConsentNeeded: (() -> Void)?
+    @ObservationIgnored var microphonePermission: () -> MicrophonePermission.State = { MicrophonePermission.state }
+    @ObservationIgnored var requestMicrophone: () async -> Bool = { await MicrophonePermission.request() }
+
+    /// Settings as stored (languages, keywords), listening or not.
+    private func storedSettings() -> CaptionSettings {
+        CaptionSettings(
+            sourceLang: defaults.string(forKey: Prefs.sourceLang) ?? Language.auto,
+            targetLang: myLanguage,
+            terms: defaults.string(forKey: Prefs.terms) ?? "",
+            background: defaults.string(forKey: Prefs.background) ?? ""
+        )
     }
 
     /// Captions ↔ face to face while listening (F2F-01: one tap, no restart).
@@ -193,25 +272,105 @@ final class FaceToFace {
         captioner.transcript.endHold()
         talk = .idle
         captioner.micMuted = false
+        // A detected language and refused pairs belong to the session that found them.
+        detectedTheirLanguage = nil
+        unsupported = []
+        appliedTheirLanguage = nil
+        cold = .none
+        pendingRelease = nil
     }
 
     private func sessionStarted() {
+        appliedTheirLanguage = theirLanguage
         detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
         if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
     }
 
     private func sessionLanguageChanged(settings: CaptionSettings) {
         guard captioner.isRunning, captioner.isFaceToFace else { return }
+        appliedTheirLanguage = theirLanguage
         detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
         captioner.reconfigure(config(for: settings), twoWayFallback: fallbackConfig(for: settings))
         // Load the voice now, so the first sentence in this language isn't slow.
         if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
     }
 
+    /// A language picked by hand: the shared setting for both modes.
     private func remember(_ code: String) {
-        defaults.set(code, forKey: Prefs.theirLang)
-        if code != Language.auto {
-            defaults.set(RecentLanguages.adding(code, to: recentTheirLanguages), forKey: Prefs.recentTheirLangs)
+        defaults.set(code, forKey: Prefs.sourceLang)
+        RecentLanguages.remember(code, in: defaults)
+    }
+
+    // MARK: - Starting from the talk bar (2026-12-07: no separate Start)
+
+    private enum ColdStart { case none, starting, waitingForConsent, askingPermission }
+    @ObservationIgnored private var cold = ColdStart.none
+    /// The finger lifted before the session was up.
+    @ObservationIgnored private var pendingRelease: (inside: Bool, at: Date)?
+    /// The utterance that started the session waits on a connection too:
+    /// lease (~0.2–1 s) + socket (~0.6 s) + the buffered audio + finalize
+    /// (~0.3 s) + translation (~0.3 s) is ~2–3 s on a decent network; 10 s
+    /// bounds a slow one, then the bar frees itself.
+    @ObservationIgnored var coldReleaseTimeout: Duration = .seconds(10)
+    /// The current hold started the session (longer wait, "connecting" state).
+    @ObservationIgnored private var holdStartedSession = false
+
+    /// Not listening yet: the touch starts the session. A hold is also the
+    /// first utterance (its audio is captured from the start and sent once
+    /// the stream is up); a tap just starts listening.
+    private func coldPress() {
+        guard cold == .none, captioner.status != .stopping else { return }
+        gesture.press(at: .now)
+        talk = .holding
+        if notice != nil { notice = nil }
+        if consentRequired() {
+            cold = .waitingForConsent // asked after the touch, never mid-hold
+            return
+        }
+        switch microphonePermission() {
+        case .undetermined:
+            // The system prompt is about to take the touch away: this touch
+            // can't be an utterance. Listening starts once access is granted.
+            cold = .askingPermission
+            Task { [weak self] in
+                guard let self else { return }
+                let granted = await self.requestMicrophone()
+                self.cold = .none
+                self.gesture = HoldGesture()
+                self.talk = .idle
+                if granted { await self.startListening() }
+            }
+            return
+        case .denied, .granted:
+            break // denied: Captioner.start shows how to turn it on
+        }
+        cold = .starting
+        Task { [weak self] in await self?.coldStart() }
+    }
+
+    private func coldStart() async {
+        let settings = storedSettings()
+        let (keepGesture, keepTalk) = (gesture, talk)
+        resetSession() // the previous session's leftovers, not this touch
+        (gesture, talk) = (keepGesture, keepTalk)
+        cold = .starting
+        let open = await openSession(config(for: settings), fallbackConfig(for: settings), openWindow: true)
+        cold = .none
+        guard captioner.isRunning, let open else {
+            // Quota, App Attest, microphone…: Captioner says why; free the bar.
+            gesture = HoldGesture()
+            pendingRelease = nil
+            talk = .idle
+            return
+        }
+        sessionStarted()
+        holdStartedSession = true
+        slicer = UtteranceSlicer(openMarker: open, myLanguage: myLanguage, expectsTranslation: captioner.config?.isTwoWay == true)
+        holdMarkers = (open, nil)
+        presynthesized = []
+        if let release = pendingRelease {
+            pendingRelease = nil
+            finishRelease(inside: release.inside, at: release.at)
         }
     }
 
@@ -221,7 +380,10 @@ final class FaceToFace {
     /// bar has already shown the press and played the haptic itself, and
     /// anything slower (stopping playback, warming the voice) runs right after.
     func press() {
-        guard captioner.isFaceToFace, captioner.isRunning, !gesture.isPressed else { return }
+        guard !gesture.isPressed else { return }
+        guard captioner.isRunning else { return coldPress() }
+        guard captioner.isFaceToFace else { return }
+        holdStartedSession = false
         gesture.press(at: .now)
         talk = .holding
         if tipRowID != nil { tipRowID = nil } // not while holding the bar
@@ -249,20 +411,55 @@ final class FaceToFace {
 
     func release(inside: Bool) {
         guard gesture.isPressed else { return }
-        let outcome = gesture.release(at: .now, inside: inside)
+        let now = Date.now
+        switch cold {
+        case .starting:
+            // The session isn't up yet: finish once it is (the audio is safe).
+            pendingRelease = (inside, now)
+            var probe = gesture
+            talk = probe.release(at: now, inside: inside) == .speak ? .preparing : .idle
+        case .waitingForConsent:
+            cold = .none
+            gesture = HoldGesture()
+            talk = .idle
+            onConsentNeeded?() // agreeing starts listening; nothing is spoken
+        case .askingPermission:
+            break // the permission prompt took the touch; handled there
+        case .none:
+            finishRelease(inside: inside, at: now)
+        }
+    }
+
+    /// The system took the touch (an alert, a call): not an utterance, and
+    /// not a "Cancelled" either.
+    func touchCancelledBySystem() {
+        guard gesture.isPressed, cold != .askingPermission else { return }
+        release(inside: false)
+    }
+
+    private func finishRelease(inside: Bool, at date: Date) {
+        guard gesture.isPressed else { return }
+        let outcome = gesture.release(at: date, inside: inside)
         let close = captioner.releaseToTalk()
         if let close, let open = holdMarkers?.open { holdMarkers = (open, close) }
         guard outcome == .speak, let close, slicer != nil else {
+            // Tap or slide-off: nothing is said. If the touch started the
+            // session, it keeps listening (a tap means "just listen").
             slicer = nil
             presynthesized = []
             talk = .idle
             return
         }
         slicer?.released(closeMarker: close)
-        releasedAt = .now
+        releasedAt = date
         talk = .preparing
-        armTimeout(releaseTimeout)
+        armTimeout(holdStartedSession ? coldReleaseTimeout : releaseTimeout)
         finishIfComplete()
+    }
+
+    /// Released, and the session started by this hold isn't connected yet.
+    var isConnecting: Bool {
+        talk == .preparing && [.idle, .starting, .reconnecting].contains(captioner.status) && holdStartedSession
     }
 
     // MARK: - Stream events
@@ -322,7 +519,10 @@ final class FaceToFace {
         guard done.hasSpeech else {
             presynthesized = []
             talk = .idle
-            notice = String(localized: "Didn’t catch that. Hold the bar and speak again.")
+            // Never connected (or lost it): say so rather than "didn't catch that".
+            notice = ![.live, .waiting, .interrupted].contains(captioner.status)
+                ? String(localized: "Couldn’t connect yet. Check the network; CatchLine keeps trying.")
+                : String(localized: "Didn’t catch that. Hold the bar and speak again.")
             return
         }
         if !done.expectsTranslation {
@@ -364,7 +564,10 @@ final class FaceToFace {
     private func theirLanguageFound(_ language: String) {
         guard theirLanguage == Language.auto, !unsupported.contains(language) else { return }
         print("[f2f] their language:", language)
-        remember(language)
+        // This session only: never written to the setting (Auto stays Auto).
+        detectedTheirLanguage = language
+        appliedTheirLanguage = language
+        RecentLanguages.remember(language, in: defaults) // ordering of the lists only
         if let pick = pendingPick {
             pendingPick = nil
             translateAgain(pick, into: language)
@@ -377,8 +580,9 @@ final class FaceToFace {
     func pick(_ language: String) {
         guard let pick = pendingPick else { return }
         pendingPick = nil
-        remember(language)
+        remember(language) // picked by hand: shared with caption mode, kept
         detector = nil
+        appliedTheirLanguage = theirLanguage
         translateAgain(pick, into: language)
     }
 
@@ -412,8 +616,10 @@ final class FaceToFace {
 
     private func twoWayRefused(_ message: String) {
         let language = theirLanguage
+        // For this session only: the setting stays (caption mode can use it one-way).
         unsupported.insert(language)
-        defaults.set(Language.auto, forKey: Prefs.theirLang)
+        if detectedTheirLanguage == language { detectedTheirLanguage = nil }
+        appliedTheirLanguage = theirLanguage
         var detector = TheirLanguageDetector(myLanguage: myLanguage)
         detector.supported.subtract(unsupported)
         self.detector = detector

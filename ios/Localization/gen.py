@@ -36,5 +36,9 @@ unit = lambda v: {"stringUnit": {"state": "translated", "value": v}}
 strings = {k: v for k, v in json.load(open(root + 'Localizable.xcstrings'))['strings'].items() if k not in K}
 strings.update({k: {"localizations": {l: unit(T[l][i]) for l in sorted(T)}} for i, k in enumerate(K)})
 for k in ['A+', 'A−', 'CatchLine Pro', 'Mark Johnson, Acme Corp, W-2']: strings[k] = {"shouldTranslate": False}
+# No longer used by the app (kept above so the index-aligned lists stay intact):
+# build 7 names the two languages "Their language" / "Your language" everywhere.
+RETIRED = ["Language you’ll hear", "Listen to", "Translate into"]
+for k in RETIRED: strings.pop(k, None)
 json.dump({"sourceLanguage": "en", "strings": dict(sorted(strings.items())), "version": "1.0"}, open(root + 'Localizable.xcstrings', 'w'), ensure_ascii=False, indent=2)
-print(f"OK: {len(T)} languages x {len(K)} strings")
+print(f"OK: {len(T)} languages x {len(K) - len(RETIRED)} strings")

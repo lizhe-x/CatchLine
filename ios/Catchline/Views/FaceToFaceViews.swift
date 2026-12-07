@@ -1,74 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// "Me: Chinese · Them: Spanish ▾" — face-to-face language bar (F2F-02).
-struct FaceToFaceLanguageBar: View {
-    let myLanguage: String
-    let theirLanguage: String
-    /// My language is the shared "Translate into" setting; locked while listening.
-    let canChangeMine: Bool
-    var onMine: () -> Void
-    var onTheirs: () -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Button(action: onMine) {
-                HStack(spacing: 4) {
-                    Text("Me:").foregroundStyle(.secondary)
-                    Text(Language(code: myLanguage).name)
-                }
-                .lineLimit(1)
-            }
-            .disabled(!canChangeMine)
-            .accessibilityLabel(Text("My language: \(Language(code: myLanguage).name)"))
-            Image(systemName: "arrow.left.arrow.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-            Button(action: onTheirs) {
-                HStack(spacing: 4) {
-                    Text("Them:").foregroundStyle(.secondary)
-                    Text(theirLanguage == Language.auto ? String(localized: "Auto") : Language(code: theirLanguage).name)
-                    Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.thinMaterial, in: .capsule)
-            }
-            .accessibilityLabel(Text("Their language: \(theirLanguage == Language.auto ? String(localized: "Auto") : Language(code: theirLanguage).name)"))
-            Spacer()
-        }
-        .font(.subheadline.weight(.medium))
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-    }
-}
-
-/// Picker for the other person's language: Auto, recent, likely, all.
-struct TheirLanguageSheet: View {
-    let selection: String
-    let myLanguage: String
-    let recent: String
-    var onPick: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            LanguagePicker(
-                title: "Their language",
-                selection: Binding(get: { selection }, set: { onPick($0) }),
-                allowsAuto: true,
-                suggested: RecentLanguages.quickChoices(recent: recent, myLanguage: myLanguage),
-                excluded: [myLanguage]
-            )
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
-        }
-    }
-}
-
 /// After the user spoke before the other person's language was known:
 /// "Which language should I say it in?" (F2F-02).
 struct QuickLanguagePicker: View {
@@ -77,7 +9,6 @@ struct QuickLanguagePicker: View {
     let recent: String
     var onPick: (String) -> Void
     var onCancel: () -> Void
-    @State private var showAll = false
 
     var body: some View {
         NavigationStack {
@@ -90,23 +21,13 @@ struct QuickLanguagePicker: View {
                     Text("Say this in…")
                 }
                 Section {
-                    ForEach(RecentLanguages.quickChoices(recent: recent, myLanguage: myLanguage).prefix(6), id: \.self) { code in
-                        Button {
-                            onPick(code)
-                        } label: {
-                            Text(Language(code: code).label)
-                        }
-                        .tint(.primary)
-                    }
-                    NavigationLink {
-                        LanguagePicker(
-                            title: "Their language",
-                            selection: Binding(get: { "" }, set: { onPick($0) }),
-                            excluded: [myLanguage]
-                        )
-                    } label: {
-                        Text("More Languages…")
-                    }
+                    // The same rows and order as the language sheet, minus Auto.
+                    TheirLanguageRows(
+                        selection: Binding(get: { "" }, set: { onPick($0) }),
+                        myLanguage: myLanguage,
+                        recent: recent,
+                        allowsAuto: false
+                    )
                 } footer: {
                     Text("CatchLine remembers it for next time. You can change it at the top of the screen.")
                 }
@@ -138,14 +59,21 @@ struct TalkBar: View {
     /// Briefly shows "Cancelled" after a slide-off release.
     @State private var cancelledAt: Date?
 
-    @AppStorage(Prefs.theirLang) private var theirLang = Language.auto
+    @Environment(Captioner.self) private var captioner
+    /// Re-render when the shared language setting changes.
+    @AppStorage(Prefs.sourceLang) private var pickedTheirLang = Language.auto
+    @AppStorage(Prefs.targetLang) private var myLang = Language.systemTarget
 
     var body: some View {
         let state = shownState
+        let their = faceToFace.theirLanguage
+        let listening = captioner.isRunning
         let label = TalkBarLabel.make(
             state,
             cancelled: cancelledAt != nil,
-            theirLanguage: theirLang == Language.auto ? nil : Language(code: theirLang).inlineName
+            theirLanguage: their == Language.auto ? nil : Language(code: their).inlineName,
+            listening: listening,
+            connecting: faceToFace.isConnecting
         )
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -178,7 +106,8 @@ struct TalkBar: View {
             TalkTouchArea(
                 onDown: touchDown,
                 onMove: touchMoved,
-                onUp: touchUp
+                onUp: touchUp,
+                onSystemCancel: systemCancel
             )
         }
         .frame(maxWidth: .infinity)
@@ -187,8 +116,17 @@ struct TalkBar: View {
         .onAppear { haptics.prepare() }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label.subtitle.map { "\(label.title), \($0)" } ?? label.title))
-        .accessibilityHint(Text("Hold the bar while you speak. When you let go, it’s read aloud to them in their language."))
+        .accessibilityHint(listening
+            ? Text("Hold the bar while you speak. When you let go, it’s read aloud to them in their language.")
+            : Text("Hold while you speak to start and have it read aloud in their language, or tap to just start listening."))
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// The system took the touch (e.g. the microphone permission prompt):
+    /// no release tap, no "Cancelled", not an utterance.
+    private func systemCancel() {
+        _ = pad.touchUp(inside: true)
+        faceToFace.touchCancelledBySystem()
     }
 
     /// The finger decides the look while it's down; the model after that.
@@ -272,6 +210,7 @@ struct TalkTouchArea: UIViewRepresentable {
     var onDown: () -> Void
     var onMove: (Bool) -> Void
     var onUp: (Bool) -> Void
+    var onSystemCancel: () -> Void = {}
 
     func makeUIView(context: Context) -> TouchView {
         let view = TouchView()
@@ -285,12 +224,14 @@ struct TalkTouchArea: UIViewRepresentable {
         view.onDown = onDown
         view.onMove = onMove
         view.onUp = onUp
+        view.onSystemCancel = onSystemCancel
     }
 
     final class TouchView: UIView {
         var onDown: () -> Void = {}
         var onMove: (Bool) -> Void = { _ in }
         var onUp: (Bool) -> Void = { _ in }
+        var onSystemCancel: () -> Void = {}
         private var tracking: UITouch?
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -313,7 +254,7 @@ struct TalkTouchArea: UIViewRepresentable {
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard let tracking, touches.contains(tracking) else { return }
             self.tracking = nil
-            onUp(false) // the system took the touch: treat as cancel
+            onSystemCancel() // the system took the touch (an alert, a call)
         }
 
         /// A little slack so a thumb wobble doesn't cancel.
@@ -450,7 +391,7 @@ struct FaceToFaceHint: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Face to Face", systemImage: "person.2.wave.2.fill")
                 .font(.headline)
-            Text("Hold the bar while you speak. When you let go, it’s read aloud to them in their language.")
+            Text("Hold the bar below while you speak; when you let go, it’s read aloud in their language. To just listen, tap it.")
                 .font(.subheadline)
             Text("They just talk — their words appear here in your language.")
                 .font(.subheadline)

@@ -476,7 +476,7 @@ struct FaceToFaceControllerTests {
     private func make() -> (FaceToFace, FakeOutput, FakeEngine, Captioner, UserDefaults) {
         let defaults = UserDefaults(suiteName: "f2f-tests-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
-        defaults.set("es", forKey: Prefs.theirLang)
+        defaults.set("es", forKey: Prefs.sourceLang)
         let output = FakeOutput()
         let engine = FakeEngine()
         let captioner = Captioner(api: APIClient())
@@ -528,7 +528,8 @@ struct FaceToFaceControllerTests {
     @Test func unsupportedPairFallsBackToOneWay() {
         let (f2f, _, _, captioner, defaults) = make()
         captioner.onTwoWayUnsupported?("Two way translation between zh and es is not supported.")
-        #expect(defaults.string(forKey: Prefs.theirLang) == Language.auto)
+        #expect(f2f.theirLanguage == Language.auto) // for this session
+        #expect(defaults.string(forKey: Prefs.sourceLang) == "es") // the setting stays (caption mode can use it)
         #expect(f2f.notice?.isEmpty == false)
     }
 }
@@ -651,7 +652,7 @@ struct OneHoldOneRowTests {
     @Test func oneHoldIsOneRowOneUtteranceOneReplay() async throws {
         let defaults = UserDefaults(suiteName: "f2f-hold-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
-        defaults.set("es", forKey: Prefs.theirLang)
+        defaults.set("es", forKey: Prefs.sourceLang)
         let output = FakeOutput()
         let engine = FakeEngine()
         let captioner = Captioner(api: APIClient())
@@ -750,7 +751,7 @@ struct SpeakerToggleTests {
     private func make() -> (FaceToFace, FakeOutput, FakeEngine, Captioner) {
         let defaults = UserDefaults(suiteName: "f2f-toggle-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
-        defaults.set("es", forKey: Prefs.theirLang)
+        defaults.set("es", forKey: Prefs.sourceLang)
         let output = FakeOutput()
         let engine = FakeEngine()
         let captioner = Captioner(api: APIClient())
@@ -872,7 +873,7 @@ struct FullScreenTipControllerTests {
     private func make(hintShown: Bool = true, faceToFace: Bool = true) -> (FaceToFace, FakeOutput, UserDefaults) {
         let defaults = UserDefaults(suiteName: "f2f-tip-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
-        defaults.set("es", forKey: Prefs.theirLang)
+        defaults.set("es", forKey: Prefs.sourceLang)
         defaults.set(hintShown, forKey: Prefs.faceToFaceHintShown)
         let output = FakeOutput()
         let captioner = Captioner(api: APIClient())
@@ -1037,7 +1038,7 @@ struct LanguageChangeTests {
     private func make(their: String) -> (FaceToFace, FakeOutput, FakeEngine, Captioner, UserDefaults) {
         let defaults = UserDefaults(suiteName: "f2f-lang-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
-        defaults.set(their, forKey: Prefs.theirLang)
+        defaults.set(their, forKey: Prefs.sourceLang)
         defaults.set(true, forKey: Prefs.faceToFaceHintShown)
         let output = FakeOutput()
         let engine = FakeEngine()
@@ -1151,7 +1152,8 @@ struct LanguageChangeTests {
         await hold(f2f, captioner, say: "你好", translation: "Kaixo", into: "eu")
         captioner.onTwoWayUnsupported?("Two way translation between zh and eu is not supported.")
         #expect(f2f.talk == .idle)
-        #expect(defaults.string(forKey: Prefs.theirLang) == Language.auto)
+        #expect(f2f.theirLanguage == Language.auto)
+        #expect(defaults.string(forKey: Prefs.sourceLang) == "eu")
         f2f.setTheirLanguage("ja", settings: settings)
         await hold(f2f, captioner, say: "你好", translation: "こんにちは", into: "ja")
         await waitUntil { output.scheduled.contains(Data("こんにちは".utf8)) }

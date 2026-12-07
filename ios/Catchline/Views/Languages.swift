@@ -89,10 +89,28 @@ enum Prefs {
     static let crossBorderConsent = "crossBorderConsent"
     /// `CaptionMode` raw value: the caption page opens in the mode used last.
     static let captionMode = "captionMode"
-    /// Face to face: the other person's language, or `Language.auto`.
-    static let theirLang = "theirLang"
-    /// Face to face: their languages used before, newest first, comma separated.
+    /// Build 6 kept face to face's "their language" here, separate from
+    /// `sourceLang` and also written when it was detected. Since build 7 there
+    /// is one "their language" setting (`sourceLang`) for both modes; see
+    /// `migrateTheirLanguage()`.
+    static let legacyTheirLang = "theirLang"
+    /// Their languages picked by hand before (either mode), newest first, comma separated.
     static let recentTheirLangs = "recentTheirLangs"
+
+    /// One-time move of build 6's face-to-face language into the shared
+    /// setting. Build 6 didn't record whether it was picked or detected, so a
+    /// stored language counts as picked — but only if the shared setting is
+    /// still Auto (a language picked for caption mode wins). Returns whether
+    /// anything moved.
+    @discardableResult
+    static func migrateTheirLanguage(_ defaults: UserDefaults = .standard) -> Bool {
+        guard let old = defaults.string(forKey: legacyTheirLang) else { return false }
+        defaults.removeObject(forKey: legacyTheirLang)
+        let current = defaults.string(forKey: sourceLang) ?? Language.auto
+        guard current == Language.auto, old != Language.auto, Language.sonioxCodes.contains(old) else { return false }
+        defaults.set(old, forKey: sourceLang)
+        return true
+    }
     /// The one-time "hold below to talk" hint was shown.
     static let faceToFaceHintShown = "faceToFaceHintShown"
     /// Full-screen tip (F2F-06): times shown, and whether it's done for good.

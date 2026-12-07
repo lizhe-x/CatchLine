@@ -399,11 +399,19 @@ struct TalkBarLabel: Equatable {
     static let speakingIcon = "waveform"
 
     /// `theirLanguage`: the name as used in a sentence, nil while Auto/unknown.
-    static func make(_ state: FaceToFace.TalkState, cancelled: Bool, theirLanguage: String?) -> TalkBarLabel {
+    /// `listening`: a session is running. Before it is, the bar itself starts
+    /// one (no separate Start): hold = start and speak, tap = just listen.
+    /// `connecting`: released, and the session this hold started isn't up yet.
+    static func make(_ state: FaceToFace.TalkState, cancelled: Bool, theirLanguage: String?,
+                     listening: Bool = true, connecting: Bool = false) -> TalkBarLabel {
         if cancelled, state == .idle {
             return .init(title: String(localized: "Cancelled"), subtitle: nil, icon: "xmark")
         }
         switch state {
+        case .idle where !listening:
+            return .init(title: String(localized: "Hold and Speak"), subtitle: String(localized: "or tap to just listen"), icon: sayAloudIcon)
+        case .preparing where connecting:
+            return .init(title: String(localized: "Connecting…"), subtitle: nil, icon: speakingIcon)
         case .idle:
             return .init(
                 title: String(localized: "Hold and Speak"),
@@ -422,6 +430,35 @@ struct TalkBarLabel: Equatable {
             return .init(title: String(localized: "Preparing…"), subtitle: nil, icon: speakingIcon)
         case .speaking:
             return .init(title: String(localized: "Saying It Aloud…"), subtitle: nil, icon: speakingIcon)
+        }
+    }
+}
+
+/// The header's language pair, one model for both modes (2026-12-07): their
+/// language LEFT, mine RIGHT. Caption mode: one-way arrow, a swap button only
+/// when swapping does something. Face to face: two-way arrow (not a button),
+/// their side reads "Spanish", "Auto · Spanish" (found this session) or "Auto".
+struct LanguagePairDisplay: Equatable {
+    var theirs: String
+    var mine: String
+    var arrow: String
+    var captionsOnly: Bool
+    var canSwap: Bool
+
+    @MainActor
+    static func make(mode: CaptionMode, picked: String, mine: String, faceToFaceTheirs: String) -> LanguagePairDisplay {
+        let mineName = Language(code: mine).name
+        switch mode {
+        case .captions:
+            let specific = picked != Language.auto
+            return .init(
+                theirs: specific ? Language(code: picked).name : String(localized: "Auto"),
+                mine: mineName, arrow: LanguagePairBar.arrow(.captions),
+                captionsOnly: picked == mine, canSwap: specific && picked != mine
+            )
+        case .faceToFace:
+            return .init(theirs: faceToFaceTheirs, mine: mineName, arrow: LanguagePairBar.arrow(.faceToFace),
+                         captionsOnly: false, canSwap: false)
         }
     }
 }
@@ -476,6 +513,24 @@ enum RecentLanguages {
 
     static func adding(_ code: String, to stored: String) -> String {
         ([code] + decode(stored).filter { $0 != code }).prefix(limit).joined(separator: ",")
+    }
+
+    /// Moves `code` to the front of the stored list (Auto isn't a language).
+    static func remember(_ code: String, in defaults: UserDefaults = .standard) {
+        guard code != Language.auto, Language.sonioxCodes.contains(code) else { return }
+        let stored = defaults.string(forKey: Prefs.recentTheirLangs) ?? ""
+        defaults.set(adding(code, to: stored), forKey: Prefs.recentTheirLangs)
+    }
+
+    /// The short list both language sheets and the quick picker show for
+    /// "their language", in one order: recent picks, then the usual guesses
+    /// (never my language), up to `count`, plus the current pick if it's
+    /// further down.
+    @MainActor
+    static func shortList(recent: String, myLanguage: String, current: String, count: Int = 4) -> [String] {
+        var codes = Array(quickChoices(recent: recent, myLanguage: myLanguage).prefix(count))
+        if current != Language.auto, current != myLanguage, !codes.contains(current) { codes.append(current) }
+        return codes
     }
 
     /// Recent languages first, then the usual guesses; never my language.

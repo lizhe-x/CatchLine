@@ -168,15 +168,27 @@ final class Captioner {
 
     /// Face-to-face starts with its own config (two-way once the other
     /// language is known) and plays through the loudspeaker.
-    func start(config newConfig: SonioxConfig, faceToFace: Bool, twoWayFallback fallback: SonioxConfig?) async {
-        guard !wantRunning else { return }
+    ///
+    /// Face to face can start straight from a hold on the talk bar
+    /// (`openTalkWindow`): the window's opening `finalize` goes in before the
+    /// very first microphone chunk, so everything said from the touch on is in
+    /// the window; it waits in `pending` with the audio until the stream is up.
+    /// Returns that marker's id. `keepTranscript`: earlier captions stay
+    /// (face to face has no "clear and start" step).
+    @discardableResult
+    func start(config newConfig: SonioxConfig, faceToFace: Bool, twoWayFallback fallback: SonioxConfig?,
+               keepTranscript: Bool = false, openTalkWindow: Bool = false) async -> Int? {
+        guard !wantRunning else { return nil }
         guard await MicrophonePermission.request() else {
             status = .error
             message = String(localized: "Microphone access is off. Turn it on in Settings → CatchLine.")
-            return
+            return nil
         }
 
-        transcript.reset()
+        if !keepTranscript || startedAt == nil {
+            transcript.reset()
+            startedAt = .now
+        }
         pending = []
         preroll = []
         dormant = false
@@ -188,21 +200,29 @@ final class Captioner {
         holding = false
         isFaceToFace = faceToFace
         line = Self.line(faceToFace: faceToFace)
-        startedAt = .now
         endedAt = nil
         message = nil
         wantRunning = true
 
         let (events, continuation) = AsyncStream.makeStream(of: PumpItem.self)
         audioContinuation = continuation
+        var window: Int?
+        if openTalkWindow, faceToFace {
+            holding = true
+            window = nextMarker
+            nextMarker += 1
+            continuation.yield(.open(window!)) // ahead of the first chunk
+        }
         let source = Self.makeSource(loudspeaker: faceToFace)
         do {
             try source.start { continuation.yield(.capture($0)) }
         } catch {
             wantRunning = false
+            holding = false
+            audioContinuation = nil
             status = .error
             message = String(localized: "Couldn’t start the microphone: \(error.localizedDescription)")
-            return
+            return nil
         }
         self.source = source
         UIApplication.shared.isIdleTimerDisabled = true
@@ -223,6 +243,7 @@ final class Captioner {
         runTask = Task { [weak self] in
             await self?.runLoop()
         }
+        return window
     }
 
     func stop() async {
@@ -291,6 +312,11 @@ final class Captioner {
 
     /// Unit tests: the id of the last `finalize` handed out.
     var lastMarkerForTesting: Int { nextMarker - 1 }
+
+    /// Measurements: when the first microphone chunk of the app run arrived.
+    @ObservationIgnored var firstChunkAt: Date?
+    /// Measurements: when the first stream of the app run went live.
+    @ObservationIgnored var firstLiveAt: Date?
     #endif
 
     // MARK: - Face to face
@@ -474,6 +500,9 @@ final class Captioner {
                 openedAt = .now
                 leaseStartedAt = openedAt
                 if status != .interrupted { status = .live }
+                #if DEBUG
+                if firstLiveAt == nil { firstLiveAt = .now }
+                #endif
                 message = nil
 
                 // Rotate shortly before Soniox's hard cut at the lease limit:
@@ -558,6 +587,9 @@ final class Captioner {
     private func handle(_ event: AudioCaptureEvent) async {
         switch event {
         case let .chunk(data):
+            #if DEBUG
+            if firstChunkAt == nil { firstChunkAt = .now }
+            #endif
             // The phone's own voice (muted) never counts as sound.
             if !line.muted, Self.rms(data) >= Self.soundRMS {
                 lastSoundAt = .now
