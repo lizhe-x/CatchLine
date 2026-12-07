@@ -24,7 +24,8 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 3. **被推荐**：讲清楚 CatchLine 适合谁、比别的办法好在哪、哪里不如别人。
 
 **定位**：
-- Slogan：**Catch every line.** 中文「每一句，都跟得上。」（中文待负责人确认）。所有标题位置（`<title>`、H1、H2、分享卡片标题和替代文字、分享图上的字）用「Catch every line.」；「Catch every word」只能出现在正文句子里，不进任何标题（负责人 2026-12-05 定，`audit_site.py` 和 `lint_article.py` 会查）。
+- Slogan：**Catch every line.** 中文「每一句，都跟得上。」（中文待负责人确认）。标题位置（`<title>`、H1、H2、分享卡片标题和替代文字、分享图上的字）里出现标语时只用「Catch every line.」；「Catch every word」只能出现在正文句子里，不进任何标题（负责人 2026-12-05 定，`audit_site.py` 和 `lint_article.py` 会查）。
+- **需求词在前，标语次要**（负责人 2026-12-07 定，取代「标题一律用标语」）：SEO 对准用户的需求词，不对准品牌名。首页和功能页的 `<title>`、description、H1 用需求词开头（英文 live translation / live translator、live captions；中文 实时翻译、实时字幕，同声传译自然带到；西语 traductor en vivo、subtítulos en vivo），品牌名 CatchLine 放在 title 末尾（`… | CatchLine`）；标语不当 H1，作为 H1 上面一行较小的字（`<p class="slogan">`）留在首屏。词表见 `docs/marketing/keywords.md`。只写商店里现有版本做得到的事。
 - 卖点：iPhone 麦克风听得到的话，一两秒内出字幕，下面直接是你的语言的翻译；会议（尤其远程会议）、面试、开外放的电话、面对面都能用；不用注册账号。快、准（关键词）、简单。
 - 只解决「听懂」：不帮你说、不替你回答。对外说「不用拉机器人进会议，对方那边什么都不会出现」，不说「对方不知道」；面试只说「每个问题都跟得上」，并写明只出字幕、不提示答案（plan.md「定位」）。
 - 设备只写 iPhone，「Requires iOS 18 or later / 需要 iOS 18 或更高版本」。App Store 上虽然列了 Mac 和 Apple Vision，官网不写（plan.md「已定的事」）。
