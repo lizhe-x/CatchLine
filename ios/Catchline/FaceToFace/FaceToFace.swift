@@ -57,7 +57,9 @@ final class FaceToFace {
     @ObservationIgnored private var gesture = HoldGesture()
     @ObservationIgnored private var slicer: UtteranceSlicer?
     @ObservationIgnored private var presynthesized: [AsyncThrowingStream<Data, Error>] = []
-    @ObservationIgnored private var windowRows: Set<Int> = []
+    /// The talk window's `finalize` ids: the held caption row opens and
+    /// closes exactly there (one hold = one row, F2F-04).
+    @ObservationIgnored private var holdMarkers: (open: Int, close: Int?)?
     @ObservationIgnored private var detector: TheirLanguageDetector?
     /// Languages Soniox refused to pair with the user's this session.
     @ObservationIgnored private var unsupported: Set<String> = []
@@ -137,6 +139,8 @@ final class FaceToFace {
         fullScreen = nil
         detector = nil
         gesture = HoldGesture()
+        holdMarkers = nil
+        captioner.transcript.endHold()
         talk = .idle
         captioner.micMuted = false
     }
@@ -161,18 +165,25 @@ final class FaceToFace {
 
     // MARK: - Talk bar (F2F-04)
 
+    /// Finger down. Only cheap, order-critical work happens here; the talk
+    /// bar has already shown the press and played the haptic itself, and
+    /// anything slower (stopping playback, warming the voice) runs right after.
     func press() {
         guard captioner.isFaceToFace, captioner.isRunning, !gesture.isPressed else { return }
-        player.stop()
-        notice = nil
-        timeout?.cancel()
         gesture.press(at: .now)
         talk = .holding
         guard let open = captioner.pressToTalk() else { return }
+        timeout?.cancel()
+        if notice != nil { notice = nil }
         slicer = UtteranceSlicer(openMarker: open, myLanguage: myLanguage, expectsTranslation: captioner.config?.isTwoWay == true)
+        holdMarkers = (open, nil)
         presynthesized = []
-        windowRows = []
-        if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
+        let language = theirLanguage
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.player.stop()
+            if language != Language.auto { self.engine.prepare(language: language) }
+        }
     }
 
     /// Returns true when the finger crossed the bar's edge (for a haptic tick).
@@ -187,6 +198,7 @@ final class FaceToFace {
         guard gesture.isPressed else { return }
         let outcome = gesture.release(at: .now, inside: inside)
         let close = captioner.releaseToTalk()
+        if let close, let open = holdMarkers?.open { holdMarkers = (open, close) }
         guard outcome == .speak, let close, slicer != nil else {
             slicer = nil
             presynthesized = []
@@ -210,18 +222,34 @@ final class FaceToFace {
                 theirLanguageFound(language)
             }
             guard var slicer else { return }
-            if slicer.apply(tokens), let row = captioner.transcript.rows.last?.id { windowRows.insert(row) }
+            slicer.apply(tokens)
             if talk == .holding || talk == .cancelArmed, let piece = slicer.takeFinishedSentences() {
                 // Already final while the finger is down: start the voice early.
+                // The pieces play back to back as one utterance.
                 presynthesized.append(engine.synthesize(piece, language: theirLanguage))
                 engine.prepare(language: theirLanguage)
             }
             self.slicer = slicer
             finishIfComplete()
         case let .marker(id):
+            // The held row spans exactly the window between the two markers.
+            if let markers = holdMarkers {
+                if id == markers.open { captioner.transcript.beginHold(language: myLanguage) }
+                if id == markers.close {
+                    captioner.transcript.stopHoldSpeech()
+                    holdMarkers = nil
+                    // Nothing waits for late translation (cancelled / too short).
+                    if slicer == nil { captioner.transcript.endHold() }
+                }
+            }
             slicer?.reached(marker: id)
             finishIfComplete()
         }
+    }
+
+    /// The row the current hold's words went into (one hold, one row).
+    private var heldRows: Set<Int> {
+        captioner.transcript.holdRowID.map { [$0] } ?? []
     }
 
     private func finishIfComplete(force: Bool = false) {
@@ -229,6 +257,8 @@ final class FaceToFace {
         timeout?.cancel()
         self.slicer = nil
         var done = slicer
+        let rows = heldRows
+        captioner.transcript.endHold()
         guard done.hasSpeech else {
             presynthesized = []
             talk = .idle
@@ -237,7 +267,7 @@ final class FaceToFace {
         }
         if !done.expectsTranslation {
             // Their language unknown: the words came back untranslated.
-            let pick = PendingPick(audio: captioner.takeTalkWindow(), original: done.original, rowIDs: windowRows)
+            let pick = PendingPick(audio: captioner.takeTalkWindow(), original: done.original, rowIDs: rows)
             talk = .idle
             if theirLanguage != Language.auto, !unsupported.contains(theirLanguage) {
                 translateAgain(pick, into: theirLanguage)
@@ -256,7 +286,7 @@ final class FaceToFace {
             return
         }
         let sentence = Sentence(id: UUID().uuidString, text: text, language: theirLanguage)
-        for row in windowRows { sentencesByRow[row] = sentence }
+        for row in rows { sentencesByRow[row] = sentence }
         play(sentence, segments: segments)
     }
 
@@ -306,8 +336,8 @@ final class FaceToFace {
         var slicer = UtteranceSlicer(openMarker: markers.open, myLanguage: myLanguage, expectsTranslation: true)
         slicer.released(closeMarker: markers.close)
         self.slicer = slicer
+        holdMarkers = (markers.open, markers.close)
         presynthesized = []
-        windowRows = []
         releasedAt = .now
         talk = .preparing
         engine.prepare(language: language)

@@ -99,6 +99,7 @@ final class Transcript {
         for token in tokens {
             switch token.text {
             case "<end>":
+                // Never splits the held row: one hold is one row (F2F-04).
                 closeLastRow()
                 continue
             case "<fin>":
@@ -109,10 +110,10 @@ final class Transcript {
             if !token.isFinal {
                 if token.isTranslation { target += token.text } else { source += token.text }
             } else if token.isTranslation {
-                appendTarget(token.text, now: now)
+                appendTarget(token.text, held: isHeld(translation: token), now: now)
             } else {
-                appendSource(token.text, untranslated: token.isUntranslated, now: now)
-                if let language = token.language, let i = rows.indices.last {
+                let i = appendSource(token.text, untranslated: token.isUntranslated, held: isHeld(spoken: token), now: now)
+                if let language = token.language {
                     rows[i].spokenLanguages[language, default: 0] += token.text.count
                 }
                 if !token.isUntranslated, let language = token.language {
@@ -137,8 +138,8 @@ final class Transcript {
     /// Keep whatever non-final text is left when the session ends for good.
     func commitLive(now: Date = .now) {
         guard !liveSource.isEmpty || !liveTarget.isEmpty else { return }
-        if !liveSource.isEmpty { appendSource(liveSource, untranslated: false, now: now) }
-        if !liveTarget.isEmpty { appendTarget(liveTarget, now: now) }
+        if !liveSource.isEmpty { appendSource(liveSource, untranslated: false, held: false, now: now) }
+        if !liveTarget.isEmpty { appendTarget(liveTarget, held: false, now: now) }
         liveSource = ""
         liveTarget = ""
         closeLastRow()
@@ -166,32 +167,111 @@ final class Transcript {
         rows = []
         liveSource = ""
         liveTarget = ""
+        hold = nil
     }
 
-    private func appendSource(_ text: String, untranslated: Bool, now: Date) {
-        // Speech that won't be translated can't break source → translation
-        // pairing, so it stays with the sentence it followed ("Hi hello 小朋友").
-        if rows.last.map({ $0.closed || ($0.hasTranslation && !untranslated) }) ?? true {
-            rows.append(CaptionRow(id: nextID, at: now, source: text.trimmingLeadingWhitespace(), closed: false))
-            nextID += 1
+    // MARK: - Face to face: one hold, one row
+
+    /// While the talk bar is held, everything the user says in their own
+    /// language (and its translation) goes into one row, whatever endpoints
+    /// Soniox finds inside it. The other person's words keep their own rows.
+    private struct Hold {
+        let language: String
+        var rowID: Int?
+        /// False once the window closed: only late translation still comes in.
+        var acceptsSpeech = true
+    }
+
+    private var hold: Hold?
+
+    /// The row collecting the current (or just released) hold, once it has words.
+    var holdRowID: Int? { hold?.rowID }
+
+    /// The window's opening marker came back: start collecting.
+    func beginHold(language: String) {
+        endHold()
+        hold = Hold(language: language)
+    }
+
+    /// The window's closing marker came back: no more speech joins the row.
+    func stopHoldSpeech() {
+        hold?.acceptsSpeech = false
+    }
+
+    /// The held sentence is complete (or abandoned): close its row.
+    func endHold() {
+        if let id = hold?.rowID, let i = rows.firstIndex(where: { $0.id == id }) { rows[i].closed = true }
+        hold = nil
+    }
+
+    private func isHeld(spoken token: SonioxToken) -> Bool {
+        guard let hold, hold.acceptsSpeech else { return false }
+        return token.language == hold.language || token.isUntranslated
+    }
+
+    private func isHeld(translation token: SonioxToken) -> Bool {
+        guard let hold else { return false }
+        if let source = token.sourceLanguage { return source == hold.language }
+        return token.language != nil && token.language != hold.language
+    }
+
+    private var holdIndex: Int? {
+        guard let id = hold?.rowID else { return nil }
+        return rows.lastIndex { $0.id == id }
+    }
+
+    /// The last row outside the hold (with no hold: simply the last row).
+    private var openIndex: Int? {
+        guard let id = hold?.rowID else { return rows.indices.last }
+        return rows.lastIndex { $0.id != id }
+    }
+
+    private func newRow(_ source: String, now: Date) -> Int {
+        rows.append(CaptionRow(id: nextID, at: now, source: source, closed: false))
+        nextID += 1
+        return rows.count - 1
+    }
+
+    @discardableResult
+    private func appendSource(_ text: String, untranslated: Bool, held: Bool, now: Date) -> Int {
+        let i: Int
+        if held {
+            if let h = holdIndex {
+                i = h
+                rows[i].source += rows[i].source.isEmpty ? text.trimmingLeadingWhitespace() : text
+            } else {
+                i = newRow(text.trimmingLeadingWhitespace(), now: now)
+                hold?.rowID = rows[i].id
+            }
+        } else if let j = openIndex, !rows[j].closed, !(rows[j].hasTranslation && !untranslated) {
+            // Speech that won't be translated can't break source → translation
+            // pairing, so it stays with the sentence it followed ("Hi hello 小朋友").
+            i = j
+            rows[i].source += text
         } else {
-            rows[rows.count - 1].source += text
+            i = newRow(text.trimmingLeadingWhitespace(), now: now)
         }
-        let i = rows.count - 1
         if let last = rows[i].segments.last, last.translated == !untranslated {
             // Same kind as the previous run: grow it (passthrough keeps the words).
             if untranslated { rows[i].segments[rows[i].segments.count - 1].text += text }
         } else {
             rows[i].segments.append(.init(translated: !untranslated, text: untranslated ? text : ""))
         }
+        return i
     }
 
-    private func appendTarget(_ text: String, now: Date) {
-        if rows.isEmpty {
-            rows.append(CaptionRow(id: nextID, at: now, source: "", closed: false))
-            nextID += 1
+    private func appendTarget(_ text: String, held: Bool, now: Date) {
+        let i: Int
+        if held {
+            if let h = holdIndex {
+                i = h
+            } else {
+                i = newRow("", now: now)
+                hold?.rowID = rows[i].id
+            }
+        } else {
+            i = openIndex ?? newRow("", now: now)
         }
-        let i = rows.count - 1
         rows[i].hasTranslation = true
         // Translation fills the earliest translatable segment still open.
         if let j = rows[i].segments.firstIndex(where: { $0.translated && !$0.done }) {
@@ -205,15 +285,17 @@ final class Transcript {
     /// message a segment that got translation is complete — if a later
     /// segment is waiting for its own. (Otherwise more of it may follow.)
     private func sealFilledSegments() {
-        guard let i = rows.indices.last else { return }
-        let segments = rows[i].segments
-        for j in segments.indices where segments[j].translated && !segments[j].done && !segments[j].text.isEmpty {
-            if segments[(j + 1)...].contains(where: \.translated) { rows[i].segments[j].done = true }
+        for i in Set([openIndex, holdIndex].compactMap { $0 }) {
+            let segments = rows[i].segments
+            for j in segments.indices where segments[j].translated && !segments[j].done && !segments[j].text.isEmpty {
+                if segments[(j + 1)...].contains(where: \.translated) { rows[i].segments[j].done = true }
+            }
         }
     }
 
+    /// Closes the newest row outside the hold.
     private func closeLastRow() {
-        if let last = rows.last, !last.closed { rows[rows.count - 1].closed = true }
+        if let i = openIndex, !rows[i].closed { rows[i].closed = true }
     }
 }
 

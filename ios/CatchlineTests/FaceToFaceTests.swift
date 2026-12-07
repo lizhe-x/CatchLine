@@ -396,7 +396,8 @@ final class FakeOutput: AudioOutput {
 final class FakeEngine: SpeechEngine {
     let kind = SpeechEngineKind.system
     var calls: [String] = []
-    func prepare(language: String) {}
+    var prepares = 0
+    func prepare(language: String) { prepares += 1 }
     func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
         calls.append(text)
         return AsyncThrowingStream { c in
@@ -516,6 +517,173 @@ struct FaceToFaceControllerTests {
         captioner.onTwoWayUnsupported?("Two way translation between zh and es is not supported.")
         #expect(defaults.string(forKey: Prefs.theirLang) == Language.auto)
         #expect(f2f.notice?.isEmpty == false)
+    }
+}
+
+// MARK: - Owner feedback 2026-12-06: instant press, one hold = one sentence
+
+@MainActor
+struct TalkPadTests {
+    /// The look and the haptic come from the touch itself; the 0.3 s rule
+    /// only decides whether anything is spoken.
+    @Test func pressFeedbackIsImmediateAndIndependentOfTheMinimumHold() {
+        let t0 = Date(timeIntervalSince1970: 1000)
+        var pad = TalkPad()
+        var gesture = HoldGesture()
+        #expect(pad.touchDown() == .press)
+        gesture.press(at: t0)
+        #expect(pad.look == .pressed) // at once, no time has passed
+        #expect(pad.touchUp(inside: true) == .release) // felt like a release…
+        #expect(gesture.release(at: t0.addingTimeInterval(0.1)) == .tooShort) // …but nothing is spoken
+        #expect(pad.look == .idle)
+    }
+
+    @Test func slidingOffLooksAndFeelsDifferentFromReleasing() {
+        var pad = TalkPad()
+        _ = pad.touchDown()
+        #expect(pad.touchMoved(inside: true) == nil)
+        #expect(pad.touchMoved(inside: false) == .edge)
+        #expect(pad.look == .cancelArmed)
+        #expect(pad.touchMoved(inside: false) == nil)
+        #expect(pad.touchUp(inside: false) == .cancel)
+        #expect(TalkPad.Haptic.cancel != .release)
+    }
+
+    @Test func movesWithoutAPressDoNothing() {
+        var pad = TalkPad()
+        #expect(pad.touchMoved(inside: false) == nil)
+        #expect(pad.look == .idle)
+    }
+}
+
+/// A held turn with several Soniox endpoints, the other person cutting in.
+/// Markers: 1 opens the window, 2 closes it.
+private let heldTurn: [[SonioxToken]] = [
+    [SonioxToken(text: "<fin>", isFinal: true, translationStatus: "original", language: "zh")],
+    [spoken("你好。", "zh"), SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)],
+    [translated("Hola.", into: "es", from: "zh")],
+    // The other person, inside the window:
+    [spoken("¿Sí?", "es"), translated("是吗？", into: "zh", from: "es"), SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)],
+    [spoken("请问", "zh")],
+    [spoken("车站在哪？", "zh"), SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)],
+    [translated(" ¿Dónde está la estación?", into: "es", from: "zh"),
+     SonioxToken(text: "<fin>", isFinal: true, translationStatus: "original", language: "zh")],
+]
+
+@MainActor
+struct OneHoldOneRowTests {
+    /// Applies messages like `Captioner.deliver` does, numbering `<fin>`s 1, 2, …
+    private func play(_ messages: [[SonioxToken]], into transcript: Transcript,
+                      events: ((Captioner.StreamEvent) -> Void)? = nil) {
+        var marker = 1
+        for message in messages {
+            Captioner.splitAtMarkers(message) { run in
+                transcript.apply(run)
+                if !run.isEmpty { events?(.tokens(run)) }
+            } marker: {
+                events?(.marker(marker))
+                marker += 1
+            }
+        }
+    }
+
+    @Test func endpointsInsideTheHoldDontSplitMyRow() {
+        let t = Transcript()
+        play(heldTurn, into: t) { event in
+            if case .marker(1) = event { t.beginHold(language: "zh") }
+            if case .marker(2) = event { t.stopHoldSpeech(); t.endHold() }
+        }
+        #expect(t.rows.map(\.source) == ["你好。请问车站在哪？", "¿Sí?"])
+        #expect(t.rows.map(\.target) == ["Hola. ¿Dónde está la estación?", "是吗？"])
+        #expect(t.rows.map(\.closed) == [true, true])
+    }
+
+    @Test func withoutAHoldTheSameWordsSplitAsBefore() {
+        let t = Transcript()
+        play(heldTurn, into: t) // no hold: caption-mode behaviour
+        #expect(t.rows.count == 3)
+        #expect(t.rows.map(\.source) == ["你好。", "¿Sí?", "请问车站在哪？"])
+    }
+
+    @Test func lateTranslationStillJoinsTheHeldRowButLaterSpeechDoesnt() {
+        let t = Transcript()
+        t.beginHold(language: "zh")
+        t.apply([spoken("谢谢", "zh")])
+        t.stopHoldSpeech() // closing marker came back
+        t.apply([translated("Gracias", into: "es", from: "zh")])
+        t.endHold()
+        t.apply([spoken("再见", "zh")])
+        #expect(t.rows.map(\.source) == ["谢谢", "再见"])
+        #expect(t.rows.first?.target == "Gracias")
+    }
+
+    @Test func slicerSeesTheWholeHoldAsOneSentence() {
+        var slicer = UtteranceSlicer(openMarker: 1, myLanguage: "zh", expectsTranslation: true)
+        slicer.released(closeMarker: 2)
+        let t = Transcript()
+        play(heldTurn, into: t) { event in
+            switch event {
+            case let .tokens(tokens): slicer.apply(tokens)
+            case let .marker(id): slicer.reached(marker: id)
+            }
+        }
+        #expect(slicer.isComplete)
+        #expect(slicer.original == "你好。请问车站在哪？")
+        #expect(slicer.translation == "Hola. ¿Dónde está la estación?")
+    }
+
+    /// End to end through the controller: one row, one spoken utterance
+    /// (early-synthesized part + the rest, back to back under one id), one
+    /// replay item that plays the whole thing from the cache.
+    @Test func oneHoldIsOneRowOneUtteranceOneReplay() async throws {
+        let defaults = UserDefaults(suiteName: "f2f-hold-\(UUID().uuidString)")!
+        defaults.set("zh", forKey: Prefs.targetLang)
+        defaults.set("es", forKey: Prefs.theirLang)
+        let output = FakeOutput()
+        let engine = FakeEngine()
+        let captioner = Captioner(api: APIClient())
+        let f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: engine)
+        captioner.startForTesting(config: CaptionSettings(sourceLang: "auto", targetLang: "zh", terms: "", background: "").faceToFaceConfig(theirs: "es"))
+
+        f2f.press()
+        #expect(f2f.talk == .holding) // synchronously
+        #expect(engine.prepares == 0) // slower work waits until after the touch is shown
+        await waitUntil { engine.prepares > 0 }
+        #expect(engine.prepares == 1)
+
+        let send: (Captioner.StreamEvent) -> Void = { captioner.onStreamEvent?($0) }
+        play(Array(heldTurn.dropLast()), into: captioner.transcript, events: send)
+        #expect(engine.calls == ["Hola."]) // the finished first sentence, synthesized early
+
+        try await Task.sleep(for: .milliseconds(350)) // past the 0.3 s minimum
+        f2f.release(inside: true)
+        #expect(f2f.talk == .preparing)
+        // The last message: translation of the second sentence, then the closing <fin> (id 2).
+        Captioner.splitAtMarkers(heldTurn.last!) { run in
+            captioner.transcript.apply(run)
+            if !run.isEmpty { send(.tokens(run)) }
+        } marker: {
+            send(.marker(2))
+        }
+
+        let rows = captioner.transcript.rows
+        let mine = try #require(rows.first { $0.sourceLanguage == "zh" })
+        #expect(rows.filter { $0.sourceLanguage == "zh" }.count == 1)
+        #expect(rows.contains { $0.source == "¿Sí?" })
+        let sentence = try #require(f2f.sentence(for: mine))
+        #expect(sentence.text == "Hola. ¿Dónde está la estación?")
+        #expect(engine.calls == ["Hola.", " ¿Dónde está la estación?"])
+
+        await waitUntil { output.scheduled.count == 2 }
+        #expect(f2f.playingID == sentence.id) // both parts under one utterance
+        output.finish()
+        await waitUntil { f2f.playingID == nil }
+        try await Task.sleep(for: .milliseconds(20))
+
+        f2f.replay(sentence)
+        await waitUntil { output.scheduled.count == 3 }
+        #expect(engine.calls.count == 2) // from the cache
+        #expect(output.scheduled.last == Data("Hola. ¿Dónde está la estación?".utf8))
     }
 }
 

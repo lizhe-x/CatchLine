@@ -171,16 +171,26 @@ final class SystemSpeechEngine: SpeechEngine {
     private let synthesizer = AVSpeechSynthesizer()
     private var warmed: Set<String> = []
 
+    /// `speechVoices()` takes ~10 ms each call (more the first time): look up once.
+    private var voices: [String: AVSpeechSynthesisVoice?] = [:]
+
     func prepare(language: String) {
         guard warmed.insert(language).inserted else { return }
         let utterance = AVSpeechUtterance(string: " ")
-        utterance.voice = Self.voice(for: language)
+        utterance.voice = cachedVoice(for: language)
         synthesizer.write(utterance) { _ in }
+    }
+
+    private func cachedVoice(for language: String) -> AVSpeechSynthesisVoice? {
+        if let voice = voices[language] { return voice }
+        let voice = Self.voice(for: language)
+        voices[language] = voice
+        return voice
     }
 
     func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = Self.voice(for: language)
+        utterance.voice = cachedVoice(for: language)
         let synthesizer = synthesizer
         return AsyncThrowingStream { continuation in
             let converter = BufferConverter()

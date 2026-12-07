@@ -124,15 +124,22 @@ struct QuickLanguagePicker: View {
 }
 
 /// The bottom talk bar (F2F-04): hold, speak, release; slide off to cancel.
+///
+/// Touches come straight from UIKit (`touchesBegan`), and the pressed look
+/// and haptic are applied right there, before the audio logic runs; nothing
+/// waits for the 0.3 s rule, the stream or the voice.
 struct TalkBar: View {
+    /// Fixed: a full-width thumb target that leaves the screen to the captions.
+    static let height: CGFloat = 110
+
     @Environment(FaceToFace.self) private var faceToFace
-    @State private var pressed = false
-    @State private var size: CGSize = .zero
-    private let impact = UIImpactFeedbackGenerator(style: .medium)
-    private let tick = UISelectionFeedbackGenerator()
+    @State private var pad = TalkPad()
+    @State private var haptics = TalkHaptics()
+    /// Briefly shows "Cancelled" after a slide-off release.
+    @State private var cancelledAt: Date?
 
     var body: some View {
-        let state = faceToFace.talk
+        let state = shownState
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(fill(state))
@@ -146,67 +153,174 @@ struct TalkBar: View {
                 }
                 Text(label(state))
                     .font(.headline)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
+            TalkTouchArea(
+                onDown: touchDown,
+                onMove: touchMoved,
+                onUp: touchUp
+            )
         }
-        .frame(maxWidth: .infinity, minHeight: 84)
-        .scaleEffect(pressed ? 0.98 : 1)
-        .animation(.easeOut(duration: 0.12), value: state)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-        .contentShape(.rect)
-        .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                .onChanged { value in
-                    if !pressed {
-                        pressed = true
-                        impact.impactOccurred()
-                        faceToFace.press()
-                    }
-                    if faceToFace.move(inside: inside(value.location)) { tick.selectionChanged() }
-                }
-                .onEnded { value in
-                    pressed = false
-                    let wasInside = inside(value.location)
-                    faceToFace.release(inside: wasInside)
-                    if !wasInside { tick.selectionChanged() }
-                }
-        )
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.height)
+        .scaleEffect(pad.look == .pressed ? 0.97 : 1)
+        .onAppear { haptics.prepare() }
         .accessibilityElement()
         .accessibilityLabel(Text("Hold to Talk"))
         .accessibilityHint(Text("Hold, speak, then let go to read it aloud in their language."))
         .accessibilityAddTraits(.isButton)
     }
 
-    private func inside(_ point: CGPoint) -> Bool {
-        // A little slack so a thumb wobble doesn't cancel.
-        CGRect(origin: .zero, size: size).insetBy(dx: -24, dy: -24).contains(point)
+    /// The finger decides the look while it's down; the model after that.
+    private var shownState: FaceToFace.TalkState {
+        switch pad.look {
+        case .pressed: return .holding
+        case .cancelArmed: return .cancelArmed
+        case .idle:
+            if faceToFace.talk == .holding || faceToFace.talk == .cancelArmed { return .idle }
+            return faceToFace.talk
+        }
+    }
+
+    private func touchDown() {
+        haptics.play(pad.touchDown())
+        cancelledAt = nil
+        faceToFace.press()
+    }
+
+    private func touchMoved(_ inside: Bool) {
+        if let haptic = pad.touchMoved(inside: inside) { haptics.play(haptic) }
+        faceToFace.move(inside: inside)
+    }
+
+    private func touchUp(_ inside: Bool) {
+        let haptic = pad.touchUp(inside: inside)
+        haptics.play(haptic)
+        if haptic == .cancel {
+            let now = Date.now
+            cancelledAt = now
+            Task {
+                try? await Task.sleep(for: .milliseconds(900))
+                if cancelledAt == now { cancelledAt = nil }
+            }
+        }
+        faceToFace.release(inside: inside)
     }
 
     private func fill(_ state: FaceToFace.TalkState) -> Color {
+        if cancelledAt != nil, state == .idle { return .gray }
         switch state {
-        case .idle: .accentColor
-        case .holding: .red
-        case .cancelArmed: .gray
-        case .preparing, .speaking: .orange
+        case .idle: return .accentColor
+        case .holding: return .red
+        case .cancelArmed: return .gray
+        case .preparing, .speaking: return .orange
         }
     }
 
     private func icon(_ state: FaceToFace.TalkState) -> String {
+        if cancelledAt != nil, state == .idle { return "xmark" }
         switch state {
-        case .idle, .holding: "mic.fill"
-        case .cancelArmed: "xmark"
-        case .preparing, .speaking: "speaker.wave.2.fill"
+        case .idle, .holding: return "mic.fill"
+        case .cancelArmed: return "xmark"
+        case .preparing, .speaking: return "speaker.wave.2.fill"
         }
     }
 
     private func label(_ state: FaceToFace.TalkState) -> LocalizedStringKey {
+        if cancelledAt != nil, state == .idle { return "Cancelled" }
         switch state {
-        case .idle: "Hold to Talk"
-        case .holding: "Listening… Release to Speak"
-        case .cancelArmed: "Release to Cancel"
-        case .preparing: "Preparing…"
-        case .speaking: "Speaking…"
+        case .idle: return "Hold to Talk"
+        case .holding: return "Listening… Release to Speak"
+        case .cancelArmed: return "Release to Cancel"
+        case .preparing: return "Preparing…"
+        case .speaking: return "Speaking…"
+        }
+    }
+}
+
+/// Prepared feedback generators, kept for the life of the bar so the first
+/// tap isn't late (an unprepared Taptic Engine can lag noticeably).
+@MainActor
+final class TalkHaptics {
+    private let press = UIImpactFeedbackGenerator(style: .heavy)
+    private let release = UIImpactFeedbackGenerator(style: .light)
+    private let edge = UISelectionFeedbackGenerator()
+    private let cancel = UINotificationFeedbackGenerator()
+
+    func prepare() {
+        press.prepare()
+        release.prepare()
+        edge.prepare()
+        cancel.prepare()
+    }
+
+    func play(_ haptic: TalkPad.Haptic) {
+        switch haptic {
+        case .press: press.impactOccurred()
+        case .edge: edge.selectionChanged()
+        case .release: release.impactOccurred()
+        case .cancel: cancel.notificationOccurred(.warning)
+        }
+        prepare() // ready for the next one
+    }
+}
+
+/// A plain UIView that reports touches as they happen: no gesture
+/// recognizer in between, so touch-down isn't held back.
+struct TalkTouchArea: UIViewRepresentable {
+    var onDown: () -> Void
+    var onMove: (Bool) -> Void
+    var onUp: (Bool) -> Void
+
+    func makeUIView(context: Context) -> TouchView {
+        let view = TouchView()
+        view.backgroundColor = .clear
+        view.isMultipleTouchEnabled = false
+        view.isAccessibilityElement = false
+        return view
+    }
+
+    func updateUIView(_ view: TouchView, context: Context) {
+        view.onDown = onDown
+        view.onMove = onMove
+        view.onUp = onUp
+    }
+
+    final class TouchView: UIView {
+        var onDown: () -> Void = {}
+        var onMove: (Bool) -> Void = { _ in }
+        var onUp: (Bool) -> Void = { _ in }
+        private var tracking: UITouch?
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard tracking == nil, let touch = touches.first else { return }
+            tracking = touch
+            onDown()
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let tracking, touches.contains(tracking) else { return }
+            onMove(isInside(tracking))
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let tracking, touches.contains(tracking) else { return }
+            self.tracking = nil
+            onUp(isInside(tracking))
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+            guard let tracking, touches.contains(tracking) else { return }
+            self.tracking = nil
+            onUp(false) // the system took the touch: treat as cancel
+        }
+
+        /// A little slack so a thumb wobble doesn't cancel.
+        private func isInside(_ touch: UITouch) -> Bool {
+            bounds.insetBy(dx: -24, dy: -24).contains(touch.location(in: self))
         }
     }
 }

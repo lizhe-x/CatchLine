@@ -291,6 +291,48 @@ struct HoldGesture {
     }
 }
 
+/// What the talk bar shows and plays, decided on the touch itself — never
+/// waiting for the audio logic. The 0.3 s rule (`HoldGesture`) only decides
+/// whether anything is spoken; a short press still looks and feels pressed.
+struct TalkPad {
+    enum Look: Equatable {
+        case idle
+        case pressed
+        /// Finger slid off the bar: releasing now cancels.
+        case cancelArmed
+    }
+
+    enum Haptic: Equatable {
+        /// Finger down: a firm tap, at once.
+        case press
+        /// Crossed the bar's edge (either way): a light tick.
+        case edge
+        /// Released on the bar: a softer tap.
+        case release
+        /// Released off the bar: a warning buzz, clearly not a release.
+        case cancel
+    }
+
+    private(set) var look: Look = .idle
+
+    mutating func touchDown() -> Haptic {
+        look = .pressed
+        return .press
+    }
+
+    mutating func touchMoved(inside: Bool) -> Haptic? {
+        let next: Look = inside ? .pressed : .cancelArmed
+        guard look != .idle, next != look else { return nil }
+        look = next
+        return .edge
+    }
+
+    mutating func touchUp(inside: Bool) -> Haptic {
+        defer { look = .idle }
+        return inside ? .release : .cancel // same rule as HoldGesture: where the finger lifts
+    }
+}
+
 // MARK: - The other person's language
 
 /// "Them: Auto" — finds the other person's language from what they say

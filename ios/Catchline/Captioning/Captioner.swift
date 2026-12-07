@@ -261,6 +261,18 @@ final class Captioner {
         if let latest = try? await api.endSession() { plan = latest }
     }
 
+    #if DEBUG
+    /// Unit tests: "running" in face-to-face mode with no microphone, backend
+    /// or stream, so the talk-bar logic can be driven with recorded tokens.
+    func startForTesting(config newConfig: SonioxConfig) {
+        config = newConfig
+        isFaceToFace = true
+        line = Self.line(faceToFace: true)
+        wantRunning = true
+        audioContinuation = AsyncStream.makeStream(of: PumpItem.self).continuation
+    }
+    #endif
+
     // MARK: - Face to face
 
     /// Finger down on the talk bar: a `finalize` ~0.3 s back marks the start
@@ -369,23 +381,37 @@ final class Captioner {
         resumeWake()
     }
 
-    /// Hands tokens to the face-to-face observer, turning each `<fin>` back
-    /// into the id of the `finalize` it answers.
+    /// Face to face: applies tokens to the transcript and hands them to the
+    /// observer run by run, turning each `<fin>` into the id of the `finalize`
+    /// it answers — in order, so the observer can open and close the held row
+    /// exactly at the window's edges.
     private func deliver(_ tokens: [SonioxToken], from stream: SonioxStream) {
         guard let onStreamEvent else { return }
-        var run: [SonioxToken] = []
-        for token in tokens {
-            if token.isFinal && token.isFinalizeMarker {
-                if !run.isEmpty { onStreamEvent(.tokens(run)); run = [] }
-                let key = ObjectIdentifier(stream)
-                if let i = markersInFlight.firstIndex(where: { $0.stream == key }) {
-                    onStreamEvent(.marker(markersInFlight.remove(at: i).id))
-                }
-            } else {
-                run.append(token)
+        Self.splitAtMarkers(tokens) { run in
+            transcript.apply(run)
+            if !run.isEmpty { onStreamEvent(.tokens(run)) }
+        } marker: {
+            let key = ObjectIdentifier(stream)
+            if let i = markersInFlight.firstIndex(where: { $0.stream == key }) {
+                onStreamEvent(.marker(markersInFlight.remove(at: i).id))
             }
         }
-        if !run.isEmpty { onStreamEvent(.tokens(run)) }
+    }
+
+    /// Calls `run` for the tokens between `<fin>`s (always once for the tail,
+    /// so non-final text is refreshed) and `marker` for each `<fin>`.
+    static func splitAtMarkers(_ tokens: [SonioxToken], run: ([SonioxToken]) -> Void, marker: () -> Void) {
+        var current: [SonioxToken] = []
+        for token in tokens {
+            if token.isFinal && token.isFinalizeMarker {
+                if !current.isEmpty { run(current) }
+                current = []
+                marker()
+            } else {
+                current.append(token)
+            }
+        }
+        run(current)
     }
 
     /// A stream is gone: whatever it was going to finalize, it has.
@@ -466,8 +492,11 @@ final class Captioner {
                 while true {
                     let response = try await stream.receive()
                     if let tokens = response.tokens, !tokens.isEmpty {
-                        transcript.apply(tokens)
-                        deliver(tokens, from: stream)
+                        if isFaceToFace, onStreamEvent != nil {
+                            deliver(tokens, from: stream)
+                        } else {
+                            transcript.apply(tokens)
+                        }
                     }
                     if response.finished == true { break }
                 }

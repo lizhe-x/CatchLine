@@ -258,7 +258,8 @@ struct CaptionScreen: View {
                 Button(role: .destructive) {
                     Task { await captioner.stop() }
                 } label: {
-                    Image(systemName: "stop.fill").frame(width: 30, height: 84)
+                    // The bordered style adds ~7 pt above and below: match the bar.
+                    Image(systemName: "stop.fill").frame(width: 30, height: TalkBar.height - 14)
                 }
                 .buttonStyle(.bordered)
                 .tint(.red)
