@@ -43,11 +43,28 @@
 
 1. 首页、功能页 title 和大标题改成需求词在前（和「标题一律用标语」的旧规矩冲突）。
 2. 做中文（和西语）的核心词主页和文章，改「文章只写英文」的规矩；要不要登记百度。
-3. 1.0.2 改 App Store 名字、副标题、关键词（草案见第 4 节）。名字现在是「CatchLine: Live Call Captions」，对准的是我们最受限的场景（本机通话）。
+3. 下个版本（2.0.1，构建 6，负责人 2026-12-07 定，带「面对面」模式）改 App Store 名字、副标题、关键词（草案见第 4 节）。名字现在是「CatchLine: Live Call Captions」，对准的是我们最受限的场景（本机通话）。
 
-## 4. App Store 文案草案（1.0.2，等数据和负责人定）
+## 4. App Store 文案草案（2.0.1，**负责人还没确认，2026-12-07**）
 
-- 英文名（≤30）：`CatchLine: Live Translator`；副标题（≤30）：`Live Captions & Voice Translate`；关键词（≤100，不重复名字和副标题里的词）：`conversation,interpreter,real-time,meeting,subtitles,speech to text,deaf,hearing,transcribe,ESL`。
-- 中文名：`CatchLine - 实时翻译和字幕`；副标题：`同声传译 · 面对面翻译 · 会议`；关键词：`实时字幕,翻译软件,语音翻译,对话翻译,英语听力,语音转文字,听障,会议翻译,口译`。
-- 西语（es-MX）名：`CatchLine: Traductor en vivo`；副标题：`Subtítulos y traducción`。
+2.0.1 加了「面对面」模式（两人各说各的语言、双向字幕、按住说话松手外放读出对方语言、可全屏大字），K3「面对面对话翻译」从文章题目变成产品主卖点，草案相应改过：
+
+| 商店 | 名字（≤30） | 副标题（≤30） | 关键词（≤100 字节，不重复名字和副标题里的词） |
+|---|---|---|---|
+| en-US | `CatchLine: Live Translator` | `Conversation & Live Captions` | `face to face,interpreter,voice,speak,talk,real-time,meeting,subtitles,speech to text,deaf,hearing,ESL` |
+| zh-Hans | `CatchLine - 实时翻译和字幕` | `面对面翻译 · 同声传译 · 会议` | `对话翻译,翻译软件,语音翻译,口译,英语听力,语音转文字,听障,会议翻译,出国,外语` |
+| es-MX | `CatchLine: Traductor en vivo` | `Conversación y subtítulos` | `traductor de voz,tiempo real,cara a cara,intérprete,reuniones,hablar,sordos,transcribir` |
+
+- 字数在提交前用 App Store Connect 再核一次（中文按字节算的是关键词栏）。
 - 不用「最好」「第一」等绝对词；名字里不堆词（苹果审核 2.3.7）。
+- 西语等母语者看过再用；其余 6 种语言（PR #25 的 es-ES、pt-BR、ja、ko、fr-FR、de-DE）照同样思路改，等英文定稿后一起改。
+
+## 5. 随 2.0.1 一起改的商店内容和网站（2026-12-07 记）
+
+- **描述、推广文本、What's New**：开头一句换成需求词（实时翻译、面对面、字幕），写面对面模式；推广文本可以随时改，不用等版本。
+- **截图**：第一张换成面对面模式（双向字幕 + 全屏大字），再是会议字幕；7 种语言各一套。
+- **年龄分级两个新问题**：建版本后用接口填「否」（见 owner-todo）。
+- **网站和文章，等 2.0.1 在 App Store 上线以后再改**（提前改就成了写还没上线的功能）：
+  - 功能页（中、英、西）「做不到什么」里的「不能同时双向翻译」删掉，加面对面模式；
+  - 下面这些文章说过「翻译不读出来 / 只翻一个方向」，已排期还没上线的照新版改，已上线的按规矩另写新页或请负责人点头再改：translate-face-to-face-conversation、best-real-time-translation-apps-iphone、catchline-vs-google-translate、catchline-vs-iphone-live-translation、best-phone-call-translation-apps、understand-spanish-speakers-real-time、spanish-speaking-parents-school-doctor、doctor-bank-landlord-abroad、phone-calls-in-english-non-native、meeting-live-translation、english-job-interview-captions、understand-fast-speech-and-accents（逐篇看，有的只是说电话里对方听不到译文，仍然成立）；
+  - 新核心词主页 `/face-to-face-translation` 以面对面模式为主。
