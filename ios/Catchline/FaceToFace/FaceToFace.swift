@@ -112,12 +112,12 @@ final class FaceToFace {
     func start(settings: CaptionSettings) async {
         resetSession()
         await captioner.start(config: config(for: settings), faceToFace: true, twoWayFallback: fallbackConfig(for: settings))
-        if captioner.status.isActive { sessionStarted() }
+        if captioner.isRunning { sessionStarted() }
     }
 
     /// Captions ↔ face to face while listening (F2F-01: one tap, no restart).
     func switchMode(to mode: CaptionMode, settings: CaptionSettings) {
-        guard captioner.status.isActive else { return }
+        guard captioner.isRunning else { return }
         resetSession()
         if mode == .faceToFace {
             captioner.switchMode(faceToFace: true, config: config(for: settings), twoWayFallback: fallbackConfig(for: settings))
@@ -147,7 +147,7 @@ final class FaceToFace {
     }
 
     private func sessionLanguageChanged(settings: CaptionSettings) {
-        guard captioner.status.isActive, captioner.isFaceToFace else { return }
+        guard captioner.isRunning, captioner.isFaceToFace else { return }
         detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
         captioner.reconfigure(config(for: settings), twoWayFallback: fallbackConfig(for: settings))
     }
@@ -162,7 +162,7 @@ final class FaceToFace {
     // MARK: - Talk bar (F2F-04)
 
     func press() {
-        guard captioner.isFaceToFace, captioner.status.isActive, !gesture.isPressed else { return }
+        guard captioner.isFaceToFace, captioner.isRunning, !gesture.isPressed else { return }
         player.stop()
         notice = nil
         timeout?.cancel()
@@ -334,7 +334,7 @@ final class FaceToFace {
 
     /// Settings as they are now (languages and keywords) for a new config.
     private func currentSettings() -> CaptionSettings? {
-        guard captioner.status.isActive else { return nil }
+        guard captioner.isRunning else { return nil }
         return CaptionSettings(
             sourceLang: defaults.string(forKey: Prefs.sourceLang) ?? Language.auto,
             targetLang: myLanguage,

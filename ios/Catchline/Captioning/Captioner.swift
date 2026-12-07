@@ -96,6 +96,9 @@ final class Captioner {
     }
 
     private(set) var isFaceToFace = false
+    /// Between a successful `start` and `stop` (status may still be `.idle`
+    /// for a moment while the first stream connects).
+    var isRunning: Bool { wantRunning }
     /// The stream config in effect (the next stream opens with it).
     private(set) var config: SonioxConfig?
 
