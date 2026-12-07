@@ -812,7 +812,7 @@ struct SpeakerToggleTests {
 
 @MainActor
 struct FullScreenTipRuleTests {
-    private let ready = FullScreenTipRule.Moment(faceToFace: true, holding: false, playing: false, hintVisible: false, ownSentence: true)
+    private let ready = FullScreenTipRule.Moment(faceToFace: true, holding: false, playing: false, chooserVisible: false, ownSentence: true)
 
     /// Feeds one "sentence finished" moment (outside #expect: it mutates).
     private func fire(_ rule: inout FullScreenTipRule, _ moment: FullScreenTipRule.Moment) -> Bool {
@@ -832,7 +832,7 @@ struct FullScreenTipRuleTests {
         var m = ready; m.faceToFace = false; moments.append(m) // caption mode
         m = ready; m.holding = true; moments.append(m)
         m = ready; m.playing = true; moments.append(m)
-        m = ready; m.hintVisible = true; moments.append(m) // never together with the F2F-01 card
+        m = ready; m.chooserVisible = true; moments.append(m) // never together with the mode chooser card
         m = ready; m.ownSentence = false; moments.append(m)
         let shown = moments.map { fire(&rule, $0) }
         #expect(shown == [false, false, false, false, false])
@@ -870,17 +870,17 @@ struct FullScreenTipRuleTests {
 
 @MainActor
 struct FullScreenTipControllerTests {
-    private func make(hintShown: Bool = true, faceToFace: Bool = true) -> (FaceToFace, FakeOutput, UserDefaults) {
+    private func make(chooserShowing: Bool = false, faceToFace: Bool = true) -> (FaceToFace, FakeOutput, UserDefaults) {
         let defaults = UserDefaults(suiteName: "f2f-tip-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
         defaults.set("es", forKey: Prefs.sourceLang)
-        defaults.set(hintShown, forKey: Prefs.faceToFaceHintShown)
         let output = FakeOutput()
         let captioner = Captioner(api: APIClient())
         if faceToFace {
             captioner.startForTesting(config: CaptionSettings(sourceLang: "auto", targetLang: "zh", terms: "", background: "").faceToFaceConfig(theirs: "es"))
         }
         let f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: FakeEngine())
+        f2f.chooserVisible = chooserShowing
         return (f2f, output, defaults)
     }
 
@@ -914,8 +914,8 @@ struct FullScreenTipControllerTests {
         #expect(f2f.tipRowID == nil)
     }
 
-    @Test func notWhileTheModeHintIsShowing() async {
-        let (f2f, output, _) = make(hintShown: false)
+    @Test func notWhileTheModeChooserIsShowing() async {
+        let (f2f, output, _) = make(chooserShowing: true)
         await playToEnd(f2f, output)
         #expect(f2f.tipRowID == nil)
     }
@@ -1039,7 +1039,6 @@ struct LanguageChangeTests {
         let defaults = UserDefaults(suiteName: "f2f-lang-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
         defaults.set(their, forKey: Prefs.sourceLang)
-        defaults.set(true, forKey: Prefs.faceToFaceHintShown)
         let output = FakeOutput()
         let engine = FakeEngine()
         let captioner = Captioner(api: APIClient())

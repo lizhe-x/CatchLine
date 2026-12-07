@@ -111,8 +111,10 @@ enum Prefs {
         defaults.set(old, forKey: sourceLang)
         return true
     }
-    /// The one-time "hold below to talk" hint was shown.
-    static let faceToFaceHintShown = "faceToFaceHintShown"
+    /// The one-time "what do you want to do?" mode chooser card was shown.
+    /// (Builds 6–7 had a face-to-face hint card under `faceToFaceHintShown`;
+    /// that key is no longer read.)
+    static let modeChooserShown = "modeChooserShown"
     /// Full-screen tip (F2F-06): times shown, and whether it's done for good.
     static let fullScreenTipDisplays = "fullScreenTipDisplays"
     static let fullScreenTipFinished = "fullScreenTipFinished"

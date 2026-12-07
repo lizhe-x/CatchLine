@@ -19,7 +19,6 @@ struct ColdStartLiveTests {
         defaults.set(Self.audio, forKey: "CatchlineAudioFile")
         defaults.set("zh", forKey: Prefs.targetLang)
         defaults.set("es", forKey: Prefs.sourceLang)
-        defaults.set(true, forKey: Prefs.faceToFaceHintShown)
         defer {
             defaults.removeObject(forKey: "CatchlineLocalMock")
             defaults.removeObject(forKey: "CatchlineAudioFile")

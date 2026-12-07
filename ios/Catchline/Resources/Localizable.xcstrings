@@ -2263,100 +2263,6 @@
         }
       }
     },
-    "Captions will appear here": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ستظهر الترجمة النصية هنا"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hier erscheinen die Untertitel"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los subtítulos aparecerán aquí"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les sous-titres s’afficheront ici"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कैप्शन यहाँ दिखेंगे"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teks akan muncul di sini"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qui appariranno i sottotitoli"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ここに字幕が表示されます"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "여기에 자막이 표시됩니다"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As legendas aparecerão aqui"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Здесь появятся субтитры"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Altyazılar burada görünecek"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phụ đề sẽ hiện ở đây"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "字幕会显示在这里"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "字幕會顯示在這裡"
-          }
-        }
-      }
-    },
     "CatchLine Pro": {
       "shouldTranslate": false
     },
@@ -4710,100 +4616,6 @@
         }
       }
     },
-    "Got It": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حسنًا"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verstanden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entendido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compris"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "समझ गया"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mengerti"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ho capito"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entendi"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Понятно"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anladım"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã hiểu"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "知道了"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "知道了"
-          }
-        }
-      }
-    },
     "Hold and Speak": {
       "localizations": {
         "ar": {
@@ -4988,100 +4800,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按住下方的條說話，或點一下開始聽。"
-          }
-        }
-      }
-    },
-    "Hold the bar below while you speak; when you let go, it’s read aloud in their language. To just listen, tap it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اضغط مطولًا على الشريط بالأسفل أثناء التحدث؛ عند رفع إصبعك تُقرأ بصوت عالٍ بلغة الطرف الآخر. للاستماع فقط، اضغط عليه."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halte die Leiste unten gedrückt, während du sprichst; beim Loslassen wird es in der Sprache deines Gegenübers vorgelesen. Um nur zuzuhören, tippe darauf."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén pulsada la barra de abajo mientras hablas; al soltar, se lee en voz alta en su idioma. Para solo escuchar, tócala."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenez la barre ci-dessous pendant que vous parlez ; en relâchant, c’est lu à voix haute dans sa langue. Pour seulement écouter, touchez-la."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बोलते समय नीचे की पट्टी दबाए रखें; छोड़ने पर यह सामने वाले की भाषा में पढ़कर सुनाया जाएगा। सिर्फ़ सुनने के लिए उस पर टैप करें।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahan bilah di bawah saat Anda bicara; saat dilepas, ucapan dibacakan dalam bahasa lawan bicara. Untuk mendengarkan saja, ketuk bilah itu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tieni premuta la barra in basso mentre parli; quando rilasci, viene letto ad alta voce nella sua lingua. Per ascoltare soltanto, toccala."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "話す間は下のバーを押したままにします。指を離すと相手の言語で読み上げます。聞くだけならタップしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "말하는 동안 아래 막대를 누르고 있으세요. 손을 떼면 상대 언어로 읽어 줍니다. 듣기만 하려면 탭하세요."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Segure a barra abaixo enquanto fala; ao soltar, é lido em voz alta no idioma da outra pessoa. Para só ouvir, toque nela."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удерживайте полосу внизу, пока говорите; когда отпустите, фраза прозвучит на языке собеседника. Чтобы только слушать, нажмите на неё."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konuşurken alttaki çubuğu basılı tutun; bıraktığınızda karşı tarafın dilinde sesli okunur. Yalnızca dinlemek için dokunun."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giữ thanh bên dưới trong khi nói; khi thả tay, câu được đọc to bằng ngôn ngữ của người kia. Chỉ muốn nghe thì chạm vào thanh."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "说话时按住下方的条，松手后会用对方的语言读给对方听。只想听对方说，点一下就行。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "說話時按住下方的條，放開後會用對方的語言讀給對方聽。只想聽對方說，點一下就好。"
           }
         }
       }
@@ -6308,6 +6026,100 @@
         }
       }
     },
+    "Listen to others": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستماع إلى الآخرين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderen zuhören"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchar a otros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écouter les autres"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दूसरों को सुनें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mendengarkan orang lain"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascoltare gli altri"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人の話を聞く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 사람의 말 듣기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvir outras pessoas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушать других"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başkalarını dinle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nghe người khác nói"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听别人说"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聽別人說"
+          }
+        }
+      }
+    },
     "Listening…": {
       "localizations": {
         "ar": {
@@ -6874,6 +6686,100 @@
     },
     "Mark Johnson, Acme Corp, W-2": {
       "shouldTranslate": false
+    },
+    "Meetings, classes, videos, calls. Shows captions and translation only; the phone stays silent.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجتماعات، دروس، فيديوهات، مكالمات. يعرض الترجمة النصية والترجمة فقط، والهاتف لا يُصدر صوتًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meetings, Unterricht, Videos, Anrufe. Zeigt nur Untertitel und Übersetzung; das Telefon bleibt stumm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reuniones, clases, videos, llamadas. Solo muestra subtítulos y traducción; el teléfono no emite sonido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réunions, cours, vidéos, appels. Affiche seulement les sous-titres et la traduction ; le téléphone reste silencieux."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मीटिंग, क्लास, वीडियो, कॉल। सिर्फ़ कैप्शन और अनुवाद दिखाता है; फ़ोन से आवाज़ नहीं आती।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapat, kelas, video, panggilan. Hanya menampilkan teks dan terjemahan; ponsel tidak bersuara."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riunioni, lezioni, video, chiamate. Mostra solo sottotitoli e traduzione; il telefono resta in silenzio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会議、授業、動画、通話。字幕と翻訳を表示するだけで、スマホは音を出しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회의, 수업, 동영상, 통화. 자막과 번역만 표시하고 휴대폰은 소리를 내지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reuniões, aulas, vídeos, chamadas. Mostra só legendas e tradução; o celular fica em silêncio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встречи, занятия, видео, звонки. Только субтитры и перевод — телефон молчит."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplantılar, dersler, videolar, aramalar. Yalnızca altyazı ve çeviri gösterir; telefon ses çıkarmaz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc họp, lớp học, video, cuộc gọi. Chỉ hiện phụ đề và bản dịch; điện thoại không phát tiếng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会议、课堂、视频、通话。只显示字幕和翻译，手机不出声。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會議、課堂、影片、通話。只顯示字幕和翻譯，手機不出聲。"
+          }
+        }
+      }
     },
     "Microphone access is off. Turn it on in Settings → CatchLine.": {
       "localizations": {
@@ -11387,96 +11293,284 @@
         }
       }
     },
-    "Tap here to show this sentence full screen.": {
+    "Talk with someone in front of you": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط هنا لعرض هذه الجملة بملء الشاشة."
+            "value": "التحدث مع شخص أمامك"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe hier, um diesen Satz im Vollbild zu zeigen."
+            "value": "Mit jemandem vor dir sprechen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca aquí para mostrar esta frase en pantalla completa."
+            "value": "Hablar con alguien frente a ti"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez ici pour afficher cette phrase en plein écran."
+            "value": "Parler avec quelqu’un en face de vous"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस वाक्य को फ़ुल स्क्रीन में दिखाने के लिए यहाँ टैप करें।"
+            "value": "सामने वाले व्यक्ति से बात करें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ketuk di sini untuk menampilkan kalimat ini di layar penuh."
+            "value": "Bicara dengan orang di depan Anda"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca qui per mostrare questa frase a schermo intero."
+            "value": "Parlare con qualcuno di fronte a te"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ここをタップすると、この文を全画面で表示できます。"
+            "value": "目の前の人と話す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "여기를 탭하면 이 문장을 전체 화면으로 보여 줍니다."
+            "value": "앞에 있는 사람과 대화하기"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque aqui para mostrar esta frase em tela cheia."
+            "value": "Conversar com alguém à sua frente"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажмите здесь, чтобы показать эту фразу на весь экран."
+            "value": "Говорить с человеком перед вами"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu cümleyi tam ekranda göstermek için buraya dokunun."
+            "value": "Karşınızdaki biriyle konuşun"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chạm vào đây để hiện câu này toàn màn hình."
+            "value": "Nói chuyện với người trước mặt"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点这里把这句话全屏放大，给对方看。"
+            "value": "和面前的人对话"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "點這裡把這句話全螢幕放大，給對方看。"
+            "value": "和面前的人對話"
+          }
+        }
+      }
+    },
+    "Tap Start to begin listening.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط «ابدأ» لبدء الاستماع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf „Starten“, um zuzuhören."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca Empezar para comenzar a escuchar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez Commencer pour lancer l’écoute."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुनना शुरू करने के लिए “शुरू करें” पर टैप करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketuk Mulai untuk mulai mendengarkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca Inizia per cominciare ad ascoltare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「開始」をタップすると聞き取りを始めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'시작'을 탭하면 듣기를 시작합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em Começar para começar a ouvir."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите «Начать», чтобы начать слушать."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinlemeye başlamak için Başlat'a dokunun."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm Bắt đầu để bắt đầu nghe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「开始」就会开始听。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點「開始」就會開始聽。"
+          }
+        }
+      }
+    },
+    "Tap here to show this sentence full screen. You can also double-tap the sentence.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط هنا لعرض هذه الجملة بملء الشاشة. يمكنك أيضًا الضغط مرتين على الجملة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe hier, um diesen Satz im Vollbild zu zeigen. Du kannst auch doppelt auf den Satz tippen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca aquí para mostrar esta frase en pantalla completa. También puedes tocar dos veces la frase."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez ici pour afficher cette phrase en plein écran. Vous pouvez aussi toucher deux fois la phrase."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस वाक्य को फ़ुल स्क्रीन में दिखाने के लिए यहाँ टैप करें। वाक्य पर दो बार टैप भी कर सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketuk di sini untuk menampilkan kalimat ini di layar penuh. Anda juga bisa mengetuk kalimat dua kali."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca qui per mostrare questa frase a schermo intero. Puoi anche toccare due volte la frase."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここをタップすると、この文を全画面で表示できます。文をダブルタップしても表示できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기를 탭하면 이 문장을 전체 화면으로 보여 줍니다. 문장을 두 번 탭해도 됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque aqui para mostrar esta frase em tela cheia. Você também pode tocar duas vezes na frase."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите здесь, чтобы показать эту фразу на весь экран. Можно также дважды нажать на фразу."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cümleyi tam ekranda göstermek için buraya dokunun. Cümleye iki kez de dokunabilirsiniz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm vào đây để hiện câu này toàn màn hình. Bạn cũng có thể chạm hai lần vào câu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点这里把这句话全屏放大，给对方看。双击这句话也可以。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點這裡把這句話全螢幕放大，給對方看。雙擊這句話也可以。"
           }
         }
       }
@@ -11759,100 +11853,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "對方說的語言"
-          }
-        }
-      }
-    },
-    "They just talk — their words appear here in your language.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الطرف الآخر يتحدث فقط، وتظهر كلماته هنا بلغتك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Gegenüber spricht einfach – seine Worte erscheinen hier in deiner Sprache."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La otra persona solo habla: sus palabras aparecen aquí en tu idioma."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’autre personne parle simplement : ses paroles s’affichent ici dans votre langue."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सामने वाला बस बोले — उसके शब्द यहाँ आपकी भाषा में दिखेंगे।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lawan bicara cukup berbicara — kata-katanya muncul di sini dalam bahasa Anda."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’altra persona parla e basta: le sue parole appaiono qui nella tua lingua."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "相手はそのまま話すだけ。相手の言葉はあなたの言語でここに表示されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "상대는 그냥 말하면 됩니다. 상대의 말이 내 언어로 여기에 표시됩니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A outra pessoa só fala: as palavras dela aparecem aqui no seu idioma."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Собеседник просто говорит — его слова появляются здесь на вашем языке."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karşı taraf sadece konuşur; sözleri burada sizin dilinizde görünür."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Người kia chỉ cần nói — lời của họ hiện ở đây bằng ngôn ngữ của bạn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "对方直接说就行，他说的话会翻成你的语言显示在这里。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "對方直接說就好，他說的話會翻成你的語言顯示在這裡。"
           }
         }
       }
@@ -12891,6 +12891,100 @@
         }
       }
     },
+    "What do you want to do?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا تريد أن تفعل؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was möchtest du tun?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué quieres hacer?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que voulez-vous faire ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप क्या करना चाहते हैं?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa yang ingin Anda lakukan?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa vuoi fare?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何をしますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무엇을 하시겠어요?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que você quer fazer?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что вы хотите сделать?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne yapmak istiyorsunuz?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn muốn làm gì?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你想做什么？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你想做什麼？"
+          }
+        }
+      }
+    },
     "Withdraw Consent": {
       "localizations": {
         "ar": {
@@ -13357,6 +13451,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "可以先匯出再開始。"
+          }
+        }
+      }
+    },
+    "You each speak your own language. Hold to speak, and the phone reads it aloud to them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتحدث كلٌّ منكما بلغته. اضغط مطولًا للتحدث، وسيقرؤها الهاتف بصوت عالٍ للطرف الآخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder spricht seine eigene Sprache. Halte gedrückt, um zu sprechen – das Telefon liest es deinem Gegenüber vor."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada uno habla su idioma. Mantén pulsado para hablar y el teléfono se lo lee en voz alta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chacun parle sa langue. Maintenez pour parler, et le téléphone le lui lit à voix haute."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप दोनों अपनी-अपनी भाषा बोलते हैं। बोलने के लिए दबाए रखें, फ़ोन सामने वाले को पढ़कर सुनाता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masing-masing bicara dengan bahasanya sendiri. Tahan untuk bicara, dan ponsel membacakannya untuk lawan bicara."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ognuno parla la propria lingua. Tieni premuto per parlare e il telefono lo legge ad alta voce all’altra persona."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それぞれ自分の言語で話します。押したまま話すと、スマホが相手に読み上げます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각자 자기 언어로 말합니다. 누른 채로 말하면 휴대폰이 상대에게 읽어 줍니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada um fala o seu idioma. Segure para falar, e o celular lê em voz alta para a outra pessoa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждый говорит на своём языке. Удерживайте, чтобы говорить, — телефон прочитает собеседнику вслух."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkes kendi dilini konuşur. Konuşmak için basılı tutun, telefon karşı tarafa sesli okur."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi người nói ngôn ngữ của mình. Giữ để nói, điện thoại sẽ đọc to cho người kia nghe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你们各说各的语言。按住说话，手机替你读给对方听。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你們各說各的語言。按住說話，手機替你讀給對方聽。"
           }
         }
       }

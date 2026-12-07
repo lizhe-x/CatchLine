@@ -89,6 +89,8 @@ final class FaceToFace {
     static let muteTail: Duration = .milliseconds(300)
 
     @ObservationIgnored private var tipRule: FullScreenTipRule
+    /// The screen shows the one-time mode chooser card (the tip waits).
+    @ObservationIgnored var chooserVisible = false
     /// The sentence most recently handed to the player.
     @ObservationIgnored private var playbackKey: String?
 
@@ -243,17 +245,23 @@ final class FaceToFace {
         )
     }
 
-    /// Captions ↔ face to face while listening (F2F-01: one tap, no restart).
-    func switchMode(to mode: CaptionMode, settings: CaptionSettings) {
-        guard captioner.isRunning else { return }
-        resetSession()
-        if mode == .faceToFace {
-            captioner.switchMode(faceToFace: true, config: config(for: settings), twoWayFallback: fallbackConfig(for: settings))
-            sessionStarted()
-        } else {
-            captioner.switchMode(faceToFace: false, config: settings.sonioxConfig(), twoWayFallback: nil)
+    /// Captions ↔ face to face (2026-12-07): the two modes are separate
+    /// sessions. Switching while listening stops it exactly like Stop
+    /// (microphone off, lease settled, playback and any hold or sentence
+    /// dropped) and lands in the other mode not listening; nothing restarts.
+    /// Captions on screen stay.
+    func switchMode(to mode: CaptionMode) async {
+        if cold == .starting { abortColdStart = true } // a hold was starting a session
+        guard captioner.isRunning else {
+            if cold != .starting { resetSession() }
+            return
         }
+        resetSession()
+        await captioner.stop()
     }
+
+    /// The mode changed while a hold was still opening the session: close it again.
+    @ObservationIgnored private var abortColdStart = false
 
     /// Listening stopped (or face to face left).
     func resetSession() {
@@ -354,8 +362,16 @@ final class FaceToFace {
         resetSession() // the previous session's leftovers, not this touch
         (gesture, talk) = (keepGesture, keepTalk)
         cold = .starting
+        abortColdStart = false
         let open = await openSession(config(for: settings), fallbackConfig(for: settings), openWindow: true)
         cold = .none
+        if abortColdStart {
+            // Switched to the other mode meanwhile: that ends this session too.
+            abortColdStart = false
+            resetSession()
+            if captioner.isRunning { await captioner.stop() }
+            return
+        }
         guard captioner.isRunning, let open else {
             // Quota, App Attest, microphone…: Captioner says why; free the bar.
             gesture = HoldGesture()
@@ -819,12 +835,12 @@ final class FaceToFace {
     }
 
     #if DEBUG
-    /// Settings (Debug): show the face-to-face hint and full-screen tip again.
+    /// Settings (Debug): show the mode chooser card and the full-screen tip again.
     func resetTips() {
         tipRule = FullScreenTipRule(displays: 0, finished: false)
         tipRowID = nil
         saveTip()
-        defaults.set(false, forKey: Prefs.faceToFaceHintShown)
+        defaults.set(false, forKey: Prefs.modeChooserShown)
     }
     #endif
 
@@ -834,7 +850,7 @@ final class FaceToFace {
             faceToFace: captioner.isFaceToFace,
             holding: gesture.isPressed || talk == .holding || talk == .cancelArmed,
             playing: player.isPlaying,
-            hintVisible: !defaults.bool(forKey: Prefs.faceToFaceHintShown),
+            chooserVisible: chooserVisible,
             ownSentence: row != nil
         )
         guard tipRule.sentenceFinished(moment) else { return }

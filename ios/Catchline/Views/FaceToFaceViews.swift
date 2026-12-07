@@ -337,7 +337,7 @@ struct SpeechEngineDebugSection: View {
 }
 #endif
 
-/// "Too noisy to hear? Tap here to show this sentence full screen." An inline
+/// "Too noisy to hear? Tap here … You can also double-tap the sentence." An inline
 /// callout under a row, pointing up at its full-screen button (F2F-06). Not
 /// a popover: nothing is covered or blocked, the talk bar keeps working.
 struct FullScreenTipView: View {
@@ -359,7 +359,7 @@ struct FullScreenTipView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Too noisy to hear?")
                         .font(.subheadline.weight(.semibold))
-                    Text("Tap here to show this sentence full screen.")
+                    Text("Tap here to show this sentence full screen. You can also double-tap the sentence.")
                         .font(.subheadline)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -383,28 +383,99 @@ struct FullScreenTipView: View {
     }
 }
 
-/// First time in face to face: how it works, once (F2F-01).
-struct FaceToFaceHint: View {
-    var onDismiss: () -> Void
+/// What each mode is for (2026-12-07), as a mode's empty caption area:
+/// icon, title, one line of what it's for, then how to start.
+struct ModeEmptyState: View {
+    let intro: ModeIntro
+    let howTo: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Face to Face", systemImage: "person.2.wave.2.fill")
-                .font(.headline)
-            Text("Hold the bar below while you speak; when you let go, it’s read aloud in their language. To just listen, tap it.")
-                .font(.subheadline)
-            Text("They just talk — their words appear here in your language.")
+        VStack(spacing: 10) {
+            Image(systemName: intro.icon)
+                .font(.system(size: 40))
+                .foregroundStyle(.tint)
+            Text(intro.title)
+                .font(.title3.weight(.semibold))
+            Text(intro.body)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Button("Got It", action: onDismiss)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .font(.subheadline.weight(.semibold))
+            Text(howTo)
+                .font(.subheadline.weight(.medium))
+                .padding(.top, 6)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(.thinMaterial, in: .rect(cornerRadius: 12))
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 32)
+    }
+}
+
+/// The one-time "what do you want to do?" card (2026-12-07): two large rows,
+/// tap one to use that mode; close it to stay where you are.
+struct ModeChooserCard: View {
+    let current: CaptionMode
+    var onChoose: (CaptionMode) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                ForEach(CaptionMode.allCases) { mode in
+                    row(ModeIntro.of(mode))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .navigationTitle("What do you want to do?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ intro: ModeIntro) -> some View {
+        Button {
+            onChoose(intro.mode)
+        } label: {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: intro.icon)
+                    .font(.title)
+                    .foregroundStyle(.tint)
+                    .frame(width: 40)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(intro.title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text(intro.body)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    // The name on the switch at the top, so the two connect.
+                    Text(intro.name)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(.tint.opacity(0.15), in: .capsule)
+                        .foregroundStyle(.tint)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.thinMaterial, in: .rect(cornerRadius: 16))
+            .overlay {
+                if intro.mode == current {
+                    RoundedRectangle(cornerRadius: 16).stroke(.tint.opacity(0.5), lineWidth: 1.5)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }

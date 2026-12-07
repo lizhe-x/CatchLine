@@ -349,30 +349,6 @@ final class Captioner {
         line.takeWindow()
     }
 
-    /// Switches captions ↔ face to face without stopping: the microphone
-    /// restarts with the matching audio route and a new stream opens with
-    /// `config`. Captions so far stay.
-    func switchMode(faceToFace: Bool, config newConfig: SonioxConfig, twoWayFallback fallback: SonioxConfig?) {
-        guard wantRunning else { return }
-        if faceToFace != isFaceToFace {
-            isFaceToFace = faceToFace
-            holding = false
-            line = Self.line(faceToFace: faceToFace)
-            if let continuation = audioContinuation {
-                source?.stop()
-                let source = Self.makeSource(loudspeaker: faceToFace)
-                do {
-                    try source.start { continuation.yield(.capture($0)) }
-                    self.source = source
-                } catch {
-                    self.source = nil
-                    message = String(localized: "Couldn’t start the microphone: \(error.localizedDescription)")
-                }
-            }
-        }
-        reconfigure(newConfig, twoWayFallback: fallback)
-    }
-
     /// Reopens the stream with a new config (e.g. one-way → two-way once the
     /// other person's language is known). Audio meanwhile waits in `pending`,
     /// so nothing is lost. `replay` goes first on the new stream, between two

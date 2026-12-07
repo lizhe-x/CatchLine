@@ -37,7 +37,6 @@ final class ColdStartRig {
         defaults = UserDefaults(suiteName: "f2f-cold-\(UUID().uuidString)")!
         defaults.set("zh", forKey: Prefs.targetLang)
         defaults.set(their, forKey: Prefs.sourceLang)
-        defaults.set(true, forKey: Prefs.faceToFaceHintShown)
         f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: engine)
         f2f.coldReleaseTimeout = .milliseconds(600)
         f2f.firstSoundTimeout = .milliseconds(600)
@@ -72,9 +71,9 @@ final class ColdStartRig {
 
 @MainActor
 struct NoSeparateStartTests {
-    @Test func enteringTheModeNeverStartsTheMicrophone() {
+    @Test func enteringTheModeNeverStartsTheMicrophone() async {
         let rig = ColdStartRig()
-        rig.f2f.switchMode(to: .faceToFace, settings: CaptionSettings(sourceLang: "es", targetLang: "zh", terms: "", background: ""))
+        await rig.f2f.switchMode(to: .faceToFace)
         #expect(rig.starts.isEmpty)
         #expect(!rig.captioner.isRunning)
     }

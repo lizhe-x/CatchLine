@@ -11,6 +11,61 @@ enum CaptionMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+/// What each mode is for, in the user's words (2026-12-07): the one-time
+/// chooser card's rows and each mode's empty state say the same thing.
+struct ModeIntro: Equatable {
+    var mode: CaptionMode
+    var icon: String
+    /// The mode's name as on the switch at the top.
+    var name: String
+    var title: String
+    var body: String
+
+    static func of(_ mode: CaptionMode) -> ModeIntro {
+        switch mode {
+        case .captions:
+            .init(mode: mode, icon: "captions.bubble.fill", name: String(localized: "Captions"),
+                  title: String(localized: "Listen to others"),
+                  body: String(localized: "Meetings, classes, videos, calls. Shows captions and translation only; the phone stays silent."))
+        case .faceToFace:
+            .init(mode: mode, icon: "person.2.wave.2.fill", name: String(localized: "Face to Face"),
+                  title: String(localized: "Talk with someone in front of you"),
+                  body: String(localized: "You each speak your own language. Hold to speak, and the phone reads it aloud to them."))
+        }
+    }
+
+    /// The empty caption area: what the mode is for, then how to start.
+    static func howToStart(_ mode: CaptionMode, listening: Bool) -> String {
+        switch (mode, listening) {
+        case (.captions, false): String(localized: "Tap Start to begin listening.")
+        case (.captions, true): String(localized: "Listening… start talking")
+        case (.faceToFace, false): String(localized: "Hold the bar below and speak, or tap it to start listening.")
+        case (.faceToFace, true): String(localized: "Hold the bar while you speak to have it read aloud. Their replies appear here.")
+        }
+    }
+}
+
+/// The one-time "what do you want to do?" card (2026-12-07): once per
+/// install — for a new user right after the language onboarding, for an
+/// upgrading user on the first launch of a version that has it (both have
+/// never seen it: the flag is new). Never while listening, never over the
+/// paywall, the China consent alert, another sheet, or the full-screen tip.
+struct ModeChooserRule {
+    struct Moment {
+        var onboarded: Bool
+        var alreadyShown: Bool
+        var listening: Bool
+        var paywall: Bool
+        var consentAlert: Bool
+        var otherSheet: Bool
+        var tipVisible: Bool
+    }
+
+    static func shouldShow(_ m: Moment) -> Bool {
+        m.onboarded && !m.alreadyShown && !m.listening && !m.paywall && !m.consentAlert && !m.otherSheet && !m.tipVisible
+    }
+}
+
 // MARK: - Audio path
 
 /// What goes to Soniox, in order: audio, and `finalize` requests that mark
@@ -336,7 +391,7 @@ struct TalkPad {
 /// When to show the "Too noisy to hear?" tip on a sentence's full-screen
 /// button (F2F-06): at the moment of need — right after one of the user's
 /// own sentences finished playing in face to face — never while holding the
-/// bar, while audio plays, or alongside the F2F-01 hint card. At most once
+/// bar, while audio plays, or alongside the mode chooser card. At most once
 /// per app session and `maxDisplays` times ever; never again once the user
 /// has opened full screen (button or double tap) or closed the tip.
 ///
@@ -358,15 +413,15 @@ struct FullScreenTipRule {
         var faceToFace: Bool
         var holding: Bool
         var playing: Bool
-        /// The F2F-01 "hold below to talk" card is on screen.
-        var hintVisible: Bool
+        /// The one-time mode chooser card is on screen.
+        var chooserVisible: Bool
         /// The sentence that just finished is the user's own (has a row with the button).
         var ownSentence: Bool
     }
 
     /// One of the user's sentences just finished playing. True = show the tip now.
     mutating func sentenceFinished(_ moment: Moment) -> Bool {
-        guard moment.faceToFace, moment.ownSentence, !moment.holding, !moment.playing, !moment.hintVisible,
+        guard moment.faceToFace, moment.ownSentence, !moment.holding, !moment.playing, !moment.chooserVisible,
               !finished, !shownThisSession, displays < Self.maxDisplays else { return false }
         displays += 1
         shownThisSession = true

@@ -12,7 +12,8 @@ struct CaptionScreen: View {
     @AppStorage(Prefs.crossBorderConsent) private var crossBorderConsent = false
     @AppStorage(Prefs.captionMode) private var mode = CaptionMode.captions
     @AppStorage(Prefs.recentTheirLangs) private var recentTheirLangs = ""
-    @AppStorage(Prefs.faceToFaceHintShown) private var faceToFaceHintShown = false
+    @AppStorage(Prefs.modeChooserShown) private var modeChooserShown = false
+    @State private var showModeChooser = false
     @Environment(FaceToFace.self) private var faceToFace
     @Environment(\.openURL) private var openURL
     @State private var showSettings = false
@@ -32,9 +33,6 @@ struct CaptionScreen: View {
             Divider()
             CaptionList(transcript: captioner.transcript, fontScale: fontScale, waiting: captioner.status == .live, mode: mode,
                         listening: captioner.isRunning)
-            if mode == .faceToFace, !faceToFaceHintShown {
-                FaceToFaceHint { withAnimation { faceToFaceHintShown = true } }
-            }
             if mode == .faceToFace, let notice = faceToFace.notice {
                 Text(notice)
                     .font(.footnote)
@@ -70,7 +68,23 @@ struct CaptionScreen: View {
             if AppConfig.autoStart && captioner.status == .idle { start() }
             if AppConfig.showSettings { showSettings = true }
             if AppConfig.showPaywall { showPaywall = true }
+            offerModeChooser()
         }
+        .sheet(isPresented: $showModeChooser) {
+            ModeChooserCard(current: mode) { chosen in
+                mode = chosen // not listening (the card never shows while listening)
+                showModeChooser = false
+            }
+        }
+        .onChange(of: showModeChooser) { _, showing in
+            faceToFace.chooserVisible = showing
+        }
+        // Wait for the first-launch screen, the paywall and the consent alert.
+        .onChange(of: onboarded) { offerModeChooser() }
+        .onChange(of: showPaywall) { offerModeChooser() }
+        .onChange(of: askCrossBorderConsent) { offerModeChooser() }
+        .onChange(of: showSettings) { offerModeChooser() }
+        .onChange(of: showLanguages) { offerModeChooser() }
         .sheet(isPresented: $showSettings) {
             SettingsSheet(showPaywall: $showPaywall)
         }
@@ -100,7 +114,8 @@ struct CaptionScreen: View {
             FullScreenSentence(sentence: sentence)
         }
         .onChange(of: mode) { _, newMode in
-            faceToFace.switchMode(to: newMode, settings: settings)
+            // The modes are separate sessions: switching stops listening.
+            Task { await faceToFace.switchMode(to: newMode) }
         }
         .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { onboarded = !$0 })) {
             OnboardingView()
@@ -110,6 +125,7 @@ struct CaptionScreen: View {
             if status.isActive { suggestedSource = nil }
             if !status.isActive { faceToFace.resetSession() }
             if old == .stopping, !status.isActive { offerDetectedSource() }
+            if !status.isActive { offerModeChooser() }
         }
         .confirmationDialog("Starting a new session clears the current captions", isPresented: $confirmNewSession, titleVisibility: .visible) {
             Button("Clear and Start", role: .destructive) { start() }
@@ -196,6 +212,27 @@ struct CaptionScreen: View {
         // Caption mode: fixed while listening (as before). Face to face: their
         // language can change mid-conversation; the sheet locks mine.
         .disabled(captioner.status == .stopping || (mode == .captions && captioner.status.isActive))
+    }
+
+    /// The one-time "what do you want to do?" card, when nothing else is up.
+    private func offerModeChooser() {
+        let moment = ModeChooserRule.Moment(
+            onboarded: onboarded,
+            alreadyShown: modeChooserShown,
+            listening: captioner.status.isActive || captioner.status == .stopping,
+            paywall: showPaywall,
+            consentAlert: askCrossBorderConsent,
+            otherSheet: showSettings || showLanguages || faceToFace.pendingPick != nil || faceToFace.fullScreen != nil || showModeChooser,
+            tipVisible: faceToFace.tipRowID != nil
+        )
+        guard ModeChooserRule.shouldShow(moment) else { return }
+        Task {
+            // Let a closing sheet / the first-launch screen finish first.
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !modeChooserShown, !showPaywall, !askCrossBorderConsent, !captioner.status.isActive else { return }
+            modeChooserShown = true // once per install, even if the app is closed with it open
+            showModeChooser = true
+        }
     }
 
     private func offerDetectedSource() {
@@ -401,11 +438,10 @@ private struct CaptionList: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Color.clear.frame(height: 1).id("top")
                     if transcript.rows.isEmpty && transcript.liveSource.isEmpty {
-                        Text(emptyText)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                        // What this mode is for, then how to start (until captions exist).
+                        ModeEmptyState(intro: .of(mode), howTo: ModeIntro.howToStart(mode, listening: listening))
                             .frame(maxWidth: .infinity)
-                            .padding(.top, 200)
+                            .padding(.top, 72)
                     }
                     if let last = transcript.rows.last, last.closed || last.hasTranslation,
                        !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty {
@@ -476,15 +512,6 @@ private struct CaptionList: View {
                     .padding(.top, 12)
                 }
             }
-        }
-    }
-
-    private var emptyText: LocalizedStringKey {
-        switch (mode, waiting) {
-        case (.faceToFace, true): "Hold the bar while you speak to have it read aloud. Their replies appear here."
-        case (.faceToFace, false) where !listening: "Hold the bar below and speak, or tap it to start listening."
-        case (_, true): "Listening… start talking"
-        default: "Captions will appear here"
         }
     }
 
