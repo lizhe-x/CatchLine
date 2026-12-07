@@ -397,10 +397,20 @@ final class FakeOutput: AudioOutput {
 final class FakeEngine: SpeechEngine {
     let kind = SpeechEngineKind.system
     var calls: [String] = []
+    var languages: [String] = []
     var prepares = 0
+    /// Languages whose voice never produces anything and never ends (a stalled voice).
+    var hangs: Set<String> = []
+    private var stalled: [AsyncThrowingStream<Data, Error>.Continuation] = []
     func prepare(language: String) { prepares += 1 }
     func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
         calls.append(text)
+        languages.append(language)
+        if hangs.contains(language) {
+            let (stream, continuation) = AsyncThrowingStream.makeStream(of: Data.self, throwing: Error.self)
+            stalled.append(continuation)
+            return stream
+        }
         return AsyncThrowingStream { c in
             c.yield(Data(text.utf8))
             c.finish()
@@ -1013,6 +1023,232 @@ struct TalkBarLabelTests {
                 #expect(b.localizedString(forKey: key, value: "∅", table: nil).hasSuffix(": %@"), "\(language): \(key)")
             }
         }
+    }
+}
+
+// MARK: - Owner bug 2026-12-06: changing their language mid-session left the bar stuck
+
+@MainActor
+struct LanguageChangeTests {
+    private let settings = CaptionSettings(sourceLang: "auto", targetLang: "zh", terms: "", background: "")
+
+    private func make(their: String) -> (FaceToFace, FakeOutput, FakeEngine, Captioner, UserDefaults) {
+        let defaults = UserDefaults(suiteName: "f2f-lang-\(UUID().uuidString)")!
+        defaults.set("zh", forKey: Prefs.targetLang)
+        defaults.set(their, forKey: Prefs.theirLang)
+        defaults.set(true, forKey: Prefs.faceToFaceHintShown)
+        let output = FakeOutput()
+        let engine = FakeEngine()
+        let captioner = Captioner(api: APIClient())
+        captioner.startForTesting(config: settings.faceToFaceConfig(theirs: their))
+        let f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: engine)
+        f2f.firstSoundTimeout = .milliseconds(400)
+        f2f.releaseTimeout = .milliseconds(600)
+        return (f2f, output, engine, captioner, defaults)
+    }
+
+    private func send(_ captioner: Captioner, _ event: Captioner.StreamEvent) {
+        captioner.onStreamEvent?(event)
+    }
+
+    /// A full hold: press, words (and their translation if `into` is set), release, markers back.
+    private func hold(_ f2f: FaceToFace, _ captioner: Captioner, say words: String,
+                      translation: String? = nil, into language: String? = nil, release: Bool = true) async {
+        f2f.press()
+        let open = captioner.lastMarkerForTesting
+        for _ in 0..<4 { captioner.feedForTesting(Data(count: 3200)) }
+        send(captioner, .marker(open))
+        if let language {
+            send(captioner, .tokens([spoken(words, "zh")]))
+            send(captioner, .tokens([translated(translation ?? "", into: language, from: "zh")]))
+        } else {
+            send(captioner, .tokens([SonioxToken(text: words, isFinal: true, translationStatus: "none", language: "zh")]))
+        }
+        try? await Task.sleep(for: .milliseconds(350))
+        guard release else { return }
+        f2f.release(inside: true)
+        for _ in 0..<3 { captioner.feedForTesting(Data(count: 3200)) }
+        try? await Task.sleep(for: .milliseconds(30))
+        send(captioner, .marker(captioner.lastMarkerForTesting))
+    }
+
+    /// The owner's sequence: Auto → speak → pick language A (its voice stalls)
+    /// → switch to Japanese → hold and speak → must be spoken in Japanese.
+    @Test func autoThenPickThenSwitchSpeaksTheNewLanguage() async throws {
+        let (f2f, output, engine, captioner, _) = make(their: Language.auto)
+        engine.hangs = ["eu"] // the "strange" language: its voice never comes
+
+        await hold(f2f, captioner, say: "请问")
+        await waitUntil { f2f.pendingPick != nil }
+        let pick = try #require(f2f.pendingPick)
+        #expect(!pick.audio.isEmpty) // the hold's audio, to send again
+
+        f2f.pick("eu")
+        #expect(f2f.talk == .preparing)
+        // The re-sent words come back translated between the replay markers.
+        let close = captioner.lastMarkerForTesting
+        send(captioner, .marker(close - 1))
+        send(captioner, .tokens([spoken("请问", "zh"), translated("Barkatu", into: "eu", from: "zh")]))
+        send(captioner, .marker(close))
+        #expect(engine.languages.last == "eu")
+        #expect(f2f.talk == .preparing) // stalled voice
+
+        f2f.setTheirLanguage("ja", settings: settings)
+        #expect(f2f.talk == .idle)
+        #expect(f2f.playingID == nil)
+
+        await hold(f2f, captioner, say: "你好", translation: "こんにちは", into: "ja")
+        await waitUntil { output.scheduled.contains(Data("こんにちは".utf8)) }
+        #expect(engine.languages.last == "ja")
+        #expect(output.scheduled.last == Data("こんにちは".utf8))
+        output.finish()
+        await waitUntil { f2f.talk == .idle }
+        #expect(f2f.talk == .idle)
+    }
+
+    @Test func changeWhilePreparingFreesTheBar() async {
+        let (f2f, _, engine, captioner, _) = make(their: "es")
+        engine.hangs = ["es"]
+        await hold(f2f, captioner, say: "你好", translation: "Hola", into: "es")
+        #expect(f2f.talk == .preparing)
+        f2f.setTheirLanguage("fr", settings: settings)
+        #expect(f2f.talk == .idle)
+        #expect(f2f.playingID == nil)
+    }
+
+    @Test func changeWhileSpeakingStopsIt() async {
+        let (f2f, output, _, captioner, _) = make(their: "es")
+        await hold(f2f, captioner, say: "你好", translation: "Hola", into: "es")
+        await waitUntil { f2f.talk == .speaking }
+        #expect(f2f.talk == .speaking)
+        f2f.setTheirLanguage("fr", settings: settings)
+        #expect(f2f.talk == .idle)
+        #expect(f2f.playingID == nil)
+        #expect(output.stops >= 1)
+        #expect(f2f.notice == nil) // a deliberate change isn't a failure
+    }
+
+    @Test func changeDuringAHoldDropsIt() async {
+        let (f2f, _, engine, captioner, _) = make(their: "es")
+        await hold(f2f, captioner, say: "你好", translation: "Hola", into: "es", release: false)
+        f2f.setTheirLanguage("fr", settings: settings)
+        #expect(f2f.talk == .idle)
+        f2f.release(inside: true) // the finger lifts later: ignored
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(engine.calls.isEmpty)
+        #expect(f2f.talk == .idle)
+        // The next hold works, in the new language.
+        await hold(f2f, captioner, say: "谢谢", translation: "Merci", into: "fr")
+        await waitUntil { engine.languages.contains("fr") }
+        #expect(engine.languages == ["fr"])
+    }
+
+    @Test func unsupportedFirstLanguageThenASupportedOne() async {
+        let (f2f, output, engine, captioner, defaults) = make(their: "eu")
+        engine.hangs = ["eu"]
+        await hold(f2f, captioner, say: "你好", translation: "Kaixo", into: "eu")
+        captioner.onTwoWayUnsupported?("Two way translation between zh and eu is not supported.")
+        #expect(f2f.talk == .idle)
+        #expect(defaults.string(forKey: Prefs.theirLang) == Language.auto)
+        f2f.setTheirLanguage("ja", settings: settings)
+        await hold(f2f, captioner, say: "你好", translation: "こんにちは", into: "ja")
+        await waitUntil { output.scheduled.contains(Data("こんにちは".utf8)) }
+        #expect(engine.languages.last == "ja")
+    }
+
+    /// Safety net: the voice never comes → bar back to idle with a notice;
+    /// pressing again works.
+    @Test func noSoundInTimeGivesUpAndFreesTheBar() async {
+        let (f2f, output, engine, captioner, _) = make(their: "es")
+        engine.hangs = ["es"]
+        await hold(f2f, captioner, say: "你好", translation: "Hola", into: "es")
+        #expect(f2f.talk == .preparing)
+        await waitUntil { f2f.talk == .idle }
+        #expect(f2f.talk == .idle)
+        #expect(f2f.notice != nil)
+        #expect(f2f.playingID == nil)
+        engine.hangs = []
+        await hold(f2f, captioner, say: "谢谢", translation: "Gracias", into: "es")
+        await waitUntil { output.scheduled.contains(Data("Gracias".utf8)) }
+        #expect(output.scheduled.contains(Data("Gracias".utf8)))
+    }
+
+    /// Safety net, first half: no closing marker / translation in time →
+    /// speak what there is, or free the bar.
+    @Test func noTranslationInTimeStillFreesTheBar() async {
+        let (f2f, _, engine, captioner, _) = make(their: "es")
+        f2f.press()
+        send(captioner, .marker(captioner.lastMarkerForTesting))
+        send(captioner, .tokens([spoken("你好", "zh")])) // translation never comes
+        try? await Task.sleep(for: .milliseconds(350))
+        f2f.release(inside: true) // closing marker never comes back either
+        #expect(f2f.talk == .preparing)
+        await waitUntil { f2f.talk == .idle }
+        #expect(f2f.talk == .idle)
+        #expect(engine.calls.isEmpty)
+    }
+
+    @Test func playingAnotherSentenceWhilePreparingDoesntStick() async {
+        let (f2f, output, engine, captioner, _) = make(their: "es")
+        engine.hangs = ["es"]
+        await hold(f2f, captioner, say: "你好", translation: "Hola", into: "es")
+        engine.hangs = []
+        f2f.replay(.init(id: "row-9", text: "Adiós", language: "fr"))
+        #expect(f2f.talk == .idle)
+        await waitUntil { output.scheduled.count == 1 }
+        #expect(output.scheduled == [Data("Adiós".utf8)])
+    }
+}
+
+@MainActor
+struct SpeechEngineSafetyTests {
+    /// No sound from the primary in time (no key, slow network): the backup speaks.
+    @Test func fallbackSwitchesWhenThePrimaryStalls() async throws {
+        let primary = FakeEngine()
+        primary.hangs = ["ja"]
+        let backup = FakeEngine()
+        let engine = FallbackSpeechEngine(primary: primary, backup: backup)
+        engine.primaryTimeout = .milliseconds(200)
+        var got = Data()
+        for try await chunk in engine.synthesize("こんにちは", language: "ja") { got.append(chunk) }
+        #expect(got == Data("こんにちは".utf8))
+        #expect(backup.languages == ["ja"])
+    }
+
+    /// A language without an installed voice still ends (default voice or an
+    /// error), never hangs.
+    @Test func unknownVoiceEndsInTime() async {
+        let engine = SystemSpeechEngine()
+        var ended = false
+        let start = Date()
+        let consumer = Task {
+            do { for try await _ in engine.synthesize("test", language: "xx") {} } catch {}
+            ended = true
+        }
+        for _ in 0..<80 where !ended { try? await Task.sleep(for: .milliseconds(100)) }
+        consumer.cancel()
+        #expect(ended)
+        #expect(Date().timeIntervalSince(start) < 8)
+    }
+
+    /// One synthesizer per sentence: cancelling one sentence no longer cuts
+    /// off another being rendered at the same time.
+    @Test func cancellingOneSentenceDoesntStopAnother() async {
+        let engine = SystemSpeechEngine()
+        let long = engine.synthesize("Esta es una frase bastante larga para que tarde un poco en generarse.", language: "es")
+        let other = engine.synthesize("Hola, ¿dónde está la estación?", language: "es")
+        let cancelled = Task { for try await _ in long {} }
+        cancelled.cancel()
+        var bytes = 0
+        var ended = false
+        let consumer = Task {
+            do { for try await chunk in other { bytes += chunk.count } } catch {}
+            ended = true
+        }
+        for _ in 0..<80 where !ended { try? await Task.sleep(for: .milliseconds(100)) }
+        consumer.cancel()
+        #expect(ended)
+        #expect(bytes > 0)
     }
 }
 

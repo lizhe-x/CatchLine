@@ -3206,6 +3206,100 @@
         }
       }
     },
+    "Couldn’t say it aloud. Tap the speaker next to the sentence to try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت القراءة بصوت عالٍ. اضغط على مكبّر الصوت بجانب الجملة لإعادة المحاولة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konnte nicht vorgelesen werden. Tippe auf den Lautsprecher neben dem Satz, um es erneut zu versuchen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer en voz alta. Toca el altavoz junto a la frase para intentarlo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de le lire à voix haute. Touchez le haut-parleur à côté de la phrase pour réessayer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पढ़कर नहीं सुनाया जा सका। फिर से कोशिश करने के लिए वाक्य के पास वाले स्पीकर पर टैप करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa dibacakan. Ketuk speaker di samping kalimat untuk mencoba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggerlo ad alta voce. Tocca l’altoparlante accanto alla frase per riprovare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み上げられませんでした。文の横のスピーカーをタップしてもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "소리 내어 읽지 못했습니다. 문장 옆의 스피커를 탭해 다시 시도하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler em voz alta. Toque no alto-falante ao lado da frase para tentar de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось озвучить. Нажмите на динамик рядом с фразой, чтобы попробовать снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli okunamadı. Tekrar denemek için cümlenin yanındaki hoparlöre dokunun."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc to được. Chạm vào loa cạnh câu để thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没能读出来。点那句话旁边的喇叭再试一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒能讀出來。點那句話旁邊的喇叭再試一次。"
+          }
+        }
+      }
+    },
     "Couldn’t start the microphone: %@": {
       "localizations": {
         "ar": {

@@ -168,17 +168,36 @@ final class SonioxSpeechEngine: SpeechEngine {
 @MainActor
 final class SystemSpeechEngine: SpeechEngine {
     let kind = SpeechEngineKind.system
-    private let synthesizer = AVSpeechSynthesizer()
     private var warmed: Set<String> = []
 
     /// `speechVoices()` takes ~10 ms each call (more the first time): look up once.
     private var voices: [String: AVSpeechSynthesisVoice?] = [:]
 
+    /// One synthesizer per sentence, kept until it's done: a write that
+    /// stalls (e.g. a voice that isn't usable) or a cancelled sentence's
+    /// `stopSpeaking` can then never block or cut off another sentence.
+    /// (With one shared synthesizer, any cancelled stream stopped whatever
+    /// the synthesizer was rendering, including the next sentence's write.)
+    private var active: [UUID: AVSpeechSynthesizer] = [:]
+
+    /// No first buffer by then: the system voice isn't coming.
+    var firstBufferTimeout: Duration = .seconds(3)
+    /// Audio stopped arriving and no end marker: treat the sentence as done.
+    var endTimeout: Duration = .seconds(2)
+
     func prepare(language: String) {
         guard warmed.insert(language).inserted else { return }
+        // Loading the voice is what's slow; a throwaway write warms it.
         let utterance = AVSpeechUtterance(string: " ")
         utterance.voice = cachedVoice(for: language)
+        let id = UUID()
+        let synthesizer = AVSpeechSynthesizer()
+        active[id] = synthesizer
         synthesizer.write(utterance) { _ in }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(10))
+            self?.active[id] = nil
+        }
     }
 
     private func cachedVoice(for language: String) -> AVSpeechSynthesisVoice? {
@@ -191,20 +210,51 @@ final class SystemSpeechEngine: SpeechEngine {
     func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = cachedVoice(for: language)
-        let synthesizer = synthesizer
+        let id = UUID()
+        let synthesizer = AVSpeechSynthesizer()
+        active[id] = synthesizer
+        let firstBufferTimeout = firstBufferTimeout
+        let endTimeout = endTimeout
         return AsyncThrowingStream { continuation in
             let converter = BufferConverter()
+            let progress = SpeechProgress()
             synthesizer.write(utterance) { buffer in
                 guard let pcm = buffer as? AVAudioPCMBuffer else { return }
                 if pcm.frameLength == 0 {
-                    continuation.finish()
+                    progress.finish { continuation.finish() }
                     return
                 }
-                if let data = converter.convert(pcm) { continuation.yield(data) }
+                if let data = converter.convert(pcm) {
+                    progress.chunk { continuation.yield(data) }
+                }
+            }
+            // Watchdog: never let a stalled write leave the caller waiting.
+            let watchdog = Task { @MainActor in
+                try? await Task.sleep(for: firstBufferTimeout)
+                while !Task.isCancelled {
+                    switch progress.state {
+                    case .waiting:
+                        progress.finish {
+                            continuation.finish(throwing: SpeechError(message: "System voice for \(language) did not start"))
+                        }
+                        return
+                    case .done:
+                        return
+                    case let .streaming(last):
+                        if Date.now.timeIntervalSince(last) >= Double(endTimeout.components.seconds) {
+                            progress.finish { continuation.finish() }
+                            return
+                        }
+                    }
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
             }
             continuation.onTermination = { [weak self] reason in
-                if case .cancelled = reason {
-                    Task { @MainActor in self?.synthesizer.stopSpeaking(at: .immediate) }
+                watchdog.cancel()
+                Task { @MainActor in
+                    // Only this sentence's own synthesizer is stopped.
+                    if case .cancelled = reason { synthesizer.stopSpeaking(at: .immediate) }
+                    self?.active[id] = nil
                 }
             }
         }
@@ -223,6 +273,36 @@ final class SystemSpeechEngine: SpeechEngine {
             let rb = b.language.hasSuffix("-\(region ?? "")") ? 1 : 0
             return (ra, a.quality.rawValue) < (rb, b.quality.rawValue)
         } ?? AVSpeechSynthesisVoice(language: code)
+    }
+}
+
+/// Where one sentence's rendering is (callbacks arrive on the synthesizer's
+/// queue; the watchdog reads on the main actor).
+nonisolated final class SpeechProgress: @unchecked Sendable {
+    enum State { case waiting, streaming(last: Date), done }
+    private let lock = NSLock()
+    private var _state = State.waiting
+
+    var state: State { lock.withLock { _state } }
+
+    /// Runs `deliver` unless the sentence already ended.
+    func chunk(_ deliver: () -> Void) {
+        let open = lock.withLock { () -> Bool in
+            if case .done = _state { return false }
+            _state = .streaming(last: .now)
+            return true
+        }
+        if open { deliver() }
+    }
+
+    /// Runs `end` once, whoever gets there first (end marker or watchdog).
+    func finish(_ end: () -> Void) {
+        let first = lock.withLock { () -> Bool in
+            if case .done = _state { return false }
+            _state = .done
+            return true
+        }
+        if first { end() }
     }
 }
 
@@ -276,35 +356,60 @@ final class FallbackSpeechEngine: SpeechEngine {
         backup.prepare(language: language)
     }
 
+    /// No sound from the primary by then (no key, slow network): use the backup.
+    var primaryTimeout: Duration = .milliseconds(2500)
+
     func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
         let first = primary.synthesize(text, language: language)
         let backup = backup
+        let primaryKind = primary.kind
+        let timeout = primaryTimeout
         return AsyncThrowingStream { continuation in
             let work = Task { @MainActor [weak self] in
-                var produced = false
-                do {
-                    for try await chunk in first {
-                        produced = true
-                        self?.lastUsed = self?.primary.kind
-                        continuation.yield(chunk)
+                let produced = Flag()
+                let primaryRun = Task { @MainActor () -> Error? in
+                    do {
+                        for try await chunk in first {
+                            produced.value = true
+                            continuation.yield(chunk)
+                        }
+                        return nil
+                    } catch {
+                        return error
                     }
+                }
+                let deadline = Task { @MainActor in
+                    try? await Task.sleep(for: timeout)
+                    if !produced.value { primaryRun.cancel() }
+                }
+                let error = await withTaskCancellationHandler {
+                    await primaryRun.value
+                } onCancel: {
+                    primaryRun.cancel()
+                }
+                deadline.cancel()
+                if Task.isCancelled { return continuation.finish() }
+                if produced.value {
+                    self?.lastUsed = primaryKind
+                    if let error { continuation.finish(throwing: error) } else { continuation.finish() }
+                    return
+                }
+                // Nothing from the primary (error, timeout or silence): same sentence, backup voice.
+                print("[speech] \(error?.localizedDescription ?? "no audio in time"); using the system voice")
+                self?.lastUsed = backup.kind
+                do {
+                    for try await chunk in backup.synthesize(text, language: language) { continuation.yield(chunk) }
                     continuation.finish()
                 } catch {
-                    guard !produced, !Task.isCancelled else {
-                        continuation.finish(throwing: error)
-                        return
-                    }
-                    print("[speech] \(error.localizedDescription); using the system voice")
-                    self?.lastUsed = backup.kind
-                    do {
-                        for try await chunk in backup.synthesize(text, language: language) { continuation.yield(chunk) }
-                        continuation.finish()
-                    } catch {
-                        continuation.finish(throwing: error)
-                    }
+                    continuation.finish(throwing: error)
                 }
             }
             continuation.onTermination = { _ in work.cancel() }
         }
     }
+}
+
+@MainActor
+private final class Flag {
+    var value = false
 }

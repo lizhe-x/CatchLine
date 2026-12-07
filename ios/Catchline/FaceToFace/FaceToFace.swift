@@ -73,9 +73,18 @@ final class FaceToFace {
     @ObservationIgnored private var currentSentence: String?
 
     /// How long to wait for the closing `<fin>` and translation after release.
-    static let releaseTimeout: Duration = .seconds(4)
+    @ObservationIgnored var releaseTimeout: Duration = .seconds(4)
     /// Includes a reconnect when the user's words are sent again.
-    static let replayTimeout: Duration = .seconds(8)
+    @ObservationIgnored var replayTimeout: Duration = .seconds(8)
+    /// Safety net (release → sound must never hang): once a sentence is
+    /// handed to the player, no sound by then means give up on it — stop,
+    /// bar back to idle, a short notice; the row's speaker can retry.
+    /// Normal is ~0.6 s (Soniox) / ~0.3 s (system voice); the engines' own
+    /// fallbacks (Soniox 2.5 s → system voice, system voice 3 s) fit inside.
+    @ObservationIgnored var firstSoundTimeout: Duration = .seconds(6)
+    @ObservationIgnored private var soundWatchdog: Task<Void, Never>?
+    /// Inside `startPlayback`: the player's stop-before-play isn't an ending.
+    @ObservationIgnored private var switchingPlayback = false
     /// Keep the microphone muted briefly after speaking (room echo).
     static let muteTail: Duration = .milliseconds(300)
 
@@ -115,8 +124,34 @@ final class FaceToFace {
 
     /// The chip "Them: Spanish" / "Them: Auto" (F2F-02).
     func setTheirLanguage(_ code: String, settings: CaptionSettings) {
+        // Whatever was held, waiting or playing belongs to the old language.
+        let waiting = pendingPick
+        abandonUtterance()
         remember(code)
+        if let waiting, code != Language.auto, captioner.isRunning, captioner.isFaceToFace {
+            // Words spoken while the language was unknown: say them in the new one.
+            pendingPick = nil
+            detector = nil
+            translateAgain(waiting, into: code)
+            return
+        }
         sessionLanguageChanged(settings: settings)
+    }
+
+    /// Drops the current hold / sentence entirely: collector, markers, early
+    /// synthesis, timers, playback, the held row. The bar is usable at once.
+    private func abandonUtterance() {
+        timeout?.cancel()
+        soundWatchdog?.cancel()
+        slicer = nil
+        presynthesized = []
+        holdMarkers = nil
+        captioner.transcript.endHold()
+        if gesture.isPressed { gesture = HoldGesture() } // its release is ignored
+        talk = .idle // before stopping: a deliberate stop isn't a failure
+        player.stop()
+        currentSentence = nil
+        releasedAt = nil
     }
 
     // MARK: - Session
@@ -141,8 +176,10 @@ final class FaceToFace {
 
     /// Listening stopped (or face to face left).
     func resetSession() {
+        talk = .idle
         player.stop()
         timeout?.cancel()
+        soundWatchdog?.cancel()
         slicer = nil
         presynthesized = []
         pendingPick = nil
@@ -220,7 +257,7 @@ final class FaceToFace {
         slicer?.released(closeMarker: close)
         releasedAt = .now
         talk = .preparing
-        armTimeout(Self.releaseTimeout)
+        armTimeout(releaseTimeout)
         finishIfComplete()
     }
 
@@ -265,7 +302,14 @@ final class FaceToFace {
     }
 
     private func finishIfComplete(force: Bool = false) {
-        guard talk == .preparing, let slicer, force || slicer.isComplete else { return }
+        guard talk == .preparing else { return }
+        guard let slicer else {
+            // Nothing left to wait for (e.g. the stream config changed under
+            // it): never stay in "Preparing…".
+            if force, !player.isPlaying { talk = .idle }
+            return
+        }
+        guard force || slicer.isComplete else { return }
         timeout?.cancel()
         self.slicer = nil
         var done = slicer
@@ -353,7 +397,7 @@ final class FaceToFace {
         releasedAt = .now
         talk = .preparing
         engine.prepare(language: language)
-        armTimeout(Self.replayTimeout)
+        armTimeout(replayTimeout)
     }
 
     private func reconfigureTwoWay() {
@@ -369,8 +413,7 @@ final class FaceToFace {
         var detector = TheirLanguageDetector(myLanguage: myLanguage)
         detector.supported.subtract(unsupported)
         self.detector = detector
-        if talk == .preparing { talk = .idle }
-        slicer = nil
+        abandonUtterance()
         notice = String(localized: "CatchLine can’t translate between \(Language(code: myLanguage).name) and \(Language(code: language).name) in both directions yet. Showing one-way captions.")
     }
 
@@ -401,6 +444,10 @@ final class FaceToFace {
     /// release), otherwise stops whatever plays and plays this one.
     func toggle(_ sentence: Sentence) {
         if player.playingKey == sentence.id {
+            if sentence.id == currentSentence, talk == .preparing || talk == .speaking {
+                soundWatchdog?.cancel()
+                talk = .idle // stopped on purpose, not a failure
+            }
             player.stop() // the microphone unmutes after the usual tail
         } else {
             replay(sentence)
@@ -414,6 +461,15 @@ final class FaceToFace {
     func replay(_ sentence: Sentence) {
         notice = nil
         releasedAt = nil
+        if talk == .preparing || talk == .speaking {
+            // Playing something else replaces the sentence on its way.
+            timeout?.cancel()
+            soundWatchdog?.cancel()
+            slicer = nil
+            presynthesized = []
+            captioner.transcript.endHold()
+            talk = .idle
+        }
         if let audio = cache[cacheKey(sentence)] {
             startPlayback(sentence.id, Self.stream(audio))
         } else {
@@ -431,23 +487,42 @@ final class FaceToFace {
         let joined = AsyncThrowingStream<Data, Error> { continuation in
             let work = Task { @MainActor [weak self] in
                 var all = Data()
-                do {
-                    for segment in segments {
+                var failure: Error?
+                for segment in segments {
+                    // A failed piece doesn't take the rest of the sentence with it.
+                    do {
                         for try await chunk in segment {
                             all.append(chunk)
                             continuation.yield(chunk)
                         }
+                    } catch {
+                        failure = error
                     }
-                    // Synthesized once: replays are instant and cost nothing (F2F-05).
-                    if !all.isEmpty { self?.cache[key] = all }
-                    continuation.finish()
-                } catch {
-                    continuation.finish(throwing: error)
+                    if Task.isCancelled { return continuation.finish() }
                 }
+                if all.isEmpty, let failure { return continuation.finish(throwing: failure) }
+                // Synthesized once: replays are instant and cost nothing (F2F-05).
+                if !all.isEmpty, failure == nil { self?.cache[key] = all }
+                continuation.finish()
             }
             continuation.onTermination = { _ in work.cancel() }
         }
         startPlayback(sentence.id, joined)
+        if talk == .preparing { armSoundWatchdog(for: sentence.id) }
+    }
+
+    /// Release → sound must never hang (see `firstSoundTimeout`).
+    private func armSoundWatchdog(for id: String) {
+        soundWatchdog?.cancel()
+        let limit = firstSoundTimeout
+        soundWatchdog = Task { [weak self] in
+            try? await Task.sleep(for: limit)
+            guard !Task.isCancelled, let self, self.talk == .preparing, self.currentSentence == id else { return }
+            print("[f2f] no sound \(limit) after the sentence was ready: giving up on it")
+            self.talk = .idle
+            self.player.stop()
+            self.notice = String(localized: "Couldn’t say it aloud. Tap the speaker next to the sentence to try again.")
+        }
     }
 
     private func cacheKey(_ sentence: Sentence) -> String { "\(sentence.language)|\(sentence.text)" }
@@ -466,6 +541,7 @@ final class FaceToFace {
     }
 
     private func firstSound(_ key: String) {
+        if key == currentSentence { soundWatchdog?.cancel() }
         if talk == .preparing, key == currentSentence { talk = .speaking }
         if let releasedAt, key == currentSentence {
             lastLatency = Date.now.timeIntervalSince(releasedAt)
@@ -481,7 +557,16 @@ final class FaceToFace {
         if playing {
             captioner.micMuted = true
         } else {
-            if talk == .speaking || talk == .preparing { talk = .idle }
+            if !switchingPlayback {
+                if talk == .preparing {
+                    // Ended without a sound (the voice failed): say so, free the bar.
+                    soundWatchdog?.cancel()
+                    notice = String(localized: "Couldn’t say it aloud. Tap the speaker next to the sentence to try again.")
+                    talk = .idle
+                } else if talk == .speaking {
+                    talk = .idle
+                }
+            }
             unmute = Task { [weak self] in
                 try? await Task.sleep(for: Self.muteTail)
                 guard !Task.isCancelled else { return }
@@ -497,7 +582,9 @@ final class FaceToFace {
     private func startPlayback(_ key: String, _ audio: AsyncThrowingStream<Data, Error>) {
         tipRowID = nil // never alongside audio
         playbackKey = key
+        switchingPlayback = true
         player.play(key: key, audio: audio)
+        switchingPlayback = false
     }
 
     // MARK: - Full-screen tip (F2F-06)

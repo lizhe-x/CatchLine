@@ -269,8 +269,28 @@ final class Captioner {
         isFaceToFace = true
         line = Self.line(faceToFace: true)
         wantRunning = true
-        audioContinuation = AsyncStream.makeStream(of: PumpItem.self).continuation
+        let (items, continuation) = AsyncStream.makeStream(of: PumpItem.self)
+        audioContinuation = continuation
+        // The real pump (minus the network): audio and markers queue in `pending`.
+        pumpTask = Task { [weak self] in
+            for await item in items {
+                guard let self else { return }
+                switch item {
+                case let .capture(event): await self.handle(event)
+                case let .open(id): await self.route(self.line.open(id: id))
+                case let .close(id): await self.route(self.line.close(id: id))
+                }
+            }
+        }
     }
+
+    /// Unit tests: one microphone chunk into the pump.
+    func feedForTesting(_ chunk: Data) {
+        audioContinuation?.yield(.capture(.chunk(chunk)))
+    }
+
+    /// Unit tests: the id of the last `finalize` handed out.
+    var lastMarkerForTesting: Int { nextMarker - 1 }
     #endif
 
     // MARK: - Face to face
