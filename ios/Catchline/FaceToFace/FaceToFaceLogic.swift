@@ -333,6 +333,13 @@ struct TalkPad {
     }
 }
 
+/// The speaker button toggles (F2F-05): a stop icon while its sentence plays.
+enum SpeakerButton {
+    static func symbol(playing: Bool) -> String {
+        playing ? "stop.fill" : "speaker.wave.2.fill"
+    }
+}
+
 // MARK: - The other person's language
 
 /// "Them: Auto" — finds the other person's language from what they say

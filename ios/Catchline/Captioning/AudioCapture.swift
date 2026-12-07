@@ -34,8 +34,30 @@ nonisolated protocol AudioSource: AnyObject, Sendable {
 /// the port override also beats wired headphones. Default mode, no echo
 /// cancellation (v1 mutes the microphone while speaking instead).
 nonisolated enum AudioRoute {
+    /// Sets the session up for capture: face to face (`loudspeaker`) or caption mode.
+    ///
+    /// Face to face also opts in to haptics while recording: iOS silences
+    /// haptics and system sounds while a session uses audio input unless
+    /// `allowHapticsAndSystemSoundsDuringRecording` is YES ("Default value is
+    /// NO", AVAudioSession.h, iOS 13+), and the talk bar's press/release taps
+    /// all happen while the microphone runs. Caption mode keeps the default.
+    static func configure(_ session: RecordingSession, loudspeaker: Bool) throws {
+        if loudspeaker {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+        } else {
+            // .record: we only listen. Default mode keeps automatic gain control,
+            // which helps with a phone on speaker across the table.
+            try session.setCategory(.record, mode: .default, options: [])
+            // Back to the default if face to face turned it on earlier.
+            if session.allowHapticsAndSystemSoundsDuringRecording {
+                try session.setAllowHapticsAndSystemSoundsDuringRecording(false)
+            }
+        }
+    }
+
     static func useLoudspeaker(_ session: AVAudioSession) throws {
-        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        try configure(session, loudspeaker: true)
     }
 
     static func forceSpeaker(_ session: AVAudioSession) {
@@ -44,6 +66,15 @@ nonisolated enum AudioRoute {
         if !onSpeaker { try? session.overrideOutputAudioPort(.speaker) }
     }
 }
+
+/// The parts of `AVAudioSession` the capture setup touches (a fake in tests).
+nonisolated protocol RecordingSession: AnyObject {
+    func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws
+    func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws
+    var allowHapticsAndSystemSoundsDuringRecording: Bool { get }
+}
+
+extension AVAudioSession: RecordingSession {}
 
 enum MicrophonePermission {
     static func request() async -> Bool {
@@ -70,13 +101,7 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
         lock.withLock { self.onEvent = onEvent }
 
         let session = AVAudioSession.sharedInstance()
-        if loudspeaker {
-            try AudioRoute.useLoudspeaker(session)
-        } else {
-            // .record: we only listen. Default mode keeps automatic gain control,
-            // which helps with a phone on speaker across the table.
-            try session.setCategory(.record, mode: .default)
-        }
+        try AudioRoute.configure(session, loudspeaker: loudspeaker)
         try session.setActive(true)
         if loudspeaker { AudioRoute.forceSpeaker(session) }
 
@@ -176,7 +201,11 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
         guard emit != nil else { return } // stopped
         do {
             engine.stop()
+            // Face to face: a media-services reset drops the session's settings
+            // (loudspeaker route, haptics while recording); put them back.
+            if loudspeaker { try AudioRoute.useLoudspeaker(AVAudioSession.sharedInstance()) }
             try AVAudioSession.sharedInstance().setActive(true)
+            if loudspeaker { AudioRoute.forceSpeaker(AVAudioSession.sharedInstance()) }
             try startEngine()
             emit?(.resumed)
         } catch {

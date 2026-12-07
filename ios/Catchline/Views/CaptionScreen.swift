@@ -433,7 +433,7 @@ private struct CaptionList: View {
                             mode: mode,
                             sentence: sentence,
                             isPlaying: sentence != nil && faceToFace.playingID == sentence?.id,
-                            onReplay: { sentence.map(faceToFace.replay) },
+                            onReplay: { sentence.map(faceToFace.toggle) },
                             onFullScreen: { faceToFace.fullScreen = sentence }
                         )
                         Divider()
@@ -529,15 +529,24 @@ private struct CaptionRowView: View {
                     .contentShape(.rect)
                     .onTapGesture(count: 2, perform: onFullScreen)
                     .accessibilityAction(named: Text("Show Full Screen"), onFullScreen)
-                Button(action: onReplay) {
-                    Image(systemName: isPlaying ? "speaker.wave.3.fill" : "speaker.wave.2")
-                        .font(.title3)
-                        .frame(width: 44, height: 44)
-                        .symbolEffect(.variableColor.iterative, isActive: isPlaying)
+                // Side by side, 44 pt each: the row is no taller than one button.
+                HStack(spacing: 0) {
+                    Button(action: onReplay) {
+                        Image(systemName: SpeakerButton.symbol(playing: isPlaying))
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .accessibilityLabel(isPlaying ? Text("Stop") : Text("Play Again"))
+                    Button(action: onFullScreen) {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Show Full Screen")
                 }
                 .buttonStyle(.borderless)
                 .padding(.top, 4 * fontScale)
-                .accessibilityLabel("Play Again")
             }
         } else if mode == .captions {
             text.textSelection(.enabled)

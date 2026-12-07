@@ -384,6 +384,21 @@ final class FaceToFace {
         return Sentence(id: "row-\(row.id)", text: row.target, language: theirLanguage)
     }
 
+    /// The speaker button (rows and full screen, F2F-05): stops the sentence
+    /// if it's the one playing (including the automatic playback after
+    /// release), otherwise stops whatever plays and plays this one.
+    func toggle(_ sentence: Sentence) {
+        if player.playingKey == sentence.id {
+            player.stop() // the microphone unmutes after the usual tail
+        } else {
+            replay(sentence)
+        }
+    }
+
+    func isPlaying(_ sentence: Sentence) -> Bool {
+        player.playingKey == sentence.id
+    }
+
     func replay(_ sentence: Sentence) {
         notice = nil
         releasedAt = nil

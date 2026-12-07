@@ -343,10 +343,11 @@ struct FullScreenSentence: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 24)
                 .padding(.bottom, 110)
+            let playing = faceToFace.isPlaying(sentence)
             Button {
-                faceToFace.replay(sentence)
+                faceToFace.toggle(sentence)
             } label: {
-                Label("Play Again", systemImage: faceToFace.playingID == sentence.id ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
+                Label(playing ? LocalizedStringKey("Stop") : LocalizedStringKey("Play Again"), systemImage: SpeakerButton.symbol(playing: playing))
                     .font(.title3.weight(.semibold))
                     .padding(.horizontal, 24)
                     .padding(.vertical, 14)

@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Testing
 @testable import Catchline
@@ -684,6 +685,113 @@ struct OneHoldOneRowTests {
         await waitUntil { output.scheduled.count == 3 }
         #expect(engine.calls.count == 2) // from the cache
         #expect(output.scheduled.last == Data("Hola. ¿Dónde está la estación?".utf8))
+    }
+}
+
+// MARK: - Owner feedback round 2: haptics while recording, toggle, full-screen button
+
+/// Records what the capture setup asks of the audio session.
+final class FakeSession: RecordingSession {
+    var categories: [AVAudioSession.Category] = []
+    var allowCalls: [Bool] = []
+    var allowHapticsAndSystemSoundsDuringRecording = false
+
+    func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws {
+        categories.append(category)
+    }
+
+    func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws {
+        allowCalls.append(inValue)
+        allowHapticsAndSystemSoundsDuringRecording = inValue
+    }
+}
+
+@MainActor
+struct AudioSessionTests {
+    /// iOS mutes haptics while recording unless the session opts in
+    /// (AVAudioSession.h: "Default value is NO").
+    @Test func faceToFaceAllowsHapticsWhileRecording() throws {
+        let session = FakeSession()
+        try AudioRoute.configure(session, loudspeaker: true)
+        #expect(session.categories == [.playAndRecord])
+        #expect(session.allowCalls == [true])
+    }
+
+    @Test func captionModeLeavesTheSessionAsBefore() throws {
+        let session = FakeSession()
+        try AudioRoute.configure(session, loudspeaker: false)
+        #expect(session.categories == [.record])
+        #expect(session.allowCalls.isEmpty) // nothing new asked of a fresh caption session
+    }
+
+    @Test func captionModeAfterFaceToFaceGoesBackToTheDefault() throws {
+        let session = FakeSession()
+        try AudioRoute.configure(session, loudspeaker: true)
+        try AudioRoute.configure(session, loudspeaker: false)
+        #expect(session.allowCalls == [true, false])
+        #expect(!session.allowHapticsAndSystemSoundsDuringRecording)
+    }
+}
+
+@MainActor
+struct SpeakerToggleTests {
+    private func make() -> (FaceToFace, FakeOutput, FakeEngine, Captioner) {
+        let defaults = UserDefaults(suiteName: "f2f-toggle-\(UUID().uuidString)")!
+        defaults.set("zh", forKey: Prefs.targetLang)
+        defaults.set("es", forKey: Prefs.theirLang)
+        let output = FakeOutput()
+        let engine = FakeEngine()
+        let captioner = Captioner(api: APIClient())
+        let f2f = FaceToFace(captioner: captioner, player: SpeechPlayer(output: output), api: nil, defaults: defaults, engine: engine)
+        return (f2f, output, engine, captioner)
+    }
+
+    private let a = FaceToFace.Sentence(id: "a", text: "Hola", language: "es")
+    private let b = FaceToFace.Sentence(id: "b", text: "Adiós", language: "es")
+
+    @Test func tappingThePlayingSentenceStopsItAndDoesntRestart() async throws {
+        let (f2f, output, engine, captioner) = make()
+        f2f.toggle(a)
+        await waitUntil { output.scheduled.count == 1 }
+        #expect(f2f.isPlaying(a))
+        #expect(SpeakerButton.symbol(playing: f2f.isPlaying(a)) == "stop.fill")
+
+        f2f.toggle(a)
+        #expect(!f2f.isPlaying(a))
+        #expect(f2f.playingID == nil)
+        #expect(output.stops == 1)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(output.scheduled.count == 1) // nothing restarted
+        #expect(engine.calls == ["Hola"])
+        #expect(SpeakerButton.symbol(playing: f2f.isPlaying(a)) == "speaker.wave.2.fill")
+        // Stopping ends the microphone mute after the usual tail.
+        #expect(captioner.micMuted)
+        await waitUntil { !captioner.micMuted }
+        #expect(!captioner.micMuted)
+    }
+
+    @Test func tappingAnotherSentenceStopsTheFirstAndPlaysTheSecond() async {
+        let (f2f, output, _, _) = make()
+        f2f.toggle(a)
+        await waitUntil { output.scheduled.count == 1 }
+        f2f.toggle(b)
+        #expect(output.stops == 1)
+        #expect(!f2f.isPlaying(a))
+        #expect(f2f.isPlaying(b))
+        await waitUntil { output.scheduled.count == 2 }
+        #expect(output.scheduled.last == Data("Adiós".utf8))
+    }
+
+    @Test func iconFollowsThePlayerUntilPlaybackEnds() async {
+        let (f2f, output, _, _) = make()
+        #expect(!f2f.isPlaying(a))
+        f2f.toggle(a)
+        #expect(f2f.isPlaying(a)) // at once, while the voice is still coming
+        await waitUntil { output.scheduled.count == 1 }
+        output.finish()
+        await waitUntil { !f2f.isPlaying(a) }
+        #expect(!f2f.isPlaying(a))
+        #expect(SpeakerButton.symbol(playing: false) == "speaker.wave.2.fill")
     }
 }
 
