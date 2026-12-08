@@ -84,6 +84,7 @@ struct PaywallSheet: View {
                 }
                 .padding(24)
             }
+            .accessibilityIdentifier("paywall")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }

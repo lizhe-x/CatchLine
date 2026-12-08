@@ -40,13 +40,13 @@
 
 ## 以后
 
-- [ ] **下个版本（2.0.1，带面对面模式；2026-12-08 是第 10 版，正在自测）时一起做**：
-  1. 建 2.0.1 版本后，Claude 用接口补年龄分级的两个新问题：「位置共享」（sharedLocation）和「约会与恋爱」（datingAndRelationships），都填「否」。期限 2027-01-15；那之前提交新版本也要先填。现在 1.0.1 已上线、没有可编辑的版本，接口返回 409 改不了（2026-12-06 试过）。
-  2. 改 App Store 名字、副标题、关键词（草案在 keywords.md 第 4 节，等负责人定）。
-  3. 7 种语言的 App Store 文案（PR #25，`tools/asc_listings.py`）跟这个版本一起上传；西语等母语者核过。
-  4. 定西语商店名：7 种语言文案里写的是「CatchLine: Subtítulos en vivo」，keywords.md 的 2.0.1 草案是「CatchLine: Traductor en vivo」，上传前选一个。
-  5. 截图：keywords.md 说 7 种语言各做一套、第一张换成面对面；listings/README 原来写先沿用英文截图。按 keywords.md 做，要录 2.0.1 真机画面。
-  6. 审核通过后告诉 Claude：官网和文章的面对面改动已在 `promo/f2f-launch` 分支备好，你说「合并上线」就发布。
+- [ ] **下个版本（2.0.1，带面对面模式）时一起做**（1、2 已在 2026-12-08 随 2.0.1 做完，3 留到之后的版本）：
+  1. ~~建 2.0.1 版本后，Claude 用接口补年龄分级的两个新问题：「位置共享」（sharedLocation）和「约会与恋爱」（datingAndRelationships），都填「否」。期限 2027-01-15；那之前提交新版本也要先填。现在 1.0.1 已上线、没有可编辑的版本，接口返回 409 改不了（2026-12-06 试过）。~~ 2026-12-08 已填「否」。
+  2. ~~改 App Store 名字、副标题、关键词~~ 2026-12-08 负责人确认、已改（定稿在 keywords.md 第 4 节；中文名称保持 CatchLine）。
+  3. 7 种语言的 App Store 文案（PR #25，`tools/asc_listings.py`）：没随 2.0.1 上（还是 1.0.1 的内容，要照第 4 节定稿改、加面对面），跟之后的版本一起上传；西语等母语者核过。
+  4. 西语商店名：这套 7 种语言文案里写的是「CatchLine: Subtítulos en vivo」，keywords.md 的草案（第 67 行）是「CatchLine: Traductor en vivo」，上传前统一。2026-12-08 已把文案里「不替你说话」改成「不提示答案；面对面模式会用对方的语言读出你说的话」（PR #53）。
+  5. 截图没随 2.0.1 换：之后按 keywords.md 7 种语言各做一套、第一张换成面对面，要录 2.0.1 真机画面。
+  6. 2.0.1 审核通过（设的是通过后自动上架）当天告诉 Claude：官网和文章的面对面改动在 `promo/f2f-launch` 分支备好，你说「合并上线」就发布。
 
 - [ ] **国区定价复盘（约 2026-12-26，国内推广开始两三周后）**：现在月付 ¥68、年付 ¥398，和美国区持平，先不动（2026-12-05 定）。到时候 Claude 用 App Store Connect 拉国区和美国区的「试用转付费」对比给你看。国区明显偏低、或者很多人试用完就走，就降到月付 ¥48、年付 ¥298、立即开始 ¥298；你点头后 Claude 直接用接口改三个订阅的国区价格，不用发新版本。理由见 `china-channels.md` 第 0 节。
 - [ ] **轮换 Turnstile Secret Key**（2026-12-05 在对话记录里出现过）：Cloudflare → Turnstile →「CatchLine website try-it」→ 轮换，再把新的存进 SSM `/catchline/turnstile-secret`（加 `--overwrite`），不用重新部署。

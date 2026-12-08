@@ -24,9 +24,72 @@ nonisolated protocol AudioSource: AnyObject, Sendable {
     func stop()
 }
 
+/// Face-to-face audio route (F2F-07): the translation is for the person in
+/// front of the user, so it always plays from the phone's loudspeaker, even
+/// with headphones or AirPods connected.
+///
+/// `.playAndRecord` without any Bluetooth option never routes to AirPods
+/// (input stays on the phone's microphone, which is the one facing the other
+/// person); `.defaultToSpeaker` picks the loudspeaker over the earpiece, and
+/// the port override also beats wired headphones. Default mode, no echo
+/// cancellation (v1 mutes the microphone while speaking instead).
+nonisolated enum AudioRoute {
+    /// Sets the session up for capture: face to face (`loudspeaker`) or caption mode.
+    ///
+    /// Face to face also opts in to haptics while recording: iOS silences
+    /// haptics and system sounds while a session uses audio input unless
+    /// `allowHapticsAndSystemSoundsDuringRecording` is YES ("Default value is
+    /// NO", AVAudioSession.h, iOS 13+), and the talk bar's press/release taps
+    /// all happen while the microphone runs. Caption mode keeps the default.
+    static func configure(_ session: RecordingSession, loudspeaker: Bool) throws {
+        if loudspeaker {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+        } else {
+            // .record: we only listen. Default mode keeps automatic gain control,
+            // which helps with a phone on speaker across the table.
+            try session.setCategory(.record, mode: .default, options: [])
+            // Back to the default if face to face turned it on earlier.
+            if session.allowHapticsAndSystemSoundsDuringRecording {
+                try session.setAllowHapticsAndSystemSoundsDuringRecording(false)
+            }
+        }
+    }
+
+    static func useLoudspeaker(_ session: AVAudioSession) throws {
+        try configure(session, loudspeaker: true)
+    }
+
+    static func forceSpeaker(_ session: AVAudioSession) {
+        guard session.category == .playAndRecord else { return }
+        let onSpeaker = session.currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
+        if !onSpeaker { try? session.overrideOutputAudioPort(.speaker) }
+    }
+}
+
+/// The parts of `AVAudioSession` the capture setup touches (a fake in tests).
+nonisolated protocol RecordingSession: AnyObject {
+    func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws
+    func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws
+    var allowHapticsAndSystemSoundsDuringRecording: Bool { get }
+}
+
+extension AVAudioSession: RecordingSession {}
+
 enum MicrophonePermission {
+    enum State { case undetermined, granted, denied }
+
     static func request() async -> Bool {
         await AVAudioApplication.requestRecordPermission()
+    }
+
+    /// Without asking: whether the system prompt would still appear.
+    static var state: State {
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted: .granted
+        case .denied: .denied
+        default: .undetermined
+        }
     }
 }
 
@@ -38,20 +101,32 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
     private var converter: AVAudioConverter?
     private var onEvent: (@Sendable (AudioCaptureEvent) -> Void)?
     private var observers: [NSObjectProtocol] = []
+    /// Face to face: the phone also speaks, always out of its own loudspeaker.
+    private let loudspeaker: Bool
+
+    init(loudspeaker: Bool = false) {
+        self.loudspeaker = loudspeaker
+    }
 
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {
         lock.withLock { self.onEvent = onEvent }
 
         let session = AVAudioSession.sharedInstance()
-        // .record: we only listen. Default mode keeps automatic gain control,
-        // which helps with a phone on speaker across the table.
-        try session.setCategory(.record, mode: .default)
+        try AudioRoute.configure(session, loudspeaker: loudspeaker)
         try session.setActive(true)
+        if loudspeaker { AudioRoute.forceSpeaker(session) }
 
         try startEngine()
 
         let center = NotificationCenter.default
-        observers = [
+        if loudspeaker {
+            // Headphones plugged in or AirPods connecting mid-conversation:
+            // keep the voice on the loudspeaker.
+            observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: nil) { _ in
+                AudioRoute.forceSpeaker(session)
+            })
+        }
+        observers += [
             center.addObserver(forName: AVAudioSession.interruptionNotification, object: session, queue: nil) { [weak self] note in
                 self?.handleInterruption(note)
             },
@@ -137,7 +212,11 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
         guard emit != nil else { return } // stopped
         do {
             engine.stop()
+            // Face to face: a media-services reset drops the session's settings
+            // (loudspeaker route, haptics while recording); put them back.
+            if loudspeaker { try AudioRoute.useLoudspeaker(AVAudioSession.sharedInstance()) }
             try AVAudioSession.sharedInstance().setActive(true)
+            if loudspeaker { AudioRoute.forceSpeaker(AVAudioSession.sharedInstance()) }
             try startEngine()
             emit?(.resumed)
         } catch {
@@ -151,11 +230,21 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
 /// tests (the Mac mini has no microphone).
 nonisolated final class FileSource: AudioSource, @unchecked Sendable {
     private let url: URL
+    private let loudspeaker: Bool
     private var task: Task<Void, Never>?
 
-    init(path: String) { url = URL(fileURLWithPath: path) }
+    init(path: String, loudspeaker: Bool = false) {
+        url = URL(fileURLWithPath: path)
+        self.loudspeaker = loudspeaker
+    }
 
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {
+        if loudspeaker {
+            // Face to face in the simulator: playback needs an active session.
+            let session = AVAudioSession.sharedInstance()
+            try AudioRoute.useLoudspeaker(session)
+            try session.setActive(true)
+        }
         let file = try AVAudioFile(forReading: url)
         guard let converter = AVAudioConverter(from: file.processingFormat, to: StreamAudioFormat.pcm),
               let source = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))

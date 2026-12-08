@@ -7,6 +7,7 @@
 //   POST /api/session/status     (attested) → plan + remaining seconds
 //   POST /api/session            (attested) → Soniox key for one lease
 //   POST /api/session/end        (attested) → settle the open lease
+//   POST /api/tts-key            (attested) → Soniox text-to-speech key (face-to-face)
 //
 // Metering: each Soniox key opens one stream capped at the lease length
 // (≤ 10 min, ≤ remaining allowance). The server charges a lease by its own
@@ -15,9 +16,10 @@ import { randomBytes } from 'node:crypto'
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda'
 import { AttestError, verifyAssertion, verifyAttestation } from './appAttest.ts'
 import { EntitlementVerifier, planFor, type Plan, type QuotaConfig } from './entitlement.ts'
-import { mintTemporaryKey, SonioxError } from './soniox.ts'
+import { mintTemporaryKey, mintTtsKey, SonioxError } from './soniox.ts'
 import { getLongLivedKey } from './sonioxKey.ts'
 import { leaseCharge, Store, type DeviceKey } from './store.ts'
+import { issueTtsKey } from './ttsKey.ts'
 
 const env = process.env
 const APP_ID = `${env.TEAM_ID}.${env.BUNDLE_ID}`
@@ -216,7 +218,24 @@ async function endSession(event: APIGatewayProxyEventV2): Promise<APIGatewayProx
   return json(200, { plan: planView(plan, used) })
 }
 
+async function ttsKey(event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> {
+  const { body } = await authenticate(event)
+  const result = await issueTtsKey({
+    async remainingSeconds() {
+      const plan = await currentPlan(body)
+      let used = await store.usedSeconds(body.userId, plan.bucket)
+      const lease = await store.getLease(body.userId)
+      if (lease?.bucket === plan.bucket) used += leaseCharge(lease)
+      return plan.quotaSeconds - used
+    },
+    mintKey: async () => mintTtsKey(await getLongLivedKey(), body.userId),
+  })
+  log('info', result.status === 200 ? 'tts key issued' : 'tts key refused', { userId: body.userId, status: result.status })
+  return json(result.status, result.body)
+}
+
 const routes: Record<string, (event: APIGatewayProxyEventV2) => Promise<APIGatewayProxyResultV2>> = {
+  'POST /api/tts-key': ttsKey,
   'POST /api/attest/challenge': challenge,
   'POST /api/attest/register': register,
   'POST /api/session/status': status,
