@@ -551,10 +551,13 @@ private struct CaptionRowView: View {
                                  translated: translated, awaiting: awaiting)
         let text = VStack(alignment: .leading, spacing: 4) {
             Group {
+                // Accessibility identifiers: UI tests tell the big line from the small one.
                 if lines.placeholder {
                     Text(verbatim: "…").foregroundStyle(.tertiary) // translation on its way
+                        .accessibilityIdentifier("caption.placeholder")
                 } else {
-                    Text(lines.big) + Text(lines.big.isEmpty ? lines.bigLive.trimmingCharacters(in: .whitespaces) : lines.bigLive).foregroundStyle(.tertiary)
+                    (Text(lines.big) + Text(lines.big.isEmpty ? lines.bigLive.trimmingCharacters(in: .whitespaces) : lines.bigLive).foregroundStyle(.tertiary))
+                        .accessibilityIdentifier("caption.big")
                 }
             }
             .font(.system(size: 22 * fontScale, weight: .medium))
@@ -562,6 +565,7 @@ private struct CaptionRowView: View {
                 (Text(lines.small) + Text(lines.smallLive).foregroundStyle(.tertiary))
                     .font(.system(size: 18 * fontScale))
                     .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("caption.small")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
