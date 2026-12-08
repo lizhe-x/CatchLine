@@ -1,10 +1,12 @@
-# r_talk（第四版 A5、B6）：小馆子，一个连续镜头，会话的钟和片子的钟一比一。时刻都在 bl/dine.py（和 r_open、r_reply 共用一个钟）。
-#   越肩 OTS：a 到 s1+1.0（1.5 秒）。像开会的「看屏幕」：平平地、比坐着的眼睛高一点，从 Lin 身后靠 Sam 那一侧看过去，
-#              站着的 Sam 的脸和上身、桌面、立在桌牌上的手机都清楚；Lin 的后脑勺和肩膀只在画面右边沿露一小块（虚）。
-#              s1 Sam 开口；s1+0.5 Lin 低头看手机（右边沿看得到她的头低下去）。
-#   推 0.9 秒 → 看手机 PHONE：一条直线推进去（不拐弯、不从谁头上过），手机正对镜头、竖得直（镜头按手机的「上」转正），
-#              占画面高度 85%，在画面右半边；背景是虚掉的桌面和店的另一头，Sam 的手不在画面里。停留期间一直很慢地推近，到 PULL 时近 8%、往上一点（PHONE2：App 里最新一句永远在字幕区最上面）。
-#   PULL 起拉 0.9 秒 → 沿直线拉回 BACK：比越肩宽一点，Lin 的头和肩膀多露一些。PULL+0.5 Lin 抬头看 Sam。停 0.2 秒再切 r_reply（PULL+1.1）。
+# r_talk（第五版 A5）/ r_back（第五版 A7）：小馆子，看手机。会话的钟和片子的钟一比一。时刻都在 bl/dine.py（和 r_open、r_say、r_reply 共用一个钟）。
+# 第五版拆成两段，同一个文件（r_back.py 设 R_PART=back 再 import 这里）：
+#   前段 r_talk（a 到 SPEAK0）：开头直接是「看手机」PHONE，停留期间很慢地推近（到 SPEAK0 近 8%）。画面下沿有 Lin 的手（dine.PressHand）：
+#              点顶部「面对面」、点一下说话条、缩回去；hold_down 再伸进来按住说话条（指尖在说话条中间，不挡字幕区），hold_up 松手缩出去。
+#              这段 Lin 自己不在画面里（只有手），她说 LF 时嘴不用看。10.5（SPEAK0）让给 r_say。
+#   后段 r_back（s(R2) 到 PULL+0.9）：越肩 OTS 0.8 秒 → 推 0.9 秒到 PHONE → 慢推到 PHONE2 → PULL 起拉 0.9 秒回 BACK（越肩，宽一点），拉到头切 r_reply。
+#   越肩 OTS：平平地、比坐着的眼睛高一点，从 Lin 身后靠 Sam 那一侧看过去，站着的 Sam 的脸和上身、桌面、立在桌牌上的手机都清楚；
+#              Lin 的后脑勺和肩膀只在画面右边沿露一小块（虚）。PULL+0.5 Lin 抬头看 Sam。
+#   看手机 PHONE：一条直线推进去，手机正对镜头、竖得直（镜头按手机的「上」转正），占画面高度 85%，在画面右半边。
 # 机位在 Lin 身后的窗外：卡座靠背、窗那面墙对镜头隐身（还挡光、投影子），推拉的直线从靠背上穿过去也看不出来。
 # 从背后拍，Lin 的腮红、耳钉关掉。
 import math, os, json
@@ -13,21 +15,24 @@ from people import *
 from anim import *
 import tex, sets, cast, dine
 
-T0 = dine.TALK0
+PART = os.environ.get('R_PART', 'front')
+T0 = dine.TALK0 if PART == 'front' else dine.BACK0
 def F(ms): return (ms-T0)/1000
 def MS(t): return T0+t*1000
 T = dict(push=F(dine.PUSH), pull=F(dine.PULL))
-DUR = dine.TALK_DUR
-STILLS = {'r-ots': round(T['push']-.1, 2), 'r-phone': round(F(dine.D[1])+.3, 2), 'r-back': round(DUR-.05, 2)}
+DUR = dine.TALK_DUR if PART == 'front' else dine.BACK_DUR
+STILLS = ({'r-tap': round(F(dine.TAP_MODE), 2), 'r-hold': round(F(dine.HOLD_DOWN)+1.5, 2)} if PART == 'front' else
+          {'r-ots': round(T['push']-.1, 2), 'r-phone': round(F(dine.D[1])+.3, 2), 'r-back': round(DUR-.05, 2)})
 CUTS = ()
 Z = Vector((0, 0, 1))
 
 def build():
-    global R, lin, sam, cam, OTS, PHONE, PHONE2, BACK
+    global R, lin, sam, cam, OTS, PHONE, PHONE2, BACK, HAND
     sc = bpy.context.scene; sc.view_settings.exposure = .05
     R = sets.Diner(MS(0)); R.front(); lin = cast.lin(); sam = cast.sam()
     R.hide_from_camera('benchBack', 'tuft', 'wallLow', 'wallTop', 'mull', 'sillD', 'headD')
     merge_static([R.menu, R.stand, lin.root, sam.root])
+    dine.bind(R); HAND = dine.PressHand(R, lin) if PART == 'front' else None
     sc.render.film_transparent = False
     cam = camera((0, 8, 10), (0, 0, 6), 50, 4.0)
     bpy.context.view_layer.update()
@@ -54,7 +59,9 @@ def mix(a, b, k): return dict(loc=a['loc'].lerp(b['loc'], k), tgt=a['tgt'].lerp(
 
 def pose(t):
     ms = MS(t); tex.show(R.screen, 'phone', ms)
-    dine.sam_pose(sam, ms); dine.lin_pose(lin, ms, blush=0, ear=0); dine.menu_pose(R, ms)
+    dine.sam_pose(sam, ms); dine.lin_pose(lin, ms, blush=0, ear=0, reach=False); dine.menu_pose(R, ms)
+    if PART == 'front':                                                   # 前段：一直在看手机，很慢地推近；Lin 的手按屏幕
+        HAND.pose(ms); aim_at(mix(PHONE, PHONE2, ramp(t, 0, DUR, 'lin'))); return
     k1 = ramp(t, T['push'], T['push']+dine.PUSH_DUR)                     # 推，缓起缓停（直线）
     k2 = ramp(t, T['push']+dine.PUSH_DUR, T['pull'], 'lin')               # 停留期间很慢地推近
     k3 = ramp(t, T['pull'], T['pull']+dine.PULL_DUR)                      # 拉回（直线）

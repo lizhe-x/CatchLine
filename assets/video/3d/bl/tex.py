@@ -80,3 +80,8 @@ def show(node, kind, ms):
     if node.image != im:
         old = node.image; node.image = im
         if old and old.users == 0: bpy.data.images.remove(old)      # 逐帧换图：用过的放掉，不然几百张图把内存吃光
+
+def phone_line():
+    """手机读出来的那句（第五版 P1）：voice/P1.json 的原文，没有就 None。手机的气泡逐词出它"""
+    p = os.path.join(VIDEO, 'voice', 'P1.json')
+    return json.load(open(p))['sentences'][0]['text'] if os.path.exists(p) else None

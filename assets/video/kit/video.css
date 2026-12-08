@@ -153,4 +153,6 @@ html, body { margin: 0; padding: 0; background: var(--paper); }
 .ec-tag { font: 600 50px/1.1 var(--font); color: var(--coral-ink); }
 .ec-badge { height: 72px; margin-top: 18px; }
 .ec-small { font: 500 26px var(--font); color: var(--muted); margin-top: 6px; }
+.ec-feat { font: 600 32px var(--font); color: var(--ink); margin-top: 14px; }
+.ec-note { max-width: 1500px; font-size: 22px; line-height: 1.35; }
 .ec-note { font-size: 22px; margin-top: -12px; }   /* 有声版的「英语配音为 AI 合成」：紧贴在小字下面 */

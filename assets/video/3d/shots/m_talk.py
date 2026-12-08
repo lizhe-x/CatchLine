@@ -1,8 +1,8 @@
-# m_talk（第四版 A2、B2）：书桌，一个连续镜头，会话的钟和片子的钟一比一。时刻都在 bl/meet.py（和 m_open、m_turn 共用一个钟）。
+# m_talk（第五版 A2：去掉 M1 后时刻重算，PUSH = s(M2)+1.0、PULL = d(M3)+0.6；镜头照第四版）：书桌，一个连续镜头，会话的钟和片子的钟一比一。时刻都在 bl/meet.py（和 m_open、m_turn 共用一个钟）。
 #   看屏幕 SCREEN：a 到 s1+1.0（1.5 秒）。从 Lin 右肩后面、和她的头差不多高的地方正着看：电脑屏幕占画面宽度六成，
 #                 手机立在屏幕前偏右、整个在画面里，Lin 的后脑勺和右肩在画面最左边。
 #   推 1.0 秒 → 看手机 PHONE：手机占画面高度 85%，在画面右半边，左边是虚掉的会议窗口（Priya 的嘴看得出在动）。
-#                 推到手机上时 M1 还没说完。停留期间一直很慢地推近，到 PULL 时到 PHONE2（再近 8%，往上一点：App 里最新一句永远在字幕区最上面，慢推往那儿去）。
+#                 推到手机上时 M2 说到一半。停留期间一直很慢地推近，到 PULL 时到 PHONE2（再近 8%，往上一点：App 里最新一句永远在字幕区最上面，慢推往那儿去）。
 #   PULL 起拉 0.9 秒 → 拉回 BACK：比「看屏幕」宽 15%、往左偏，Lin 的头和右肩占左边三分之一，屏幕里的 Priya、手机都在。
 #                 Lin 在拉的最后点头（PULL+0.5），头转回屏幕（PULL+0.8）。停 0.2 秒切 m_turn。
 # 从背后拍，Lin 的腮红、耳钉关掉。
@@ -17,7 +17,7 @@ def F(ms): return (ms-T0)/1000                        # 会话的毫秒 → 片�
 def MS(t): return T0+t*1000
 T = dict(push=F(meet.PUSH), pull=F(meet.PULL))
 DUR = meet.TALK_DUR
-STILLS = {'01-look-screen': round(T['push']-.1, 2), '04-phone-closeup': round(F(meet.D[2])+.3, 2), '05-pull-back': round(DUR-.05, 2)}
+STILLS = {'01-look-screen': round(T['push']-.1, 2), '04-phone-closeup': round(F(meet.D[1])+.3, 2), '05-pull-back': round(DUR-.05, 2)}
 CUTS = ()
 
 def build():

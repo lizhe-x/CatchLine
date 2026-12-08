@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <title>三维片的二维叠加层（透明底）</title>
 <style>
-  /* 剧本第四版 4.5：T 字在左上，角标 K 在右下，Lin 开口时出对话气泡。透明底，由 3d/tools/cut.py 用 screens.mjs 逐格截下来叠到片子上。
+  /* 剧本第五版 2.4：章节标签和 T 字在左上（标签在字上面），角标 K 在右下（只真机实录），Lin 开口时出对话气泡，手机读的时候出手机的气泡和声波弧。透明底，由 3d/tools/cut.py 用 screens.mjs 逐格截下来叠到片子上。
      按 1920×1080 排，窗口多大就整体缩放（小样 960×540 是一半）。 */
   html, body { margin: 0; background: transparent; overflow: hidden; }
   #st { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; }
-  .t { position: absolute; left: 48px; top: 112px; max-width: 1100px; padding: 14px 28px 16px; border-radius: 18px; background: rgba(31, 74, 78, .88);
+  /* 章节标签：T 字上面的小标签（左上角的小样标记在它上面，960 宽时占到 44 像素，所以从 104 起） */
+  .ch { position: absolute; left: 48px; top: 104px; padding: 6px 18px 7px; border-radius: 12px; background: rgba(255, 255, 255, .9); color: #1F4A4E;
+        font: 700 30px/1.25 -apple-system, "PingFang SC", sans-serif; letter-spacing: .02em; box-shadow: 0 3px 12px rgba(0,0,0,.14); }
+  .ch b { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #FF9A7A; margin-right: 12px; vertical-align: 1px; }
+  .t { position: absolute; left: 48px; top: 166px; max-width: 1100px; padding: 14px 28px 16px; border-radius: 18px; background: rgba(31, 74, 78, .88);
        color: #fff; font: 600 50px/1.3 -apple-system, "PingFang SC", sans-serif; letter-spacing: .02em; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
-  /* 手机特写时出的 T2、T3、T4、T6：手机左沿在画面约 1010 像素处，字框右沿不许过 970（英语、西语长句折成两行，不压手机顶上的状态栏和语言对） */
+  /* 手机特写时出的 T2～T7、T10：手机左沿在画面约 1010 像素处，字框右沿不许过 970（英语、西语长句折成两行，不压手机顶上的状态栏和语言对） */
   .t.narrow { max-width: 860px; }
   .k { position: absolute; right: 40px; bottom: 36px; padding: 8px 18px; border-radius: 12px; background: rgba(255, 255, 255, .92); color: #1F4A4E;
        font: 600 30px/1.3 -apple-system, "PingFang SC", sans-serif; box-shadow: 0 3px 12px rgba(0,0,0,.15); }
@@ -23,6 +27,12 @@
   .bub.side .box { font-size: 40px; padding: 18px 30px 20px; border-radius: 34px; }      /* 旁边的气泡挤在脸和画面右沿之间，字小一号 */
   .bub.side.sm .box { font-size: 34px; padding: 15px 26px 17px; border-radius: 30px; }  /* 餐厅：气泡挤在 Lin 的脸和 Sam 的脸之间，再小一号，不压 Sam 的脸 */
   svg.tail { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.14)); }
+  /* 手机的气泡（第五版 P1）：和 Lin 的气泡一眼分得开——方一点、灰底、左边一个小喇叭，尖角朝下指着手机。字逐词出 */
+  .pb { position: absolute; max-width: 760px; padding: 16px 26px 18px 78px; border-radius: 16px; background: #E4E8EC; color: #1D1C1A;
+        font: 600 38px/1.25 -apple-system, "SF Pro Text", sans-serif; box-shadow: 0 8px 26px rgba(0,0,0,.20); }
+  .pb i { font-style: normal; opacity: 0; }
+  .pb svg.spk { position: absolute; left: 22px; top: 20px; width: 40px; height: 40px; }
+  svg.arcs, svg.ptail { position: absolute; left: 0; top: 0; overflow: visible; }
 </style>
 </head>
 <body>
@@ -30,14 +40,16 @@
 <script src="../../kit/text.js"></script>
 <script>
   /* ?cues=<json>&text=zh：cues 是一串 {k: 't'|'k'|'bub', …}，时间都是片子的秒（cut.py 排好的）：
-       {k:'t', id:'t2', t0, t1}            T 字（TEXT_V4[text][id]），前后各淡 0.25 秒
+       {k:'t', id:'t2', t0, t1}            T 字（TEXT_V5[text][id]），前后各淡 0.25 秒
        {k:'k', t0, t1}                     角标 K（cut.py 只在真机实录时排，占位实录不出）
        {k:'bub', words:[…], t0, t1, t2, mouth:[x,y], face:[x,y], top:[x,y], mode:'side'|'side-small'|'above'}
                                            气泡：t0 开口，t1 说完，t2 镜头结束；字按 [t0, t1] 平均一个词一个词出（两句话分两行）。
                                            mouth、face、top 是 Lin 的嘴、脸最前面、头顶在画面里的位置（0～1，镜头的 cues() 算的）。
                                            side：气泡在她脸朝的那一边、嘴的高度往上一点（开会）；side-small：一样，字再小一号（餐厅，夹在两张脸中间）；above：在她头顶上方、往脸朝的那边偏。
                                            尖角从脸前面绕过来，尖儿落在嘴角，不压脸 */
-  const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues') || '[]'), L = TEXT_V4[q.get('text') || 'zh'];
+  const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues') || '[]'), L = TEXT_V5[q.get('text') || 'zh'];
+  const NARROW = ['t2', 't3', 't4', 't5', 't6', 't7', 't10'];
+  const SPK = '<svg class="spk" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#1F4A4E"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="#1F4A4E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   const st = document.getElementById('st'); st.style.transform = `scale(${innerWidth / 1920})`;
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const fade = (t, a, b, d = .25) => Math.max(0, Math.min(1, (t - a) / d, (b - t) / d));
@@ -46,9 +58,28 @@
     let h = ''; const bubs = [];
     for (const c of cues) {
       if (t < c.t0 - .01 || t > (c.t2 ?? c.t1) + .01) continue;
-      if (c.k === 't' || c.k === 'k') {
+      if (c.k === 'ch') {
+        const o = fade(t, c.t0, c.t1, .3);
+        if (o > 0) h += `<div class="ch" style="opacity:${o.toFixed(3)}"><b></b>${esc(L[c.id])}</div>`;
+      } else if (c.k === 'pb') {
+        // 手机的气泡：t0～t1 逐词出（手机在读），留到 t2（镜头结束）；声波弧只在 t0～t1，从手机往 Sam 那边一道道往外走
+        const n = c.words.length, shown = Math.min(n, Math.floor((t - c.t0) / Math.max(.01, c.t1 - c.t0) * n) + 1);
+        const pop = Math.min(1, (t - c.t0) / .18), k = .7 + .3 * (1 - (1 - pop) ** 3);
+        const [px, py] = P(c.phone), [tx, ty] = P(c.top), [sx, sy] = P(c.sam);
+        h += `<div class="pb" data-tx="${tx}" data-ty="${ty}" style="opacity:${pop.toFixed(3)};transform:scale(${k.toFixed(3)})">${SPK}${c.words.map((w, i) => (i < shown ? esc(w) : `<i>${esc(w)}</i>`)).join(' ')}</div>`;
+        const on = fade(t, c.t0, c.t1, .2);
+        if (on > 0) {
+          const a = Math.atan2(sy - py, sx - px), dist = Math.hypot(sx - px, sy - py), arcs = [];
+          for (let j = 0; j < 3; j++) {
+            const ph = ((t - c.t0) * 1.6 + j / 3) % 1, r = dist * (.18 + .5 * ph), sw = .42, op = on * Math.sin(Math.PI * ph);
+            const p0 = [px + r * Math.cos(a - sw), py + r * Math.sin(a - sw)], p1 = [px + r * Math.cos(a + sw), py + r * Math.sin(a + sw)];
+            arcs.push(`<path d="M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity="${op.toFixed(3)}" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))"/>`);
+          }
+          h += `<svg class="arcs" width="1920" height="1080">${arcs.join('')}</svg>`;
+        }
+      } else if (c.k === 't' || c.k === 'k') {
         const o = fade(t, c.t0, c.t1);
-        if (o > 0) h += `<div class="${c.k}${['t2', 't3', 't4', 't6'].includes(c.id) ? ' narrow' : ''}" style="opacity:${o.toFixed(3)}">${esc(c.k === 't' ? L[c.id] : L.k)}</div>`;
+        if (o > 0) h += `<div class="${c.k}${NARROW.includes(c.id) ? ' narrow' : ''}" style="opacity:${o.toFixed(3)}">${esc(c.k === 't' ? L[c.id] : L.k)}</div>`;
       } else if (c.k === 'bub') {
         const n = c.words.length, shown = Math.min(n, Math.floor((t - c.t0) / Math.max(.01, c.t1 - c.t0) * n) + 1);
         const long = c.words.join(' ').length > 24;
@@ -58,6 +89,14 @@
       }
     }
     st.innerHTML = h;
+    // 手机的气泡排版：量出大小，放在手机顶上方，水平居中对着手机，不出画面；尖角朝下指着手机顶
+    st.querySelectorAll('.pb').forEach((el) => {
+      const tx = +el.dataset.tx, ty = +el.dataset.ty, w = el.offsetWidth, hh = el.offsetHeight;
+      const left = Math.max(40, Math.min(1880 - w, tx - w / 2)), top = Math.max(250, ty - 40 - hh);
+      el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.transformOrigin = `${tx - left}px ${hh + 30}px`;
+      const tip = `<svg class="ptail" width="1920" height="1080" style="opacity:${el.style.opacity}"><path fill="#E4E8EC" d="M ${tx - 22} ${top + hh - 2} L ${tx + 22} ${top + hh - 2} L ${tx} ${ty - 6} Z"/></svg>`;
+      el.insertAdjacentHTML('beforebegin', tip);
+    });
     // 气泡排版：先放进去量出大小，再定位置、画尖角
     const els = st.querySelectorAll('.bub'), tails = st.querySelectorAll('svg.tail path');
     bubs.forEach((c, i) => {

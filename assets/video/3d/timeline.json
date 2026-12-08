@@ -2,26 +2,27 @@
  "meeting": {
   "voice": "voice/M.wav",
   "clock": "秒，语音文件的钟（WAV 第 0 秒 = a）",
-  "pull": 12.725,
-  "rule": "PULL = d3 + 0.6",
+  "pull": 9.363,
+  "rule": "PULL = d(M3) + 0.6",
   "d": [
-   4.445,
-   9.017,
-   12.125
+   5.655,
+   8.763
   ],
-  "from_take": "takes/sample-v4-en-zh",
+  "from_take": "takes/sample-v5-m-zh",
   "placeholder": true
  },
  "restaurant": {
-  "voice": "voice/R.wav",
+  "voice": "voice/F-zh.wav",
   "clock": "秒，语音文件的钟（WAV 第 0 秒 = a）",
-  "pull": 9.634,
-  "rule": "PULL = d2 + 0.6",
+  "pull": 18.279,
+  "rule": "PULL = d(R2) + 0.6",
   "d": [
-   6.18,
-   9.034
+   4.983,
+   17.679
   ],
-  "from_take": "takes/sample-v4-r-en-zh",
-  "placeholder": true
+  "from_take": "takes/sample-v5-f-zh",
+  "placeholder": true,
+  "speak_start": 10.5,
+  "speak_end": 13.6
  }
 }
