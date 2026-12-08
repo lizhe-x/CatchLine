@@ -183,7 +183,9 @@ nonisolated final class SessionRecorder: @unchecked Sendable {
         }
     }
 
-    /// A Soniox stream was opened with this config (the API key is dropped).
+    /// A Soniox stream was opened with this config. The key travels in the
+    /// connection's Authorization header and is never in the config; a stray
+    /// `api_key` would still be dropped, so a recording can't leak one.
     func streamOpened(_ stream: AnyObject, config: Data) {
         let t = now()
         let number = lock.withLock { () -> Int in
@@ -217,6 +219,13 @@ nonisolated final class SessionRecorder: @unchecked Sendable {
             return contiguous ? nil : ["type": "stream_audio", "t_ms": t, "stream": number, "stream_ms": streamMs, "sample": sample]
         }
         if let line { write(line) }
+    }
+
+    /// A control message (e.g. face-to-face `finalize`) sent on a stream.
+    func sentControl(_ name: String, on stream: AnyObject) {
+        let t = now()
+        let number = lock.withLock { streamNumbers[ObjectIdentifier(stream)] }
+        write(["type": "stream_control", "t_ms": t, "stream": number as Any, "control": name])
     }
 
     /// A raw message from Soniox, stamped the moment it arrived.

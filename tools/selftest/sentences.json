@@ -1,0 +1,18 @@
+{
+  "_comment": "Every speech clip the self-test feeds into the app. tools/selftest/make_clips.py turns this into WAV files (16 kHz mono Int16) plus manifest.json in the clips folder. Change a line here and rerun make_clips.py (run.sh does it when a clip is missing or this file is newer). Voices are macOS `say` voices.",
+  "clips": {
+    "me_zh_station":  { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "你好，请问去火车站怎么走？" },
+    "me_zh_price":    { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "这个多少钱？可以便宜一点吗？" },
+    "me_zh_thanks":   { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "非常感谢你的帮助，祝你今天愉快。" },
+    "me_zh_hmm":      { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "嗯。" },
+    "me_zh_long":     { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "我们今天下午想去博物馆看看，然后晚上找一家当地的餐厅吃饭，你有什么推荐吗？" },
+    "es_reply_station": { "voice": "Eddy (Spanish (Spain))", "lang": "es", "text": "Claro, siga recto dos calles y luego gire a la izquierda. La estación está al lado del parque." },
+    "es_reply_price":   { "voice": "Eddy (Spanish (Spain))", "lang": "es", "text": "Son veinte euros, pero se lo dejo en quince si compra dos." },
+    "en_reply_station": { "voice": "Eddy (English (US))", "lang": "en", "text": "Sure, go straight for two blocks and then turn left. The station is right next to the park." },
+    "es_talk":          { "voice": "Eddy (Spanish (Spain))", "lang": "es", "text": "Buenos días a todos. Hoy vamos a hablar del clima en la costa mediterránea. En verano hace mucho calor, pero en invierno las temperaturas son bastante agradables." },
+    "zh_talk":          { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "大家好，今天的会议主要讨论下个月的产品发布计划，请大家先看一下这份文件。" },
+    "mixed_zh_en":      { "voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "我们明天的 meeting 改到下午三点，大家记得带上 laptop。" },
+    "en_lecture": { "voice": "Eddy (English (US))", "lang": "en", "text": "Good morning, everyone. Today we are going to talk about how cities grew during the industrial revolution. Before the eighteenth century, most people lived in small villages and worked on farms. When factories appeared, families moved to the cities to find work. The cities grew very quickly, but houses, water and roads could not keep up. Streets were crowded, the air was dirty, and diseases spread easily. Over the next hundred years, governments built sewers, parks and public transport. Many of the ideas we use in city planning today come from that period. Next week, we will compare these changes with the growth of modern cities in Asia." },
+    "silence_3s": { "silence_seconds": 3.0 }
+  }
+}

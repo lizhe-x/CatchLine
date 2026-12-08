@@ -1,6 +1,6 @@
 # App Store 商店文案：新增 7 种语言
 
-> **2026-12-08**：这套文案跟 2.0.1（带面对面模式）一起上传。还没做的：介绍和推广文本里正式加一段面对面（照 `docs/marketing/keywords.md` 第 5 节）、更新说明（What's New）、西语名字和 keywords.md 草案（「Traductor en vivo」）统一、截图按 keywords.md 7 种语言各做一套。见 `docs/marketing/owner-todo.md`「下个版本」。
+> **2026-12-08**：这套文案没随 2.0.1 上，跟之后的版本一起上传。上传前还要做：介绍和推广文本里正式加一段面对面（照 `docs/marketing/keywords.md` 第 5 节）、更新说明（What's New）、西语名字和 keywords.md 草案（「Traductor en vivo」）统一、截图按 keywords.md 7 种语言各做一套。见 `docs/marketing/owner-todo.md`「下个版本」。
 
 > **所有文案都是 AI 翻译，待母语者核对。** 核对完、负责人确认之前，不要运行 `--apply`。
 

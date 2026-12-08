@@ -12,6 +12,8 @@ t6 = importlib.import_module('t6')
 K = K + t6.K6
 t7 = importlib.import_module('t7')
 K = K + t7.K7
+t8 = importlib.import_module('t8')
+K = K + t8.K8
 for lang in T:
     T[lang] = list(T[lang])
     T[lang][5] = P[lang][0]
@@ -19,6 +21,7 @@ for lang in T:
     T[lang] += t5.L5[lang]
     T[lang] += t6.L6[lang]
     T[lang] += t7.L7[lang]
+    T[lang] += t8.L8[lang]
 errors = []
 for lang, vals in T.items():
     if len(vals) != len(K): errors.append(f"{lang}: {len(vals)} vs {len(K)}"); continue
@@ -33,5 +36,9 @@ unit = lambda v: {"stringUnit": {"state": "translated", "value": v}}
 strings = {k: v for k, v in json.load(open(root + 'Localizable.xcstrings'))['strings'].items() if k not in K}
 strings.update({k: {"localizations": {l: unit(T[l][i]) for l in sorted(T)}} for i, k in enumerate(K)})
 for k in ['A+', 'A−', 'CatchLine Pro', 'Mark Johnson, Acme Corp, W-2']: strings[k] = {"shouldTranslate": False}
+# No longer used by the app (kept above so the index-aligned lists stay intact):
+# build 7 names the two languages "Their language" / "Your language" everywhere.
+RETIRED = ["Language you’ll hear", "Listen to", "Translate into", "Captions will appear here"]
+for k in RETIRED: strings.pop(k, None)
 json.dump({"sourceLanguage": "en", "strings": dict(sorted(strings.items())), "version": "1.0"}, open(root + 'Localizable.xcstrings', 'w'), ensure_ascii=False, indent=2)
-print(f"OK: {len(T)} languages x {len(K)} strings")
+print(f"OK: {len(T)} languages x {len(K) - len(RETIRED)} strings")
