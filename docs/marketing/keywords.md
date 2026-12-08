@@ -75,7 +75,8 @@ es-MX 和另外 6 种语言这次没上（商店里还没有这些语言；文�
 - **描述、推广文本、What's New**：开头一句换成需求词（实时翻译、面对面、字幕），写面对面模式；推广文本可以随时改，不用等版本。
 - **截图**：第一张换成面对面模式（双向字幕 + 全屏大字），再是会议字幕；7 种语言各一套。
 - **年龄分级两个新问题**：建版本后用接口填「否」（见 owner-todo）。
-- **网站和文章，等 2.0.1 在 App Store 上线以后再改**（提前改就成了写还没上线的功能）：
+- **网站和文章，等 2.0.1 在 App Store 上线以后再改**（提前改就成了写还没上线的功能）。**2026-12-08 已全部改好**，在分支 `promo/f2f-launch`（草稿 PR「Face to face launch (merge only after 2.0.1 is approved)」），2.0.1 获批当天合并，不提前合：
   - 功能页（中、英、西）「做不到什么」里的「不能同时双向翻译」删掉，加面对面模式；
   - 下面这些文章说过「翻译不读出来 / 只翻一个方向」，已排期还没上线的照新版改，已上线的按规矩另写新页或请负责人点头再改：translate-face-to-face-conversation、best-real-time-translation-apps-iphone、catchline-vs-google-translate、catchline-vs-iphone-live-translation、best-phone-call-translation-apps、understand-spanish-speakers-real-time、spanish-speaking-parents-school-doctor、doctor-bank-landlord-abroad、phone-calls-in-english-non-native、meeting-live-translation、english-job-interview-captions、understand-fast-speech-and-accents（逐篇看，有的只是说电话里对方听不到译文，仍然成立）；
-  - 新核心词主页 `/face-to-face-translation` 以面对面模式为主。
+  - 新核心词主页 `/face-to-face-translation` 以面对面模式为主。（已建，中英西三种语言，页脚、首页、功能页、下载页都链过去）
+  - 另外：全站「原文在上、译文在下」的说法都改成 2.0.1 的新布局（译文大字在上、原文灰色小字在下）；llms.txt 的关键事实改成「字幕模式不出声，面对面把你的话用对方的语言读出来，从不提示答案」；其余文章（会议、面试、电话等）只改布局说法和不再成立的「不出声」。

@@ -78,7 +78,7 @@ Add them before you start; Keywords can't be changed once a session starts.
 
 1. Open CatchLine. If captions are running, tap Stop.
 2. Tap the Settings button (the sliders icon at the top right).
-3. Under Languages, set **Listen to** and **Translate into**. If you know the language people will speak, pick it rather than Auto-detect.
+3. Under Languages, set **Their language** and **Your language**. If you know the language people will speak, pick it rather than Auto-detect.
 4. Under **Keywords**, type names, companies and jargon. Separate them with commas or new lines, for example: `Priya Raman, Northwind, SOC 2, onboarding`.
 5. Under **Background (optional)**, write one sentence about the conversation.
 6. Tap **Done**, then tap **Start**.

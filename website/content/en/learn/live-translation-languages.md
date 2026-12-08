@@ -38,7 +38,7 @@ verify:
     why: "Names come from iOS locale names in the app; confirm the English labels in the shipping app"
   - claim: "CatchLine's Chinese covers Mandarin; Cantonese isn't listed separately"
     why: "The app has one 'Chinese' entry; whether Cantonese speech is recognized hasn't been tested"
-  - claim: "Choosing the same language for Listen to and Translate into gives captions only"
+  - claim: "In Captions mode, choosing the same language for Their language and Your language gives captions only"
     why: "From CaptionScreen.swift ('Captions only'); not tried on a real device"
   - claim: "The same 60 languages work in both Captions mode and Face to Face mode"
     why: "2.0.1 正式版界面要核对"
@@ -104,8 +104,10 @@ Afrikaans, Albanian, Arabic, Azerbaijani, Basque, Belarusian, Bengali, Bosnian, 
 
 The same 60 languages work in both of CatchLine's modes:
 
-- **Captions mode** (listening): in Settings, set **Listen to** (or leave it on Auto-detect) and **Translate into**. If both are the same language, CatchLine shows captions only.
-- **Face to Face mode** (two-way talk in person): set **Their language** (or leave it on Auto) and **Your language**. The two must be different. Their speech appears in your language, and when you hold the bar and speak, your iPhone reads your sentence aloud in their language.
+Both modes use the same two settings: **Their language** (or Auto-detect) and **Your language**.
+
+- **Captions mode** (listening): everything is translated into Your language. If both are the same language, CatchLine shows captions only.
+- **Face to Face mode** (two-way talk in person): the two languages must be different. Their speech appears in your language, and when you hold the bar and speak, your iPhone reads your sentence aloud in their language.
 
 A few language pairs can't be translated both ways. For those, Face to Face falls back to one-way captions, translating into your language only.
 

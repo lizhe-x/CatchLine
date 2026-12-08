@@ -2,10 +2,10 @@
 
 > 规则见 [website-seo.md](website-seo.md) 第 2 节。**全站每一页在这里占一行。** `build_site.py` 按这张表的顺序排 sitemap.xml、`/sitemap` 页和 llms.txt；标题和说明以各页自己为准（主要页面看 `website/pages/<语言>/<页>.html` 里的 `<title>` 和 description，文章看文件头的 `title`、`description`）。
 >
-> - **主要页面**（7 页，中英文；`/website-privacy` 是 2026-12-05 为首页试用加的）：2026-12-05 写好，只在本地生成，还没上线，状态「草」。
+> - **主要页面**（8 页，中英文；`/website-privacy` 是 2026-12-05 为首页试用加的；`/face-to-face-translation` 是 2026-12-08 随 2.0.1 加的核心词主页 K3，分支 `promo/f2f-launch`）：2026-12-05 写好，只在本地生成，还没上线，状态「草」。
 > - **栏目首页**（`/guides/` 这类）：这一栏有了第一篇已发布的文章，`build_site.py` 自动生成首页；要自己写首页，就放 `website/content/en/<栏目>/index.md`。下面先占好行，发布文章的工具（`publish_from_backlog.py`）把新文章那一行插在同栏目最后一行后面。
 > - **网址**：英文版路径。中文版在前面加 `/zh`。
-> - **西语**（2026-12-05 加）：只有 7 页主要页面和 `/sitemap`，在 `/es/`，状态都是「草」（AI 翻译，等西语母语者核对，见 website-seo.md 第 4 节）。表里的状态列仍只记 en / zh。
+> - **西语**（2026-12-05 加）：只有 8 页主要页面和 `/sitemap`，在 `/es/`，状态都是「草」（AI 翻译，等西语母语者核对，见 website-seo.md 第 4 节）。表里的状态列仍只记 en / zh。
 > - **一句话说明**：英文，20 个词以内，说这页回答什么。
 > - **状态**：依次是 en / zh。「无」= 没写，「草」= 草稿，「审」= 负责人看过，「发」= 已上线。
 > - **最后更新**：内容真改了的日期。主要页面的 sitemap `lastmod` 用源文件最后一次提交的日期，文章用文件头的 `updated`。
@@ -14,6 +14,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | `/` | 产品 | core |  | CatchLine: Live Captions and Translation for iPhone | CatchLine：iPhone 实时字幕和翻译 | What CatchLine is: live captions and translation on iPhone for calls on speaker, meetings and conversations. |  | 草/草 | 2026-12-05 |
 | `/features` | 产品 | core |  | CatchLine Features: Live Captions, Translation, Export | CatchLine 功能：实时字幕、翻译、导出 | Captions, translation in 60 languages, keywords, locked screen, export, devices and limits. | `/` | 草/草 | 2026-12-05 |
+| `/face-to-face-translation` | 产品 | core | G11 | Face to Face Conversation Translator for iPhone | 面对面翻译软件：实时对话翻译 | Face to Face mode: hold to speak, the iPhone says it in their language, their reply appears as captions (K3, app 2.0.1). | `/` | 草/草 | 2026-12-08 |
 | `/features/custom-vocabulary` | 产品 | feature | G31 | How to Get Better Captions for Names, Jargon and Accents | 人名、术语、口音怎么让字幕更准 | add words to improve transcription accuracy | `/features` | 草/无 | 2027-01-18 |
 | `/pricing` | 产品 | core |  | CatchLine Pricing: Free and Pro Plans | CatchLine 价格：免费版和 Pro | Free 3 minutes a day; Pro 40 hours a month, US prices, trial and cancelling. | `/` | 草/草 | 2026-12-05 |
 | `/download` | 产品 | core |  | Download CatchLine for iPhone | 下载 CatchLine（iPhone） | App Store link, device requirements and the four steps to first captions. | `/` | 草/草 | 2026-12-05 |
@@ -23,7 +24,7 @@
 | `/sitemap` | 产品 | core |  | Site map | 网站地图 | Every page on the site, by section. Made by build_site.py. | `/` | 草/草 | 2026-12-05 |
 | `/use-cases/` | 用法 | use-case |  | Use cases | 用法 | Situations where live captions and translation help. Made by build_site.py. | `/` | 无/无 |  |
 | `/use-cases/meeting-live-translation` | 用法 | use-case | G20 | How to Translate English Meetings in Real Time | 怎么实时翻译英文会议 | how to translate meetings in real time | `/use-cases/` | 草/无 | 2026-12-08 |
-| `/use-cases/translate-face-to-face-conversation` | 用法 | use-case | G11 | Is There an App That Can Translate Someone Talking? | 有没有能翻译别人说话的 App | is there an app that can translate someone talking | `/use-cases/` | 草/无 | 2026-12-11 |
+| `/use-cases/translate-face-to-face-conversation` | 用法 | use-case | G11 | Face to Face Translation App: Translate Someone Talking | 面对面翻译 App：翻译别人说的话 | is there an app that can translate someone talking | `/use-cases/` | 草/无 | 2027-01-21 |
 | `/use-cases/hard-of-hearing-conversations` | 用法 | use-case | G17 | Best iPhone Apps for People Who Are Hard of Hearing | 听力不好的人适合用哪些 iPhone App | best iphone apps for hard of hearing | `/use-cases/` | 草/无 | 2026-12-16 |
 | `/use-cases/english-job-interview-captions` | 用法 | use-case | G42 | How to Follow Every Question in an English Video Interview | 怎么听懂英文视频面试的每个问题 | live captions for interview | `/use-cases/` | 草/无 | 2026-12-17 |
 | `/use-cases/phone-calls-in-english-non-native` | 用法 | use-case | G24 | How to Follow English Phone Calls as a Non-Native Speaker | 母语不是英语，怎么听懂英文电话 | App for non native english speakers to understand phone calls iphone | `/use-cases/` | 草/无 | 2026-12-18 |
