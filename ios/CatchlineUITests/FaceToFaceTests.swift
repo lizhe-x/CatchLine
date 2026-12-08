@@ -29,12 +29,20 @@ final class FaceToFaceTests: SelfTestCase {
         return nil
     }
 
-    /// Nothing was said before the first clip: no caption may come from silence.
+    /// Nothing was said before the first clip: no caption may come from
+    /// silence (build 10: a session started from the bar sends no finalize
+    /// over its first, silent audio — that used to produce “我。”).
     private func noPhantomRows(_ sample: CaptionSample) {
         let phantoms = sample.lines.filter { $0.text.trimmingCharacters(in: .whitespaces).hasPrefix("我。") }
-        knownIssue("Auto, first touch: a caption “我。” appears from silence (finalize sent before any audio)") {
-            XCTAssertTrue(phantoms.isEmpty, "caption lines from silence: \(phantoms.map(\.text))")
-        }
+        XCTAssertTrue(phantoms.isEmpty, "caption lines from silence: \(phantoms.map(\.text))")
+        noCaptionBeforeFirstClip()
+    }
+
+    /// No final speech from the server before the first clip starts.
+    private func noCaptionBeforeFirstClip() {
+        guard let onset = events("clip.onset").first?["t"] as? Double else { return XCTFail("no clip onset logged") }
+        let early = events("tokens").filter { ($0["t"] as? Double ?? 0) < onset && !(($0["fs"] as? String) ?? "").isEmpty }
+        XCTAssertTrue(early.isEmpty, "caption text before anyone spoke: \(early.compactMap { $0["fs"] })")
     }
 
     func testHoldSpeakRelease() throws {
@@ -125,12 +133,13 @@ final class FaceToFaceTests: SelfTestCase {
         noPhantomRows(sample)
         let bar = element("languages")
         let expected = L("Auto · %@", languageName("es"))
-        knownIssue("Auto: the first Spanish words come back as English (hints zh+en on a CN-region phone), so English locks in") {
-            XCTAssertEqual(events("f2f.their_language").first?["lang"] as? String, "es", "their language detected")
-            XCTAssertTrue(((bar.value as? String) ?? "").contains(expected), "language bar shows \(expected): \(bar.value ?? "nil")")
-            XCTAssertNotNil(row(big: Script.hasCJK, small: Script.isLatin, in: sample),
-                            "their reply: Chinese big, Spanish small: \(sample.lines.map(\.text))")
-        }
+        // Build 10: Auto locks on a complete sentence (and switches after two
+        // sentences in another language), so Spanish locks as Spanish.
+        XCTAssertEqual(events("f2f.their_language").first?["lang"] as? String, "es", "their language detected")
+        XCTAssertTrue(events("f2f.their_language_switch").isEmpty, "no wrong lock to switch away from")
+        XCTAssertTrue(((bar.value as? String) ?? "").contains(expected), "language bar shows \(expected): \(bar.value ?? "nil")")
+        XCTAssertNotNil(row(big: Script.hasCJK, small: Script.isLatin, in: sample),
+                        "their reply: Chinese big, Spanish small: \(sample.lines.map(\.text))")
         XCTAssertTrue(events("speech.requested").isEmpty, "a tap and their speech must not be read aloud")
         snap("their-reply-auto-spanish")
 
@@ -166,10 +175,11 @@ final class FaceToFaceTests: SelfTestCase {
         snap("quick-picker")
         // Every row names a language (none blank, none pre-ticked: nothing is picked yet).
         let picker = element("quickPicker")
-        knownIssue("Quick picker shows a blank row with a checkmark (RecentLanguages.shortList appends the picker's empty selection)") {
-            let ticked = picker.images.matching(identifier: "checkmark").count
-            XCTAssertEqual(ticked, 0, "a row is ticked before anything was picked")
-        }
+        let ticked = picker.images.matching(identifier: "checkmark").count
+        XCTAssertEqual(ticked, 0, "a row is ticked before anything was picked")
+        let blank = picker.buttons.allElementsBoundByIndex.filter { $0.label.trimmingCharacters(in: .whitespaces).isEmpty }
+        XCTAssertTrue(blank.isEmpty, "blank rows in the quick picker: \(blank.count)")
+        noCaptionBeforeFirstClip()
         // Spanish: in the short list, or under "More Languages…" (search).
         var spanish = picker.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", languageName("es"))).firstMatch
         if !spanish.exists {
