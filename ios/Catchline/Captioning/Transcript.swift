@@ -25,6 +25,10 @@ nonisolated struct SonioxToken: Decodable, Equatable, Sendable {
     var isTranslation: Bool { translationStatus == "translation" }
     /// Spoken in the target language already, so Soniox won't translate it.
     var isUntranslated: Bool { translationStatus == "none" }
+    /// Speech whose translation will follow (`original`). Speech already in
+    /// the target language (`none`) and captions-only sessions (no status)
+    /// get no translation.
+    var willBeTranslated: Bool { translationStatus == "original" }
 }
 
 /// One caption block: a chunk of recognized speech plus its translation.
@@ -59,6 +63,10 @@ struct CaptionRow: Identifiable, Equatable {
     /// Characters of finalized speech per detected language.
     var spokenLanguages: [String: Int] = [:]
 
+    /// Whether this row's speech gets translated — known from its first word
+    /// and never changes, so the row never swaps its big and small lines.
+    var expectsTranslation: Bool { segments.contains(where: \.translated) }
+
     /// The language most of this row was spoken in, if identified.
     var sourceLanguage: String? {
         spokenLanguages.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
@@ -85,6 +93,9 @@ final class Transcript {
     private(set) var liveSource = ""
     /// Non-final translation text, if the server sends any.
     private(set) var liveTarget = ""
+    /// The live (non-final) speech will be translated: its tokens are
+    /// `original`, so it shows as "…" (translation to come) over the speech.
+    private(set) var liveTranslated = false
     private var nextID = 1
     /// Characters of finalized speech per detected language, counting only
     /// speech that gets translated (i.e. not already in the target language).
@@ -96,6 +107,7 @@ final class Transcript {
     func apply(_ tokens: [SonioxToken], now: Date = .now) {
         var source = ""
         var target = ""
+        var translatedLive = false
         for token in tokens {
             switch token.text {
             case "<end>":
@@ -108,11 +120,16 @@ final class Transcript {
                 break
             }
             if !token.isFinal {
-                if token.isTranslation { target += token.text } else { source += token.text }
+                if token.isTranslation {
+                    target += token.text
+                } else {
+                    source += token.text
+                    if token.willBeTranslated { translatedLive = true }
+                }
             } else if token.isTranslation {
                 appendTarget(token.text, held: isHeld(translation: token), now: now)
             } else {
-                let i = appendSource(token.text, untranslated: token.isUntranslated, held: isHeld(spoken: token), now: now)
+                let i = appendSource(token.text, untranslated: !token.willBeTranslated, held: isHeld(spoken: token), now: now)
                 if let language = token.language {
                     rows[i].spokenLanguages[language, default: 0] += token.text.count
                 }
@@ -124,6 +141,23 @@ final class Transcript {
         sealFilledSegments()
         if liveSource != source { liveSource = source }
         if liveTarget != target { liveTarget = target }
+        let live = translatedLive || !target.isEmpty
+        if liveTranslated != live { liveTranslated = live }
+    }
+
+    /// Whether the live text, once final, starts a row of its own (the same
+    /// decision `appendSource` makes), so it's shown apart rather than inside
+    /// the last row.
+    var liveStartsNewRow: Bool {
+        guard let j = openIndex else { return true }
+        return startsNewRow(after: rows[j], untranslated: !liveTranslated)
+    }
+
+    /// The rows a translation can still arrive for: translation goes to the
+    /// newest row (`appendTarget`), or to the held row while a hold lasts.
+    /// Any other row without translation won't get one any more.
+    var rowsAwaitingTranslation: Set<Int> {
+        Set([openIndex, holdIndex].compactMap { $0 }.map { rows[$0].id })
     }
 
     /// A new Soniox stream started: in-flight non-final text is gone with
@@ -132,16 +166,18 @@ final class Transcript {
         guard !liveSource.isEmpty || !liveTarget.isEmpty else { return }
         liveSource = ""
         liveTarget = ""
+        liveTranslated = false
         closeLastRow()
     }
 
     /// Keep whatever non-final text is left when the session ends for good.
     func commitLive(now: Date = .now) {
         guard !liveSource.isEmpty || !liveTarget.isEmpty else { return }
-        if !liveSource.isEmpty { appendSource(liveSource, untranslated: false, held: false, now: now) }
+        if !liveSource.isEmpty { appendSource(liveSource, untranslated: !liveTranslated, held: false, now: now) }
         if !liveTarget.isEmpty { appendTarget(liveTarget, held: false, now: now) }
         liveSource = ""
         liveTarget = ""
+        liveTranslated = false
         closeLastRow()
     }
 
@@ -167,6 +203,7 @@ final class Transcript {
         rows = []
         liveSource = ""
         liveTarget = ""
+        liveTranslated = false
         hold = nil
     }
 
@@ -243,7 +280,7 @@ final class Transcript {
                 i = newRow(text.trimmingLeadingWhitespace(), now: now)
                 hold?.rowID = rows[i].id
             }
-        } else if let j = openIndex, !rows[j].closed, !(rows[j].hasTranslation && !untranslated) {
+        } else if let j = openIndex, !startsNewRow(after: rows[j], untranslated: untranslated) {
             // Speech that won't be translated can't break source → translation
             // pairing, so it stays with the sentence it followed ("Hi hello 小朋友").
             i = j
@@ -258,6 +295,16 @@ final class Transcript {
             rows[i].segments.append(.init(translated: !untranslated, text: untranslated ? text : ""))
         }
         return i
+    }
+
+    /// A new row starts after a closed row; for speech to translate after a
+    /// row that already got translation; and for speech to translate after a
+    /// row that so far is only speech needing none (e.g. my own language) —
+    /// so a row's kind (translated or not) is fixed by its first word.
+    private func startsNewRow(after row: CaptionRow, untranslated: Bool) -> Bool {
+        row.closed
+            || (row.hasTranslation && !untranslated)
+            || (!untranslated && !row.segments.isEmpty && !row.expectsTranslation)
     }
 
     private func appendTarget(_ text: String, held: Bool, now: Date) {

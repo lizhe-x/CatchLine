@@ -328,23 +328,151 @@ struct FaceToFaceConfigTests {
     }
 }
 
+/// One rule for both modes (2026-12-08): translation big, original small;
+/// no translation → original big; a "…" while the translation is on its way;
+/// a row never swaps its big line.
 @MainActor
 struct CaptionLinesTests {
-    @Test func captionModeShowsSpeechBig() {
-        let lines = CaptionLines(source: "Hola", target: "你好", liveSource: "", liveTarget: "", mode: .captions)
-        #expect(lines.big == "Hola")
-        #expect(lines.small == "你好")
+    private func token(_ text: String, final: Bool = true, status: String? = "original") -> SonioxToken {
+        SonioxToken(text: text, isFinal: final, translationStatus: status)
     }
 
-    @Test func faceToFaceShowsTranslationBig() {
-        let lines = CaptionLines(source: "Hola", target: "你好", liveSource: " que", liveTarget: "吗", mode: .faceToFace)
-        #expect(lines == CaptionLines(big: "你好", bigLive: "吗", small: "Hola", smallLive: " que"))
+    private func translation(_ text: String) -> SonioxToken {
+        SonioxToken(text: text, isFinal: true, translationStatus: "translation")
     }
 
-    @Test func faceToFaceRowWithoutTranslationShowsSpeechBig() {
-        let lines = CaptionLines(source: "我说的话", target: "", liveSource: "", liveTarget: "", mode: .faceToFace)
-        #expect(lines.big == "我说的话")
-        #expect(lines.small.isEmpty)
+    private func lines(_ t: Transcript, _ row: CaptionRow, listening: Bool = true) -> CaptionLines {
+        CaptionLines(source: row.source, target: row.target, liveSource: "", liveTarget: "",
+                     translated: row.expectsTranslation, awaiting: listening && t.rowsAwaitingTranslation.contains(row.id))
+    }
+
+    @Test func translatedSpeechShowsTheTranslationBig() {
+        let l = CaptionLines(source: "Hola", target: "你好", liveSource: " que", liveTarget: "吗", translated: true, awaiting: true)
+        #expect(l == CaptionLines(big: "你好", bigLive: "吗", small: "Hola", smallLive: " que"))
+    }
+
+    @Test func captionModeTranslatedRowShowsTheTranslationBig() {
+        let t = Transcript()
+        t.apply([token("Hello there.")])
+        t.apply([translation("你好。")])
+        let l = lines(t, t.rows[0])
+        #expect(l.big == "你好。")
+        #expect(l.small == "Hello there.")
+    }
+
+    /// Captions only (their language = mine): tokens carry no status.
+    @Test func captionsOnlyShowTheOriginalBig() {
+        let t = Transcript()
+        t.apply([token("我们开会吧。", status: nil)])
+        #expect(!t.rows[0].expectsTranslation)
+        let l = lines(t, t.rows[0])
+        #expect(l == CaptionLines(big: "我们开会吧。", bigLive: "", small: "", smallLive: ""))
+    }
+
+    /// Speech already in my language (`none`): original big, nothing small.
+    @Test func speechInMyLanguageShowsTheOriginalBig() {
+        let t = Transcript()
+        t.apply([token("然后我们去吃饭。", status: "none")])
+        let l = lines(t, t.rows[0])
+        #expect(l.big == "然后我们去吃饭。")
+        #expect(l.small.isEmpty)
+        #expect(!l.placeholder)
+    }
+
+    @Test func pendingTranslationShowsDotsBigThenTheTranslationInTheSameSlot() {
+        let t = Transcript()
+        t.apply([token("How are", final: false)])
+        // The live text is already known to be translated: "…" over the speech.
+        #expect(t.liveTranslated)
+        let live = CaptionLines(source: "", target: "", liveSource: t.liveSource, liveTarget: "", translated: t.liveTranslated, awaiting: true)
+        #expect(live.placeholder)
+        #expect(live.smallLive == "How are")
+        t.apply([token("How are you?")])
+        let pending = lines(t, t.rows[0])
+        #expect(pending.placeholder)
+        #expect(pending.small == "How are you?")
+        t.apply([translation("你好吗？")])
+        let done = lines(t, t.rows[0])
+        #expect(!done.placeholder)
+        #expect(done.big == "你好吗？")
+        #expect(done.small == "How are you?")
+    }
+
+    /// "Hi hello 小朋友": passthrough merged into the translation line.
+    @Test func mixedRowFollowsTheTranslatedRule() {
+        let t = Transcript()
+        t.apply([token("Hi"), token(" hello")])
+        t.apply([translation("你好你好，")])
+        t.apply([token(" 小朋友", status: "none")])
+        let l = lines(t, t.rows[0])
+        #expect(l.big == "你好你好， 小朋友")
+        #expect(l.small == "Hi hello 小朋友")
+    }
+
+    /// A row that started in my language doesn't turn into a translated row:
+    /// speech to translate after it starts a row of its own.
+    @Test func translatedSpeechAfterMyLanguageStartsItsOwnRow() {
+        let t = Transcript()
+        t.apply([token("好的，", status: "none")])
+        t.apply([token("see you tomorrow.")])
+        #expect(t.rows.map(\.source) == ["好的，", "see you tomorrow."])
+        #expect(t.rows.map(\.expectsTranslation) == [false, true])
+    }
+
+    @Test func noDotsOnceTheSessionStops() {
+        let t = Transcript()
+        t.apply([token("This won’t get translated")])
+        t.apply([token(" in time", final: false)])
+        t.commitLive()
+        for row in t.rows {
+            let l = lines(t, row, listening: false)
+            #expect(!l.placeholder)
+            #expect(l.big == row.source) // the speech, big
+        }
+    }
+
+    /// A newer row took over: the older one's translation can't come any more.
+    @Test func noDotsOnAnOlderRowWhoseTranslationWontCome() {
+        let t = Transcript()
+        t.apply([token("First."), SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)])
+        t.apply([token("Second.")])
+        let first = lines(t, t.rows[0])
+        #expect(!first.placeholder)
+        #expect(first.big == "First.")
+        #expect(lines(t, t.rows[1]).placeholder) // the newest still waits
+    }
+
+    /// Replays recorded sessions message by message: no row ever switches its
+    /// big line between the original and the translation slot, and live text
+    /// shown apart becomes a row of the kind it was shown as.
+    @Test(arguments: ["soniox-session", "soniox-mixed-session", "soniox-two-way-zh-es"])
+    func recordedSessionsNeverFlip(_ fixture: String) throws {
+        let url = try #require(Bundle(for: FixtureToken.self).url(forResource: fixture, withExtension: "json"))
+        let messages = try JSONDecoder().decode([[SonioxToken]].self, from: Data(contentsOf: url))
+        let t = Transcript()
+        var kind: [Int: Bool] = [:]
+        var liveKindShownApart: Bool?
+        var flips: [String] = []
+        for (n, tokens) in messages.enumerated() {
+            let known = Set(t.rows.map(\.id))
+            t.apply(tokens.filter { $0.text != "<fin>" })
+            for row in t.rows {
+                let l = lines(t, row)
+                let translationSlot = l.placeholder || (row.expectsTranslation && l.big == row.target)
+                if let before = kind[row.id], before != translationSlot { flips.append("message \(n), row \(row.id): \(row.source)") }
+                if kind[row.id] == nil, !known.contains(row.id), let shown = liveKindShownApart, shown != translationSlot {
+                    flips.append("message \(n), new row \(row.id) was shown live as \(shown ? "translated" : "untranslated")")
+                }
+                kind[row.id] = translationSlot
+            }
+            let hasLive = !t.liveSource.isEmpty || !t.liveTarget.isEmpty
+            liveKindShownApart = hasLive && t.liveStartsNewRow ? t.liveTranslated : nil
+        }
+        #expect(flips.isEmpty, "\(flips)")
+        #expect(!t.rows.isEmpty)
+        // Stopped: no "…" anywhere.
+        t.commitLive()
+        #expect(t.rows.allSatisfy { !lines(t, $0, listening: false).placeholder })
     }
 }
 

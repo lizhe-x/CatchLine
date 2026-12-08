@@ -621,28 +621,50 @@ extension CaptionSettings {
 
 // MARK: - Display
 
-/// Which line of a caption is big (F2F-03): caption mode shows what was said
-/// big and the translation small; face-to-face shows the translation big
-/// (the original small). A row without translation shows its speech big.
+/// Which line of a caption is big — one rule for both modes (2026-12-08):
+///
+/// 1. Speech that gets translated: the translation is the big line, the
+///    original the small grey line below.
+/// 2. Nothing to translate (speech already in my language, or captions
+///    only): the original is the big line, no small line.
+/// 3. No flip: whether a row is translated is known from its first word
+///    (even a non-final one: Soniox marks it `original`), so the original
+///    never jumps from big to small. Until the translation starts, the big
+///    line is a dimmed "…" (`placeholder`) with the original small below.
+/// 4. No "…" left behind: the "…" only stands while the translation can
+///    still come — listening, and the row is where translation goes (the
+///    newest row, or the held row; see `Transcript.rowsAwaitingTranslation`).
+///    Otherwise a row that never got its translation shows its original big.
 struct CaptionLines: Equatable {
     var big: String
     var bigLive: String
     var small: String
     var smallLive: String
+    /// Show a dimmed "…" as the big line (translation on its way).
+    var placeholder = false
 
-    init(big: String, bigLive: String, small: String, smallLive: String) {
+    init(big: String, bigLive: String, small: String, smallLive: String, placeholder: Bool = false) {
         self.big = big
         self.bigLive = bigLive
         self.small = small
         self.smallLive = smallLive
+        self.placeholder = placeholder
     }
 
-    init(source: String, target: String, liveSource: String, liveTarget: String, mode: CaptionMode) {
-        let translated = !target.isEmpty || !liveTarget.isEmpty
-        if mode == .faceToFace && translated {
+    /// `translated`: the row's speech gets translated. `awaiting`: its
+    /// translation can still arrive (rule 4).
+    init(source: String, target: String, liveSource: String, liveTarget: String, translated: Bool, awaiting: Bool) {
+        guard translated else {
+            self.init(big: source, bigLive: liveSource, small: "", smallLive: "")
+            return
+        }
+        if !target.isEmpty || !liveTarget.isEmpty {
             self.init(big: target, bigLive: liveTarget, small: source, smallLive: liveSource)
+        } else if awaiting {
+            self.init(big: "", bigLive: "", small: source, smallLive: liveSource, placeholder: true)
         } else {
-            self.init(big: source, bigLive: liveSource, small: target, smallLive: liveTarget)
+            // The translation won't come any more: the speech is what there is.
+            self.init(big: source, bigLive: liveSource, small: "", smallLive: "")
         }
     }
 }

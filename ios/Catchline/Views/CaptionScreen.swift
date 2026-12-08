@@ -443,17 +443,19 @@ private struct CaptionList: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top, 72)
                     }
-                    if let last = transcript.rows.last, last.closed || last.hasTranslation,
-                       !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty {
-                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale, mode: mode)
-                        Divider()
-                    } else if transcript.rows.isEmpty, !transcript.liveSource.isEmpty {
-                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale, mode: mode)
+                    // Live text that will start a row of its own shows apart, on top;
+                    // otherwise it grows the newest row (where it will end up).
+                    let hasLive = !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty
+                    let liveApart = hasLive && transcript.liveStartsNewRow
+                    if liveApart {
+                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget,
+                                       fontScale: fontScale, mode: mode, translated: transcript.liveTranslated, awaiting: listening)
                         Divider()
                     }
+                    let awaiting = listening ? transcript.rowsAwaitingTranslation : []
                     ForEach(transcript.rows.reversed()) { row in
                         let isLast = row.id == transcript.rows.last?.id
-                        let liveHere = isLast && !row.closed && !row.hasTranslation
+                        let liveHere = isLast && hasLive && !liveApart
                         let sentence = mode == .faceToFace ? faceToFace.sentence(for: row) : nil
                         CaptionRowView(
                             source: row.source,
@@ -462,6 +464,8 @@ private struct CaptionList: View {
                             liveTarget: liveHere ? transcript.liveTarget : "",
                             fontScale: fontScale,
                             mode: mode,
+                            translated: row.expectsTranslation || (liveHere && row.segments.isEmpty && transcript.liveTranslated),
+                            awaiting: awaiting.contains(row.id),
                             sentence: sentence,
                             isPlaying: sentence != nil && faceToFace.playingID == sentence?.id,
                             onReplay: { sentence.map(faceToFace.toggle) },
@@ -528,6 +532,10 @@ private struct CaptionRowView: View {
     let liveTarget: String
     let fontScale: Double
     var mode: CaptionMode = .captions
+    /// The row's speech gets translated (big translation, small original).
+    var translated = false
+    /// Its translation can still arrive ("…" until it does).
+    var awaiting = false
     /// Face to face, the user's own rows: replay (F2F-05) and full screen (F2F-06).
     var sentence: FaceToFace.Sentence?
     var isPlaying = false
@@ -538,10 +546,18 @@ private struct CaptionRowView: View {
     var onDismissTip: () -> Void = {}
 
     var body: some View {
-        let lines = CaptionLines(source: source, target: target, liveSource: liveSource, liveTarget: liveTarget, mode: mode)
+        // Same rule in both modes: translation big, original small (see CaptionLines).
+        let lines = CaptionLines(source: source, target: target, liveSource: liveSource, liveTarget: liveTarget,
+                                 translated: translated, awaiting: awaiting)
         let text = VStack(alignment: .leading, spacing: 4) {
-            (Text(lines.big) + Text(lines.big.isEmpty ? lines.bigLive.trimmingCharacters(in: .whitespaces) : lines.bigLive).foregroundStyle(.tertiary))
-                .font(.system(size: 22 * fontScale, weight: .medium))
+            Group {
+                if lines.placeholder {
+                    Text(verbatim: "…").foregroundStyle(.tertiary) // translation on its way
+                } else {
+                    Text(lines.big) + Text(lines.big.isEmpty ? lines.bigLive.trimmingCharacters(in: .whitespaces) : lines.bigLive).foregroundStyle(.tertiary)
+                }
+            }
+            .font(.system(size: 22 * fontScale, weight: .medium))
             if !lines.small.isEmpty || !lines.smallLive.isEmpty {
                 (Text(lines.small) + Text(lines.smallLive).foregroundStyle(.tertiary))
                     .font(.system(size: 18 * fontScale))
