@@ -11,7 +11,7 @@
     "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts"
   },
   "dependencies": {
-    "@soniox/client": "^2.3.0",
+    "@soniox/client": "^2.6.0",
     "oidc-client-ts": "^3.5.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

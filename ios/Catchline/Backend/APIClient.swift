@@ -64,6 +64,12 @@ final class APIClient {
         try await signedPost("api/session", as: SessionLease.self)
     }
 
+    /// A single-use Soniox text-to-speech key (face-to-face mode).
+    func ttsKey() async throws -> String {
+        struct Body: Decodable { let apiKey: String }
+        return try await signedPost("api/tts-key", as: Body.self).apiKey
+    }
+
     func endSession() async throws -> PlanStatus {
         struct Body: Decodable { let plan: PlanStatus }
         return try await signedPost("api/session/end", as: Body.self).plan

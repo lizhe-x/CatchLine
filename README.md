@@ -13,6 +13,8 @@ CatchLine listens through the microphone and shows what's being said in real tim
 - **iOS app** (primary): SwiftUI, no account. Free 3 min/day; CatchLine Pro subscriptions via StoreKit 2.
 - **Web app / PWA** (secondary): Vite + React, Cognito sign-in.
 
+**Face to Face** (iOS 2.0.1, requirements in [docs/face-to-face/requirements.md](docs/face-to-face/requirements.md)): a second mode next to Captions. Soniox translates both ways (`two_way`) between the user's language and the other person's; the user holds the talk bar to speak, and on release the phone reads the translation aloud through its loudspeaker, using the iPhone's built-in voice (`AVSpeechSynthesizer`). It's metered like Captions, by listening time; reading aloud isn't charged separately.
+
 ### Repository layout
 
 ```
@@ -39,6 +41,9 @@ CloudFront  catchline.deskfox.cn  (ACM cert; DNS at Aliyun)
                  ├── /api/session*, /api/attest/*  → AppApi Lambda
                  │     verify App Attest assertion → verify StoreKit JWS → pick plan
                  │     → meter usage in DynamoDB → mint a lease-capped Soniox key
+                 ├── /api/tts-key  → AppApi Lambda (Face to Face, Debug builds only)
+                 │     same checks → single-use Soniox TTS key while allowance is left;
+                 │     not metered on its own
                  └── /api/temporary-api-key (Cognito JWT) → TemporaryKey Lambda
                  Both Lambdas read the long-lived Soniox key from SSM (SecureString).
   │
@@ -115,6 +120,7 @@ UI strings are English in code; 15 languages are generated into `Localizable.xcs
 - **No account on iOS.** App Attest proves requests come from the genuine app on a real device; an anonymous id in iCloud Keychain follows the user across reinstalls and devices; StoreKit's signed transactions prove entitlement.
 - **Silence isn't billed.** Soniox charges for the whole stream, so after 20 s without sound (RMS below about -44 dBFS) the client finishes the stream and settles the lease. The mic keeps listening locally, and the next sound opens a new stream, led by 1 s of pre-roll so the first words aren't lost.
 - **Server-side metering with leases.** The stream cap is enforced by Soniox itself (`max_session_duration_seconds`), so a tampered client can't exceed its allowance.
+- **On-device voice for Face to Face.** Release builds speak with `AVSpeechSynthesizer` and never call `/api/tts-key`. Soniox TTS (a more natural voice) stays a Debug-only option until that endpoint limits how many keys a user can take and the privacy policy covers it.
 - **Least-privilege Lambda roles**: each can write only its own log group, read one SSM parameter, decrypt via SSM only, and (AppApi) do item-level CRUD on one table. No `AWSLambdaBasicExecutionRole`.
 - **SSM instead of Secrets Manager**: standard parameters are free and one key doesn't need managed rotation.
 - **Same origin for site and API** behind one CloudFront distribution, so there's no CORS.
@@ -129,6 +135,8 @@ CatchLine 通过麦克风收听语音，实时显示字幕，并在下方显示�
 
 - **iOS App**（主力）：SwiftUI，不需要账号。免费每天 3 分钟；CatchLine Pro 通过 StoreKit 2 订阅。
 - **网页版 / PWA**（辅助）：Vite + React，Cognito 登录。
+
+**面对面**（iOS 2.0.1，需求见 [docs/face-to-face/requirements.md](docs/face-to-face/requirements.md)）：字幕之外的第二个模式。Soniox 在我的语言和对方的语言之间双向翻译（`two_way`）；使用者按住说话条说话，松手后手机用外放把译文读给对方听，声音是 iPhone 自带的系统声音（`AVSpeechSynthesizer`）。和字幕一样按收听时间计量，读出来不另外计费。
 
 ### 目录结构
 
@@ -149,6 +157,7 @@ SPEC.md     最初的需求规格
 - iPhone 用 **App Attest 设备密钥 + 匿名用户 ID** 证明身份，用 **StoreKit 2 签名交易（JWS）** 证明订阅；网页版用 **Cognito 登录**。
 - CloudFront（`catchline.deskfox.cn`）默认指向私有 S3 桶，`/api/*` 指向 API Gateway。
 - iOS 接口：校验 App Attest 签名 → 校验订阅凭证 → 判断方案 → 在 DynamoDB 计量 → 签发有时长上限的 Soniox 临时 key。
+- `/api/tts-key`（面对面，目前只有 Debug 包会调用）：同样的校验，还有额度时签发一次性的 Soniox 语音合成 key；本身不单独计量。
 - 两个 Lambda 都从 SSM（SecureString）读取长期 Soniox key。
 - **音频直连 Soniox**，不经过我们的服务器。
 - 监控：Lambda 错误和调用量异常告警发邮件（SNS）；月度预算按 `project=catchline` 成本标签过滤。
@@ -206,6 +215,7 @@ iOS 模拟器连本地 mock（仅 Debug 构建）：`cd ios && xcodegen generate
 - **iOS 不需要账号**：App Attest 证明请求来自真机上的正版 App；iCloud 钥匙串里的匿名 ID 让重装、换机后用量不丢；StoreKit 签名交易证明订阅。
 - **静音不计费**：Soniox 按整条流的时长收费，所以连续 20 秒没有声音（音量低于约 -44 dBFS）时，客户端会结束这条流并结算租约；麦克风继续在本地监听，一有声音就重新开流，并先补发 1 秒预录音频，开头的字不会丢。
 - **服务器端按租约计量**：流时长上限由 Soniox 自己执行（`max_session_duration_seconds`），篡改客户端也无法超额使用。
+- **面对面用手机自带的声音**：正式版用 `AVSpeechSynthesizer` 读出来，从不请求 `/api/tts-key`；Soniox 语音合成（音色更自然）先只留在 Debug 包里，等这个接口限制了领取次数、隐私说明也写进去之后再考虑。
 - **Lambda 最小权限**：只能写自己的日志组、读一个 SSM 参数、经由 SSM 解密，AppApi 另外只能对一张表做单条读写；不使用 `AWSLambdaBasicExecutionRole`。
 - **用 SSM 而不是 Secrets Manager**：标准参数免费，单个 key 不需要自动轮换。
 - **网站和 API 同源**：同一个 CloudFront 分发，不需要 CORS。

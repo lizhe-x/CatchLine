@@ -151,6 +151,9 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header('Upgrade', 'websocket')
         self.send_header('Connection', 'Upgrade')
         self.send_header('Sec-WebSocket-Accept', accept)
+        # try-demo.js sends the key as the protocols list; a browser drops the connection unless one entry is echoed.
+        if 'soniox-api-key' in [p.strip() for p in self.headers.get('Sec-WebSocket-Protocol', '').split(',')]:
+            self.send_header('Sec-WebSocket-Protocol', 'soniox-api-key')
         self.end_headers()
         self.wfile.flush()
         captions(self.connection)

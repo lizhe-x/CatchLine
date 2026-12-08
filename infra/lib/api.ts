@@ -117,7 +117,7 @@ export class Api extends Construct {
     })
 
     const appIntegration = new HttpLambdaIntegration('AppApiIntegration', this.appFn)
-    for (const routePath of ['/api/attest/challenge', '/api/attest/register', '/api/session', '/api/session/status', '/api/session/end']) {
+    for (const routePath of ['/api/attest/challenge', '/api/attest/register', '/api/session', '/api/session/status', '/api/session/end', '/api/tts-key']) {
       this.httpApi.addRoutes({ path: routePath, methods: [HttpMethod.POST], integration: appIntegration })
     }
   }

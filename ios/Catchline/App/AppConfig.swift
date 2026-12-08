@@ -24,6 +24,21 @@ nonisolated enum AppConfig {
     static let sonioxWebSocketURL = URL(string: "wss://stt-rt.soniox.com/transcribe-websocket")!
     /// Current real-time model per GET https://api.soniox.com/v1/models (2026-10).
     static let sonioxModel = "stt-rt-v5"
+    /// Face-to-face speech (GET https://api.soniox.com/v1/tts-models, 2026-12).
+    static let sonioxTTSWebSocketURL = URL(string: "wss://tts-rt.soniox.com/tts-websocket")!
+    static let sonioxTTSModel = "tts-rt-v2"
+    /// Face-to-face voice. 2.0.1 ships with the system voice: the backend's
+    /// `/api/tts-key` (needed for Soniox TTS) isn't deployed, and with the
+    /// system voice as default the app never requests it. Switch back to
+    /// `.soniox` (release → first sound ≈ 0.6 s from a Mac, more natural voice)
+    /// once the endpoint is live. Debug builds can pick either in Settings.
+    static let defaultSpeechEngine = SpeechEngineKind.system
+
+    #if DEBUG
+    static let isDebugBuild = true
+    #else
+    static let isDebugBuild = false
+    #endif
 
     #if DEBUG
     /// Launch with `-CatchlineLocalMock YES` to use the Vite dev mock at
@@ -58,6 +73,15 @@ nonisolated enum AppConfig {
     }
 
     static var apiBase: URL {
-        useLocalMock ? URL(string: "http://localhost:5173")! : apiBaseURL
+        useLocalMock ? localMockURL : apiBaseURL
     }
+
+    #if DEBUG
+    /// The self-test runs its own mock (`-CatchlineMockURL http://localhost:5180`).
+    static var localMockURL: URL {
+        UserDefaults.standard.string(forKey: "CatchlineMockURL").flatMap(URL.init(string:)) ?? URL(string: "http://localhost:5173")!
+    }
+    #else
+    static let localMockURL = URL(string: "http://localhost:5173")!
+    #endif
 }

@@ -1,0 +1,23 @@
+{
+  "_comment": "App problems the self-test found. It doesn't change the app: the checks that hit them are wrapped in knownIssue { } in the tests (they still run; a hit is reported as 'known bug hit', not a failure). report.py prints `findings` in every report. Remove an entry once the app is fixed.",
+  "findings": [
+    {
+      "title": "Main thread waits on AVAudioPlayerNode.stop() when switching replays (priority inversion)",
+      "detail": "Tapping another row's speaker while one plays: FaceToFace.toggle → replay → startPlayback → SpeechPlayer.play → stop() → EngineAudioOutput.stop() → -[AVAudioPlayerNode stop] → AVAEDispatchQueueTimer::CancelTimer waits on a semaphore for a Default-QoS queue from the User-interactive main thread. Xcode's Thread Performance Checker reports “Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class”. Measured stall: 4–13 ms without the checker; 4.9–7.4 s with it (the checker symbolicates a backtrace inside the wait). Also reported: AVAudioSession setActive on the main thread (AVAudioSession_iOS.mm:978 “can lead to UI unresponsiveness”).",
+      "where": "ios/Catchline/FaceToFace/SpeechPlayer.swift SpeechPlayer.stop() → output.stop() (line 77 at build 9 / f4580bf) and EngineAudioOutput.stop() → node.stop() (line 135 at build 9); AVAudioSession.setActive in Captioning/AudioCapture.swift:116/149 (MicrophoneSource) — on device the same pattern",
+      "evidence": "/Volumes/zheli/devtools/selftest/findings/player-stop-priority-inversion/ (main-thread sample, metrics with and without the checker, runner warnings)"
+    },
+    {
+      "title": "Observation: large Dynamic Type squeezes the caption area",
+      "detail": "At accessibility-large text the header's elapsed timer wraps onto two lines (“00:00:” / “06”), the allowance row wraps, and with the full-screen tip and the 110 pt talk bar only about one caption row is visible in face to face. Caption text itself has a fixed size (A−/A+), so it doesn't grow with the setting. Not a failure; for a design look.",
+      "where": "ios/Catchline/Views/CaptionScreen.swift header / AllowanceBar; FaceToFaceViews.swift TalkBar.height",
+      "evidence": "--full report, screenshots/largetext/GalleryTests.testScreens/07-face-to-face-sentence.png"
+    },
+    {
+      "title": "Observation: the main thread stalls ~0.4–0.6 s around the paywall / quota-exhausted transition",
+      "detail": "Start with no quota left: between captions.start_requested and the paywall sheet, a 414–618 ms main-thread hang (watchdog) in each run. Simulator only so far; cause not traced (StoreKit product loading or the sheet's first layout are candidates).",
+      "where": "CaptionScreen start → Captioner quota path → PaywallSheet",
+      "evidence": "metrics/AppFlowTests.testQuotaRunOutShowsPaywall.jsonl in every report (hang after captions.start_tap)"
+    }
+  ]
+}

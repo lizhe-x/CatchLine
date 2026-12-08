@@ -10,6 +10,11 @@ struct CaptionScreen: View {
     @AppStorage(Prefs.terms) private var terms = ""
     @AppStorage(Prefs.background) private var background = ""
     @AppStorage(Prefs.crossBorderConsent) private var crossBorderConsent = false
+    @AppStorage(Prefs.captionMode) private var mode = CaptionMode.captions
+    @AppStorage(Prefs.recentTheirLangs) private var recentTheirLangs = ""
+    @AppStorage(Prefs.modeChooserShown) private var modeChooserShown = false
+    @State private var showModeChooser = false
+    @Environment(FaceToFace.self) private var faceToFace
     @Environment(\.openURL) private var openURL
     @State private var showSettings = false
     @State private var showPaywall = false
@@ -21,13 +26,28 @@ struct CaptionScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            modePicker
             header
             languageBar
             AllowanceBar { showPaywall = true }
             Divider()
-            CaptionList(transcript: captioner.transcript, fontScale: fontScale, waiting: captioner.status == .live)
+            CaptionList(transcript: captioner.transcript, fontScale: fontScale, waiting: captioner.status == .live, mode: mode,
+                        listening: captioner.isRunning)
+            if mode == .faceToFace, let notice = faceToFace.notice {
+                Text(notice)
+                    .accessibilityIdentifier("notice")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(.thinMaterial, in: .rect(cornerRadius: 10))
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                    .onTapGesture { faceToFace.notice = nil }
+            }
             if let message = captioner.message {
                 Text(message)
+                    .accessibilityIdentifier("message")
                     .font(.footnote)
                     .foregroundStyle(captioner.status == .error ? .red : .secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,10 +61,42 @@ struct CaptionScreen: View {
             controls
         }
         .task {
+            // The talk bar starts face to face itself; it must ask for the
+            // cross-border consent first where needed (after the touch).
+            let china = await AppConfig.isMainlandChinaStorefront()
+            faceToFace.consentRequired = { china && !UserDefaults.standard.bool(forKey: Prefs.crossBorderConsent) }
+            let ask = $askCrossBorderConsent
+            faceToFace.onConsentNeeded = { ask.wrappedValue = true }
+            #if DEBUG
+            SelfTest.mark("screen.appear", ["mode": mode.rawValue, "onboarded": onboarded])
+            #endif
             if AppConfig.autoStart && captioner.status == .idle { start() }
             if AppConfig.showSettings { showSettings = true }
             if AppConfig.showPaywall { showPaywall = true }
+            offerModeChooser()
         }
+        .sheet(isPresented: $showModeChooser) {
+            ModeChooserCard(current: mode) { chosen in
+                mode = chosen // not listening (the card never shows while listening)
+                showModeChooser = false
+            }
+        }
+        .onChange(of: showModeChooser) { _, showing in
+            faceToFace.chooserVisible = showing
+        }
+        #if DEBUG
+        .modifier(SelfTestScreenProbe(sheets: [
+            "modeChooser": showModeChooser, "settings": showSettings, "paywall": showPaywall,
+            "languages": showLanguages, "consent": askCrossBorderConsent, "onboarding": !onboarded,
+            "quickPicker": faceToFace.pendingPick != nil, "fullScreen": faceToFace.fullScreen != nil,
+        ], status: "\(captioner.status)", mode: mode.rawValue))
+        #endif
+        // Wait for the first-launch screen, the paywall and the consent alert.
+        .onChange(of: onboarded) { offerModeChooser() }
+        .onChange(of: showPaywall) { offerModeChooser() }
+        .onChange(of: askCrossBorderConsent) { offerModeChooser() }
+        .onChange(of: showSettings) { offerModeChooser() }
+        .onChange(of: showLanguages) { offerModeChooser() }
         .sheet(isPresented: $showSettings) {
             SettingsSheet(showPaywall: $showPaywall)
         }
@@ -52,7 +104,30 @@ struct CaptionScreen: View {
             PaywallSheet()
         }
         .sheet(isPresented: $showLanguages) {
-            LanguageSheet(sourceLang: $sourceLang, targetLang: $targetLang)
+            // One sheet for both modes; face to face adds a footnote and keeps
+            // my language fixed while listening.
+            LanguageSheet(sourceLang: $sourceLang, targetLang: $targetLang, mode: mode,
+                          lockMine: mode == .faceToFace && captioner.isRunning)
+        }
+        .onChange(of: sourceLang) {
+            if mode == .faceToFace { faceToFace.theirLanguageSettingChanged(settings: settings) }
+        }
+        .onChange(of: targetLang) {
+            if mode == .faceToFace { faceToFace.theirLanguageSettingChanged(settings: settings) }
+        }
+        .sheet(item: Binding(get: { faceToFace.pendingPick }, set: { if $0 == nil { faceToFace.dismissPick() } })) { pick in
+            QuickLanguagePicker(original: pick.original, myLanguage: targetLang, recent: recentTheirLangs) { code in
+                faceToFace.pick(code)
+            } onCancel: {
+                faceToFace.dismissPick()
+            }
+        }
+        .fullScreenCover(item: Binding(get: { faceToFace.fullScreen }, set: { if $0 == nil { faceToFace.closeFullScreen() } })) { sentence in
+            FullScreenSentence(sentence: sentence)
+        }
+        .onChange(of: mode) { _, newMode in
+            // The modes are separate sessions: switching stops listening.
+            Task { await faceToFace.switchMode(to: newMode) }
         }
         .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { onboarded = !$0 })) {
             OnboardingView()
@@ -60,7 +135,9 @@ struct CaptionScreen: View {
         .onChange(of: captioner.status) { old, status in
             if status == .quotaExhausted { showPaywall = true }
             if status.isActive { suggestedSource = nil }
+            if !status.isActive { faceToFace.resetSession() }
             if old == .stopping, !status.isActive { offerDetectedSource() }
+            if !status.isActive { offerModeChooser() }
         }
         .confirmationDialog("Starting a new session clears the current captions", isPresented: $confirmNewSession, titleVisibility: .visible) {
             Button("Clear and Start", role: .destructive) { start() }
@@ -79,6 +156,23 @@ struct CaptionScreen: View {
         }
     }
 
+    /// "Captions | Face to Face" (F2F-01): one tap, remembered.
+    private var modePicker: some View {
+        Picker("Mode", selection: $mode) {
+            Text("Captions").tag(CaptionMode.captions)
+            Text("Face to Face").tag(CaptionMode.faceToFace)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("modePicker")
+        .disabled(captioner.status == .stopping)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    private var settings: CaptionSettings {
+        CaptionSettings(sourceLang: sourceLang, targetLang: targetLang, terms: terms, background: background)
+    }
+
     private var header: some View {
         HStack(spacing: 10) {
             Circle()
@@ -88,6 +182,7 @@ struct CaptionScreen: View {
                     dot.opacity(captioner.status == .live ? phase : 1)
                 } animation: { _ in .easeInOut(duration: 0.8) }
             Text(captioner.status.label).font(.subheadline).foregroundStyle(.secondary)
+                .accessibilityIdentifier("status")
             if let startedAt = captioner.startedAt {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(formatElapsed((captioner.endedAt ?? context.date).timeIntervalSince(startedAt)))
@@ -106,6 +201,7 @@ struct CaptionScreen: View {
             }
             .disabled(captioner.status.isActive)
             .accessibilityLabel("Settings")
+            .accessibilityIdentifier("settings")
         }
         .font(.body.weight(.semibold))
         .buttonStyle(.borderless)
@@ -113,39 +209,45 @@ struct CaptionScreen: View {
         .padding(.vertical, 10)
     }
 
-    /// "Auto-detect → 中文  ⇄" — tap to change, ⇄ to swap.
+    /// "Spanish → 中文" (captions) / "Auto · Spanish ↔ 中文" (face to face):
+    /// their language left, mine right, in both modes; tap to change.
     private var languageBar: some View {
-        HStack(spacing: 8) {
-            Button {
-                showLanguages = true
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "globe")
-                    Text(sourceLang == Language.auto ? String(localized: "Auto-detect") : Language(code: sourceLang).name)
-                    Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                    Text(Language(code: targetLang).name)
-                    if sourceLang == targetLang {
-                        Text("Captions only").foregroundStyle(.secondary)
-                    }
-                    Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
-                }
-                .lineLimit(1)
-            }
-            .accessibilityLabel("Languages")
-            Spacer()
-            Button {
-                (sourceLang, targetLang) = (targetLang, sourceLang)
-            } label: {
-                Image(systemName: "arrow.left.arrow.right")
-            }
-            .disabled(sourceLang == Language.auto || sourceLang == targetLang)
-            .accessibilityLabel("Swap languages")
+        let display = LanguagePairDisplay.make(
+            mode: mode, picked: sourceLang, mine: targetLang,
+            faceToFaceTheirs: faceToFace.theirLanguageLabel
+        )
+        return LanguagePairBar(
+            mode: mode,
+            theirs: display.theirs,
+            mine: display.mine,
+            captionsOnly: display.captionsOnly,
+            onSwap: display.canSwap ? { (sourceLang, targetLang) = (targetLang, sourceLang) } : nil,
+            onOpen: { showLanguages = true }
+        )
+        // Caption mode: fixed while listening (as before). Face to face: their
+        // language can change mid-conversation; the sheet locks mine.
+        .disabled(captioner.status == .stopping || (mode == .captions && captioner.status.isActive))
+    }
+
+    /// The one-time "what do you want to do?" card, when nothing else is up.
+    private func offerModeChooser() {
+        let moment = ModeChooserRule.Moment(
+            onboarded: onboarded,
+            alreadyShown: modeChooserShown,
+            listening: captioner.status.isActive || captioner.status == .stopping,
+            paywall: showPaywall,
+            consentAlert: askCrossBorderConsent,
+            otherSheet: showSettings || showLanguages || faceToFace.pendingPick != nil || faceToFace.fullScreen != nil || showModeChooser,
+            tipVisible: faceToFace.tipRowID != nil
+        )
+        guard ModeChooserRule.shouldShow(moment) else { return }
+        Task {
+            // Let a closing sheet / the first-launch screen finish first.
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !modeChooserShown, !showPaywall, !askCrossBorderConsent, !captioner.status.isActive else { return }
+            modeChooserShown = true // once per install, even if the app is closed with it open
+            showModeChooser = true
         }
-        .font(.subheadline.weight(.medium))
-        .buttonStyle(.borderless)
-        .disabled(captioner.status.isActive || captioner.status == .stopping)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
     }
 
     private func offerDetectedSource() {
@@ -186,7 +288,31 @@ struct CaptionScreen: View {
     @ViewBuilder
     private var controls: some View {
         HStack(spacing: 12) {
-            if captioner.status.isActive || captioner.status == .stopping {
+            if mode == .faceToFace {
+                // Face to face has no separate Start: the bar is always here and
+                // starts listening itself (hold = speak, tap = just listen).
+                TalkBar()
+                if captioner.isRunning || captioner.status == .stopping {
+                    Button(role: .destructive) {
+                        Task { await captioner.stop() }
+                    } label: {
+                        // The bordered style adds ~7 pt above and below: match the bar.
+                        Image(systemName: "stop.fill").frame(width: 30, height: TalkBar.height - 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
+                    .disabled(captioner.status == .stopping)
+                    .accessibilityLabel("Stop")
+                    .accessibilityIdentifier("stop")
+                } else if !captioner.transcript.isEmpty, let file = exportFile() {
+                    ShareLink(item: file) {
+                        Image(systemName: "square.and.arrow.up").frame(width: 30, height: TalkBar.height - 14)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Export")
+                    .accessibilityIdentifier("export")
+                }
+            } else if captioner.status.isActive || captioner.status == .stopping {
                 Button(role: .destructive) {
                     Task { await captioner.stop() }
                 } label: {
@@ -195,13 +321,18 @@ struct CaptionScreen: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
                 .disabled(captioner.status == .stopping)
+                .accessibilityIdentifier("stop")
             } else {
                 Button {
+                    #if DEBUG
+                    SelfTest.mark("captions.start_tap")
+                    #endif
                     if captioner.transcript.isEmpty { start() } else { confirmNewSession = true }
                 } label: {
                     Text(captioner.transcript.isEmpty ? "Start" as LocalizedStringKey : "New Session").frame(maxWidth: .infinity, minHeight: 50)
                 }
                 .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("start")
                 if captioner.status == .quotaExhausted {
                     Button {
                         showPaywall = true
@@ -215,6 +346,7 @@ struct CaptionScreen: View {
                         Label("Export", systemImage: "square.and.arrow.up").frame(minHeight: 50)
                     }
                     .buttonStyle(.bordered)
+                    .accessibilityIdentifier("export")
                 }
             }
         }
@@ -233,13 +365,18 @@ struct CaptionScreen: View {
     }
 
     private func start() {
-        let settings = CaptionSettings(sourceLang: sourceLang, targetLang: targetLang, terms: terms, background: background)
+        let settings = settings
+        let mode = mode
         Task {
             if !crossBorderConsent, await AppConfig.isMainlandChinaStorefront() {
                 askCrossBorderConsent = true
                 return
             }
-            await captioner.start(with: settings)
+            if mode == .faceToFace {
+                await faceToFace.start(settings: settings)
+            } else {
+                await captioner.start(with: settings)
+            }
         }
     }
 
@@ -312,6 +449,9 @@ private struct CaptionList: View {
     let transcript: Transcript
     let fontScale: Double
     let waiting: Bool
+    var mode: CaptionMode = .captions
+    var listening = false
+    @Environment(FaceToFace.self) private var faceToFace
     @State private var stickToTop = true
     @State private var atTop = true
 
@@ -321,28 +461,40 @@ private struct CaptionList: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Color.clear.frame(height: 1).id("top")
                     if transcript.rows.isEmpty && transcript.liveSource.isEmpty {
-                        Text(waiting ? "Listening… start talking" as LocalizedStringKey : "Captions will appear here")
-                            .foregroundStyle(.secondary)
+                        // What this mode is for, then how to start (until captions exist).
+                        ModeEmptyState(intro: .of(mode), howTo: ModeIntro.howToStart(mode, listening: listening))
                             .frame(maxWidth: .infinity)
-                            .padding(.top, 200)
+                            .padding(.top, 72)
                     }
-                    if let last = transcript.rows.last, last.closed || last.hasTranslation,
-                       !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty {
-                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale)
-                        Divider()
-                    } else if transcript.rows.isEmpty, !transcript.liveSource.isEmpty {
-                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget, fontScale: fontScale)
+                    // Live text that will start a row of its own shows apart, on top;
+                    // otherwise it grows the newest row (where it will end up).
+                    let hasLive = !transcript.liveSource.isEmpty || !transcript.liveTarget.isEmpty
+                    let liveApart = hasLive && transcript.liveStartsNewRow
+                    if liveApart {
+                        CaptionRowView(source: "", target: "", liveSource: transcript.liveSource, liveTarget: transcript.liveTarget,
+                                       fontScale: fontScale, mode: mode, translated: transcript.liveTranslated, awaiting: listening)
                         Divider()
                     }
+                    let awaiting = listening ? transcript.rowsAwaitingTranslation : []
                     ForEach(transcript.rows.reversed()) { row in
                         let isLast = row.id == transcript.rows.last?.id
-                        let liveHere = isLast && !row.closed && !row.hasTranslation
+                        let liveHere = isLast && hasLive && !liveApart
+                        let sentence = mode == .faceToFace ? faceToFace.sentence(for: row) : nil
                         CaptionRowView(
                             source: row.source,
                             target: row.target,
                             liveSource: liveHere ? transcript.liveSource : "",
                             liveTarget: liveHere ? transcript.liveTarget : "",
-                            fontScale: fontScale
+                            fontScale: fontScale,
+                            mode: mode,
+                            translated: row.expectsTranslation || (liveHere && row.segments.isEmpty && transcript.liveTranslated),
+                            awaiting: awaiting.contains(row.id),
+                            sentence: sentence,
+                            isPlaying: sentence != nil && faceToFace.playingID == sentence?.id,
+                            onReplay: { sentence.map(faceToFace.toggle) },
+                            onFullScreen: { faceToFace.showFullScreen(sentence) },
+                            showsTip: faceToFace.tipRowID == row.id,
+                            onDismissTip: { faceToFace.dismissTip() }
                         )
                         Divider()
                     }
@@ -384,6 +536,7 @@ private struct CaptionList: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .clipShape(.capsule)
+                    .accessibilityIdentifier("jumpToLatest")
                     .padding(.top, 12)
                 }
             }
@@ -402,19 +555,107 @@ private struct CaptionRowView: View {
     let liveSource: String
     let liveTarget: String
     let fontScale: Double
+    var mode: CaptionMode = .captions
+    /// The row's speech gets translated (big translation, small original).
+    var translated = false
+    /// Its translation can still arrive ("…" until it does).
+    var awaiting = false
+    /// Face to face, the user's own rows: replay (F2F-05) and full screen (F2F-06).
+    var sentence: FaceToFace.Sentence?
+    var isPlaying = false
+    var onReplay: () -> Void = {}
+    var onFullScreen: () -> Void = {}
+    /// The one-off "Too noisy to hear?" tip, under this row's full-screen button.
+    var showsTip = false
+    var onDismissTip: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            (Text(source) + Text(source.isEmpty ? liveSource.trimmingCharacters(in: .whitespaces) : liveSource).foregroundStyle(.tertiary))
-                .font(.system(size: 22 * fontScale, weight: .medium))
-            if !target.isEmpty || !liveTarget.isEmpty {
-                (Text(target) + Text(liveTarget).foregroundStyle(.tertiary))
+        // Same rule in both modes: translation big, original small (see CaptionLines).
+        let lines = CaptionLines(source: source, target: target, liveSource: liveSource, liveTarget: liveTarget,
+                                 translated: translated, awaiting: awaiting)
+        let text = VStack(alignment: .leading, spacing: 4) {
+            Group {
+                // Accessibility identifiers: UI tests tell the big line from the small one.
+                if lines.placeholder {
+                    Text(verbatim: "…").foregroundStyle(.tertiary) // translation on its way
+                        .accessibilityIdentifier("caption.placeholder")
+                } else {
+                    (Text(lines.big) + Text(lines.big.isEmpty ? lines.bigLive.trimmingCharacters(in: .whitespaces) : lines.bigLive).foregroundStyle(.tertiary))
+                        .accessibilityIdentifier("caption.big")
+                }
+            }
+            .font(.system(size: 22 * fontScale, weight: .medium))
+            if !lines.small.isEmpty || !lines.smallLive.isEmpty {
+                (Text(lines.small) + Text(lines.smallLive).foregroundStyle(.tertiary))
                     .font(.system(size: 18 * fontScale))
                     .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("caption.small")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10 * fontScale)
-        .textSelection(.enabled)
+
+        if sentence != nil {
+            VStack(alignment: .trailing, spacing: 0) {
+                ownRow(text)
+                if showsTip {
+                    FullScreenTipView(onOpen: onFullScreen, onDismiss: onDismissTip)
+                        .padding(.bottom, 10)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: showsTip)
+        } else if mode == .captions {
+            text.textSelection(.enabled)
+        } else {
+            text
+        }
+    }
+
+    private func ownRow(_ text: some View) -> some View {
+            HStack(alignment: .top, spacing: 8) {
+                text
+                    .contentShape(.rect)
+                    .onTapGesture(count: 2, perform: onFullScreen)
+                    .accessibilityAction(named: Text("Show Full Screen"), onFullScreen)
+                // Side by side, 44 pt each: the row is no taller than one button.
+                HStack(spacing: 0) {
+                    Button(action: onReplay) {
+                        Image(systemName: SpeakerButton.symbol(playing: isPlaying))
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .accessibilityLabel(isPlaying ? Text("Stop") : Text("Play Again"))
+                    Button(action: onFullScreen) {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Show Full Screen")
+                }
+                .buttonStyle(.borderless)
+                .padding(.top, 4 * fontScale)
+            }
     }
 }
+
+#if DEBUG
+/// Self-test probe: which sheet / alert / full screen is up, the status, the mode.
+private struct SelfTestScreenProbe: ViewModifier {
+    let sheets: [String: Bool]
+    let status: String
+    let mode: String
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: sheets) { old, new in
+                for (name, shown) in new where old[name] != shown {
+                    SelfTest.mark("ui.sheet", ["name": name, "shown": shown])
+                }
+            }
+            .onChange(of: status) { _, value in SelfTest.mark("status", ["value": value]) }
+            .onChange(of: mode) { _, value in SelfTest.mark("mode.changed", ["to": value]) }
+    }
+}
+#endif

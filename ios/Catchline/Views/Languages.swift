@@ -8,6 +8,9 @@ struct Language: Identifiable, Hashable {
 
     /// Name in the app's current UI language, e.g. "Japanese" / "日语".
     var name: String { Locale.current.localizedString(forLanguageCode: code)?.localizedCapitalized ?? code }
+    /// Name as used inside a sentence ("en español", "auf Spanisch"): the
+    /// UI language's own casing, not capitalized like `name`.
+    var inlineName: String { Locale.current.localizedString(forLanguageCode: code) ?? code }
     /// Name in the language itself, e.g. "日本語".
     var nativeName: String { Locale(identifier: code).localizedString(forLanguageCode: code)?.localizedCapitalized ?? code }
     /// "Japanese · 日本語" (just "English" when they're the same).
@@ -22,10 +25,21 @@ struct Language: Identifiable, Hashable {
         "es", "sw", "sv", "tl", "ta", "te", "th", "tr", "uk", "ur", "vi", "cy",
     ]
 
-    /// Sorted by name in the current UI language.
+    /// Sorted by name in the current UI language. Cached per UI language: the
+    /// searchable list re-reads it on every keystroke, and sorting looks up
+    /// each localized name many times (the self-test saw 250–400 ms
+    /// main-thread stalls while typing in the language search).
     static var all: [Language] {
-        sonioxCodes.map(Language.init(code:)).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let locale = Locale.current.identifier
+        if let sortedCache, sortedCache.locale == locale { return sortedCache.list }
+        let list = sonioxCodes.map { (language: Language(code: $0), name: Language(code: $0).name) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .map(\.language)
+        sortedCache = (locale, list)
+        return list
     }
+
+    private static var sortedCache: (locale: String, list: [Language])?
 
     /// `Prefs.sourceLang` value for "detect automatically".
     static let auto = "auto"
@@ -84,4 +98,37 @@ enum Prefs {
     static let sourceTipAnswered = "sourceTipAnswered"
     /// China mainland storefront: the user agreed to audio being processed in the US.
     static let crossBorderConsent = "crossBorderConsent"
+    /// `CaptionMode` raw value: the caption page opens in the mode used last.
+    static let captionMode = "captionMode"
+    /// Build 6 kept face to face's "their language" here, separate from
+    /// `sourceLang` and also written when it was detected. Since build 7 there
+    /// is one "their language" setting (`sourceLang`) for both modes; see
+    /// `migrateTheirLanguage()`.
+    static let legacyTheirLang = "theirLang"
+    /// Their languages picked by hand before (either mode), newest first, comma separated.
+    static let recentTheirLangs = "recentTheirLangs"
+
+    /// One-time move of build 6's face-to-face language into the shared
+    /// setting. Build 6 didn't record whether it was picked or detected, so a
+    /// stored language counts as picked — but only if the shared setting is
+    /// still Auto (a language picked for caption mode wins). Returns whether
+    /// anything moved.
+    @discardableResult
+    static func migrateTheirLanguage(_ defaults: UserDefaults = .standard) -> Bool {
+        guard let old = defaults.string(forKey: legacyTheirLang) else { return false }
+        defaults.removeObject(forKey: legacyTheirLang)
+        let current = defaults.string(forKey: sourceLang) ?? Language.auto
+        guard current == Language.auto, old != Language.auto, Language.sonioxCodes.contains(old) else { return false }
+        defaults.set(old, forKey: sourceLang)
+        return true
+    }
+    /// The one-time "what do you want to do?" mode chooser card was shown.
+    /// (Builds 6–7 had a face-to-face hint card under `faceToFaceHintShown`;
+    /// that key is no longer read.)
+    static let modeChooserShown = "modeChooserShown"
+    /// Full-screen tip (F2F-06): times shown, and whether it's done for good.
+    static let fullScreenTipDisplays = "fullScreenTipDisplays"
+    static let fullScreenTipFinished = "fullScreenTipFinished"
+    /// `SpeechEngineKind` raw value (Debug builds can switch it in Settings).
+    static let speechEngine = "speechEngine"
 }
