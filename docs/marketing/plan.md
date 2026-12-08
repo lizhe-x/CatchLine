@@ -21,7 +21,7 @@
 | 获客方式 | 以 GEO（让 AI 搜索推荐我们）为主，SEO 打底，每个工作日自动上线 1 篇文章 |
 | 站外推广 | 用本人账号发帖，由 Claude 起草、人来发，不做全自动群发 |
 | 国内渠道 | 要做（2026-12-05 定）：**微信公众号最重要**，要写公众号文章；还有小红书、知乎。做法见 `docs/marketing/china-channels.md`（在写） |
-| 标语 | **Catch every line.**（2026-12-05 定）。所有标题位置（`<title>`、H1、H2、分享卡片标题和替代文字、分享图上的字）用它；「Catch every word」只在正文句子里用。中文「每一句，都跟得上。」不变 |
+| 标语 | **Catch every line.**（2026-12-05 定）。标题位置里出现标语时用它；「Catch every word」只在正文句子里用。中文「每一句，都跟得上。」不变。**需求词在前，标语次要**（负责人 2026-12-07）：首页、功能页的 `<title>`、description、H1 以需求词开头（实时翻译、实时字幕 / live translation、live captions / traductor en vivo、subtítulos en vivo），品牌名放 title 末尾，标语放 H1 上面一行（website-seo.md「定位」） |
 | 设备 | 官网只写 iPhone：「Requires iOS 18 or later / 需要 iOS 18 或更高版本」（2026-12-05 定）。不写 Mac、Apple Vision Pro、visionOS：匿名登录依赖 App Attest，在 Mac 上跑的 iPhone App 可能用不了，还没验证；Vision Pro 不做 |
 | 收入来源 | 2026-12-01 的收入是美国 1 个年付会员加中国 1 个月付会员，中美两边都要做 |
 | 中国区定价 | 现价月付 ¥68、年付 ¥398，和美国区按汇率持平。**先不动**（2026-12-05 定），国内推广跑两三周后看国区试用转付费再定；要降就降到 ¥48 / ¥298（约美国价七折）。详见 `china-channels.md` 第 0 节，复盘在 `owner-todo.md` |
