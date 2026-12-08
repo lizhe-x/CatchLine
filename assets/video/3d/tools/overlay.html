@@ -27,7 +27,7 @@
   .bub.side .box { font-size: 40px; padding: 18px 30px 20px; border-radius: 34px; }      /* 旁边的气泡挤在脸和画面右沿之间，字小一号 */
   .bub.side.sm .box { font-size: 34px; padding: 15px 26px 17px; border-radius: 30px; }  /* 餐厅：气泡挤在 Lin 的脸和 Sam 的脸之间，再小一号，不压 Sam 的脸 */
   svg.tail { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.14)); }
-  /* 手机的气泡（第五版 P1）：和 Lin 的气泡一眼分得开——方一点、灰底、左边一个小喇叭，尖角朝下指着手机。字逐词出 */
+  /* 手机的气泡（第五版 P1）：和 Lin 的气泡一眼分得开——方一点、灰底、左边一个小喇叭，在手机下面，尖角朝上指着手机。字逐词出 */
   .pb { position: absolute; max-width: 760px; padding: 16px 26px 18px 78px; border-radius: 16px; background: #E4E8EC; color: #1D1C1A;
         font: 600 38px/1.25 -apple-system, "SF Pro Text", sans-serif; box-shadow: 0 8px 26px rgba(0,0,0,.20); }
   .pb i { font-style: normal; opacity: 0; }
@@ -65,7 +65,7 @@
         // 手机的气泡：t0～t1 逐词出（手机在读），留到 t2（镜头结束）；声波弧只在 t0～t1，从手机往 Sam 那边一道道往外走
         const n = c.words.length, shown = Math.min(n, Math.floor((t - c.t0) / Math.max(.01, c.t1 - c.t0) * n) + 1);
         const pop = Math.min(1, (t - c.t0) / .18), k = .7 + .3 * (1 - (1 - pop) ** 3);
-        const [px, py] = P(c.phone), [tx, ty] = P(c.top), [sx, sy] = P(c.sam);
+        const [px, py] = P(c.phone), [tx, ty] = P(c.bottom || c.top), [sx, sy] = P(c.sam);
         h += `<div class="pb" data-tx="${tx}" data-ty="${ty}" style="opacity:${pop.toFixed(3)};transform:scale(${k.toFixed(3)})">${SPK}${c.words.map((w, i) => (i < shown ? esc(w) : `<i>${esc(w)}</i>`)).join(' ')}</div>`;
         const on = fade(t, c.t0, c.t1, .2);
         if (on > 0) {
@@ -89,12 +89,13 @@
       }
     }
     st.innerHTML = h;
-    // 手机的气泡排版：量出大小，放在手机顶上方，水平居中对着手机，不出画面；尖角朝下指着手机顶
+    // 手机的气泡排版：量出大小，放在手机下面（桌面上，侧面双人里手机上方是两个人的脸，放上面会压脸），水平居中对着手机，不出画面；
+    // 尖角朝上指着手机底
     st.querySelectorAll('.pb').forEach((el) => {
       const tx = +el.dataset.tx, ty = +el.dataset.ty, w = el.offsetWidth, hh = el.offsetHeight;
-      const left = Math.max(40, Math.min(1880 - w, tx - w / 2)), top = Math.max(250, ty - 40 - hh);
-      el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.transformOrigin = `${tx - left}px ${hh + 30}px`;
-      const tip = `<svg class="ptail" width="1920" height="1080" style="opacity:${el.style.opacity}"><path fill="#E4E8EC" d="M ${tx - 22} ${top + hh - 2} L ${tx + 22} ${top + hh - 2} L ${tx} ${ty - 6} Z"/></svg>`;
+      const left = Math.max(40, Math.min(1880 - w, tx - w / 2)), top = Math.min(1040 - hh, ty + 44);
+      el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.transformOrigin = `${tx - left}px -30px`;
+      const tip = `<svg class="ptail" width="1920" height="1080" style="opacity:${el.style.opacity}"><path fill="#E4E8EC" d="M ${tx - 22} ${top + 2} L ${tx + 22} ${top + 2} L ${tx} ${ty + 6} Z"/></svg>`;
       el.insertAdjacentHTML('beforebegin', tip);
     });
     // 气泡排版：先放进去量出大小，再定位置、画尖角

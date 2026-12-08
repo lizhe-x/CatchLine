@@ -48,7 +48,7 @@ def overlay_cues(c, start, total, scene='meeting', real=False):
             {'k': 't', 'id': 't9', 't0': f(c['say0']), 't1': f(c['back0'])},
             {'k': 't', 'id': 't10', 't0': f(c['back0']), 't1': f(c['reply0'])},
             {'k': 'pb', 'words': (c.get('p1') or '').split(), 't0': f(c['speak0']), 't1': f(c['speak1']), 't2': f(c['back0']),
-             'top': c['phone_top'], 'phone': c['phone'], 'sam': c['sam_ear']},
+             'top': c['phone_top'], 'bottom': c['phone_bottom'], 'phone': c['phone'], 'sam': c['sam_ear']},
             {'k': 'k', 't0': f(c['talk0']), 't1': f(c['say0'])},
         ]
     else:
