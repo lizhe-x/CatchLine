@@ -1,3 +1,4 @@
+import Network
 import XCTest
 
 // Shared plumbing for the self-test scenarios (docs/selftest/README.md).
@@ -14,13 +15,32 @@ import XCTest
 //   SELFTEST_MOCK_EMPTY  mock API whose quota has run out (paywall scenario)
 //   SELFTEST_LANG        UI language (zh-Hans by default)
 //   SELFTEST_GALLERY     1: run the screenshot gallery too
+//
+// On a real iPhone (run.sh --device, phase 2) the runner is an app on the
+// phone: it can't read Mac paths, and the app can't read its files. So:
+//   SELFTEST_DEVICE=1    device mode
+//   SELFTEST_HUB         the Mac's hub (tools/selftest/device_hub.py) as
+//                        <address>:<port>[,<address>:<port>…]/<token> (Wi-Fi, then USB),
+//                        no "http://": on a real iPhone "//" in a value arrives as "/"
+//   SELFTEST_RUN         this run's id: the app logs to Documents/SelfTest/<run>/
+//   SELFTEST_MANIFEST    the clips' manifest.json, inline
+//   SELFTEST_READER_PORT the app's loopback port the events are read from (5199)
+// Seeds and cues go to the app inline (base64 launch arguments); the clips
+// play out of the Mac's speaker; the app's events come back over loopback.
 
 enum SelfTestEnv {
     static let env = ProcessInfo.processInfo.environment
-    static var dir: String { env["SELFTEST_DIR"] ?? "/Volumes/zheli/devtools/selftest/last" }
+    static var device: Bool { env["SELFTEST_DEVICE"] == "1" }
+    /// The hub's URL; it is the mock API too.
+    static var hub: String { "http://" + (env["SELFTEST_HUB"] ?? "") }
+    static var run: String { env["SELFTEST_RUN"] ?? "last" }
+    static var readerPort: UInt16 { UInt16(env["SELFTEST_READER_PORT"] ?? "") ?? 5199 }
+    static var dir: String {
+        device ? NSTemporaryDirectory() + "selftest/" + run : env["SELFTEST_DIR"] ?? "/Volumes/zheli/devtools/selftest/last"
+    }
     static var metricsDir: String { dir + "/metrics" }
     static var clipsDir: String { env["SELFTEST_CLIPS"] ?? "/Volumes/zheli/devtools/selftest/clips" }
-    static var mock: String { env["SELFTEST_MOCK"] ?? "http://localhost:5180" }
+    static var mock: String { device ? hub : env["SELFTEST_MOCK"] ?? "http://localhost:5180" }
     static var mockEmpty: String { env["SELFTEST_MOCK_EMPTY"] ?? "http://localhost:5181" }
     static var language: String { env["SELFTEST_LANG"] ?? "zh-Hans" }
     static var gallery: Bool { env["SELFTEST_GALLERY"] == "1" }
@@ -39,7 +59,8 @@ struct Clip {
 
     static let all: [String: Clip] = {
         let path = SelfTestEnv.clipsDir + "/manifest.json"
-        guard let data = FileManager.default.contents(atPath: path),
+        let inline = SelfTestEnv.env["SELFTEST_MANIFEST"].map { Data($0.utf8) }
+        guard let data = SelfTestEnv.device ? inline : FileManager.default.contents(atPath: path),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: [String: Any]] else { return [:] }
         var clips: [String: Clip] = [:]
         for (name, c) in json {
@@ -68,7 +89,8 @@ struct Cue {
 
     var json: [String: Any] {
         let c = Clip.named(clip)
-        return ["on": on, "n": n, "delay": delay, "clip": c.file, "name": c.name, "onset_ms": c.onsetMs, "end_ms": c.endMs]
+        return ["on": on, "n": n, "delay": delay, "clip": c.file, "name": c.name, "onset_ms": c.onsetMs, "end_ms": c.endMs,
+                "duration_ms": c.durationMs]
     }
 }
 
@@ -118,6 +140,7 @@ class SelfTestCase: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+        // On a real iPhone this is the runner's own scratch folder (the app's log is in its container).
         try FileManager.default.createDirectory(atPath: SelfTestEnv.metricsDir, withIntermediateDirectories: true)
         // A fresh log per test run.
         try? FileManager.default.removeItem(atPath: metricsPath)
@@ -132,6 +155,7 @@ class SelfTestCase: XCTestCase {
         }
         if app.state == .runningForeground || app.state == .runningBackground {
             stopListeningIfNeeded()
+            flushDeviceLog()
             app.terminate()
         }
     }
@@ -171,11 +195,18 @@ class SelfTestCase: XCTestCase {
                 if t >= tEnd, e["end"] != nil || e["fin"] != nil { break }
             }
             let cer = Self.characterErrorRate(expected: clip.text, recognized: text)
-            log("test.recognition", ["clip": name, "cer": cer, "text": text])
+            let lost = onset["lost_ms"] as? Double ?? 0
+            log("test.recognition", ["clip": name, "cer": cer, "text": text, "lost_ms": lost])
+            guard recognitionChecked(lostMs: lost) else { continue }
+            let note = lost > 0 ? " — the first \(Int(lost)) ms were said before the microphone was on" : ""
             XCTAssertLessThanOrEqual(cer, Self.maxCER,
-                                     "\(name) recognized as “\(text)” (CER \(Int((cer * 100).rounded())) %), expected “\(clip.text)”")
+                                     "\(name) recognized as “\(text)” (CER \(Int((cer * 100).rounded())) %), expected “\(clip.text)”\(note)")
         }
     }
+
+    /// Whether a clip counts for the recognition check (all of them, unless a
+    /// scenario starts speech before the microphone on purpose).
+    func recognitionChecked(lostMs: Double) -> Bool { true }
 
     /// Levenshtein distance over characters, ignoring case, spaces and
     /// punctuation, divided by the expected length.
@@ -215,27 +246,92 @@ class SelfTestCase: XCTestCase {
         app = XCUIApplication()
         var args = [
             "-CatchlineSelfTestLabel", label,
-            "-CatchlineSelfTestDir", SelfTestEnv.metricsDir,
+            "-CatchlineSelfTestDir", SelfTestEnv.device ? "SelfTest/\(SelfTestEnv.run)" : SelfTestEnv.metricsDir,
             "-CatchlineLocalMock", "YES",
-            "-CatchlineMockURL", mock,
             "-AppleLanguages", "(\(SelfTestEnv.language))",
             "-AppleLocale", SelfTestEnv.language.hasPrefix("zh") ? "zh_CN" : "en_US",
         ]
         if reset { args += ["-CatchlineResetState", "YES"] }
-        if reset, let seed {
-            let path = "\(SelfTestEnv.dir)/scenarios/\(label).seed.json"
-            write(seed, to: path)
-            args += ["-CatchlineSeed", path]
-        }
-        if !cues.isEmpty {
-            let path = "\(SelfTestEnv.dir)/scenarios/\(label).\(Int(Self.nowMs())).cues.json"
-            write(["cues": cues.map(\.json)], to: path)
-            args += ["-CatchlineScenario", path]
+        if SelfTestEnv.device {
+            // Inline: the app on the phone can't read the runner's files. Base64url:
+            // a real iPhone's launch turns "//" into "/" (http://… arrived as http:/…).
+            // The hub is the mock API too.
+            args += ["-CatchlineSelfTestHub", Self.base64url(Data(SelfTestEnv.hub.utf8)),
+                     "-CatchlineSelfTestReaderPort", "\(SelfTestEnv.readerPort)"]
+            if reset, let seed { args += ["-CatchlineSeedJSON", Self.base64(seed)] }
+            if !cues.isEmpty { args += ["-CatchlineRemoteCues", Self.base64(["cues": cues.map(\.json)])] }
+        } else {
+            args += ["-CatchlineMockURL", mock]
+            if reset, let seed {
+                let path = "\(SelfTestEnv.dir)/scenarios/\(label).seed.json"
+                write(seed, to: path)
+                args += ["-CatchlineSeed", path]
+            }
+            if !cues.isEmpty {
+                let path = "\(SelfTestEnv.dir)/scenarios/\(label).\(Int(Self.nowMs())).cues.json"
+                write(["cues": cues.map(\.json)], to: path)
+                args += ["-CatchlineScenario", path]
+            }
         }
         app.launchArguments = args + extra
         launchedAt = Self.nowMs()
         log("test.launch", ["reset": reset])
         app.launch()
+        if SelfTestEnv.device { awaitDeviceLink() }
+    }
+
+    static func base64(_ object: Any) -> String {
+        base64url(try! JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]))
+    }
+
+    static func base64url(_ data: Data) -> String {
+        data.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    // MARK: - Real iPhone (phase 2)
+
+    /// Waits until the app reaches the Mac's hub (and the clock is synced).
+    /// The first time after install, iOS asks whether CatchLine may use the
+    /// local network (the hub is on it): allowed here, like the microphone.
+    func awaitDeviceLink(timeout: Double = 25) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deadline = Date.now.addingTimeInterval(timeout)
+        var lastStatus = "no answer from the app"
+        while Date.now < deadline {
+            if let data = Loopback.request("GET", "/status", port: SelfTestEnv.readerPort),
+               let status = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                if status["hub"] as? Bool == true {
+                    flushDeviceLog()
+                    return
+                }
+                lastStatus = "app up, hub not reached yet: \(status["problem"] as? String ?? "?")"
+            }
+            let alert = springboard.alerts.firstMatch
+            if alert.exists {
+                let text = ([alert.label] + alert.staticTexts.allElementsBoundByIndex.map(\.label)).joined(separator: " ")
+                if ["local network", "本地网络", "局域网", "區域網路", "本機網路"].contains(where: { text.localizedCaseInsensitiveContains($0) }) {
+                    snap("local-network-prompt")
+                    let allow = alert.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "允许", "允許", "好", "OK"])).firstMatch
+                    (allow.exists ? allow : alert.buttons.element(boundBy: alert.buttons.count - 1)).tap()
+                    log("test.local_network_allowed")
+                }
+            }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        XCTFail("the app didn't reach the Mac's hub in \(Int(timeout)) s (\(lastStatus)): same Wi-Fi? local network allowed?")
+    }
+
+    /// Notes waiting for the app (the runner can't write where the Mac collects them).
+    private var pendingDeviceLog: [Data] = []
+
+    func flushDeviceLog() {
+        guard SelfTestEnv.device, !pendingDeviceLog.isEmpty else { return }
+        let body = pendingDeviceLog.reduce(Data()) { $0 + $1 + Data("\n".utf8) }
+        let query = "/log?label=" + (label.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? label)
+        if Loopback.request("POST", query, body: body, port: SelfTestEnv.readerPort) != nil {
+            pendingDeviceLog = []
+        }
     }
 
     private func write(_ object: Any, to path: String) {
@@ -263,6 +359,11 @@ class SelfTestCase: XCTestCase {
         line["t"] = Self.nowMs()
         line["e"] = event
         guard let data = try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys]) else { return }
+        if SelfTestEnv.device {
+            // Into the app's folder (pulled to the Mac after the run), via loopback.
+            pendingDeviceLog.append(data)
+            flushDeviceLog()
+        }
         if !FileManager.default.fileExists(atPath: testLogPath) { FileManager.default.createFile(atPath: testLogPath, contents: nil) }
         if let handle = FileHandle(forWritingAtPath: testLogPath) {
             handle.seekToEndOfFile()
@@ -281,14 +382,28 @@ class SelfTestCase: XCTestCase {
 
     // MARK: - App events (the metrics probe)
 
+    /// The app's events, in time order (a real iPhone logs some, e.g.
+    /// `clip.onset`, a moment after the time they carry).
     func events(_ name: String? = nil, after: Double = 0) -> [[String: Any]] {
-        guard let data = FileManager.default.contents(atPath: metricsPath), let text = String(data: data, encoding: .utf8) else { return [] }
-        return text.split(separator: "\n").compactMap { line in
+        let raw: Data?
+        if SelfTestEnv.device {
+            var query = "/events?after=\(after)"
+            if let name { query += "&name=" + (name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name) }
+            raw = Loopback.request("GET", query, port: SelfTestEnv.readerPort)
+        } else {
+            raw = FileManager.default.contents(atPath: metricsPath)
+        }
+        guard let data = raw, let text = String(data: data, encoding: .utf8) else { return [] }
+        let all: [[String: Any]] = text.split(separator: "\n").compactMap { line in
             guard let obj = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { return nil }
             if let name, obj["e"] as? String != name { return nil }
             if (obj["t"] as? Double ?? 0) < after { return nil }
             return obj
         }
+        return all.enumerated().sorted { a, b in
+            let ta = a.element["t"] as? Double ?? 0, tb = b.element["t"] as? Double ?? 0
+            return ta != tb ? ta < tb : a.offset < b.offset
+        }.map(\.element)
     }
 
     @discardableResult
@@ -401,5 +516,56 @@ class SelfTestCase: XCTestCase {
 
     func rowButtonsPlaying() -> Int {
         app.buttons.matching(NSPredicate(format: "identifier != 'stop' AND label == %@", L("Stop"))).count
+    }
+}
+
+/// Blocking HTTP over loopback to the app's EventReader (real iPhone only).
+/// Network framework rather than URLSession: App Transport Security doesn't
+/// apply to it, and the runner has no exceptions of its own.
+enum Loopback {
+    /// The response body for a 200, nil otherwise (the app not up, timeout…).
+    static func request(_ method: String, _ path: String, body: Data = Data(), port: UInt16, timeout: Double = 3) -> Data? {
+        let call = Call(port: port)
+        let head = "\(method) \(path) HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+        guard let response = call.run(Data(head.utf8) + body, timeout: timeout),
+              let split = response.firstRange(of: Data("\r\n\r\n".utf8)),
+              let status = String(data: response[..<split.lowerBound], encoding: .utf8),
+              status.hasPrefix("HTTP/1.1 200") else { return nil }
+        return Data(response[split.upperBound...])
+    }
+
+    private final class Call: @unchecked Sendable {
+        private let connection: NWConnection
+        private let queue = DispatchQueue(label: "selftest.loopback")
+        private let done = DispatchSemaphore(value: 0)
+        private var received = Data() // on `queue`
+
+        init(port: UInt16) {
+            connection = NWConnection(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
+        }
+
+        func run(_ request: Data, timeout: Double) -> Data? {
+            connection.stateUpdateHandler = { [self] state in
+                switch state {
+                case .ready:
+                    connection.send(content: request, completion: .contentProcessed { [self] _ in receive() })
+                case .failed, .waiting:
+                    done.signal()
+                default:
+                    break
+                }
+            }
+            connection.start(queue: queue)
+            let finished = done.wait(timeout: .now() + timeout) == .success
+            connection.cancel()
+            return finished ? queue.sync { received } : nil
+        }
+
+        private func receive() {
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [self] data, _, complete, error in
+                if let data { received += data }
+                if complete || error != nil { done.signal() } else { receive() }
+            }
+        }
     }
 }
