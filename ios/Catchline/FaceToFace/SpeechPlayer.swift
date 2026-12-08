@@ -74,7 +74,14 @@ final class SpeechPlayer {
         feed?.cancel()
         feed = nil
         if playingKey != nil {
+            #if DEBUG
+            let began = SelfTest.nowMs()
             output.stop()
+            // How long the main thread waited on the audio engine to stop.
+            SelfTest.mark("player.stop", ["ms": (SelfTest.nowMs() - began).rounded()], at: began)
+            #else
+            output.stop()
+            #endif
             setPlaying(nil)
         }
     }
