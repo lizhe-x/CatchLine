@@ -29,6 +29,14 @@ final class FaceToFaceTests: SelfTestCase {
         return nil
     }
 
+    /// Nothing was said before the first clip: no caption may come from silence.
+    private func noPhantomRows(_ sample: CaptionSample) {
+        let phantoms = sample.lines.filter { $0.text.trimmingCharacters(in: .whitespaces).hasPrefix("我。") }
+        knownIssue("Auto, first touch: a caption “我。” appears from silence (finalize sent before any audio)") {
+            XCTAssertTrue(phantoms.isEmpty, "caption lines from silence: \(phantoms.map(\.text))")
+        }
+    }
+
     func testHoldSpeakRelease() throws {
         launchFaceToFace(their: "es", cues: [
             Cue(on: "bar.down", n: 1, delay: 0.4, clip: "me_zh_station"),
@@ -113,12 +121,16 @@ final class FaceToFaceTests: SelfTestCase {
         let end = clipEvent("clip.end", "es_reply_station", timeout: 20)
         wait(untilMs: (end?["t"] as? Double ?? Self.nowMs()) + 4000)
         let sample = captions()
-        XCTAssertNotNil(row(big: Script.hasCJK, small: Script.isLatin, in: sample),
-                        "their reply: Chinese big, Spanish small: \(sample.lines.map(\.text))")
-        waitForEvent("f2f.their_language", timeout: 5) { $0["lang"] as? String == "es" }
+        attach([sample], name: "their-reply-lines")
+        noPhantomRows(sample)
         let bar = element("languages")
         let expected = L("Auto · %@", languageName("es"))
-        XCTAssertTrue(((bar.value as? String) ?? "").contains(expected), "language bar shows \(expected): \(bar.value ?? "nil")")
+        knownIssue("Auto: the first Spanish words come back as English (hints zh+en on a CN-region phone), so English locks in") {
+            XCTAssertEqual(events("f2f.their_language").first?["lang"] as? String, "es", "their language detected")
+            XCTAssertTrue(((bar.value as? String) ?? "").contains(expected), "language bar shows \(expected): \(bar.value ?? "nil")")
+            XCTAssertNotNil(row(big: Script.hasCJK, small: Script.isLatin, in: sample),
+                            "their reply: Chinese big, Spanish small: \(sample.lines.map(\.text))")
+        }
         XCTAssertTrue(events("speech.requested").isEmpty, "a tap and their speech must not be read aloud")
         snap("their-reply-auto-spanish")
 
@@ -152,7 +164,22 @@ final class FaceToFaceTests: SelfTestCase {
         XCTAssertTrue(app.staticTexts[L("Say this in…").uppercased()].exists || app.staticTexts[L("Say this in…")].exists,
                       "“Say this in…”")
         snap("quick-picker")
-        let spanish = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", languageName("es"))).firstMatch
+        // Every row names a language (none blank, none pre-ticked: nothing is picked yet).
+        let picker = element("quickPicker")
+        knownIssue("Quick picker shows a blank row with a checkmark (RecentLanguages.shortList appends the picker's empty selection)") {
+            let ticked = picker.images.matching(identifier: "checkmark").count
+            XCTAssertEqual(ticked, 0, "a row is ticked before anything was picked")
+        }
+        // Spanish: in the short list, or under "More Languages…" (search).
+        var spanish = picker.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", languageName("es"))).firstMatch
+        if !spanish.exists {
+            picker.buttons[L("More Languages…")].tap()
+            let search = app.searchFields.firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: 3), "language search")
+            search.tap()
+            search.typeText("Español")
+            spanish = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Español")).firstMatch
+        }
         XCTAssertTrue(spanish.waitForExistence(timeout: 3), "Spanish in the quick picker")
         let t1 = Self.nowMs()
         spanish.tap()
@@ -164,6 +191,7 @@ final class FaceToFaceTests: SelfTestCase {
         let rowsWithMyWords = sample.small.filter { $0.contains("火车站") }.count + sample.big.filter { $0.contains("火车站") }.count
         XCTAssertEqual(rowsWithMyWords, 1, "my sentence should appear once: \(sample.lines.map(\.text))")
         XCTAssertTrue(((element("languages").value as? String) ?? "").hasPrefix(languageName("es")), "picked language shown")
+        noPhantomRows(sample)
         snap("after-pick")
         element("stop").tap()
         waitForEvent("captions.stopped", timeout: 10)

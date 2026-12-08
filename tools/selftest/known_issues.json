@@ -1,0 +1,29 @@
+{
+  "_comment": "App problems the self-test found. It doesn't change the app: the checks that hit them are wrapped in knownIssue { } in the tests (they still run; a hit is reported as 'known bug hit', not a failure). report.py prints `findings` in every report. Remove an entry once the app is fixed.",
+  "findings": [
+    {
+      "title": "Quick language picker shows a blank row with a checkmark",
+      "detail": "Their language Auto, hold and speak first: the “Say this in…” sheet lists English, then an empty row already ticked, then More Languages…. RecentLanguages.shortList appends `current` when it isn't Auto or my language, and QuickLanguagePicker passes an empty selection (\"\"), so \"\" becomes a row and is shown as selected.",
+      "where": "ios/Catchline/FaceToFace/FaceToFaceLogic.swift:585-588 (shortList), ios/Catchline/Views/FaceToFaceViews.swift:26 (Binding(get: { \"\" }))",
+      "evidence": "FaceToFaceTests.testAutoAsksWhichLanguage screenshot 01-quick-picker; UI hierarchy: Button label '已选择' with an empty StaticText"
+    },
+    {
+      "title": "Phantom caption “我。” from silence when an Auto face-to-face session starts from the bar",
+      "detail": "Tap or hold the bar while not listening, their language Auto: the window's opening `finalize` is sent before (or right with) the first audio, and Soniox answers with a final “我。” (zh) although nothing was said. It shows as a caption row. Not seen with a fixed language (two-way config).",
+      "where": "ios/Catchline/Captioning/Captioner.swift start(openTalkWindow:) → `.open` queued ahead of the first chunk; FaceToFace.coldPress/coldStart",
+      "evidence": "metrics of FaceToFaceTests.testTapListensAndTheirReplyAndSlideOff / testAutoAsksWhichLanguage: finalize.sent id 1 → tokens {fs: '我。', lang: zh} ~100 ms later, before any clip.onset"
+    },
+    {
+      "title": "Auto detection can lock the wrong language (Spanish heard as English)",
+      "detail": "With their language Auto on a phone whose region/keyboards give hints zh+en, Soniox sometimes returns the first Spanish words as English (“Narrow. Cigar. Rectal.”); 8 letters are enough for TheirLanguageDetector to lock English for the session, and the conversation runs zh↔en. Flaky (1 of 2 runs).",
+      "where": "ios/Catchline/FaceToFace/FaceToFaceLogic.swift TheirLanguageDetector (minimumLetters 8) + Language.autoHints",
+      "evidence": "metrics of an earlier FaceToFaceTests.testTapListensAndTheirReplyAndSlideOff run: tokens {fs:' Narrow.', lang: en} … f2f.their_language {lang: en}"
+    },
+    {
+      "title": "Main thread waits on AVAudioPlayerNode.stop() when switching replays (priority inversion)",
+      "detail": "Tapping another row's speaker while one plays: FaceToFace.toggle → replay → startPlayback → SpeechPlayer.play → stop() → EngineAudioOutput.stop() → -[AVAudioPlayerNode stop] → AVAEDispatchQueueTimer::CancelTimer waits on a semaphore for a Default-QoS queue from the User-interactive main thread. Xcode's Thread Performance Checker reports “Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class”. Measured stall: 4–13 ms without the checker; 4.9–7.4 s with it (the checker symbolicates a backtrace inside the wait). Also reported: AVAudioSession setActive on the main thread (AVAudioSession_iOS.mm:978 “can lead to UI unresponsiveness”).",
+      "where": "ios/Catchline/FaceToFace/SpeechPlayer.swift SpeechPlayer.stop() → output.stop() (line 77 at build 9 / f4580bf) and EngineAudioOutput.stop() → node.stop() (line 135 at build 9); AVAudioSession.setActive in Captioning/AudioCapture.swift:116/149 (MicrophoneSource) — on device the same pattern",
+      "evidence": "/Volumes/zheli/devtools/selftest/findings/player-stop-priority-inversion/ (main-thread sample, metrics with and without the checker, runner warnings)"
+    }
+  ]
+}

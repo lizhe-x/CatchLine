@@ -211,7 +211,9 @@ nonisolated final class ScenarioFeed: @unchecked Sendable {
     /// The audio heard in [from, from + count samples), mixed; logs speech
     /// onsets and ends that fall in it. `captured`: the app is listening.
     func render(from: Double, count: Int) -> [Int16] {
-        var out = [Int16](repeating: 0, count: count)
+        // A quiet room, not digital zero: real microphones always hiss a
+        // little (~-66 dBFS here, far below the app's -44 dBFS "sound" level).
+        var out = (0..<count).map { _ in Int16.random(in: -16...16) }
         let to = from + Double(count) / 16
         var events: [(String, [String: Any], Double)] = []
         lock.withLock {

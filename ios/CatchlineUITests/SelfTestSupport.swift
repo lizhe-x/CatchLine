@@ -211,10 +211,11 @@ class SelfTestCase: XCTestCase {
     }
 
     /// Known app bug: the check still runs, a failure is reported as expected.
-    func knownIssue(_ reason: String, _ body: () throws -> Void) rethrows {
+    /// Checks that hit a known app bug (tools/selftest/known_issues.json):
+    /// they still run; a failure inside is reported as expected, a pass too.
+    func knownIssue(_ reason: String, _ body: () -> Void) {
         log("test.known_issue", ["reason": reason])
-        XCTExpectFailure(reason, options: .nonStrict())
-        try body()
+        XCTExpectFailure(reason, options: .nonStrict(), failingBlock: body)
     }
 
     // MARK: - App events (the metrics probe)

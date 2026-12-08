@@ -1,0 +1,4 @@
+{
+  "_comment": "Upper limits (ms) for report.py; lower is better. Provisional until the first baseline; see docs/selftest/README.md for how they were set.",
+  "metrics": {}
+}
