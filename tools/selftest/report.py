@@ -328,7 +328,7 @@ def main():
     expected = sum(1 for c in all_cases if c["known_hits"])
     failed = sum(1 for c in all_cases if c["result"] == "Failed")
 
-    history = read_history(args.history)
+    history = [h for h in read_history(args.history) if h.get("run") != info["run"]]  # not this run itself
     previous = next((h for h in reversed(history) if h.get("mode") == info["mode"]), None) or (history[-1] if history else None)
 
     summary = {"run": info["run"], "commit": info["commit"], "version": info["version"], "build": info["build"],
