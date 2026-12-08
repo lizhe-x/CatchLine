@@ -426,6 +426,8 @@ struct ModeChooserCard: View {
     let current: CaptionMode
     var onChoose: (CaptionMode) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// Fits the widest icon (two people + waves) at every text size.
+    @ScaledMetric(relativeTo: .title) private var iconWidth: CGFloat = 52
 
     var body: some View {
         NavigationStack {
@@ -460,7 +462,7 @@ struct ModeChooserCard: View {
                 Image(systemName: intro.icon)
                     .font(.title)
                     .foregroundStyle(.tint)
-                    .frame(width: 40)
+                    .frame(width: iconWidth) // grows with Dynamic Type: the wide icon never overlaps the title
                 VStack(alignment: .leading, spacing: 4) {
                     Text(intro.title)
                         .font(.headline)
