@@ -42,30 +42,60 @@ html, body { margin: 0; padding: 0; background: var(--paper); }
 .mt-small.on { box-shadow: 0 0 0 3px var(--coral); }
 .mt-small span { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 700 22px var(--font); color: var(--ink); }
 
-/* ---------- 占位手机画面（照 App 字幕页的样子画个大概） ---------- */
-.cl { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; color: #111; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; }
-.cl-sys { height: 54px; display: flex; align-items: center; padding: 0 34px; font-size: 17px; position: relative; flex: none; }
-.cl-island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
-.cl-batt { margin-left: auto; width: 27px; height: 13px; border-radius: 4px; border: 1.5px solid #999; position: relative; }
-.cl-batt::after { content: ''; position: absolute; inset: 1.5px 5px 1.5px 1.5px; border-radius: 2px; background: #111; }
-.cl-top { display: flex; align-items: center; gap: 8px; padding: 10px 20px 6px; font-size: 15px; color: #6b6b70; flex: none; }
-.cl-dot { width: 9px; height: 9px; border-radius: 50%; background: #34c759; } .cl-dot.off { background: #c7c7cc; }
-.cl-time { font-variant-numeric: tabular-nums; }
-.cl-sp { flex: 1; }
-.cl-btn { font-weight: 600; color: #007aff; padding: 0 4px; }
-.cl-gear { width: 20px; height: 20px; border-radius: 50%; border: 2.5px dotted #007aff; }
-.cl-lang { padding: 4px 20px 10px; font-size: 15px; color: #007aff; border-bottom: 1px solid #eee; flex: none; }
-.cl-rows { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; padding: 0 20px; }   /* 最新的在最上面（kit/phone.js） */
-.cl-row { flex: none; padding: 10px 0; border-bottom: 1px solid #eee; }
-.cl-src { font-size: 22px; font-weight: 500; line-height: 1.28; }
-.cl-tgt { font-size: 18px; line-height: 1.32; color: #6b6b70; margin-top: 4px; }
-.cl-src i, .cl-tgt i { font-style: normal; color: #c7c7cc; }
-.cl-empty { color: #8a8a8e; font-size: 17px; text-align: center; margin-top: 200px; }
-.cl-bottom { flex: none; padding: 12px 20px 30px; }
-.cl-stop { height: 50px; border-radius: 25px; background: #ff3b30; color: #fff; font-weight: 600; font-size: 17px; display: grid; place-items: center; }
-.cl-left { text-align: center; font-size: 13px; color: #8a8a8e; margin-top: 8px; }
-.cl-ph { position: absolute; left: 0; right: 0; top: 150px; text-align: center; color: rgba(214,48,32,.4); font: 800 40px/1.1 var(--font); pointer-events: none; }
-.cl-ph small { display: block; font-size: 19px; font-weight: 600; margin-top: 6px; color: rgba(214,48,32,.5); }
+/* ---------- 占位手机画面（照 App 2.0.1 的字幕页画个大概，kit/phone.js；第五版 2.3） ---------- */
+.ap { --fs: 1; position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; color: #111; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; }
+.ap-ic { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; } .ap-ic svg { width: 100%; height: 100%; }
+.ap-ic.blue { color: #007aff; } .ap-ic.big { width: 46px; height: 46px; color: #007aff; }
+.ap-sys { height: 54px; display: flex; align-items: center; padding: 0 34px; font-size: 17px; position: relative; flex: none; }
+.ap-island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
+.ap-batt { margin-left: auto; width: 27px; height: 13px; border-radius: 4px; border: 1.5px solid #999; position: relative; }
+.ap-batt::after { content: ''; position: absolute; inset: 1.5px 5px 1.5px 1.5px; border-radius: 2px; background: #111; }
+/* 「字幕｜面对面」分段切换（.segmented），中心 y 78 */
+.ap-seg { flex: none; margin: 8px 16px 0; height: 32px; padding: 2px; border-radius: 9px; background: #eeeef0; display: flex; }
+.ap-seg span { flex: 1; display: grid; place-items: center; border-radius: 7px; font-size: 14px; font-weight: 500; color: #111; }
+.ap-seg span.on { background: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+.ap-seg span.press { background: #dcdce0; }
+.ap-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 15px; color: #6b6b70; }
+.ap-dot { width: 8px; height: 8px; border-radius: 50%; background: #c7c7cc; } .ap-dot.live { background: #34c759; } .ap-dot.conn { background: #ff9500; }
+.ap-time { font-variant-numeric: tabular-nums; color: #111; }
+.ap-sp { flex: 1; }
+.ap-btn { font-size: 17px; font-weight: 600; color: #007aff; padding: 0 3px; }
+.ap-lang { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 16px 6px; padding: 8px 12px; border-radius: 10px; background: #f2f2f7;
+  font-size: 15px; font-weight: 600; color: #007aff; }
+.ap-lang .arrow { width: 18px; height: 18px; color: #8a8a8e; }
+.ap-rows { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; padding: 0 16px; }   /* 最新的在最上面 */
+.ap-rows.empty { justify-content: center; }
+.ap-row { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: calc(10px * var(--fs)) 0; border-bottom: 1px solid #eee; }
+.ap-tx { flex: 1; min-width: 0; }
+.ap-big { font-size: calc(22px * var(--fs)); font-weight: 500; line-height: 1.26; }
+.ap-small { font-size: calc(18px * var(--fs)); line-height: 1.3; color: #6b6b70; margin-top: 4px; }
+.ap-big i, .ap-small i { font-style: normal; color: #c7c7cc; }
+.ap-rb { flex: none; display: flex; padding-top: calc(4px * var(--fs)); }
+.ap-rb .ap-ic { width: 44px; height: 44px; padding: 10px; }
+.ap-empty { text-align: center; padding: 0 22px 40px; }
+.ap-et { font-size: 21px; font-weight: 700; margin-top: 12px; }
+.ap-eb { font-size: 16px; color: #6b6b70; margin-top: 8px; line-height: 1.35; }
+.ap-eh { font-size: 15px; color: #8a8a8e; margin-top: 16px; line-height: 1.35; }
+.ap-ctl { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 16px 34px; }
+.ap-cbtn { flex: 1; height: 50px; border-radius: 13px; color: #fff; font-weight: 600; font-size: 17px; display: grid; place-items: center; }
+.ap-cbtn.start { background: #007aff; } .ap-cbtn.stop { background: #ff3b30; }
+/* 说话条（TalkBar）：高 110，圆角 22；蓝 = 等着、红 = 按住、橙 = 准备 / 读出 */
+.ap-talk { flex: 1; height: 110px; border-radius: 22px; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #fff; background: #007aff; }
+.ap-talk.hold { background: #ff3b30; } .ap-talk.busy { background: #ff9500; } .ap-talk.press { transform: scale(.97); }
+.ap-talk .ap-ic { width: 30px; height: 30px; }
+.ap-tt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ap-tt b { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.ap-tt small { font-size: 15px; font-weight: 500; opacity: .9; line-height: 1.25; }
+.ap-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; flex: none; }
+.ap-stopsq { flex: none; width: 58px; height: 96px; border-radius: 12px; background: rgba(255,59,48,.15); color: #ff3b30; display: grid; place-items: center; }
+/* B 版「你想做什么？」卡片 */
+.ap-dim { position: absolute; inset: 0; background: rgba(0,0,0,.25); }
+.ap-sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 18px 40px; border-radius: 22px 22px 0 0; background: #f7f7f9; }
+.ap-grab { width: 40px; height: 5px; border-radius: 3px; background: #c7c7cc; margin: 0 auto 14px; }
+.ap-ct { font-size: 24px; font-weight: 700; margin: 0 4px 14px; }
+.ap-opt { display: flex; gap: 14px; align-items: flex-start; padding: 16px; margin-bottom: 12px; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.ap-ot { font-size: 18px; font-weight: 700; } .ap-ob { font-size: 15px; color: #6b6b70; margin-top: 4px; line-height: 1.35; }
+.ap-on { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 8px; background: #e8f1ff; color: #007aff; font-size: 13px; font-weight: 600; }
 
 /* ---------- 贴在画面上的字 ---------- */
 .cap { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); max-width: 1300px; padding: 14px 34px; border-radius: 22px; background: rgba(255,255,255,.93); box-shadow: 0 8px 30px -12px rgba(22,59,63,.35); text-align: center; white-space: nowrap; font: 700 50px/1.15 var(--font); letter-spacing: -.01em; color: var(--ink); z-index: 50; }
