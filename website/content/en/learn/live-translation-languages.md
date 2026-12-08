@@ -40,6 +40,14 @@ verify:
     why: "The app has one 'Chinese' entry; whether Cantonese speech is recognized hasn't been tested"
   - claim: "Choosing the same language for Listen to and Translate into gives captions only"
     why: "From CaptionScreen.swift ('Captions only'); not tried on a real device"
+  - claim: "The same 60 languages work in both Captions mode and Face to Face mode"
+    why: "2.0.1 正式版界面要核对"
+  - claim: "A few language pairs can't translate both ways in Face to Face; CatchLine then falls back to one-way captions"
+    why: "2.0.1 正式版界面要核对"
+  - claim: "Face to Face settings are named Their language (Auto or a picked language) and Your language, and need two different languages; the iPhone reads your sentence aloud in their language"
+    why: "2.0.1 正式版界面要核对"
+  - claim: "CatchLine shows the translation in large text with the original in small grey text underneath"
+    why: "2.0.1 正式版界面要核对"
   - claim: "Apple lists: Live Captions 18 language regions (8 languages); Live Translation in Phone and FaceTime 12 entries (9 languages); AirPods 11 entries; Messages 15 languages; Translate app 21 entries (19 languages)"
     why: "Counted from Apple's feature availability page on 2026-12-06; Apple updates it with each iOS release, re-count on publish day"
   - claim: "Google Translate live translate on iOS lists 73 entries (70 languages); App Store says up to 249 languages with feature support varying"
@@ -70,7 +78,7 @@ The counts differ a lot, and so does what each one does with the language:
 | Live Translation with AirPods | 9 languages (11 entries) | Translates face-to-face speech into your AirPods | Apple Intelligence iPhone and supported AirPods |
 | Apple Translate app | 19 languages (21 entries) | Text and conversation translation | iPhone |
 | Google Translate, live translate | 70 languages (73 entries) | Conversation, listening and text-only modes | iPhone or iPad; text translation covers up to 249 languages |
-| CatchLine | 60 languages | Live captions with a translation under each line | iPhone with iOS 18 or later |
+| CatchLine | 60 languages | Live translated captions with the original underneath; two-way Face to Face conversation | iPhone with iOS 18 or later |
 
 Apple and Google count regional versions separately (for example English (US) and English (UK)), so we give both numbers.
 
@@ -94,7 +102,12 @@ CatchLine supports 60 languages, both for the language you hear and the language
 
 Afrikaans, Albanian, Arabic, Azerbaijani, Basque, Belarusian, Bengali, Bosnian, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Gujarati, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kannada, Kazakh, Korean, Latvian, Lithuanian, Macedonian, Malay, Malayalam, Marathi, Norwegian, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swahili, Swedish, Tagalog, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese and Welsh.
 
-In Settings, set **Listen to** (or leave it on Auto-detect) and **Translate into**. If both are the same language, CatchLine shows captions only.
+The same 60 languages work in both of CatchLine's modes:
+
+- **Captions mode** (listening): in Settings, set **Listen to** (or leave it on Auto-detect) and **Translate into**. If both are the same language, CatchLine shows captions only.
+- **Face to Face mode** (two-way talk in person): set **Their language** (or leave it on Auto) and **Your language**. The two must be different. Their speech appears in your language, and when you hold the bar and speak, your iPhone reads your sentence aloud in their language.
+
+A few language pairs can't be translated both ways. For those, Face to Face falls back to one-way captions, translating into your language only.
 
 CatchLine doesn't support Amharic, Armenian, Burmese, Georgian, Icelandic, Khmer, Lao, Mongolian, Nepali, Sinhala, Uzbek or Zulu, which Google Translate's live translate does. Cantonese isn't listed separately; CatchLine has one Chinese option.
 
@@ -120,7 +133,7 @@ Find your language in the row, then pick by situation (Yes means it's on the off
 | Icelandic | No | No | No | Yes | No |
 | Amharic | No | No | No | Yes | No |
 
-Google Translate covers the most languages and speaks translations aloud, so it's the better pick for a short face-to-face exchange. CatchLine fits longer listening, such as a meeting, a class or a call on speaker on another device, when you want the original and your language on screen together.
+Google Translate covers the most languages, so it's the better pick if your language isn't on CatchLine's list. CatchLine fits longer listening, such as a meeting, a class or a call on speaker on another device, when you want the translation in large text with the original underneath. For two-way talk in person, CatchLine's [Face to Face mode](/face-to-face-translation) uses the same 60 languages.
 
 ## Frequently asked questions
 
@@ -137,7 +150,7 @@ No app covers every language. Google Translate comes closest, with up to 249 lan
 For live speech, Google Translate's live translate and CatchLine both support Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Urdu. Apple's Translate app lists only Hindi among these.
 
 **Does CatchLine support Farsi and Hebrew?**
-Yes. Persian (Farsi) and Hebrew are both among CatchLine's 60 languages, for listening and for translation.
+Yes. Persian (Farsi) and Hebrew are both among CatchLine's 60 languages, for listening and for translation, in both Captions and Face to Face mode.
 
 **Why does the App Store say CatchLine has 16 languages?**
 The App Store "Languages" field lists the languages of CatchLine's own menus and buttons. Captions and translations work in 60 languages.

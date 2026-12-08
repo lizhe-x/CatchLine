@@ -50,7 +50,7 @@ verify:
     why: "From Apple's iPhone User Guide on 2026-12-06"
   - claim: "Live Translation in the Phone app: More > Live Translation > Start Translation, alerts both parties, on-screen transcription, Apple Intelligence iPhones"
     why: "From support.apple.com/123720 on 2026-12-06"
-  - claim: "CatchLine: captions with a translation under each line, 60 languages, Settings, Keywords, Start, Stop, Export with timestamps, free 3 minutes a day"
+  - claim: "CatchLine: captions with a translation of each line, 60 languages, Settings, Keywords, Start, Stop, Export with timestamps, free 3 minutes a day"
     why: "From the App Store description and help page; not tried on a real device for this page"
 related: [/features, /pricing, /faq, /download]
 updated: 2027-01-15
@@ -120,7 +120,7 @@ Use Call Recording when you want a searchable record afterward, and Live Caption
 |---|---|---|---|
 | When you read it | After the call | During the call | During the call |
 | Keeps the text | Yes, in Notes | Up to 1 hour, with 1 Hour setting | Export with timestamps |
-| Translation | No | No | Yes, under each line |
+| Translation | No | No | Yes, every line |
 | Where the call is | Phone app on your iPhone | Your iPhone, built in | Not your iPhone: on speaker on another phone, landline or computer |
 | Cost | Free | Free | Free 3 minutes a day |
 
@@ -128,7 +128,7 @@ Use Call Recording when you want a searchable record afterward, and Live Caption
 
 CatchLine can't hear or transcribe calls on the iPhone it runs on, because iOS doesn't let apps hear phone-call audio. For calls on your iPhone, use Apple's features above.
 
-CatchLine is for calls that happen on another device: a landline, a work phone, a second phone or a computer on speaker. CatchLine on your iPhone listens and shows each line with a translation underneath, in 60 languages.
+CatchLine is for calls that happen on another device: a landline, a work phone, a second phone or a computer on speaker. CatchLine on your iPhone listens and shows each line translated into your language, in 60 languages.
 
 1. In CatchLine Settings, choose the language you're listening to and the language to translate into. Add names and terms under Keywords.
 2. Put the call on speaker on the other device and set your iPhone close to it.

@@ -13,7 +13,7 @@ answer: >-
   and Hearing Buddy run on the device. CatchLine doesn't work offline: it sends audio to a cloud speech service, so
   it needs Wi-Fi or mobile data.
 who_for: "Travelers, people in places with weak signal, and anyone who wants translation or captions without an internet connection."
-not_for: "You'll have Wi-Fi or mobile data and want continuous captions with a translation under each line (CatchLine fits; it just needs a connection)."
+not_for: "You'll have Wi-Fi or mobile data and want continuous captions with a translation of each line (CatchLine fits; it just needs a connection)."
 schema: [Article, FAQPage, BreadcrumbList]
 sources:
   - url: https://apps.apple.com/us/app/translate/id1514844618
@@ -59,7 +59,7 @@ Yes. On iPhone, Apple Translate works offline once you download the languages an
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** Travelers, people in places with weak signal, and anyone who wants translation or captions without an internet connection.
-> **Not for you if:** You'll have Wi-Fi or mobile data and want continuous captions with a translation under each line. CatchLine fits then; it just needs a connection.
+> **Not for you if:** You'll have Wi-Fi or mobile data and want continuous captions with a translation of each line. CatchLine fits then; it just needs a connection.
 
 ## Which apps work offline on iPhone?
 
@@ -93,7 +93,7 @@ CatchLine doesn't store your audio on its servers, and your transcripts stay on 
 
 ## When is an online app worth it?
 
-Offline apps are a good choice when you have no signal and your languages are on their list. When you have a connection and need to follow a long meeting, a class or a call on speaker from another phone, CatchLine shows continuous captions in 60 languages with your language under each line. Names and jargon you add under Keywords help it recognize the words that matter, and Export saves the text with timestamps.
+Offline apps are a good choice when you have no signal and your languages are on their list. When you have a connection and need to follow a long meeting, a class or a call on speaker from another phone, CatchLine shows continuous captions in 60 languages with each line in your language. Names and jargon you add under Keywords help it recognize the words that matter, and Export saves the text with timestamps.
 
 ## Frequently asked questions
 

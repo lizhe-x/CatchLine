@@ -4,13 +4,13 @@ type: compare
 lang: en
 path: /compare/catchline-vs-otter
 title: "Otter Alternative for Live Captions: Otter vs CatchLine"
-description: "Otter writes meeting notes and summaries; CatchLine shows live captions with a translation under each line. Features, prices and who each one fits."
+description: "Otter writes meeting notes and summaries; CatchLine shows live captions with a translation of each line. Features, prices and who each one fits."
 primary_question: "Otter ai alternative live captions free"
 question_ids: [E-412, E-411, E-407, E-620, E-621, E-622, E-623, E-624, E-625]
 answer: >-
   Otter and CatchLine do different jobs. Otter is a meeting notetaker: its AI Meeting Agent can join Zoom, Teams and
   Google Meet, then writes summaries and action items your team can share, with 300 free minutes a month. CatchLine
-  fits when you want live captions with a translation under each line, in 60 languages, on the iPhone beside you,
+  fits when you want live captions with a translation of each line, in 60 languages, on the iPhone beside you,
   with no account.
 who_for: "People choosing between Otter and CatchLine for meetings, classes, interviews or conversations, especially if they need a translation as people talk."
 not_for: "You need meeting notes, summaries and a shared team workspace (use Otter), or captions for calls on your own iPhone (use the built-in Live Captions)."
@@ -40,7 +40,7 @@ verify:
     why: "Otter announced on 2026-11-10 that more languages are rolling out (31 in total). Re-check the pricing page and help center for the language count and any translation feature on publish day"
   - claim: "Otter: AI Meeting Agent joins Zoom, Microsoft Teams and Google Meet; summaries, action items, slide capture, AI Chat, shared team workspace; iPhone app needs iOS 16; Android and web"
     why: "From otter.ai, its pricing page and App Store page on 2026-12-06; re-check on publish day"
-  - claim: "CatchLine: 60 languages, translation under each line, keywords, keeps going while the screen is locked, export with timestamps, no account, iOS 18 or later"
+  - claim: "CatchLine: 60 languages, translation of each line, keywords, keeps going while the screen is locked, export with timestamps, no account, iOS 18 or later"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine has no summaries, no shared team workspace and no audio file import"
     why: "Not listed on the App Store page or support page; confirm in the shipping app"
@@ -56,7 +56,7 @@ status: approved
 
 # Otter Alternative for Live Captions: Otter vs CatchLine
 
-Otter and CatchLine do different jobs. Otter is a meeting notetaker: its AI Meeting Agent can join Zoom, Teams and Google Meet, then writes summaries and action items your team can share, with 300 free minutes a month. CatchLine fits when you want live captions with a translation under each line, in 60 languages, on the iPhone beside you, with no account.
+Otter and CatchLine do different jobs. Otter is a meeting notetaker: its AI Meeting Agent can join Zoom, Teams and Google Meet, then writes summaries and action items your team can share, with 300 free minutes a month. CatchLine fits when you want live captions with a translation of each line, in 60 languages, on the iPhone beside you, with no account.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** We make CatchLine, so the facts about Otter come from Otter's own website, pricing page and App Store page, checked Dec 6, 2026. We haven't compared the two apps' accuracy, so this page doesn't rank them on it.
 
@@ -77,7 +77,7 @@ Its free Basic plan is generous: 300 minutes a month per user, up to 30 minutes 
 
 ## What does CatchLine do differently?
 
-CatchLine is built for following speech as it happens, especially in a language you're still learning. The original appears on top and your language right under each line, in 60 languages. Otter's pricing page lists 17 transcription languages and doesn't list a translation feature.
+CatchLine is built for following speech as it happens, especially in a language you're still learning. Each line appears in your language in large text, with the original in small text underneath, in 60 languages. Otter's pricing page lists 17 transcription languages and doesn't list a translation feature.
 
 CatchLine listens through your iPhone's microphone, so you put the phone near whoever is talking: a meeting room table, a laptop playing a video call through its speakers, a classroom, or a phone call on speaker on another device. You can add names and jargon as keywords, keep it running while the screen is locked, and export the text with timestamps. There's no account or sign-up.
 
@@ -87,9 +87,9 @@ CatchLine can't hear calls on the same iPhone, because iOS doesn't allow apps to
 
 | | Otter | CatchLine |
 |---|---|---|
-| Main job | Meeting notes, summaries and action items | Live captions with a translation under each line |
+| Main job | Meeting notes, summaries and action items | Live captions with a translation of each line |
 | How it hears | Phone mic, Bluetooth or AirPods; AI Meeting Agent joins Zoom, Teams and Google Meet | iPhone microphone |
-| Translation | Not listed on its pricing or App Store page | Yes, under each line |
+| Translation | Not listed on its pricing or App Store page | Yes, every line |
 | Languages | 17 transcription languages (pricing page) | 60 |
 | Summaries and AI chat | Yes | No |
 | Sharing | Shared team workspace | Export as text with timestamps |
@@ -106,7 +106,7 @@ Choose by what you need from the words:
 
 - **A record of online meetings, with summaries and action items for the team:** Otter.
 - **Lots of free minutes for English transcription:** Otter. Its free plan is far larger than CatchLine's.
-- **To understand a meeting, class or interview in a language you're still learning, as it happens:** CatchLine, with your language under each line.
+- **To understand a meeting, class or interview in a language you're still learning, as it happens:** CatchLine, with each line in your language.
 - **Captions for a call on speaker on a landline or another phone:** CatchLine, or the free Microphone mode of Live Captions if you don't need a translation.
 - **Captions for a call on your own iPhone:** Live Captions, built into iPhone 11 and later.
 
@@ -122,10 +122,10 @@ CatchLine's free tier is small: 3 minutes a day, against Otter's 300 minutes a m
 Yes, Otter's Basic plan is free: 300 minutes a month per user, up to 30 minutes per conversation, and 3 file imports in total. Otter Pro costs $16.99 a month on the US App Store. CatchLine is free for 3 minutes a day.
 
 **Does Otter AI do translation?**
-Otter's pricing page and App Store page don't list a translation feature, checked Dec 6, 2026; they describe transcription in the language spoken. CatchLine shows a translation under each caption line, in 60 languages.
+Otter's pricing page and App Store page don't list a translation feature, checked Dec 6, 2026; they describe transcription in the language spoken. CatchLine shows a translation of each caption line, in 60 languages.
 
 **Does Otter AI do live captions?**
-Yes. Otter transcribes live as people speak, on the phone and in online meetings, and adds speaker recognition. CatchLine also shows live captions, with a translation under each line.
+Yes. Otter transcribes live as people speak, on the phone and in online meetings, and adds speaker recognition. CatchLine also shows live captions, with a translation of each line.
 
 **Is there anything better than Otter AI?**
 It depends on the job. For meeting notes and summaries, Otter is built for that. For a live translation as people talk, CatchLine fits better. For free captions on iPhone, start with the built-in Live Captions.

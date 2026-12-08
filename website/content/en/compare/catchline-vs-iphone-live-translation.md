@@ -10,8 +10,9 @@ question_ids: [E-517, E-518, E-519, E-520, E-095]
 answer: >-
   Apple's Live Translation is free, translates calls on the iPhone itself and lets the other person hear a
   spoken translation. It needs an iPhone with Apple Intelligence and covers about 10 languages on calls.
-  CatchLine covers the cases Live Translation doesn't: it runs on iOS 18 or later and shows captions with a
-  translation in 60 languages for meetings, conversations and calls on speaker on another device.
+  CatchLine covers the cases Live Translation doesn't: it runs on iOS 18 or later, in 60 languages. It shows
+  captions with a translation for meetings and calls on speaker on another device, and Face to Face reads your words
+  aloud to someone in front of you.
 who_for: "People comparing Apple's Live Translation with a third-party app, or looking for an alternative because their iPhone or language isn't supported."
 not_for: "Your iPhone supports Apple Intelligence, the call is on that iPhone and the language is on Apple's list (Live Translation in the Phone app is free and does more on calls)."
 schema: [Article, FAQPage, BreadcrumbList]
@@ -40,10 +41,14 @@ verify:
     why: "From support.apple.com/123720 on 2026-12-05"
   - claim: "AirPods Live Translation: AirPods 4 (ANC), AirPods 5, AirPods Pro 2, AirPods Pro 3, AirPods Max 2, iOS 26 or later"
     why: "From support.apple.com/123185 on 2026-12-05; re-check"
-  - claim: "CatchLine: 60 languages including Arabic, Hindi and Vietnamese; available on the China mainland App Store; translation under each line; keywords; export with timestamps; iOS 18 or later"
+  - claim: "CatchLine: 60 languages including Arabic, Hindi and Vietnamese; available on the China mainland App Store; keywords; export with timestamps; iOS 18 or later"
     why: "From the App Store description; confirm the language list in the shipping app"
-  - claim: "CatchLine doesn't read translations aloud and needs an internet connection"
-    why: "The App Store page only describes text on screen, and the privacy policy describes cloud processing; confirm in the shipping app"
+  - claim: "CatchLine needs an internet connection and doesn't speak into phone calls"
+    why: "The privacy policy describes cloud processing; confirm in the shipping app"
+  - claim: "Each line shows the translation in large text with the original in small grey text underneath"
+    why: "2.0.1 正式版界面要核对"
+  - claim: "Face to Face: hold the bar to speak and the iPhone reads it aloud in their language (system voice, loudspeaker, even with AirPods connected); the other person just talks, needs no AirPods or app, and their reply appears as captions in your language"
+    why: "2.0.1 正式版界面要核对"
 related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing, /faq]
 updated: 2026-12-23
 publish_on: 2026-12-23   # 排期：这天以前 build_site.py 不发这篇
@@ -52,7 +57,7 @@ status: approved
 
 # CatchLine vs iPhone Live Translation: Which to Use
 
-Apple's Live Translation is free, translates calls on the iPhone itself and lets the other person hear a spoken translation. It needs an iPhone with Apple Intelligence and covers about 10 languages on calls. CatchLine covers the cases Live Translation doesn't: it runs on iOS 18 or later and shows captions with a translation in 60 languages for meetings, conversations and calls on speaker on another device.
+Apple's Live Translation is free, translates calls on the iPhone itself and lets the other person hear a spoken translation. It needs an iPhone with Apple Intelligence and covers about 10 languages on calls. CatchLine covers the cases Live Translation doesn't: it runs on iOS 18 or later, in 60 languages. It shows captions with a translation for meetings and calls on speaker on another device, and Face to Face reads your words aloud to someone in front of you.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** CatchLine is an independent app; Apple doesn't make or endorse it. The facts about Live Translation below come from Apple's support pages, checked Dec 5, 2026.
 
@@ -72,15 +77,15 @@ Live Translation translates calls inside Apple's apps on supported iPhones; Catc
 | Calls on that iPhone | Yes, in the Phone and FaceTime apps | No, iOS doesn't let apps hear call audio |
 | Calls on another device | Not designed for it | Yes, on speaker |
 | Meetings, classes, talks | Not designed for them | Yes |
-| Face-to-face | Yes, with supported AirPods and the Translate app | Yes, iPhone on the table |
-| What the other person gets | A spoken translation of your words | Nothing; you read, you answer yourself |
-| Original text with translation | A transcription on screen | Original line with the translation under it |
+| Face-to-face | Yes, with supported AirPods and the Translate app | Yes, Face to Face mode: hold to speak and your iPhone reads it aloud in their language; their replies appear as captions |
+| What the other person gets | A spoken translation of your words | Face to face: your words read aloud from the iPhone speaker. On calls: nothing |
+| Original text with translation | A transcription on screen | The translation in large text, the original in small grey text underneath |
 | Saving the text | Not described by Apple | Export with timestamps |
 | Internet | Not needed; runs on the device | Needed |
 
 ## When is Live Translation the better choice?
 
-Live Translation is the better choice for a two-person call on a supported iPhone, in a supported language. It's free, works on the call itself with no second device, runs on the device, and the other person hears your words in their language. CatchLine can't do any of that: it only shows text on your iPhone and doesn't speak.
+Live Translation is the better choice for a two-person call on a supported iPhone, in a supported language. It's free, works on the call itself with no second device, runs on the device, and the other person hears your words in their language. CatchLine can't do that on calls: it can't hear a call on the same iPhone, and it doesn't speak into calls, so the person on the other end hears nothing.
 
 Live Translation also covers FaceTime, where translated live captions appear on screen, and Messages. Apple alerts both people when a call is being translated.
 
@@ -94,12 +99,13 @@ CatchLine is the better alternative when Live Translation can't run or wasn't bu
 4. **It's not a call.** A meeting room, a video meeting on your laptop, a lecture or an interview: CatchLine captions and translates whoever is talking near your iPhone.
 5. **The call is on another device**, such as a landline or a work phone on speaker.
 6. **You want a record.** CatchLine exports the conversation as text with timestamps.
+7. **You're talking with someone in person, without AirPods.** In CatchLine's Face to Face mode you hold a bar to speak and your iPhone reads your words aloud in their language. The other person just talks; they don't need AirPods or the app, and their reply appears on your screen as captions in your language.
 
 ## Can I use Live Translation without Apple Intelligence?
 
 No. Apple lists Live Translation as an Apple Intelligence feature, so it only appears on iPhones that support Apple Intelligence, with Apple Intelligence turned on. Updating an older iPhone to the latest iOS doesn't add it.
 
-On those iPhones you still have Live Captions, which is free on iPhone 11 or later but doesn't translate, and the Translate app for short face-to-face exchanges. For continuous captions with a translation, CatchLine works on any iPhone running iOS 18 or later.
+On those iPhones you still have Live Captions, which is free on iPhone 11 or later but doesn't translate, and the Translate app for short face-to-face exchanges. For continuous captions with a translation, or a longer two-way conversation in Face to Face mode, CatchLine works on any iPhone running iOS 18 or later.
 
 ## Frequently asked questions
 
@@ -107,7 +113,7 @@ On those iPhones you still have Live Captions, which is free on iPhone 11 or lat
 Yes, on iPhones with Apple Intelligence, using Live Translation in the Phone app, in about 10 languages. Other iPhones can't translate calls themselves; put the call on speaker on another device and use an app such as CatchLine.
 
 **What is a good Apple Live Translation alternative?**
-For calls on another device, meetings and lectures, or languages Apple doesn't support, CatchLine shows live captions with a translation under each line in 60 languages. For short face-to-face exchanges, Apple's Translate app and Google Translate are free.
+For calls on another device, meetings and lectures, or languages Apple doesn't support, CatchLine shows live captions with a translation in 60 languages, and its Face to Face mode reads your words aloud to the person in front of you. For short face-to-face exchanges, Apple's Translate app and Google Translate are free.
 
 **Does live translation work without Apple Intelligence?**
 No. Live Translation in the Phone, FaceTime and Messages apps needs an iPhone that supports Apple Intelligence: iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16 models or later, iPhone Air or iPhone Duo.
@@ -117,6 +123,7 @@ No. iOS doesn't let apps hear phone-call audio, so CatchLine can't translate a c
 
 ## Next steps
 
+- [Face to Face translation in CatchLine](/face-to-face-translation)
 - [Which iPhones Have Live Translation for Phone Calls?](/learn/which-iphones-have-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)

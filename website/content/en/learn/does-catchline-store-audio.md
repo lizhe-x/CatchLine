@@ -31,6 +31,10 @@ verify:
     why: "The privacy policy says audio streams 'while captioning is on'; confirm the microphone turns off on Stop in the shipping app"
   - claim: "The anonymous ID is shown in CatchLine's settings"
     why: "From the privacy policy and support page; confirm the label in the shipping app"
+  - claim: "Face to Face reads your sentence aloud with the iPhone's built-in voice, on the device; the text isn't sent anywhere to make the speech"
+    why: "2.0.1 正式版界面要核对"
+  - claim: "In Face to Face, audio streams for recognition and translation exactly as in Captions mode; nothing new leaves the phone"
+    why: "2.0.1 正式版界面要核对"
 related: [/use-cases/meeting-live-translation, /features, /download, /faq, /pricing]
 updated: 2026-12-24
 publish_on: 2026-12-24   # 排期：这天以前 build_site.py 不发这篇
@@ -53,6 +57,10 @@ Your audio is sent for recognition and then discarded. While captioning is on, a
 Audio is only sent while captioning is on. When you tap Stop, CatchLine stops listening.
 
 Keywords and background notes you type in to improve accuracy are sent along with the audio, for the same purpose.
+
+## Does Face to Face mode send anything extra?
+
+No. In Face to Face mode, audio is sent for recognition and translation exactly as in Captions mode. When CatchLine reads your sentence aloud in the other person's language, it uses the iPhone's built-in voice on the device. The text isn't sent anywhere to make the speech, so nothing new leaves your iPhone.
 
 ## Where are my transcripts kept?
 

@@ -11,7 +11,7 @@ answer: >-
   Native speakers sound fast because they link words together, drop sounds and use idioms, and a heavy accent changes
   sounds you learned to expect. In the moment, ask them to slow down or rephrase, and confirm key points back. To
   keep up in meetings, calls on speaker and interviews, read along with live captions: CatchLine shows what's said on your
-  iPhone, with your language under each line.
+  iPhone, with each line in your language.
 who_for: "People who speak English, or another language, as a second language and lose track when native speakers talk fast or with a strong accent."
 not_for: "You want to improve your own accent or speaking (a speaking course or tutor fits better; CatchLine only helps you understand what others say)."
 schema: [Article, FAQPage, BreadcrumbList]
@@ -20,7 +20,7 @@ sources:
     title: "App Store: CatchLine"
     checked: 2026-12-05
 verify:
-  - claim: "Captions appear within a second or two, with the translation under each line"
+  - claim: "Captions appear within a second or two, with a translation of each line"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine steps: Settings for languages, Keywords, Start, Stop, Export"
     why: "Button names from the CatchLine support page; confirm in the shipping app"
@@ -34,7 +34,7 @@ status: approved
 
 # How to Understand Native Speakers Who Talk Fast
 
-Native speakers sound fast because they link words together, drop sounds and use idioms, and a heavy accent changes sounds you learned to expect. In the moment, ask them to slow down or rephrase, and confirm key points back. To keep up in meetings, calls on speaker and interviews, read along with live captions: CatchLine shows what's said on your iPhone, with your language under each line.
+Native speakers sound fast because they link words together, drop sounds and use idioms, and a heavy accent changes sounds you learned to expect. In the moment, ask them to slow down or rephrase, and confirm key points back. To keep up in meetings, calls on speaker and interviews, read along with live captions: CatchLine shows what's said on your iPhone, with each line in your language.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
@@ -67,10 +67,10 @@ For many learners, reading is easier than listening when speech is fast. Caption
 1. Open CatchLine. In Settings, set the language you're listening to and the language to translate into.
 2. Under Keywords, add names, company names and jargon you expect to hear. These are often the words that get lost.
 3. Put your iPhone near the speaker, or next to your computer's speaker in a video call, and tap Start.
-4. Read along. Captions appear within a second or two, with the translation under each line.
+4. Read along. Captions appear within a second or two, with a translation of each line.
 5. Tap Stop, then Export to review the conversation later at your own pace.
 
-Automatic captions have limits too: very fast speech, heavy accents, noise and people talking over each other cause mistakes. When a line looks wrong, ask, the same as you would without captions. CatchLine only shows captions; it doesn't speak for you or suggest what to say.
+Automatic captions have limits too: very fast speech, heavy accents, noise and people talking over each other cause mistakes. When a line looks wrong, ask, the same as you would without captions. In Captions mode CatchLine stays silent, and it never suggests what to say.
 
 ## How do I get better at understanding accents over time?
 

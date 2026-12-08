@@ -56,8 +56,10 @@ verify:
     why: "From Samsung US support on 2026-12-06; the menu path is from Samsung's regional pages, re-check on publish day"
   - claim: "CatchLine can't hear a FaceTime or WhatsApp call on the iPhone it runs on"
     why: "Follows from the help page (iOS doesn't let apps hear call audio); not tested with FaceTime or WhatsApp on a real device"
-  - claim: "CatchLine captions a call played on speaker from a laptop or another phone, with the translation under each line, in 60 languages; button names Settings, Keywords, Start, Stop, Export"
+  - claim: "CatchLine captions a call played on speaker from a laptop or another phone in Captions mode, with the translation in large text and the original in small grey text underneath, in 60 languages; button names Settings, Keywords, Start, Stop, Export"
     why: "From the App Store description and the help page; not tried on a real device for this page"
+  - claim: "CatchLine doesn't speak into calls; for in-person conversations, Face to Face mode reads your sentence aloud in the other person's language"
+    why: "2.0.1 正式版界面要核对"
 related: [/features, /download, /faq, /pricing]
 updated: 2027-01-19
 publish_on: 2027-01-19   # 排期：这天以前 build_site.py 不发这篇
@@ -124,12 +126,12 @@ For a WhatsApp call, the options come from your phone or a second device:
 Run the call on another device with the sound on speaker, and let CatchLine on your iPhone listen:
 
 1. Start the WhatsApp or FaceTime call on a laptop, a tablet or another phone, and turn the volume up.
-2. Open CatchLine on your iPhone. In Settings, choose the language you're listening to and the language to translate into. Add names under Keywords.
+2. Open CatchLine on your iPhone and choose Captions at the top. In Settings, choose the language you're listening to and the language to translate into. Add names under Keywords.
 3. Put your iPhone near the speaker and tap Start.
-4. Read each line with your language under it, and talk into the other device as usual.
+4. Read each line in your language in large text, with the original in small grey text underneath, and talk into the other device as usual.
 5. Tap Stop when the call ends, then Export if you want the text with timestamps.
 
-CatchLine can't hear a FaceTime or WhatsApp call on the iPhone it runs on, because iOS keeps call audio away from apps. CatchLine shows text only: the other person doesn't hear a translation. It's free for 3 minutes a day; longer calls need CatchLine Pro.
+CatchLine can't hear a FaceTime or WhatsApp call on the iPhone it runs on, because iOS keeps call audio away from apps. On calls, CatchLine shows text only: the other person doesn't hear a translation. For talking with someone in person, CatchLine's [Face to Face mode](/face-to-face-translation) reads your sentence aloud in their language. It's free for 3 minutes a day; longer calls need CatchLine Pro.
 
 ## Frequently asked questions
 

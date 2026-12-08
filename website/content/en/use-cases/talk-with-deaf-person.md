@@ -54,8 +54,10 @@ verify:
     why: "From rogervoice.com and the Rylo App Store page on 2026-12-06"
   - claim: "711 doesn't connect to IP CTS, VRS or IP Relay; call those users directly"
     why: "From the FCC 711 guide as quoted in a search excerpt on 2026-12-06; fcc.gov returned 403. Re-check in a browser"
-  - claim: "CatchLine in a face-to-face conversation: phone placed between two people, screen toward the reader, captions within a second or two, translation line under each caption; the translation line can be set to the reader's language; Start, Stop, Export, Settings"
-    why: "From the App Store page and help page; not tested face to face on a real device. Also confirm what the translation line shows when the listening and translation languages are the same, and whether text size can be enlarged in the app"
+  - claim: "CatchLine Captions mode in a face-to-face conversation: phone placed between two people, screen toward the reader, captions within a second or two; the translation (set to the reader's language) is the large line with the original in small grey text underneath; same language for both shows captions only; Start, Stop, Export, Settings"
+    why: "From the App Store page and help page; not tested face to face on a real device. Also confirm what a line shows when the listening and translation languages are the same, and whether text size can be enlarged in the app"
+  - claim: "Face to Face mode: set Their language and Your language (must differ); hold the bar, speak, let go; each of your sentences has Full screen, which shows the translation in big text (double-tapping the sentence also works); the sentence is also read aloud through the loudspeaker"
+    why: "2.0.1 正式版界面要核对"
 related: [/features, /download, /faq]
 updated: 2027-01-14
 publish_on: 2027-01-14   # 排期：这天以前 build_site.py 不发这篇
@@ -96,7 +98,7 @@ Use what's already on the phones first:
 | iPhone Live Speech | Speaks typed text aloud from the iPhone speaker; also works in FaceTime and phone calls | Free, built in | When the person you're talking with prefers to type |
 | Google Live Transcribe | Speech to text on screen; Android only | No price on Google's help page | When the person uses an Android phone |
 | Rogervoice Live tab, Rylo Live Transcribe | In-person captions in apps built for deaf and hard of hearing users | Rogervoice's Live tab is free | The person may already have one installed |
-| CatchLine | Live captions on iPhone, with a translation in one of 60 languages under each line | Free 3 minutes a day; Pro from $9.99 a month | When the person reads another language more easily than yours |
+| CatchLine | Live captions on iPhone, translated into one of 60 languages if needed, with the original in small text underneath | Free 3 minutes a day; Pro from $9.99 a month | When the person reads another language more easily than yours |
 
 To turn on Live Speech, open Settings, tap Accessibility, then Live Speech. Triple-click the side button to open the typing box.
 
@@ -105,7 +107,7 @@ To turn on Live Speech, open Settings, tap Accessibility, then Live Speech. Trip
 Put your phone where the other person can read it, and speak normally. These steps use CatchLine, and the same idea works with Live Captions:
 
 1. Ask first whether they'd like captions. Some people prefer lipreading or writing.
-2. Open CatchLine. In Settings, choose the language you speak and the language to show under each line. Pick the language the reader is most comfortable reading.
+2. Open CatchLine and choose Captions at the top. In Settings, choose the language you speak and the language to translate into. If you share a language, pick the same one for both and CatchLine shows captions only. Otherwise, pick the language the reader is most comfortable reading.
 3. Tap Start and allow microphone access.
 4. Hold or place the iPhone between you, screen toward them, close to your mouth.
 5. Talk one person at a time and pause briefly so they can catch up with the text.
@@ -114,6 +116,16 @@ Put your phone where the other person can read it, and speak normally. These ste
 8. Tap Stop when you're done. Export the text only if they agree.
 
 Captions appear within a second or two. Automatic captions make mistakes with noise, accents and several people talking at once, so check anything important.
+
+## What if we don't read the same language?
+
+Captions mode, set to the reader's language, already shows your speech translated for them. CatchLine's Face to Face mode is another option when you want to show one sentence at a time:
+
+1. Choose **Face to Face** at the top. Set **Their language** to the language they read and **Your language** to yours. The two must be different.
+2. Hold the bar at the bottom, say your sentence, and let go.
+3. Tap **Full screen** on your sentence, or double-tap it, to show the translation in big text, and turn the screen toward them.
+
+Face to Face also reads your sentence aloud through the speaker. For a deaf reader, the big text on screen is the part that matters. Machine translation makes mistakes, so write down anything important.
 
 ## When do I need a sign language interpreter?
 
@@ -146,7 +158,7 @@ Text messages and video calls, where the person can sign or lipread, are often e
 ## Frequently asked questions
 
 **What app can I use to communicate with a deaf person?**
-Start with what's free on your phone: typing in Notes, iPhone Live Captions for your speech, and Live Speech to read typed replies aloud. On Android, Google Live Transcribe captions speech. CatchLine adds a translation under each caption line.
+Start with what's free on your phone: typing in Notes, iPhone Live Captions for your speech, and Live Speech to read typed replies aloud. On Android, Google Live Transcribe captions speech. CatchLine can also translate captions into one of 60 languages.
 
 **How do I communicate with a deaf person without sign language?**
 Ask what they prefer. Face them, speak at a normal pace, and keep your mouth visible. Write or type key details, or use a caption app so they can read what you say.
@@ -163,6 +175,7 @@ Call or text their number as usual. If they use a relay or caption service, the 
 ## Next steps
 
 - [Best iPhone Apps for People Who Are Hard of Hearing](/use-cases/hard-of-hearing-conversations)
+- [Face to Face translation with CatchLine](/face-to-face-translation)
 - [See what CatchLine does](/features)
 - [Common questions about CatchLine](/faq)
 - [Download CatchLine](/download)

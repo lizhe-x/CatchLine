@@ -57,7 +57,7 @@ verify:
     why: "From their App Store listings on 2026-12-06 (developer claims, not tested); these two apps aren't in competitors.md yet, re-open both pages on publish day"
   - claim: "Google Translate has no feature that translates phone calls"
     why: "From competitors.md (Google Translate help pages, 2026-12-05); re-check the App Store listing on publish day"
-  - claim: "CatchLine captions a call on speaker on another device through the iPhone microphone, with the translation under each line, in 60 languages; doesn't speak the translation; button names Settings, Start, Stop, Export"
+  - claim: "CatchLine captions a call on speaker on another device through the iPhone microphone, with a translation of each line, in 60 languages; doesn't speak the translation; button names Settings, Start, Stop, Export"
     why: "From the App Store description and the help page; not tried on a real device for this page"
   - claim: "CatchLine needs an internet connection"
     why: "competitors.md says cloud recognition; confirm in the shipping app"
@@ -94,7 +94,7 @@ Prices vary by country and region.
 
 Decide this first, because it splits the options in two. If neither of you speaks the other's language, you need spoken translation in both directions: iPhone Live Translation, Galaxy AI Live Translate, Pixel Voice Translate or a call-through app. These speak your words to the other person and translate their replies for you.
 
-If you can speak the other person's language but find it hard to follow on the phone, or you answer in your own words, you only need to read along. That's what CatchLine does: it shows each line in the original language with your language under it, and you reply in your own words. Ask the other person before you keep a transcript.
+If you can speak the other person's language but find it hard to follow on the phone, or you answer in your own words, you only need to read along. That's what CatchLine does: it shows each line in your language, with the original in small text underneath, and you reply in your own words. Ask the other person before you keep a transcript.
 
 ## Which option fits my phone and my call?
 
@@ -116,7 +116,7 @@ Every option trades something away:
 - **iPhone Live Translation** needs an Apple Intelligence iPhone and covers about 10 call languages. It isn't available everywhere; Apple says Live Translation features might not be available in all regions or languages.
 - **Galaxy AI and Pixel** only help if you own one of those phones. Samsung says only one person on the call should use Live Translate at a time.
 - **Call-through apps** cost money per call, and you place calls through them rather than your usual Phone app. Their language counts and prices come from their own listings, so try a short call before you rely on one.
-- **CatchLine** can't hear a call on the iPhone it runs on, because iOS doesn't let apps hear phone-call audio. It needs a second device on speaker, doesn't speak for you, and needs an internet connection. The free tier is 3 minutes a day.
+- **CatchLine** can't hear a call on the iPhone it runs on, because iOS doesn't let apps hear phone-call audio. It needs a second device on speaker, doesn't speak into the call, and needs an internet connection. The free tier is 3 minutes a day.
 
 All automatic translation can be wrong. Confirm dates, amounts and instructions, ideally in writing.
 
@@ -127,7 +127,7 @@ Put the call on speaker on another device and let CatchLine listen:
 1. Open CatchLine. In Settings, choose the language you're listening to and the language to translate into.
 2. Make or answer the call on a landline, a work phone, a second phone or a computer, and turn on its speaker.
 3. Put your iPhone close to that speaker and tap Start.
-4. Read each line with your language under it, and answer in your own words.
+4. Read each line in your language, and answer in your own words.
 5. Tap Stop when the call ends, then Export if you want the text with timestamps.
 
 CatchLine doesn't replace a professional interpreter. For medical, legal or money matters, ask whether the other side can provide one.
