@@ -1,0 +1,47 @@
+{
+ "file": "P1.wav",
+ "engines": [
+  "placeholder"
+ ],
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "P1 不加速，只加手机音色 highpass=f=280,lowpass=f=6500",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "layout": "一句接一句（开头、结尾各 0.5 秒）",
+ "date": "2026-12-08",
+ "use": "手机读出来的那句：只给成片音轨用，录制日不放（真手机在读）",
+ "duration": 4.1,
+ "speakers": {
+  "phone": {
+   "voice": "Matthew",
+   "language": "en-US",
+   "lines": [
+    "P1"
+   ],
+   "words": 9,
+   "speaking_sec": 3.1,
+   "wpm": 174.2
+  }
+ },
+ "sentences": [
+  {
+   "id": "P1",
+   "who": "phone",
+   "voice": "Matthew",
+   "language": "en-US",
+   "engine": "placeholder",
+   "text": "Fish tacos, no cilantro, and sauce on the side.",
+   "start": 0.5,
+   "end": 3.6,
+   "gap_before": 0.5,
+   "raw_sec": null,
+   "words": 9,
+   "placeholder": true
+  }
+ ],
+ "placeholder": true,
+ "placeholder_lines": [
+  "P1"
+ ],
+ "placeholder_note": "这些句子是静音占位（AWS 没登录），长度按估计；不能录制、不能进成片。登录后不带 --placeholder 重跑"
+}
