@@ -18,6 +18,30 @@
       "detail": "Start with no quota left: between captions.start_requested and the paywall sheet, a 414–618 ms main-thread hang (watchdog) in each run. Simulator only so far; cause not traced (StoreKit product loading or the sheet's first layout are candidates).",
       "where": "CaptionScreen start → Captioner quota path → PaywallSheet",
       "evidence": "metrics/AppFlowTests.testQuotaRunOutShowsPaywall.jsonl in every report (hang after captions.start_tap)"
+    },
+    {
+      "title": "Real iPhone: Stop in face to face freezes the screen ~0.7 s once the phone has spoken",
+      "detail": "iPhone 11 Pro Max (iOS 27.2.1), 2.0.1 (10): every Stop in face to face after the phone had read at least one sentence aloud blocked the main thread 663–716 ms (8 of 8 per run; the watchdog's hang starts at captions.stop_requested and audio.stop comes ~700 ms later). The same Stop takes ~0.12 s when the phone never spoke in that session (tap → listen → Stop) and in caption mode. Likely cause: MicrophoneSource.stop() deactivates the shared AVAudioSession (setActive(false, .notifyOthersOnDeactivation)) on the main thread while SpeechPlayer's EngineAudioOutput engine is still running; iOS waits, then refuses to deactivate with I/O running, so the session may also stay active (other apps not told to resume). Not seen on the simulator. A user sees the Stop button and the screen not react for about 0.7 s. Not a crash and nothing is lost.",
+      "where": "ios/Catchline/Captioning/AudioCapture.swift MicrophoneSource.stop() (setActive(false) after engine.stop()); ios/Catchline/FaceToFace/SpeechPlayer.swift EngineAudioOutput (its engine is never stopped)",
+      "evidence": "/Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161929/report.md 'Hangs' (e.g. FaceToFaceTests.testHoldSpeakRelease: hang 714 ms at captions.stop_requested, audio.stop +701 ms) and variants/device/metrics/*.jsonl; same in /Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161048"
+    },
+    {
+      "title": "Real iPhone: a cold press blocks the main thread ~0.36 s (microphone start ~0.16 s of it)",
+      "detail": "Pre-existing (the simulator showed ~0.3 s). On the iPhone 11 Pro Max the press that starts a session blocked the main thread 296–499 ms (median 357; watchdog hang at bar.down), of which MicrophoneSource.start() (AVAudioSession category + setActive + AVAudioEngine start, on the main thread) took 100–287 ms (median 156; 302 ms the first time after install). The microphone delivered audio 113–316 ms after the touch (median ~186). The build-10 touch timestamps keep the tap/hold decision right: a tap handled 364 ms late was still a tap. A user sees the bar's pressed look ~0.35 s after the haptic.",
+      "where": "ios/Catchline/Captioning/Captioner.swift start() → MicrophoneSource.start() (AudioCapture.swift) on the main actor",
+      "evidence": "/Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161929/report.md 'Only on the iPhone' and 'Hangs'; mic.start / mic.started / mic.first_chunk lines in variants/device/metrics/DeviceTests.testColdPressFirstWord.jsonl"
+    },
+    {
+      "title": "Observation (real iPhone): the first sentence read aloud after a pause takes ~1 s",
+      "detail": "Release → first sound handed to the player was 0.25–0.49 s for most sentences but 0.99–1.10 s for the first one spoken after ~30 s without speech (AVSpeechSynthesizer took ~0.67–0.72 s to produce its first audio); audible at the phone 71–149 ms after that. Release → audible: median 0.52 s, worst 1.07–1.21 s, within the 1.5 s spec. A cold press doesn't call engine.prepare(language:) (only the warm press path does).",
+      "where": "ios/Catchline/FaceToFace/Speech.swift SystemSpeechEngine; FaceToFace.swift press()/coldPress",
+      "evidence": "speech.requested → speech.first_sound in /Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161929/variants/device/metrics/FaceToFaceTests.testHoldSpeakRelease.jsonl (671 ms) and /Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161048/variants/device/metrics/DeviceTests.testOwnVoiceIsNotCaptioned.jsonl (723 ms)"
+    },
+    {
+      "title": "Observation (real iPhone): recognition through the air varies a lot for the synthetic Chinese voice",
+      "detail": "Same clips, same phone: Spanish and English 0–5 % CER; Chinese 0–27 % typically (“去火车站” often heard as “是我车上”), with outliers of 64 % (“非常感谢你的帮助” → “各位乘客，现已在关注”) and, once when the speech began ~0.12 s before the microphone opened, a two-way session invented Spanish words (“你好，请问—— Un momento, por favor— 我”). The simulator's clean feed gives 0–9 %. The first word “你好” came through in all 22 cold presses, including the 4 where ~0.12 s were said before the microphone opened, so the simulator's suspicion (speech within ~0.2 s of the microphone loses its first word) did not show on the phone. Mostly the test setup (macOS `say` voice from the Mac mini's small speaker); real voices need a human check.",
+      "where": "Soniox stt-rt-v5 through MicrophoneSource (no app logic involved that the simulator doesn't also run)",
+      "evidence": "'Per clip' and 'Cold presses' tables in /Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161048/report.md and /Volumes/zheli/devtools/selftest-reports/2.0.1-10-device-20261208-161929/report.md; test.recognition lines in variants/device/metrics/*.test.jsonl"
     }
   ]
 }
