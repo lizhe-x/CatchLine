@@ -73,6 +73,54 @@ def launches(events):
     return runs
 
 
+def clip_texts():
+    """Clip name → the sentence it says (sentences.json)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sentences.json")
+    with open(path) as f:
+        return {name: c.get("text", "") for name, c in json.load(f)["clips"].items()}
+
+
+MAX_CER = 0.25  # same as SelfTestCase.maxCER
+
+
+def cer(expected, recognized):
+    """Character error rate ignoring case, spaces and punctuation (as SelfTestCase)."""
+    import unicodedata
+
+    def norm(s):
+        return [c for c in s.lower() if not c.isspace() and not unicodedata.category(c).startswith(("P", "S"))]
+
+    a, b = norm(expected), norm(recognized)
+    if not a:
+        return 0.0
+    prev = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1]))
+        prev = cur
+    return prev[len(b)] / len(a)
+
+
+def recognized_text(run, onset, end, next_onset):
+    """Final speech from the clip's onset to the first endpoint / finalize
+    answer after it ends (same rule as SelfTestCase.checkRecognition)."""
+    until = min(next_onset, end["t"] + 8000)
+    text = ""
+    for e in run:
+        if e["t"] > until:
+            break
+        if e["e"] != "tokens" or e["t"] < onset["t"]:
+            continue
+        text += e.get("fs", "")
+        if e["t"] >= end["t"] and (e.get("end") or e.get("fin")):
+            break
+    return text
+
+
+TEXTS = clip_texts()
+
+
 def after(events, name, t, until=None, pred=lambda e: True):
     for e in events:
         if e["e"] == name and e["t"] >= t and (until is None or e["t"] <= until) and pred(e):
@@ -117,6 +165,12 @@ def scenario_metrics(events):
             finals = [e for e in window if e.get("fs")]
             translations = [e for e in window if e.get("ft")]
             clip = {"scenario_clip": onset["clip"], "lost_ms": onset.get("lost_ms", 0)}
+            interrupted = any(e["e"] in ("captions.stop_requested", "mode.switch") and onset["t"] <= e["t"] <= end["t"] for e in run)
+            expected = TEXTS.get(onset["clip"], "")
+            if expected and not interrupted:
+                heard = recognized_text(run, onset, end, min([o["t"] for o in onsets if o["t"] > onset["t"]] + [float("inf")]))
+                clip["cer"] = cer(expected, heard)
+                clip["heard"] = heard
             if first_caption:
                 clip["onset_to_first_caption_ms"] = first_caption["t"] - onset["t"]
             if first_translation:
@@ -388,15 +442,23 @@ def main():
         md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['max'])} | "
                   f"{fmt(r['limit'])} | {fmt(r['previous'])} | {r['status']} |")
     md.append("\n## Per clip (main device)\n")
-    md.append("| Scenario | Clip | Lost at start | Onset → caption | Onset → translation | End → final | End → translation done |")
-    md.append("|---|---|---|---|---|---|---|")
+    md.append(f"Recognition accuracy: character error rate of the recognized speech against the clip's script "
+              f"(sentences.json); the tests fail above {int(MAX_CER * 100)} %. – = not checked (clip cut short).\n")
+    md.append("| Scenario | Clip | Lost at start | Onset → caption | Onset → translation | End → final | End → translation done | Recognition (CER) | Recognized |")
+    md.append("|---|---|---|---|---|---|---|---|---|")
     for (v, label), m in sorted(per_scenario.items()):
         if v != "main":
             continue
         for c in m["clips"]:
+            acc = "–"
+            if "cer" in c:
+                acc = f"{c['cer'] * 100:.0f} %" + (" **over**" if c["cer"] > MAX_CER else "")
+            heard = c.get("heard", "").strip().replace("|", "/")
+            if len(heard) > 60:
+                heard = heard[:57] + "…"
             md.append(f"| {label} | {c['scenario_clip']} | {fmt(c.get('lost_ms'))} | {fmt(c.get('onset_to_first_caption_ms'))} | "
                       f"{fmt(c.get('onset_to_first_translation_ms'))} | {fmt(c.get('end_to_final_caption_ms'))} | "
-                      f"{fmt(c.get('end_to_translation_done_ms'))} |")
+                      f"{fmt(c.get('end_to_translation_done_ms'))} | {acc} | {heard} |")
     md.append("\n## Hangs (> 250 ms, main thread)\n")
     for (v, label), m in sorted(per_scenario.items()):
         if m["hangs"] or m["launch_hangs"]:

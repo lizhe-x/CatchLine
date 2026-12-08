@@ -139,6 +139,12 @@ nonisolated enum HangWatchdog {
 /// every time). The clip plays `delay` seconds later on the feed's timeline,
 /// whether or not the "microphone" is running then: speech that starts
 /// before capture does is lost, as it would be in the room.
+///
+/// While the "microphone" runs, a clip's start is rounded up to its 100 ms
+/// chunk grid, so the audio Soniox gets is the same from run to run: its
+/// reading of a sentence's first word changes with where that word falls
+/// (measured 2026-12-08: the same clip 0 % or 57 % CER on a few ms' shift),
+/// which made the recognition-accuracy check flaky.
 nonisolated final class ScenarioFeed: @unchecked Sendable {
     struct Cue {
         var on: String
@@ -179,6 +185,8 @@ nonisolated final class ScenarioFeed: @unchecked Sendable {
     private var counts: [String: Int] = [:]
     private var playing: [Playing] = []
     private var cache: [String: [Int16]] = [:]
+    /// When the running "microphone" started (its chunk grid), nil when off.
+    private var grid: Double?
 
     private init(cues: [Cue]) {
         self.cues = cues
@@ -200,7 +208,10 @@ nonisolated final class ScenarioFeed: @unchecked Sendable {
                 SelfTest.mark("clip.error", ["clip": cue.name])
                 continue
             }
-            let start = now + cue.delay * 1000
+            var start = now + cue.delay * 1000
+            if let grid = lock.withLock({ grid }), start > grid {
+                start = grid + ((start - grid) / 100).rounded(.up) * 100
+            }
             SelfTest.mark("clip.scheduled", ["clip": cue.name, "start": start, "trigger": event])
             lock.withLock {
                 playing.append(Playing(name: cue.name, samples: samples, startMs: start, onsetMs: cue.onsetMs, endMs: cue.endMs))
@@ -242,6 +253,11 @@ nonisolated final class ScenarioFeed: @unchecked Sendable {
         }
         for (event, fields, time) in events { SelfTest.mark(event, fields, at: time) }
         return out
+    }
+
+    /// The "microphone" started at `start` (nil: stopped).
+    func setGrid(_ start: Double?) {
+        lock.withLock { grid = start }
     }
 
     /// Nothing is listening: clips that ended meanwhile were never heard.
@@ -297,6 +313,7 @@ nonisolated final class ScenarioAudioSource: AudioSource, @unchecked Sendable {
         let chunkMs = 100.0
         let start = SelfTest.nowMs()
         feed.idle(until: start)
+        feed.setGrid(start)
         SelfTest.mark("audio.start", [:], at: start)
         var from = start
         func tick() {
@@ -313,6 +330,7 @@ nonisolated final class ScenarioAudioSource: AudioSource, @unchecked Sendable {
 
     func stop() {
         lock.withLock { running = false }
+        feed.setGrid(nil)
         SelfTest.mark("audio.stop")
     }
 }

@@ -142,13 +142,13 @@ struct TalkBar: View {
         }
     }
 
-    private func touchDown() {
+    private func touchDown(at date: Date) {
         #if DEBUG
-        SelfTest.mark("bar.down")
+        SelfTest.mark("bar.down", ["late_ms": (Date.now.timeIntervalSince(date) * 1000).rounded()])
         #endif
         haptics.play(pad.touchDown())
         cancelledAt = nil
-        faceToFace.press()
+        faceToFace.press(at: date)
     }
 
     private func touchMoved(_ inside: Bool) {
@@ -156,9 +156,9 @@ struct TalkBar: View {
         faceToFace.move(inside: inside)
     }
 
-    private func touchUp(_ inside: Bool) {
+    private func touchUp(_ inside: Bool, at date: Date) {
         #if DEBUG
-        SelfTest.mark("bar.up", ["inside": inside])
+        SelfTest.mark("bar.up", ["inside": inside, "late_ms": (Date.now.timeIntervalSince(date) * 1000).rounded()])
         #endif
         let haptic = pad.touchUp(inside: inside)
         haptics.play(haptic)
@@ -170,7 +170,7 @@ struct TalkBar: View {
                 if cancelledAt == now { cancelledAt = nil }
             }
         }
-        faceToFace.release(inside: inside)
+        faceToFace.release(inside: inside, at: date)
     }
 
     private func fill(_ state: FaceToFace.TalkState) -> Color {
@@ -215,9 +215,11 @@ final class TalkHaptics {
 /// A plain UIView that reports touches as they happen: no gesture
 /// recognizer in between, so touch-down isn't held back.
 struct TalkTouchArea: UIViewRepresentable {
-    var onDown: () -> Void
+    /// When the finger touched (the touch's own time, not when it's handled).
+    var onDown: (Date) -> Void
     var onMove: (Bool) -> Void
-    var onUp: (Bool) -> Void
+    /// Inside the bar?, and when the finger lifted.
+    var onUp: (Bool, Date) -> Void
     var onSystemCancel: () -> Void = {}
 
     func makeUIView(context: Context) -> TouchView {
@@ -236,16 +238,22 @@ struct TalkTouchArea: UIViewRepresentable {
     }
 
     final class TouchView: UIView {
-        var onDown: () -> Void = {}
+        var onDown: (Date) -> Void = { _ in }
         var onMove: (Bool) -> Void = { _ in }
-        var onUp: (Bool) -> Void = { _ in }
+        var onUp: (Bool, Date) -> Void = { _, _ in }
         var onSystemCancel: () -> Void = {}
         private var tracking: UITouch?
+
+        /// A touch's timestamp (seconds since boot) as a date.
+        private static func date(of touch: UITouch) -> Date {
+            let age = ProcessInfo.processInfo.systemUptime - touch.timestamp
+            return Date.now.addingTimeInterval(-max(0, age))
+        }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard tracking == nil, let touch = touches.first else { return }
             tracking = touch
-            onDown()
+            onDown(Self.date(of: touch))
         }
 
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -256,7 +264,7 @@ struct TalkTouchArea: UIViewRepresentable {
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard let tracking, touches.contains(tracking) else { return }
             self.tracking = nil
-            onUp(isInside(tracking))
+            onUp(isInside(tracking), Self.date(of: tracking))
         }
 
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {

@@ -81,6 +81,25 @@ struct WindowAtStreamStartTests {
         #expect(rig.captioner.isRunning) // still listening
     }
 
+    /// A tap whose lift is handled late (the main thread was busy starting
+    /// the microphone) is still a tap: timed by the touches, not by when
+    /// they were handled. No finalize, no "which language?" over silence.
+    @Test func lateHandledColdTapIsStillATap() async {
+        let rig = ColdStartRig(their: Language.auto)
+        let touched = Date.now
+        rig.f2f.press(at: touched)
+        await waitFor { rig.captioner.isRunning }
+        for _ in 0..<3 { rig.captioner.feedForTesting(Data(count: 3200)) }
+        try? await Task.sleep(for: .milliseconds(350)) // handled 0.35 s+ after the touch…
+        rig.f2f.release(inside: true, at: touched.addingTimeInterval(0.08)) // …of an 80 ms tap
+        for _ in 0..<5 { rig.captioner.feedForTesting(Data(count: 3200)) }
+        await waitFor { rig.captioner.pendingForTesting.filter { $0.audioBytes > 0 }.count >= 4 }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(finalizes(rig.captioner.pendingForTesting).isEmpty)
+        #expect(rig.f2f.talk == .idle)
+        #expect(rig.captioner.isRunning)
+    }
+
     /// A cold hold: audio first, one finalize — the closing one — and the
     /// words in the window are still spoken once.
     @Test func coldHoldSendsOnlyTheClosingFinalize() async {

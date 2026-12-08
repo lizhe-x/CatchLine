@@ -330,9 +330,9 @@ final class FaceToFace {
     /// Not listening yet: the touch starts the session. A hold is also the
     /// first utterance (its audio is captured from the start and sent once
     /// the stream is up); a tap just starts listening.
-    private func coldPress() {
+    private func coldPress(at date: Date) {
         guard cold == .none, captioner.status != .stopping else { return }
-        gesture.press(at: .now)
+        gesture.press(at: date)
         talk = .holding
         if notice != nil { notice = nil }
         if consentRequired() {
@@ -404,15 +404,18 @@ final class FaceToFace {
     /// Finger down. Only cheap, order-critical work happens here; the talk
     /// bar has already shown the press and played the haptic itself, and
     /// anything slower (stopping playback, warming the voice) runs right after.
-    func press() {
+    ///
+    /// `at`: when the finger actually touched (the touch's own timestamp), so
+    /// a busy main thread can't stretch a tap into a hold (see `release`).
+    func press(at date: Date = .now) {
         #if DEBUG
         SelfTest.mark("f2f.press", ["listening": captioner.isRunning])
         #endif
         guard !gesture.isPressed else { return }
-        guard captioner.isRunning else { return coldPress() }
+        guard captioner.isRunning else { return coldPress(at: date) }
         guard captioner.isFaceToFace else { return }
         holdStartedSession = false
-        gesture.press(at: .now)
+        gesture.press(at: date)
         talk = .holding
         if tipRowID != nil { tipRowID = nil } // not while holding the bar
         guard let open = captioner.pressToTalk() else { return }
@@ -437,9 +440,13 @@ final class FaceToFace {
         return true
     }
 
-    func release(inside: Bool) {
+    /// `at`: when the finger actually lifted. A cold start keeps the main
+    /// thread busy starting the microphone, so the lift of a quick tap can be
+    /// handled 0.3 s+ late; timed by handling, that tap read as a hold, sent a
+    /// `finalize` over silence and Soniox invented a word (self-test
+    /// 2026-12-08: "的。" before anyone spoke, then "which language?").
+    func release(inside: Bool, at now: Date = .now) {
         guard gesture.isPressed else { return }
-        let now = Date.now
         switch cold {
         case .starting:
             // The session isn't up yet: finish once it is (the audio is safe).

@@ -126,6 +126,7 @@ class SelfTestCase: XCTestCase {
     }
 
     override func tearDownWithError() throws {
+        checkRecognition()
         if (testRun?.totalFailureCount ?? 0) > 0 {
             snap("at-failure")
         }
@@ -133,6 +134,66 @@ class SelfTestCase: XCTestCase {
             stopListeningIfNeeded()
             app.terminate()
         }
+    }
+
+    // MARK: - Recognition accuracy (build 10)
+
+    /// Highest character error rate accepted for a clip's recognized text.
+    /// Clean synthetic speech measures 0–10 %; the build-10 regression this
+    /// guards against ("非常感谢你的帮助" → "会从短线里的帮助") was 33–40 %.
+    static let maxCER = 0.25
+
+    /// Every clip the app heard in full must come back close to its script
+    /// (sentences.json): the final speech from its onset up to the first
+    /// endpoint / finalize answer after it ends. Clips cut short by a stop or
+    /// a mode switch are skipped. Logged as `test.recognition` for the report.
+    func checkRecognition() {
+        let all = events()
+        for (index, onset) in all.enumerated() where onset["e"] as? String == "clip.onset" {
+            guard let name = onset["clip"] as? String, let clip = Clip.all[name], !clip.text.isEmpty,
+                  let t0 = onset["t"] as? Double else { continue }
+            let later = all[(index + 1)...]
+            guard let endEvent = later.first(where: { $0["e"] as? String == "clip.end" && $0["clip"] as? String == name }),
+                  let tEnd = endEvent["t"] as? Double else { continue }
+            let interrupted = later.contains { e in
+                let t = e["t"] as? Double ?? 0
+                return t <= tEnd && ["captions.stop_requested", "mode.switch"].contains(e["e"] as? String ?? "")
+            }
+            if interrupted { continue }
+            let nextOnset = later.first { $0["e"] as? String == "clip.onset" }?["t"] as? Double ?? .infinity
+            let until = min(nextOnset, tEnd + 8000)
+            var text = ""
+            for e in later {
+                let t = e["t"] as? Double ?? 0
+                if t > until { break }
+                guard e["e"] as? String == "tokens", t >= t0 else { continue }
+                text += e["fs"] as? String ?? ""
+                if t >= tEnd, e["end"] != nil || e["fin"] != nil { break }
+            }
+            let cer = Self.characterErrorRate(expected: clip.text, recognized: text)
+            log("test.recognition", ["clip": name, "cer": cer, "text": text])
+            XCTAssertLessThanOrEqual(cer, Self.maxCER,
+                                     "\(name) recognized as “\(text)” (CER \(Int((cer * 100).rounded())) %), expected “\(clip.text)”")
+        }
+    }
+
+    /// Levenshtein distance over characters, ignoring case, spaces and
+    /// punctuation, divided by the expected length.
+    static func characterErrorRate(expected: String, recognized: String) -> Double {
+        func norm(_ s: String) -> [Character] {
+            Array(s.lowercased().filter { !$0.isWhitespace && !$0.isPunctuation && !$0.isSymbol })
+        }
+        let a = norm(expected), b = norm(recognized)
+        guard !a.isEmpty else { return 0 }
+        var previous = Array(0...b.count)
+        for i in 1...a.count {
+            var current = [i] + Array(repeating: 0, count: b.count)
+            for j in stride(from: 1, through: b.count, by: 1) {
+                current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            }
+            previous = current
+        }
+        return Double(previous[b.count]) / Double(a.count)
     }
 
     var metricsPath: String { "\(SelfTestEnv.metricsDir)/\(label).jsonl" }

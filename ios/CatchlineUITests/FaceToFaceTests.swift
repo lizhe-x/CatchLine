@@ -211,7 +211,14 @@ final class FaceToFaceTests: SelfTestCase {
 
     func testFullScreenTipAtMostThreeTimes() throws {
         // Shown twice before: this session shows it the third and last time.
-        launchFaceToFace(their: "es", cues: [Cue(on: "bar.down", n: 0, delay: 0.4, clip: "me_zh_thanks")],
+        // The speech starts a fixed 0.2 s after the microphone, not 0.4 s
+        // after the touch: Soniox's reading of "非常感谢" depends on how much
+        // audio comes before it (0 % or 36–57 % CER as the simulator's mic
+        // start moved 0.1–0.4 s, both in build 9 and 10), and the recognition
+        // check needs the same audio every run. Cold holds that start on the
+        // touch (and measure what's lost before the mic) are in testHoldSpeakRelease.
+        let thanks = Cue(on: "audio.start", n: 0, delay: 0.2, clip: "me_zh_thanks")
+        launchFaceToFace(their: "es", cues: [thanks],
                          seed: ["fullScreenTipDisplays": 2])
         var t = hold("me_zh_thanks")
         waitForEvent("speech.end", after: t, timeout: 25)
@@ -222,7 +229,7 @@ final class FaceToFaceTests: SelfTestCase {
         waitForEvent("captions.stopped", timeout: 10)
         app.terminate()
 
-        launch(reset: false, cues: [Cue(on: "bar.down", n: 0, delay: 0.4, clip: "me_zh_thanks")])
+        launch(reset: false, cues: [thanks])
         expectVisible("talkbar", timeout: 15)
         t = hold("me_zh_thanks")
         waitForEvent("speech.end", after: t, timeout: 25)
