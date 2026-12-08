@@ -803,7 +803,7 @@ final class Captioner {
         let source: AudioSource = ScenarioFeed.shared.map { ScenarioAudioSource(feed: $0, loudspeaker: loudspeaker) }
             ?? AppConfig.audioFilePath.map { FileSource(path: $0, loudspeaker: loudspeaker) }
             ?? MicrophoneSource(loudspeaker: loudspeaker)
-        return SessionRecorder.wrap(source)
+        return SessionRecorder.wrap(MicProbe.wrap(source)) // MicProbe: real-iPhone self-test only
         #else
         return MicrophoneSource(loudspeaker: loudspeaker)
         #endif
