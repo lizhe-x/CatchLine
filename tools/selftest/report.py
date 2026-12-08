@@ -300,7 +300,11 @@ def device_metrics(events):
         m["clock_rtt_ms"] += [e["rtt_ms"] for e in run if e["e"] == "clock.sync"]
         m["speech_peak_db"] += [e["peak_db"] for e in run if e["e"] == "clip.end" and e.get("peak_db") is not None
                                 and e.get("clip") != "click"]
-        m["noise_floor_db"] += [e["floor_db"] for e in run if e["e"] == "clip.heard" and e.get("floor_db") is not None]
+        # The room before anyone speaks: the first sound onset after each microphone start.
+        for first in (e for e in run if e["e"] == "mic.first_chunk"):
+            onset = after(run, "mic.sound_on", first["t"] - 200, until=first["t"] + 3000)
+            if onset and onset.get("floor_db") is not None:
+                m["noise_floor_db"].append(onset["floor_db"])
     m["stall_count"] = [sum(m["stall_count"])]
     return m
 
@@ -616,8 +620,15 @@ def main():
             md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['max'])} | "
                       f"{fmt(r['limit'])} | {fmt(r['previous'])} | {r['status']} |")
     md.append(f"\n## Per clip ({'real iPhone' if device_mode else 'main device'})\n")
-    md.append(f"Recognition accuracy: character error rate of the recognized speech against the clip's script "
-              f"(sentences.json); the tests fail above {int(MAX_CER * 100)} %. – = not checked (clip cut short).\n")
+    if device_mode:
+        over = [c for (v, _), m in per_scenario.items() if v == primary for c in m["clips"] if c.get("cer", 0) > MAX_CER]
+        heard = [c for (v, _), m in per_scenario.items() if v == primary for c in m["clips"] if "cer" in c]
+        md.append(f"Recognition accuracy: character error rate against the clip's script (sentences.json). Through the air it "
+                  f"is reported, not asserted (the simulator asserts ≤ {int(MAX_CER * 100)} %): {len(over)} of {len(heard)} "
+                  f"clips over {int(MAX_CER * 100)} % this run. – = not checked (clip cut short).\n")
+    else:
+        md.append(f"Recognition accuracy: character error rate of the recognized speech against the clip's script "
+                  f"(sentences.json); the tests fail above {int(MAX_CER * 100)} %. – = not checked (clip cut short).\n")
     if device_mode:
         md.append("Onsets are when the Mac scheduled the speech to be heard, on the phone's clock (the click calibration "
                   "above: right to about ±20 ms). First sound Δ: the first sound the phone's microphone picked up near "

@@ -249,7 +249,12 @@ for name in os.listdir(sys.argv[1]):
         info = json.load(open(os.path.join(d, "run.json")))
     except (OSError, ValueError):
         continue
-    if info.get("mode") in ("quick", "full") and os.path.exists(os.path.join(d, "summary.json")):
+    try:
+        summary = json.load(open(os.path.join(d, "summary.json")))["summary"]
+    except (OSError, ValueError, KeyError):
+        continue
+    # A whole run (not an --only one): it has the speech timings.
+    if info.get("mode") in ("quick", "full") and summary.get("onset_to_first_caption_ms") is not None:
         runs.append((os.path.getmtime(os.path.join(d, "summary.json")), d))
 print(max(runs)[1] if runs else "")
 PY

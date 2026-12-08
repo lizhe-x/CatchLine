@@ -10,12 +10,6 @@ final class DeviceTests: SelfTestCase {
         try super.setUpWithError()
     }
 
-    /// Measured here, not asserted: the cold presses start speaking before or
-    /// right as the microphone opens on purpose (their table in the report has
-    /// each sentence's CER), and the own-voice test is about the echo. The
-    /// recognition check proper runs in the other scenarios.
-    override func recognitionChecked(lostMs: Double) -> Bool { false }
-
     private func launchFaceToFace(cues: [Cue]) {
         launch(seed: Self.baseSeed.merging(["captionMode": "faceToFace", "sourceLang": "es"]) { $1 }, cues: cues)
         expectVisible("talkbar", timeout: 15, "talk bar")

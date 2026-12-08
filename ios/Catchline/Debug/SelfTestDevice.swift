@@ -413,15 +413,22 @@ nonisolated final class RemoteCues: @unchecked Sendable {
 nonisolated enum OwnVoice {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var firstSound: Double?
+    nonisolated(unsafe) private static var lastStart = 0.0
 
     static func notify(_ event: String, at t: Double) {
         switch event {
         case "speech.first_sound":
             lock.withLock { firstSound = t }
             ClipTimeline.at(t + 1500) { audible(after: t) }
+        case "speech.start":
+            lock.withLock { lastStart = t }
         case "speech.end":
             let began = lock.withLock { firstSound }
-            ClipTimeline.at(t + 1500) { tail(began: began, end: t) }
+            ClipTimeline.at(t + 1500) {
+                // Another sentence started right away (a replay switch): no tail to measure.
+                guard lock.withLock({ lastStart }) < t - 1 || lock.withLock({ lastStart }) > t + 900 else { return }
+                tail(began: began, end: t)
+            }
         default:
             break
         }
