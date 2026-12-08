@@ -429,13 +429,16 @@ struct ModeChooserCard: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 12) {
-                ForEach(CaptionMode.allCases) { mode in
-                    row(ModeIntro.of(mode))
+            // Scrolls rather than squeezing: titles and bodies always wrap in
+            // full (the English title was cut to "…in front o…" in a medium sheet).
+            ScrollView {
+                VStack(spacing: 12) {
+                    ForEach(CaptionMode.allCases) { mode in
+                        row(ModeIntro.of(mode))
+                    }
                 }
-                Spacer(minLength: 0)
+                .padding(16)
             }
-            .padding(16)
             .navigationTitle("What do you want to do?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -444,7 +447,9 @@ struct ModeChooserCard: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // Full height: both choices are visible at once on every iPhone,
+        // even with the longest language and large text.
+        .presentationDetents([.large])
     }
 
     private func row(_ intro: ModeIntro) -> some View {
@@ -460,9 +465,11 @@ struct ModeChooserCard: View {
                     Text(intro.title)
                         .font(.headline)
                         .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(intro.body)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     // The name on the switch at the top, so the two connect.
                     Text(intro.name)
                         .font(.caption.weight(.semibold))

@@ -128,6 +128,10 @@ final class Captioner {
         case capture(AudioCaptureEvent)
         case open(Int)
         case close(Int)
+        /// The stream start opens the window (no `finalize`).
+        case openAtStart
+        /// End the window without a `finalize` (tap / slide-off).
+        case drop
     }
     /// Closed for silence: audio only feeds `preroll` until something loud.
     private var dormant = false
@@ -211,10 +215,12 @@ final class Captioner {
         audioContinuation = continuation
         var window: Int?
         if openTalkWindow, faceToFace {
+            // The stream start is the window's opening: no `finalize` over the
+            // first (silent) audio. The id is never sent; treat it as reached.
             holding = true
             window = nextMarker
             nextMarker += 1
-            continuation.yield(.open(window!)) // ahead of the first chunk
+            continuation.yield(.openAtStart) // ahead of the first chunk
         }
         let source = Self.makeSource(loudspeaker: faceToFace)
         do {
@@ -240,6 +246,8 @@ final class Captioner {
                     self.wakeForPress()
                     await self.route(self.line.open(id: id))
                 case let .close(id): await self.route(self.line.close(id: id))
+                case .openAtStart: self.line.openAtStreamStart()
+                case .drop: await self.route(self.line.dropWindow())
                 }
             }
         }
@@ -307,10 +315,25 @@ final class Captioner {
                 case let .capture(event): await self.handle(event)
                 case let .open(id): await self.route(self.line.open(id: id))
                 case let .close(id): await self.route(self.line.close(id: id))
+                case .openAtStart: self.line.openAtStreamStart()
+                case .drop: await self.route(self.line.dropWindow())
                 }
             }
         }
     }
+
+    /// Unit tests: what `Captioner.start(openTalkWindow:)` does for the window.
+    func openTalkWindowAtStartForTesting() -> Int? {
+        guard wantRunning, isFaceToFace, let audioContinuation else { return nil }
+        holding = true
+        let id = nextMarker
+        nextMarker += 1
+        audioContinuation.yield(.openAtStart)
+        return id
+    }
+
+    /// Unit tests: what waits to be sent (no stream in tests).
+    var pendingForTesting: [Outgoing] { pending }
 
     /// Unit tests: one microphone chunk into the pump.
     func feedForTesting(_ chunk: Data) {
@@ -380,6 +403,16 @@ final class Captioner {
         nextMarker += 1
         audioContinuation.yield(.close(id))
         return id
+    }
+
+    /// Tap or slide-off of a hold that started the session: end the window
+    /// without any `finalize` (nothing to slice, and a finalize over near
+    /// silence can make Soniox invent a word).
+    func dropTalkWindow() {
+        guard wantRunning, isFaceToFace, let audioContinuation else { return }
+        holding = false
+        lastSoundAt = .now
+        audioContinuation.yield(.drop)
     }
 
     /// The audio of the last closed talk window (pre-roll included).

@@ -238,38 +238,99 @@ struct HoldGestureTests {
 
 @MainActor
 struct TheirLanguageTests {
-    /// Measured 2026-12-06: a lone "¿Sí?" came back as English "See?".
-    @Test func aVeryShortFirstReplyDoesntLockTheLanguage() {
-        var d = TheirLanguageDetector(myLanguage: "zh")
-        #expect(d.observe([spoken("See?", "en")]) == nil)
-        #expect(d.observe([spoken("Claro.", "es")]) == nil) // en 3 vs es 5 letters: too little of either
-        #expect(d.observe([spoken(" Gracias.", "es")]) == "es") // es 12 of 15 letters (80%)
+    private let end = SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)
+
+    /// One complete sentence: final words, then the endpoint.
+    private func sentence(_ parts: (String, String)...) -> [SonioxToken] {
+        parts.map { spoken($0.0, $0.1) } + [end]
     }
 
-    @Test func locksOnceOneLanguageHasEightLettersAndDominates() {
+    /// Feeds outside #expect (observe mutates).
+    private func feed(_ d: inout TheirLanguageDetector, _ tokens: [SonioxToken]) -> String? {
+        d.observe(tokens)
+    }
+
+    /// Measured 2026-12-06: a lone "¿Sí?" came back as English "See?".
+    @Test func shortSentencesNeverLock() {
         var d = TheirLanguageDetector(myLanguage: "zh")
-        #expect(d.observe([spoken("Claro.", "es")]) == nil)
-        #expect(d.observe([spoken(" Gracias.", "es")]) == "es")
+        let a = feed(&d, sentence(("See?", "en")))
+        let b = feed(&d, sentence(("Claro.", "es")))
+        #expect(a == nil)
+        #expect(b == nil)
+        #expect(d.detected == nil)
+    }
+
+    /// Nothing locks before the sentence ends, however many letters.
+    @Test func waitsForTheEndOfTheSentence() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        let a = feed(&d, [spoken("Siga recto dos calles y luego gire", "es")])
+        #expect(a == nil)
+        #expect(d.detected == nil)
+        let b = feed(&d, [spoken(" a la izquierda.", "es"), end])
+        #expect(b == "es")
+    }
+
+    /// The start mis-tagged English, the rest Spanish: still clearly Spanish.
+    @Test func aMisTaggedStartDoesntDecide() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        let a = feed(&d, sentence(("Claro.", "en"), (" Siga recto dos calles y luego gire a la izquierda.", "es")))
+        #expect(a == "es")
+    }
+
+    /// A wrong lock switches after two sentences in another language; my
+    /// sentences in between don't interrupt the count.
+    @Test func twoSentencesInAnotherLanguageSwitch() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        let results = [
+            feed(&d, sentence(("Narrow. Cigar. Rectal.", "en"))), // the self-test's mishearing: locks en
+            feed(&d, sentence(("Siga recto dos calles.", "es"))), // one
+            feed(&d, sentence(("请问火车站怎么走？", "zh"))), // mine: ignored
+            feed(&d, sentence(("La estación está al lado.", "es"))), // two: switch
+        ]
+        #expect(results == ["en", nil, nil, "es"])
         #expect(d.detected == "es")
-        #expect(d.observe([spoken("Hello there friend", "en")]) == nil) // locked once
+    }
+
+    @Test func aSentenceInTheLockedLanguageResetsTheCount() {
+        var d = TheirLanguageDetector(myLanguage: "zh")
+        let results = [
+            feed(&d, sentence(("Claro, siga recto dos calles.", "es"))),
+            feed(&d, sentence(("Sure, go straight on please.", "en"))),
+            feed(&d, sentence(("La estación está al lado.", "es"))), // back to Spanish
+            feed(&d, sentence(("Then turn left at the park.", "en"))), // the count starts again
+        ]
+        #expect(results == ["es", nil, nil, nil])
+        #expect(d.detected == "es")
     }
 
     @Test func myOwnWordsAndTranslationsNeverCount() {
         var d = TheirLanguageDetector(myLanguage: "zh")
-        #expect(d.observe([spoken("你好你好你好你好你好", "zh"), translated("Hola hola hola hola", into: "es", from: "zh")]) == nil)
-        #expect(d.letters.isEmpty)
+        let a = feed(&d, [spoken("你好你好你好你好你好", "zh"), translated("Hola hola hola hola", into: "es", from: "zh"), end])
+        #expect(a == nil)
+        #expect(d.detected == nil)
     }
 
-    @Test func aMixedStartWaitsForAClearWinner() {
+    @Test func aMixedSentenceWaitsForAClearWinner() {
         var d = TheirLanguageDetector(myLanguage: "zh")
-        #expect(d.observe([spoken("Okay okay", "en"), spoken(" Gracias", "es")]) == nil) // 8 vs 7
-        #expect(d.observe([spoken(" muchas gracias señor, es usted muy amable", "es")]) == "es")
+        let a = feed(&d, sentence(("Okay okay okay", "en"), (" gracias amigo", "es"))) // 12 vs 12
+        let b = feed(&d, sentence(("Muchas gracias señor, es usted muy amable.", "es")))
+        #expect(a == nil)
+        #expect(b == "es")
+    }
+
+    /// CJK characters weigh 3: a short Chinese reply can count.
+    @Test func shortCJKSentencesCount() {
+        var d = TheirLanguageDetector(myLanguage: "en")
+        #expect(TheirLanguageDetector.weight("没问题。") == 9)
+        let a = feed(&d, sentence(("好的，没问题。", "zh")))
+        #expect(a == "zh")
     }
 
     @Test func unsupportedLanguagesAreIgnored() {
         var d = TheirLanguageDetector(myLanguage: "zh")
         d.supported.remove("es")
-        #expect(d.observe([spoken("Muchas gracias amigo", "es")]) == nil)
+        let a = feed(&d, sentence(("Muchas gracias amigo mío.", "es")))
+        #expect(a == nil)
     }
 
     @Test func recentLanguagesNewestFirst() {

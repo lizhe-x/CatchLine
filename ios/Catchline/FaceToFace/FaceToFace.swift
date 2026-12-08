@@ -385,8 +385,13 @@ final class FaceToFace {
         }
         sessionStarted()
         holdStartedSession = true
-        slicer = UtteranceSlicer(openMarker: open, myLanguage: myLanguage, expectsTranslation: captioner.config?.isTwoWay == true)
+        // The stream's start is this window's opening (no `finalize` is sent
+        // for it): the collector and the held row start right away.
+        var slicer = UtteranceSlicer(openMarker: open, myLanguage: myLanguage, expectsTranslation: captioner.config?.isTwoWay == true)
+        slicer.reached(marker: open)
+        self.slicer = slicer
         holdMarkers = (open, nil)
+        captioner.transcript.beginHold(language: myLanguage)
         presynthesized = []
         if let release = pendingRelease {
             pendingRelease = nil
@@ -466,6 +471,17 @@ final class FaceToFace {
         #if DEBUG
         SelfTest.mark("f2f.release", ["outcome": "\(outcome)", "inside": inside])
         #endif
+        if outcome != .speak, holdStartedSession {
+            // Tap / slide-off of the touch that started the session: it just
+            // listens. No closing `finalize` over what is mostly silence.
+            captioner.dropTalkWindow()
+            holdMarkers = nil
+            captioner.transcript.endHold()
+            slicer = nil
+            presynthesized = []
+            talk = .idle
+            return
+        }
         let close = captioner.releaseToTalk()
         if let close, let open = holdMarkers?.open { holdMarkers = (open, close) }
         guard outcome == .speak, let close, slicer != nil else {
@@ -494,8 +510,13 @@ final class FaceToFace {
         switch event {
         case let .tokens(tokens):
             if let language = detector?.observe(tokens) {
-                detector = nil
-                theirLanguageFound(language)
+                // The detector keeps listening after it locks: two sentences
+                // in another language switch (TheirLanguageDetector).
+                if theirLanguage == Language.auto {
+                    theirLanguageFound(language)
+                } else if pickedTheirLanguage == Language.auto, detectedTheirLanguage != language {
+                    theirLanguageSwitched(to: language)
+                }
             }
             guard var slicer else { return }
             slicer.apply(tokens)
@@ -589,6 +610,20 @@ final class FaceToFace {
     }
 
     // MARK: - Their language
+
+    /// Auto had locked a language, but they keep speaking another one: use it
+    /// for the rest of the session (still not written to the setting).
+    private func theirLanguageSwitched(to language: String) {
+        guard !unsupported.contains(language), language != myLanguage else { return }
+        print("[f2f] their language switched:", detectedTheirLanguage ?? "?", "→", language)
+        #if DEBUG
+        SelfTest.mark("f2f.their_language_switch", ["lang": language])
+        #endif
+        detectedTheirLanguage = language
+        appliedTheirLanguage = language
+        RecentLanguages.remember(language, in: defaults)
+        reconfigureTwoWay()
+    }
 
     private func theirLanguageFound(_ language: String) {
         guard theirLanguage == Language.auto, !unsupported.contains(language) else { return }

@@ -158,6 +158,28 @@ struct HoldbackLine {
         return out
     }
 
+    /// A hold that starts the session (2026-12-08): the stream's start is the
+    /// window's opening, so no `finalize` is sent over the first, still
+    /// silent audio (Soniox answered one with a phantom "我。"). Everything
+    /// from the first chunk on is in the window.
+    mutating func openAtStreamStart() {
+        window = []
+        isRecordingWindow = true
+    }
+
+    /// A tap or a slide-off: nothing to slice, so no closing `finalize`
+    /// either. Held audio goes out; the window ends.
+    mutating func dropWindow() -> [Outgoing] {
+        var out: [Outgoing] = []
+        closing = nil
+        isRecordingWindow = false
+        window = []
+        for chunk in held { out.append(.audio(chunk)) }
+        held = []
+        heldBytes = 0
+        return out
+    }
+
     /// Release: everything held goes out now; the closing marker follows
     /// after `trailingBytes` more audio.
     mutating func close(id: Int) -> [Outgoing] {
@@ -528,33 +550,91 @@ enum SpeakerButton {
 // MARK: - The other person's language
 
 /// "Them: Auto" — finds the other person's language from what they say
-/// (F2F-02). Very short first replies are unreliable: in a test on
-/// 2026-12-06 a synthetic "¿Sí?" came back as English "See?" with zh/en
-/// hints, while "Claro." and longer were Spanish. So a language only locks
-/// in after `minimumLetters` letters of it, and only if it clearly dominates.
+/// (F2F-02), per complete sentence (2026-12-08).
+///
+/// Why sentences, not the first letters: short first words are unreliable —
+/// a synthetic "¿Sí?" came back as English "See?" with zh/en hints
+/// (2026-12-06), and a self-test run had the start of a Spanish reply tagged
+/// English ("Narrow. Cigar. Rectal."), which used to lock English after 8
+/// letters for the whole session.
+///
+/// Rule:
+/// - A sentence is the final speech up to Soniox's endpoint (`<end>`).
+/// - It counts when it has at least `minimumWeight` (letters; a CJK, kana or
+///   Hangul character counts 3) and one language has ≥ 80 % of it. My own
+///   sentences (mostly my language) and unclear ones are ignored.
+/// - The first counting sentence locks its language.
+/// - Locked, but the next `switchAfter` (2) counting sentences of theirs are
+///   in another language: switch to it. Soniox keeps tagging a third
+///   language even in a two-way stream (checked live 2026-12-08: Spanish in a
+///   zh↔en stream came back `es`, untranslated), so a wrong lock is visible.
+///   A sentence in the locked language resets the count; my sentences in
+///   between don't.
 struct TheirLanguageDetector {
     let myLanguage: String
-    var minimumLetters = 8
+    var minimumWeight = 12
+    var dominance = 0.8
+    var switchAfter = 2
     var supported: Set<String> = Set(Language.sonioxCodes)
-    private(set) var letters: [String: Int] = [:]
+    /// The language locked so far (nil until the first counting sentence).
     private(set) var detected: String?
+    /// The sentence being heard: weight per language.
+    private(set) var sentence: [String: Int] = [:]
+    /// Consecutive counting sentences in a language other than `detected`.
+    private(set) var otherRun: (language: String, count: Int)?
 
     init(myLanguage: String) {
         self.myLanguage = myLanguage
     }
 
-    /// Feeds final tokens; returns the language the first time it's certain.
+    /// Feeds tokens in order; returns a language when the session should
+    /// lock to it (first time) or switch to it.
     mutating func observe(_ tokens: [SonioxToken]) -> String? {
-        guard detected == nil else { return nil }
-        for token in tokens where token.isFinal && !token.isTranslation && !token.text.hasPrefix("<") {
-            guard let language = token.language, language != myLanguage, supported.contains(language) else { continue }
-            letters[language, default: 0] += token.text.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+        var result: String?
+        for token in tokens where token.isFinal && !token.isTranslation {
+            if token.text == "<end>" {
+                if let language = endSentence() { result = language }
+                continue
+            }
+            guard !token.text.hasPrefix("<"), let language = token.language else { continue }
+            sentence[language, default: 0] += Self.weight(token.text)
         }
-        let total = letters.values.reduce(0, +)
-        guard let top = letters.max(by: { $0.value < $1.value }), top.value >= minimumLetters,
-              Double(top.value) >= Double(total) * 0.8 else { return nil }
-        detected = top.key
-        return top.key
+        return result
+    }
+
+    private mutating func endSentence() -> String? {
+        defer { sentence = [:] }
+        let total = sentence.values.reduce(0, +)
+        guard let top = sentence.max(by: { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }),
+              top.value >= minimumWeight, Double(top.value) >= Double(total) * dominance else { return nil }
+        let language = top.key
+        guard language != myLanguage, supported.contains(language) else { return nil } // mine, or unusable
+        guard let current = detected else {
+            detected = language
+            return language
+        }
+        if language == current {
+            otherRun = nil
+            return nil
+        }
+        let count = otherRun?.language == language ? otherRun!.count + 1 : 1
+        otherRun = (language, count)
+        guard count >= switchAfter else { return nil }
+        detected = language
+        otherRun = nil
+        return language
+    }
+
+    /// Letters count 1; a CJK ideograph, kana or Hangul syllable counts 3
+    /// (about a word), so short Chinese or Japanese sentences can count too.
+    static func weight(_ text: String) -> Int {
+        text.unicodeScalars.reduce(0) { sum, scalar in
+            guard CharacterSet.letters.contains(scalar) else { return sum }
+            switch scalar.value {
+            case 0x3040...0x30FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xAC00...0xD7AF, 0xF900...0xFAFF: return sum + 3
+            default: return sum + 1
+            }
+        }
     }
 }
 
@@ -562,8 +642,12 @@ struct TheirLanguageDetector {
 enum RecentLanguages {
     static let limit = 5
 
+    /// Only real language codes, each once (whatever was stored).
     static func decode(_ stored: String) -> [String] {
-        stored.split(separator: ",").map(String.init).filter { Language.sonioxCodes.contains($0) }
+        var seen = Set<String>()
+        return stored.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { Language.sonioxCodes.contains($0) && seen.insert($0).inserted }
     }
 
     static func adding(_ code: String, to stored: String) -> String {
@@ -580,11 +664,13 @@ enum RecentLanguages {
     /// The short list both language sheets and the quick picker show for
     /// "their language", in one order: recent picks, then the usual guesses
     /// (never my language), up to `count`, plus the current pick if it's
-    /// further down.
+    /// further down. Only real language codes ever become rows: an empty or
+    /// unknown `current` (the quick picker has no selection) adds nothing,
+    /// so no blank row appears, ticked or not.
     @MainActor
     static func shortList(recent: String, myLanguage: String, current: String, count: Int = 4) -> [String] {
         var codes = Array(quickChoices(recent: recent, myLanguage: myLanguage).prefix(count))
-        if current != Language.auto, current != myLanguage, !codes.contains(current) { codes.append(current) }
+        if Language.sonioxCodes.contains(current), current != myLanguage, !codes.contains(current) { codes.append(current) }
         return codes
     }
 
@@ -592,7 +678,8 @@ enum RecentLanguages {
     @MainActor
     static func quickChoices(recent: String, myLanguage: String) -> [String] {
         var seen: Set<String> = [myLanguage]
-        return (decode(recent) + Language.likelySources(target: myLanguage)).filter { seen.insert($0).inserted }
+        return (decode(recent) + Language.likelySources(target: myLanguage))
+            .filter { Language.sonioxCodes.contains($0) && seen.insert($0).inserted }
     }
 }
 

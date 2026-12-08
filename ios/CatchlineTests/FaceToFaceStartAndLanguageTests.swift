@@ -45,7 +45,8 @@ final class ColdStartRig {
             try? await Task.sleep(for: self.startDelay)
             if self.startFails { return nil } // quota, App Attest, microphone: not running
             self.captioner.startForTesting(config: config)
-            return openWindow ? self.captioner.pressToTalk() : nil
+            // As Captioner.start(openTalkWindow:): the stream start opens the window.
+            return openWindow ? self.captioner.openTalkWindowAtStartForTesting() : nil
         }
         f2f.microphonePermission = { [unowned self] in self.permission }
         f2f.requestMicrophone = { [unowned self] in
@@ -60,10 +61,10 @@ final class ColdStartRig {
 
     func send(_ event: Captioner.StreamEvent) { captioner.onStreamEvent?(event) }
 
-    /// What the stream answers for the window: markers round the user's words.
+    /// What the stream answers for a window opened at the stream start: the
+    /// user's words, then the closing marker (no opening marker is sent).
     func answerWindow(_ words: String, _ translation: String, into language: String) {
         let close = captioner.lastMarkerForTesting
-        send(.marker(close - 1))
         send(.tokens([spoken(words, "zh"), translated(translation, into: language, from: "zh")]))
         send(.marker(close))
     }
@@ -237,7 +238,6 @@ struct NoSeparateStartTests {
         rig.f2f.release(inside: true)
         try? await Task.sleep(for: .milliseconds(30))
         let close = rig.captioner.lastMarkerForTesting
-        rig.send(.marker(close - 1))
         rig.send(.tokens([SonioxToken(text: "请问", isFinal: true, translationStatus: "none", language: "zh")]))
         rig.send(.marker(close))
         await waitFor { rig.f2f.pendingPick != nil }
@@ -292,7 +292,7 @@ struct OneLanguageModelTests {
         let rig = ColdStartRig(their: Language.auto)
         await rig.f2f.startListening()
         #expect(rig.captioner.isRunning)
-        rig.send(.tokens([spoken("Muchas gracias, señor", "es")]))
+        rig.send(.tokens([spoken("Muchas gracias, señor", "es"), SonioxToken(text: "<end>", isFinal: true, translationStatus: nil)]))
         #expect(rig.f2f.detectedTheirLanguage == "es")
         #expect(rig.f2f.theirLanguage == "es")
         #expect(rig.f2f.theirLanguageLabel == String(localized: "Auto · \(Language(code: "es").name)"))
