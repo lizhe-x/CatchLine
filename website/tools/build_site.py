@@ -813,7 +813,7 @@ def app_ld(lang, prefix):
                'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}},
               {'@type': 'Offer', 'name': 'CatchLine Pro Yearly', 'price': PRICES['yearly'], 'priceCurrency': 'USD',
                'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}}]
-    return {'@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': NAME, 'alternateName': 'CatchLine: Live Call Captions',
+    return {'@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': NAME, 'alternateName': 'CatchLine: Live Translator',
             'description': DEFINITION[lang], 'applicationCategory': 'UtilitiesApplication',
             'operatingSystem': f'{MIN_OS} or later', 'url': SITE + url_of(prefix, '/'), 'inLanguage': lang,
             'downloadUrl': APP_STORE_PAGE, 'installUrl': APP_STORE_PAGE, 'sameAs': [APP_STORE_PAGE],
