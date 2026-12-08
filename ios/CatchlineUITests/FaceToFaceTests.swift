@@ -198,7 +198,9 @@ final class FaceToFaceTests: SelfTestCase {
         waitForEvent("speech.end", after: t1, timeout: 20)
         let sample = captions()
         XCTAssertNotNil(row(big: Script.isLatin, small: Script.hasCJK, in: sample), "my row after the pick: \(sample.lines.map(\.text))")
-        let rowsWithMyWords = sample.small.filter { $0.contains("火车站") }.count + sample.big.filter { $0.contains("火车站") }.count
+        // "火车" rather than "火车站": the re-sent words sometimes come back as
+        // "火车上" (recognition, not the app); what matters is one row.
+        let rowsWithMyWords = sample.small.filter { $0.contains("火车") }.count + sample.big.filter { $0.contains("火车") }.count
         XCTAssertEqual(rowsWithMyWords, 1, "my sentence should appear once: \(sample.lines.map(\.text))")
         XCTAssertTrue(((element("languages").value as? String) ?? "").hasPrefix(languageName("es")), "picked language shown")
         noPhantomRows(sample)

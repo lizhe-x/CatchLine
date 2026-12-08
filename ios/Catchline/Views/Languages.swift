@@ -25,10 +25,21 @@ struct Language: Identifiable, Hashable {
         "es", "sw", "sv", "tl", "ta", "te", "th", "tr", "uk", "ur", "vi", "cy",
     ]
 
-    /// Sorted by name in the current UI language.
+    /// Sorted by name in the current UI language. Cached per UI language: the
+    /// searchable list re-reads it on every keystroke, and sorting looks up
+    /// each localized name many times (the self-test saw 250–400 ms
+    /// main-thread stalls while typing in the language search).
     static var all: [Language] {
-        sonioxCodes.map(Language.init(code:)).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let locale = Locale.current.identifier
+        if let sortedCache, sortedCache.locale == locale { return sortedCache.list }
+        let list = sonioxCodes.map { (language: Language(code: $0), name: Language(code: $0).name) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .map(\.language)
+        sortedCache = (locale, list)
+        return list
     }
+
+    private static var sortedCache: (locale: String, list: [Language])?
 
     /// `Prefs.sourceLang` value for "detect automatically".
     static let auto = "auto"
