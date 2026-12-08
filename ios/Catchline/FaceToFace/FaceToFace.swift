@@ -251,6 +251,10 @@ final class FaceToFace {
     /// dropped) and lands in the other mode not listening; nothing restarts.
     /// Captions on screen stay.
     func switchMode(to mode: CaptionMode) async {
+        #if DEBUG
+        SelfTest.mark("mode.switch", ["to": mode.rawValue, "listening": captioner.isRunning])
+        defer { SelfTest.mark("mode.switch_done", ["listening": captioner.isRunning]) }
+        #endif
         if cold == .starting { abortColdStart = true } // a hold was starting a session
         guard captioner.isRunning else {
             if cold != .starting { resetSession() }
@@ -396,6 +400,9 @@ final class FaceToFace {
     /// bar has already shown the press and played the haptic itself, and
     /// anything slower (stopping playback, warming the voice) runs right after.
     func press() {
+        #if DEBUG
+        SelfTest.mark("f2f.press", ["listening": captioner.isRunning])
+        #endif
         guard !gesture.isPressed else { return }
         guard captioner.isRunning else { return coldPress() }
         guard captioner.isFaceToFace else { return }
@@ -456,6 +463,9 @@ final class FaceToFace {
     private func finishRelease(inside: Bool, at date: Date) {
         guard gesture.isPressed else { return }
         let outcome = gesture.release(at: date, inside: inside)
+        #if DEBUG
+        SelfTest.mark("f2f.release", ["outcome": "\(outcome)", "inside": inside])
+        #endif
         let close = captioner.releaseToTalk()
         if let close, let open = holdMarkers?.open { holdMarkers = (open, close) }
         guard outcome == .speak, let close, slicer != nil else {
@@ -549,6 +559,9 @@ final class FaceToFace {
                 translateAgain(pick, into: theirLanguage)
             } else {
                 pendingPick = pick
+                #if DEBUG
+                SelfTest.mark("f2f.ask_language", ["original": pick.original])
+                #endif
             }
             return
         }
@@ -580,6 +593,9 @@ final class FaceToFace {
     private func theirLanguageFound(_ language: String) {
         guard theirLanguage == Language.auto, !unsupported.contains(language) else { return }
         print("[f2f] their language:", language)
+        #if DEBUG
+        SelfTest.mark("f2f.their_language", ["lang": language])
+        #endif
         // This session only: never written to the setting (Auto stays Auto).
         detectedTheirLanguage = language
         appliedTheirLanguage = language
@@ -697,6 +713,9 @@ final class FaceToFace {
             talk = .idle
         }
         if let audio = cache[cacheKey(sentence)] {
+            #if DEBUG
+            SelfTest.mark("speech.requested", ["text": sentence.text, "lang": sentence.language, "cached": true])
+            #endif
             startPlayback(sentence.id, Self.stream(audio))
         } else {
             play(sentence, segments: [engine.synthesize(sentence.text, language: sentence.language)])
@@ -708,6 +727,9 @@ final class FaceToFace {
     }
 
     private func play(_ sentence: Sentence, segments: [AsyncThrowingStream<Data, Error>]) {
+        #if DEBUG
+        SelfTest.mark("speech.requested", ["text": sentence.text, "lang": sentence.language, "auto": talk == .preparing])
+        #endif
         currentSentence = sentence.id
         let key = cacheKey(sentence)
         let joined = AsyncThrowingStream<Data, Error> { continuation in
@@ -767,6 +789,9 @@ final class FaceToFace {
     }
 
     private func firstSound(_ key: String) {
+        #if DEBUG
+        SelfTest.mark("speech.first_sound", ["sinceRelease_ms": releasedAt.map { (Date.now.timeIntervalSince($0) * 1000).rounded() } as Any])
+        #endif
         if key == currentSentence { soundWatchdog?.cancel() }
         if talk == .preparing, key == currentSentence { talk = .speaking }
         if let releasedAt, key == currentSentence {
@@ -779,6 +804,9 @@ final class FaceToFace {
 
     /// The phone's own voice must not be captioned as the other person (F2F-07).
     private func playingChanged(_ playing: Bool) {
+        #if DEBUG
+        SelfTest.mark(playing ? "speech.start" : "speech.end")
+        #endif
         unmute?.cancel()
         if playing {
             captioner.micMuted = true
@@ -854,6 +882,9 @@ final class FaceToFace {
             ownSentence: row != nil
         )
         guard tipRule.sentenceFinished(moment) else { return }
+        #if DEBUG
+        SelfTest.mark("ui.tip", ["displays": tipRule.displays])
+        #endif
         tipRowID = row
         saveTip()
     }

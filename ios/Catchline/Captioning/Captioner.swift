@@ -179,6 +179,9 @@ final class Captioner {
     func start(config newConfig: SonioxConfig, faceToFace: Bool, twoWayFallback fallback: SonioxConfig?,
                keepTranscript: Bool = false, openTalkWindow: Bool = false) async -> Int? {
         guard !wantRunning else { return nil }
+        #if DEBUG
+        SelfTest.mark("captions.start_requested", ["faceToFace": faceToFace, "holdStart": openTalkWindow])
+        #endif
         guard await MicrophonePermission.request() else {
             status = .error
             message = String(localized: "Microphone access is off. Turn it on in Settings → CatchLine.")
@@ -248,6 +251,10 @@ final class Captioner {
 
     func stop() async {
         guard wantRunning else { return }
+        #if DEBUG
+        SelfTest.mark("captions.stop_requested")
+        defer { SelfTest.mark("captions.stopped", ["audio_sent_s": Double(audioBytesSent) / 32_000]) }
+        #endif
         wantRunning = false
         status = .stopping
         resumeWake()
@@ -317,6 +324,37 @@ final class Captioner {
     @ObservationIgnored var firstChunkAt: Date?
     /// Measurements: when the first stream of the app run went live.
     @ObservationIgnored var firstLiveAt: Date?
+
+    /// Self-test: audio bytes sent to Soniox this app run (it's billed per minute).
+    @ObservationIgnored private var audioBytesSent = 0
+    @ObservationIgnored private var lastProbedStream: ObjectIdentifier?
+
+    /// Self-test probe: one line per server message, what it carried.
+    nonisolated static func probe(_ tokens: [SonioxToken]) {
+        guard SelfTest.isEnabled else { return }
+        var finalSource = "", finalTranslation = "", liveSource = "", liveTranslation = ""
+        var markers = 0, endpoints = 0, languages = Set<String>()
+        for token in tokens {
+            if token.text == "<fin>" { markers += 1; continue }
+            if token.text == "<end>" { endpoints += 1; continue }
+            switch (token.isFinal, token.isTranslation) {
+            case (true, false): finalSource += token.text
+            case (true, true): finalTranslation += token.text
+            case (false, false): liveSource += token.text
+            case (false, true): liveTranslation += token.text
+            }
+            if !token.isTranslation, let language = token.language { languages.insert(language) }
+        }
+        var fields: [String: Any] = [:]
+        if !finalSource.isEmpty { fields["fs"] = finalSource }
+        if !finalTranslation.isEmpty { fields["ft"] = finalTranslation }
+        if !liveSource.isEmpty { fields["ls"] = liveSource }
+        if !liveTranslation.isEmpty { fields["lt"] = liveTranslation }
+        if markers > 0 { fields["fin"] = markers }
+        if endpoints > 0 { fields["end"] = endpoints }
+        if !languages.isEmpty { fields["lang"] = languages.sorted().joined(separator: ",") }
+        SelfTest.mark("tokens", fields)
+    }
     #endif
 
     // MARK: - Face to face
@@ -415,6 +453,9 @@ final class Captioner {
         } marker: {
             let key = ObjectIdentifier(stream)
             if let i = markersInFlight.firstIndex(where: { $0.stream == key }) {
+                #if DEBUG
+                SelfTest.mark("finalize.ack", ["id": markersInFlight[i].id])
+                #endif
                 onStreamEvent(.marker(markersInFlight.remove(at: i).id))
             }
         }
@@ -463,8 +504,14 @@ final class Captioner {
                 let version = configVersion
                 let lease = try await api.startSession()
                 plan = lease.plan
+                #if DEBUG
+                SelfTest.mark("lease.ok", ["seconds": lease.leaseSeconds])
+                #endif
                 let stream = SonioxStream(apiKey: lease.apiKey)
                 try await stream.open(config: config)
+                #if DEBUG
+                SelfTest.mark("ws.open", ["twoWay": config.isTwoWay])
+                #endif
                 if version != configVersion {
                     // Reconfigured while connecting: open again with the new config.
                     stream.close()
@@ -512,10 +559,16 @@ final class Captioner {
                     stream.close()
                     leaseStartedAt = nil
                     releaseMarkers(of: stream)
+                    #if DEBUG
+                    SelfTest.mark("ws.closed")
+                    #endif
                 }
                 while true {
                     let response = try await stream.receive()
                     if let tokens = response.tokens, !tokens.isEmpty {
+                        #if DEBUG
+                        Self.probe(tokens)
+                        #endif
                         if isFaceToFace, onStreamEvent != nil {
                             deliver(tokens, from: stream)
                         } else {
@@ -528,6 +581,9 @@ final class Captioner {
                 // ran out. Loop around for the next lease (or a quota error).
                 failures = 0
             } catch let APIError.quotaExhausted(latest) {
+                #if DEBUG
+                SelfTest.mark("quota.exhausted")
+                #endif
                 if let latest { plan = latest }
                 fail(.quotaExhausted, plan?.kind == .free ? String(localized: "You’ve used today’s free minutes") : String(localized: "You’ve used this period’s hours"))
                 return
@@ -633,7 +689,17 @@ final class Captioner {
         switch item {
         case let .audio(data):
             try await stream.send(audio: data)
+            #if DEBUG
+            if audioBytesSent == 0 || lastProbedStream != ObjectIdentifier(stream) {
+                lastProbedStream = ObjectIdentifier(stream)
+                SelfTest.mark("audio.first_sent")
+            }
+            audioBytesSent += data.count
+            #endif
         case let .finalize(id):
+            #if DEBUG
+            SelfTest.mark("finalize.sent", ["id": id])
+            #endif
             // Recorded before sending: the `<fin>` may arrive before send returns.
             markersInFlight.append((ObjectIdentifier(stream), id))
             do {
@@ -701,7 +767,8 @@ final class Captioner {
 
     private static func makeSource(loudspeaker: Bool) -> AudioSource {
         #if DEBUG
-        let source: AudioSource = AppConfig.audioFilePath.map { FileSource(path: $0, loudspeaker: loudspeaker) }
+        let source: AudioSource = ScenarioFeed.shared.map { ScenarioAudioSource(feed: $0, loudspeaker: loudspeaker) }
+            ?? AppConfig.audioFilePath.map { FileSource(path: $0, loudspeaker: loudspeaker) }
             ?? MicrophoneSource(loudspeaker: loudspeaker)
         return SessionRecorder.wrap(source)
         #else

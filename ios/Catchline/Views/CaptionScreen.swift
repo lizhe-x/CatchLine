@@ -35,6 +35,7 @@ struct CaptionScreen: View {
                         listening: captioner.isRunning)
             if mode == .faceToFace, let notice = faceToFace.notice {
                 Text(notice)
+                    .accessibilityIdentifier("notice")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,6 +47,7 @@ struct CaptionScreen: View {
             }
             if let message = captioner.message {
                 Text(message)
+                    .accessibilityIdentifier("message")
                     .font(.footnote)
                     .foregroundStyle(captioner.status == .error ? .red : .secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -65,6 +67,9 @@ struct CaptionScreen: View {
             faceToFace.consentRequired = { china && !UserDefaults.standard.bool(forKey: Prefs.crossBorderConsent) }
             let ask = $askCrossBorderConsent
             faceToFace.onConsentNeeded = { ask.wrappedValue = true }
+            #if DEBUG
+            SelfTest.mark("screen.appear", ["mode": mode.rawValue, "onboarded": onboarded])
+            #endif
             if AppConfig.autoStart && captioner.status == .idle { start() }
             if AppConfig.showSettings { showSettings = true }
             if AppConfig.showPaywall { showPaywall = true }
@@ -79,6 +84,13 @@ struct CaptionScreen: View {
         .onChange(of: showModeChooser) { _, showing in
             faceToFace.chooserVisible = showing
         }
+        #if DEBUG
+        .modifier(SelfTestScreenProbe(sheets: [
+            "modeChooser": showModeChooser, "settings": showSettings, "paywall": showPaywall,
+            "languages": showLanguages, "consent": askCrossBorderConsent, "onboarding": !onboarded,
+            "quickPicker": faceToFace.pendingPick != nil, "fullScreen": faceToFace.fullScreen != nil,
+        ], status: "\(captioner.status)", mode: mode.rawValue))
+        #endif
         // Wait for the first-launch screen, the paywall and the consent alert.
         .onChange(of: onboarded) { offerModeChooser() }
         .onChange(of: showPaywall) { offerModeChooser() }
@@ -151,6 +163,7 @@ struct CaptionScreen: View {
             Text("Face to Face").tag(CaptionMode.faceToFace)
         }
         .pickerStyle(.segmented)
+        .accessibilityIdentifier("modePicker")
         .disabled(captioner.status == .stopping)
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -169,6 +182,7 @@ struct CaptionScreen: View {
                     dot.opacity(captioner.status == .live ? phase : 1)
                 } animation: { _ in .easeInOut(duration: 0.8) }
             Text(captioner.status.label).font(.subheadline).foregroundStyle(.secondary)
+                .accessibilityIdentifier("status")
             if let startedAt = captioner.startedAt {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(formatElapsed((captioner.endedAt ?? context.date).timeIntervalSince(startedAt)))
@@ -187,6 +201,7 @@ struct CaptionScreen: View {
             }
             .disabled(captioner.status.isActive)
             .accessibilityLabel("Settings")
+            .accessibilityIdentifier("settings")
         }
         .font(.body.weight(.semibold))
         .buttonStyle(.borderless)
@@ -288,12 +303,14 @@ struct CaptionScreen: View {
                     .tint(.red)
                     .disabled(captioner.status == .stopping)
                     .accessibilityLabel("Stop")
+                    .accessibilityIdentifier("stop")
                 } else if !captioner.transcript.isEmpty, let file = exportFile() {
                     ShareLink(item: file) {
                         Image(systemName: "square.and.arrow.up").frame(width: 30, height: TalkBar.height - 14)
                     }
                     .buttonStyle(.bordered)
                     .accessibilityLabel("Export")
+                    .accessibilityIdentifier("export")
                 }
             } else if captioner.status.isActive || captioner.status == .stopping {
                 Button(role: .destructive) {
@@ -304,13 +321,18 @@ struct CaptionScreen: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
                 .disabled(captioner.status == .stopping)
+                .accessibilityIdentifier("stop")
             } else {
                 Button {
+                    #if DEBUG
+                    SelfTest.mark("captions.start_tap")
+                    #endif
                     if captioner.transcript.isEmpty { start() } else { confirmNewSession = true }
                 } label: {
                     Text(captioner.transcript.isEmpty ? "Start" as LocalizedStringKey : "New Session").frame(maxWidth: .infinity, minHeight: 50)
                 }
                 .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("start")
                 if captioner.status == .quotaExhausted {
                     Button {
                         showPaywall = true
@@ -324,6 +346,7 @@ struct CaptionScreen: View {
                         Label("Export", systemImage: "square.and.arrow.up").frame(minHeight: 50)
                     }
                     .buttonStyle(.bordered)
+                    .accessibilityIdentifier("export")
                 }
             }
         }
@@ -513,6 +536,7 @@ private struct CaptionList: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .clipShape(.capsule)
+                    .accessibilityIdentifier("jumpToLatest")
                     .padding(.top, 12)
                 }
             }
@@ -615,3 +639,23 @@ private struct CaptionRowView: View {
             }
     }
 }
+
+#if DEBUG
+/// Self-test probe: which sheet / alert / full screen is up, the status, the mode.
+private struct SelfTestScreenProbe: ViewModifier {
+    let sheets: [String: Bool]
+    let status: String
+    let mode: String
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: sheets) { old, new in
+                for (name, shown) in new where old[name] != shown {
+                    SelfTest.mark("ui.sheet", ["name": name, "shown": shown])
+                }
+            }
+            .onChange(of: status) { _, value in SelfTest.mark("status", ["value": value]) }
+            .onChange(of: mode) { _, value in SelfTest.mark("mode.changed", ["to": value]) }
+    }
+}
+#endif

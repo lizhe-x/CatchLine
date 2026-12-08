@@ -199,6 +199,7 @@ struct LanguagePairBar: View {
                 .lineLimit(1)
             }
             .accessibilityLabel(Text("Languages"))
+            .accessibilityIdentifier("languages")
             .accessibilityValue(Text(verbatim: "\(theirs), \(mine)"))
             Spacer()
             if let onSwap {
@@ -254,6 +255,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue").font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                 }
+                .accessibilityIdentifier("onboarding.continue")
                 .buttonStyle(.borderedProminent)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)

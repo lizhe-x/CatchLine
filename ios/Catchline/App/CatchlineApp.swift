@@ -7,6 +7,9 @@ struct CatchlineApp: App {
     @State private var faceToFace: FaceToFace
 
     init() {
+        #if DEBUG
+        SelfTest.bootstrap() // self-test hooks; nothing happens without its launch arguments
+        #endif
         Prefs.migrateTheirLanguage()
         let store = SubscriptionStore()
         let api = APIClient()

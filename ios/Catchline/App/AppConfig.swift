@@ -73,6 +73,15 @@ nonisolated enum AppConfig {
     }
 
     static var apiBase: URL {
-        useLocalMock ? URL(string: "http://localhost:5173")! : apiBaseURL
+        useLocalMock ? localMockURL : apiBaseURL
     }
+
+    #if DEBUG
+    /// The self-test runs its own mock (`-CatchlineMockURL http://localhost:5180`).
+    static var localMockURL: URL {
+        UserDefaults.standard.string(forKey: "CatchlineMockURL").flatMap(URL.init(string:)) ?? URL(string: "http://localhost:5173")!
+    }
+    #else
+    static let localMockURL = URL(string: "http://localhost:5173")!
+    #endif
 }

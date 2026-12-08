@@ -39,6 +39,7 @@ struct QuickLanguagePicker: View {
                     Button("Cancel", action: onCancel)
                 }
             }
+            .accessibilityIdentifier("quickPicker")
         }
         .presentationDetents([.medium, .large])
     }
@@ -120,6 +121,7 @@ struct TalkBar: View {
             ? Text("Hold the bar while you speak. When you let go, it’s read aloud to them in their language.")
             : Text("Hold while you speak to start and have it read aloud in their language, or tap to just start listening."))
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("talkbar")
     }
 
     /// The system took the touch (e.g. the microphone permission prompt):
@@ -141,6 +143,9 @@ struct TalkBar: View {
     }
 
     private func touchDown() {
+        #if DEBUG
+        SelfTest.mark("bar.down")
+        #endif
         haptics.play(pad.touchDown())
         cancelledAt = nil
         faceToFace.press()
@@ -152,6 +157,9 @@ struct TalkBar: View {
     }
 
     private func touchUp(_ inside: Bool) {
+        #if DEBUG
+        SelfTest.mark("bar.up", ["inside": inside])
+        #endif
         let haptic = pad.touchUp(inside: inside)
         haptics.play(haptic)
         if haptic == .cancel {
@@ -298,6 +306,7 @@ struct FullScreenSentence: View {
         .contentShape(.rect)
         .onTapGesture { dismiss() }
         .accessibilityAction(named: Text("Close")) { dismiss() }
+        .accessibilityIdentifier("fullscreen")
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
     }
 }
@@ -380,6 +389,7 @@ struct FullScreenTipView: View {
             .background(.tint, in: .rect(cornerRadius: 12))
         }
         .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("fullscreenTip")
     }
 }
 
@@ -405,6 +415,8 @@ struct ModeEmptyState: View {
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("emptyState.\(intro.mode.rawValue)")
     }
 }
 
@@ -477,5 +489,6 @@ struct ModeChooserCard: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("chooser.\(intro.mode.rawValue)")
     }
 }
