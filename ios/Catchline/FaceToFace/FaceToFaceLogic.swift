@@ -645,9 +645,11 @@ struct CaptionLines: Equatable {
 
     init(big: String, bigLive: String, small: String, smallLive: String, placeholder: Bool = false) {
         self.big = big
-        self.bigLive = bigLive
+        // Live text that starts a line drops the token's leading space, so it
+        // lines up with the rows below.
+        self.bigLive = big.isEmpty ? String(bigLive.drop(while: \.isWhitespace)) : bigLive
         self.small = small
-        self.smallLive = smallLive
+        self.smallLive = small.isEmpty ? String(smallLive.drop(while: \.isWhitespace)) : smallLive
         self.placeholder = placeholder
     }
 

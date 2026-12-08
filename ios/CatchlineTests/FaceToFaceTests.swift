@@ -351,6 +351,21 @@ struct CaptionLinesTests {
         #expect(l == CaptionLines(big: "你好", bigLive: "吗", small: "Hola", smallLive: " que"))
     }
 
+    /// The live row alone (both lines live): no leading space on either line.
+    @Test func liveLinesDropTheLeadingSpace() {
+        let l = CaptionLines(source: "", target: "", liveSource: " ¿Dónde está", liveTarget: " 在哪", translated: true, awaiting: true)
+        #expect(l.bigLive == "在哪")
+        #expect(l.smallLive == "¿Dónde está")
+        let pending = CaptionLines(source: "", target: "", liveSource: " ¿Dónde", liveTarget: "", translated: true, awaiting: true)
+        #expect(pending.placeholder)
+        #expect(pending.smallLive == "¿Dónde")
+        let mine = CaptionLines(source: "", target: "", liveSource: " 好的", liveTarget: "", translated: false, awaiting: true)
+        #expect(mine.bigLive == "好的")
+        // Continuing a line keeps the space between words.
+        let more = CaptionLines(source: "Hola", target: "你好", liveSource: " que", liveTarget: "吗", translated: true, awaiting: true)
+        #expect(more.smallLive == " que")
+    }
+
     @Test func captionModeTranslatedRowShowsTheTranslationBig() {
         let t = Transcript()
         t.apply([token("Hello there.")])
