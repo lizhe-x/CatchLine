@@ -26,7 +26,7 @@
 - [ ] **真机测试两个 App 改动**，测过告诉 Claude 再合并：
   - PR #4 App 内邀请评分：iPhone 16（英文）、iPhone 14（中文）各验一次，步骤在 PR 里；
   - PR #21 调试版「录下这次会话」开关：在 iPhone 16 上试一次录制和导出。
-- [ ] **核对文章里用到的 App 事实**（没在真机上核过）：翻译不读出来；必须联网；听不到只在耳机里放的声音、听不到同一台 iPhone 上的声音和通话；手机上不存录音文件，导出只有文字；60 种语言里有阿拉伯语、印地语、越南语；按钮名 Start、Settings、Keywords、Stop、Export。哪条不对告诉 Claude。
+- [ ] **核对文章里用到的 App 事实**（没在真机上核过）：字幕模式不读出译文（2.0.1 的面对面模式会在松手后用系统声音读出来）；必须联网；听不到只在耳机里放的声音、听不到同一台 iPhone 上的声音和通话；手机上不存录音文件，导出只有文字；60 种语言里有阿拉伯语、印地语、越南语；按钮名 Start、Settings、Keywords、Stop、Export。哪条不对告诉 Claude。
 - [ ] **Reddit**：用本人账号去 r/iphone、r/HardOfHearing、r/expats、r/IWantOut、r/apple 认真回答问题、攒信誉，先不提产品。做法和模板见 `docs/marketing/offsite.md`。
 - [ ] **建 Facebook 主页「CatchLine」**；**注册 Product Hunt 账号**（新号要等一周才能发帖）；**在 AlternativeTo 提交 CatchLine**。
 - [ ] **请真用过的朋友评价**：照实写；最好写一句认识开发者；别集中在同一天；不送东西。美国区页面要美国区账号来评。规矩见 plan.md「评分和评价的规矩」。
@@ -40,10 +40,13 @@
 
 ## 以后
 
-- [ ] **下个版本（2.0.1，构建 6，带面对面模式）时一起做**：
+- [ ] **下个版本（2.0.1，带面对面模式；2026-12-08 是第 10 版，正在自测）时一起做**：
   1. 建 2.0.1 版本后，Claude 用接口补年龄分级的两个新问题：「位置共享」（sharedLocation）和「约会与恋爱」（datingAndRelationships），都填「否」。期限 2027-01-15；那之前提交新版本也要先填。现在 1.0.1 已上线、没有可编辑的版本，接口返回 409 改不了（2026-12-06 试过）。
   2. 改 App Store 名字、副标题、关键词（草案在 keywords.md 第 4 节，等负责人定）。
   3. 7 种语言的 App Store 文案（PR #25，`tools/asc_listings.py`）跟这个版本一起上传；西语等母语者核过。
+  4. 定西语商店名：7 种语言文案里写的是「CatchLine: Subtítulos en vivo」，keywords.md 的 2.0.1 草案是「CatchLine: Traductor en vivo」，上传前选一个。
+  5. 截图：keywords.md 说 7 种语言各做一套、第一张换成面对面；listings/README 原来写先沿用英文截图。按 keywords.md 做，要录 2.0.1 真机画面。
+  6. 审核通过后告诉 Claude：官网和文章的面对面改动已在 `promo/f2f-launch` 分支备好，你说「合并上线」就发布。
 
 - [ ] **国区定价复盘（约 2026-12-26，国内推广开始两三周后）**：现在月付 ¥68、年付 ¥398，和美国区持平，先不动（2026-12-05 定）。到时候 Claude 用 App Store Connect 拉国区和美国区的「试用转付费」对比给你看。国区明显偏低、或者很多人试用完就走，就降到月付 ¥48、年付 ¥298、立即开始 ¥298；你点头后 Claude 直接用接口改三个订阅的国区价格，不用发新版本。理由见 `china-channels.md` 第 0 节。
 - [ ] **轮换 Turnstile Secret Key**（2026-12-05 在对话记录里出现过）：Cloudflare → Turnstile →「CatchLine website try-it」→ 轮换，再把新的存进 SSM `/catchline/turnstile-secret`（加 `--overwrite`），不用重新部署。

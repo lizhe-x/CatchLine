@@ -44,7 +44,7 @@ verify:
     why: "Based on the App Store description; confirm in the shipping app"
 related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /faq]
 updated: 2026-12-11
-publish_on: 2026-12-11   # 排期：这天以前 build_site.py 不发这篇
+publish_on: 2027-01-21   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
 

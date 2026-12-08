@@ -8,7 +8,7 @@
 | 副标题 | Übersetzer & Sprache zu Text | 28 / 30 字符 |
 | 关键词 | `echtzeit,dolmetscher,simultan,transkription,transkribieren,diktieren,meeting,englisch,gehörlose` | 96 / 100 字节 |
 | 宣传文本 | Live-Untertitel mit Übersetzung direkt unter jedem Satz, in ein bis zwei Sekunden. Für Meetings, Vorstellungsgespräche und Gespräche in anderen Sprachen. Ohne Konto. | 165 / 170 字符 |
-| 介绍 | 见下文 | 2585 / 4000 字符 |
+| 介绍 | 见下文 | 2617 / 4000 字符 |
 
 ## 请母语者重点核对
 
@@ -23,7 +23,7 @@
 ```text
 Ein Meeting, ein Vorstellungsgespräch oder ein Gespräch in einer anderen Sprache ist zu schnell? CatchLine hört über das Mikrofon deines iPhone mit und zeigt Live-Untertitel zu dem, was gesagt wird – mit der Übersetzung in deine Sprache direkt unter jedem Satz.
 
-Leg das iPhone neben dich: im Meeting vor Ort oder online, im Vorstellungsgespräch, im Gespräch von Angesicht zu Angesicht oder neben ein Telefonat auf Lautsprecher an einem anderen Telefon – und lies mit, während du zuhörst. Die Untertitel erscheinen nach ein bis zwei Sekunden, so kannst du antworten, ohne um Wiederholung bitten zu müssen. CatchLine hilft dir nur beim Verstehen: Es spricht nicht für dich und schlägt keine Antworten vor.
+Leg das iPhone neben dich: im Meeting vor Ort oder online, im Vorstellungsgespräch, im Gespräch von Angesicht zu Angesicht oder neben ein Telefonat auf Lautsprecher an einem anderen Telefon – und lies mit, während du zuhörst. Die Untertitel erscheinen nach ein bis zwei Sekunden, so kannst du antworten, ohne um Wiederholung bitten zu müssen. CatchLine schlägt keine Antworten vor. Im Modus „Gegenüber“ liest das iPhone vor, was du sagst – in der Sprache deines Gegenübers.
 
 WARUM CATCHLINE
 • Untertitel und Übersetzung zusammen: oben das Original, darunter deine Sprache

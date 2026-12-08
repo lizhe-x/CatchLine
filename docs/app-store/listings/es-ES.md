@@ -8,7 +8,7 @@
 | 副标题 | Traductor de voz en directo | 27 / 30 字符 |
 | 关键词 | `tiempo,real,texto,audio,transcribir,traducción,intérprete,simultáneo,reuniones,inglés,sordos` | 96 / 100 字节 |
 | 宣传文本 | Subtítulos en directo con la traducción debajo de cada frase, en uno o dos segundos. Para reuniones, entrevistas y conversaciones en otro idioma. Sin registro. | 159 / 170 字符 |
-| 介绍 | 见下文 | 2371 / 4000 字符 |
+| 介绍 | 见下文 | 2431 / 4000 字符 |
 
 ## 请母语者重点核对
 
@@ -21,7 +21,7 @@
 ```text
 ¿Una reunión, una entrevista o una conversación en otro idioma va demasiado rápido? CatchLine escucha con el micrófono de tu iPhone y muestra subtítulos en directo de lo que se dice, con la traducción a tu idioma justo debajo de cada frase.
 
-Deja el iPhone a tu lado en una reunión presencial o en remoto, en una entrevista, en una conversación cara a cara o junto a una llamada en manos libres en otro móvil, y lee mientras escuchas. Los subtítulos aparecen en uno o dos segundos, así que puedes responder sin pedir que te lo repitan. CatchLine solo te ayuda a entender: no habla por ti ni te sugiere respuestas.
+Deja el iPhone a tu lado en una reunión presencial o en remoto, en una entrevista, en una conversación cara a cara o junto a una llamada en manos libres en otro móvil, y lee mientras escuchas. Los subtítulos aparecen en uno o dos segundos, así que puedes responder sin pedir que te lo repitan. CatchLine nunca te sugiere respuestas. En el modo «Cara a cara», el iPhone lee en voz alta lo que dices, en el idioma de la otra persona.
 
 POR QUÉ CATCHLINE
 • Subtítulos y traducción a la vez: arriba el original, abajo tu idioma

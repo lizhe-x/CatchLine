@@ -57,7 +57,7 @@ verify:
     why: "From the App Store description and help page; not tried on a real device for this page"
 related: [/features, /faq, /download]
 updated: 2027-01-21
-publish_on: 2027-01-21   # 排期：这天以前 build_site.py 不发这篇
+publish_on: 2026-12-11   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
 
