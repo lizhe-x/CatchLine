@@ -36,7 +36,7 @@ window.TEXT = {
     b7badge: 'La misma frase, reconocida una vez por idioma. Editado.',
     b8: ['Añade nombres y términos', 'Sigue con la pantalla bloqueada', 'Exporta con marcas de tiempo'],
     tagline: 'Catch every line.',
-    small: 'Gratis 3 minutos al día · Sin cuenta · Requiere iOS 18 o posterior',
+    small: '3 minutos gratis al día · Sin cuenta · Requiere iOS 18 o posterior',   // 第五版第 3 节
     feature: 'Traducción y subtítulos en vivo en iPhone · Cara a cara, en los dos sentidos',
     aiVoice: 'Todas las voces de este video están generadas con IA. La voz del teléfono es ilustrativa; la app usa la voz del sistema del iPhone.',
     badgeFile: 'app-store-en.svg',   // 仓库里没有西语徽章，先用英文的（剧本：只用 website/static/badges/ 里已有的）
@@ -56,7 +56,7 @@ window.TEXT = {
     b7badge: 'Same sentence, recognized once per language. Edited together.',
     b8: ['Add names and terms', 'Keeps going when the screen locks', 'Export with timestamps'],
     tagline: 'Catch every line.',
-    small: 'Free for 3 minutes a day · No account needed · Requires iOS 18 or later',
+    small: 'Free 3 minutes a day · No account · Requires iOS 18 or later',   // 第五版第 3 节
     feature: 'Live translation and captions on iPhone · Face to Face, both ways',
     aiVoice: "All voices in this film are AI-generated. The phone's voice is illustrative; the app uses the iPhone's built-in system voice.",
     badgeFile: 'app-store-en.svg',
