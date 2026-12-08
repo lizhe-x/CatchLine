@@ -43,7 +43,7 @@ verify:
   - claim: "CatchLine shows text only and doesn't speak the translation aloud"
     why: "Based on the App Store description; confirm in the shipping app"
 related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /faq]
-updated: 2026-12-11
+updated: 2027-01-21
 publish_on: 2027-01-21   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
