@@ -1,3 +1,4 @@
 run,commit,version,build,mode,passed,failed,known_failures,audio_sent_s,cold_start_ms,touch_to_listening_ms,onset_to_first_caption_ms,end_to_final_caption_ms,onset_to_first_translation_ms,end_to_translation_done_ms,release_to_sound_warm_ms,release_to_sound_cold_ms,mode_switch_to_stopped_ms,player_stop_ms,hang_max_ms,hang_count,launch_hang_max_ms
 2.0.1-9-20261208-083126,3241bba,2.0.1,9,quick,12,0,2,148.0,1979,620,759,830,1753,776,276,477,156,3,259,2,466
 2.0.1-9-20261208-083831,c9a90f0,2.0.1,9,full,17,0,2,260.5,1854,706,792,902,1741,734,330,430,190,3,462,5,723
+2.0.1-9-20261208-085240,9b67111,2.0.1,9,quick,12,0,2,147.6,1931,614,816,885,1747,760,355,460,179,3,253,1,364
