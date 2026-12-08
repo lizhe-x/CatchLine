@@ -70,7 +70,33 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.deskfox.catchline.tests
         GENERATE_INFOPLIST_FILE: YES
+  # Self-test (docs/selftest/README.md): UI scenarios driven by scripted
+  # audio, run by tools/selftest/run.sh against the local mock.
+  CatchlineUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CatchlineUITests
+      # The app's strings, so the tests can find localized labels (zh-Hans, en…).
+      - path: Catchline/Resources/Localizable.xcstrings
+        buildPhase: resources
+    dependencies:
+      - target: Catchline
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.deskfox.catchline.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Catchline
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
 schemes:
+  CatchlineSelfTest:
+    build:
+      targets:
+        Catchline: all
+        CatchlineUITests: [test]
+    test:
+      config: Debug
+      targets: [CatchlineUITests]
   Catchline:
     build:
       targets:
