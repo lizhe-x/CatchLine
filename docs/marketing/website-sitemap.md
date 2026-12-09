@@ -33,9 +33,15 @@
 | `/use-cases/spanish-speaking-parents-school-doctor` | 用法 | use-case | G47 | Helping Spanish-Speaking Parents at School and the Doctor | 帮说西班牙语的父母听懂学校和医生 | parent teacher conference spanish translation | `/use-cases/` | 草/无 | 2026-12-31 |
 | `/use-cases/doctor-bank-landlord-abroad` | 用法 | use-case | G25 | How to Understand a Doctor, Bank or Landlord Abroad | 在国外看病、去银行、找房东时怎么听懂 | going to the doctor in another country | `/use-cases/` | 草/无 | 2027-01-01 |
 | `/use-cases/talk-with-deaf-person` | 用法 | use-case | G37 | Is There an App to Communicate with a Deaf Person? | 有没有和聋人交流的 App | is there an app to communicate with a deaf person | `/use-cases/` | 草/无 | 2027-01-14 |
+| `/zh/use-cases/english-meeting-cant-follow` | 用法 | use-case | ZG01 |  | 英文会议听不懂怎么办？会前会中会后照着做 | 会前要议程、列关键词，会中开中文翻译字幕，没听懂用现成的英文句子问回去，会后用文字记录写纪要。Zoom、Teams、腾讯会议的开法都在这里。 | `/zh/use-cases/` | 无/草 | 2026-12-14 |
+| `/zh/use-cases/english-interview-cant-understand` | 用法 | use-case | ZG08 |  | 英文面试听不懂怎么办？请对方重复的现成句子 | 没听懂问题，先请面试官换个说法，再复述确认。这里有能直接背的英文句子、一周听力练法、设备测试清单，以及字幕能不能用、该怎么问公司。 | `/zh/use-cases/` | 无/草 | 2026-12-21 |
+| `/zh/use-cases/overseas-class-cant-follow` | 用法 | use-case | ZG09 |  | 留学生上课听不懂怎么办？课前课中课后的做法 | 先找学校的学习支持和任课老师，问清能不能录课、有没有录播。课前预习生词，课中抓主线，网课开字幕和中文翻译，课后当天补。附英文邮件模板。 | `/zh/use-cases/` | 无/草 | 2026-12-24 |
 | `/guides/` | 教程 | guide |  | Guides | 教程 | Step-by-step how-tos for CatchLine. Made by build_site.py. | `/` | 无/无 |  |
 | `/guides/iphone-live-captions` | 教程 | guide | G04 | How to Turn On iPhone Live Captions, and Their Limits | 怎么开 iPhone 实时字幕，有什么限制 | how to turn on iphone live captions | `/guides/` | 草/无 | 2026-12-10 |
 | `/guides/translated-captions-zoom-teams-meet` | 教程 | guide | G48 | How to Turn On Translated Captions in Zoom, Teams and Meet | 怎么在 Zoom、Teams、Meet 里打开翻译字幕 | how to enable zoom translated captions | `/guides/` | 草/无 | 2026-12-30 |
+| `/zh/guides/tencent-meeting-live-translation` | 教程 | guide | ZG04 |  | 腾讯会议实时翻译功能怎么用？ | 腾讯会议的实时翻译有两种：看译文的会议字幕，和听译音的 AI 同传。两种在电脑、手机上怎么开，免费版能用哪个，按钮找不到怎么办。 | `/zh/guides/` | 无/草 | 2026-12-17 |
+| `/zh/guides/zoom-chinese-translated-captions` | 教程 | guide | ZG02 |  | Zoom 怎么把英文实时翻译成中文字幕？ | Zoom 自带翻译字幕，支持简体中文，但要看主持人的套餐。电脑和手机在哪开、按钮叫什么、找不到翻译选项怎么办，都在这一页。 | `/zh/guides/` | 无/草 | 2026-12-22 |
+| `/zh/guides/teams-live-captions-chinese` | 教程 | guide | ZG03 |  | Teams 实时字幕怎么变成中文？ | Teams 会议的实时字幕能翻译成中文，在字幕设置的「翻译为」里选。电脑和手机怎么开、要什么许可证、看不到「翻译为」怎么办，一次讲清。 | `/zh/guides/` | 无/草 | 2026-12-23 |
 | `/guides/troubleshooting/` | 排错 | guide |  | Troubleshooting | 排错 | Missing, late or wrong-language captions. Made by build_site.py. | `/guides/` | 无/无 |  |
 | `/guides/troubleshooting/iphone-live-captions-not-working` | 排错 | troubleshooting | G05 | Live Captions Not Working on iPhone? Causes and Fixes | iPhone 实时字幕不工作怎么办 | live captions not working on iphone | `/guides/troubleshooting/` | 草/无 | 2027-01-21 |
 | `/compare/` | 对比 | compare |  | Compare | 对比 | Honest comparisons with other live caption and translation options. Made by build_site.py. | `/` | 无/无 |  |
@@ -46,6 +52,8 @@
 | `/compare/catchline-vs-google-translate` | 对比 | compare | G12 | Google Translate Conversation Mode vs CatchLine | Google 翻译对话模式和 CatchLine 对比 | google translate conversation mode | `/compare/` | 草/无 | 2027-01-05 |
 | `/compare/best-phone-call-translation-apps` | 对比 | compare | G09 | Best Apps to Translate Phone Calls, Compared | 翻译电话用哪个 App：各家对比 | iPhone Live Translation, Galaxy AI, Pixel Voice Translate, call-through translator apps and CatchLine compared for translating phone calls. | `/compare/` | 草/无 | 2027-01-11 |
 | `/compare/catchline-vs-otter` | 对比 | compare | G23 | Otter Alternative for Live Captions: Otter vs CatchLine | Otter 的实时字幕替代：Otter 和 CatchLine 对比 | Otter ai alternative live captions free | `/compare/` | 草/无 | 2027-01-13 |
+| `/zh/compare/simultaneous-interpretation-apps` | 对比 | compare | ZG10 |  | 同声传译软件哪个好？按四种场景来选 | 自己听懂会议、给全场投字幕、开线上会议、出国，要的同传软件不一样。讯飞、腾讯、有道、ViiTor 等九款对照，事实都来自官方页面。 | `/zh/compare/` | 无/草 | 2026-12-15 |
+| `/zh/compare/face-to-face-translation-apps` | 对比 | compare | ZG11 |  | 面对面翻译软件哪个好？问路、看病、没网分开选 | 问路点餐用手机自带的就够，没网先下语言包，聊得久再挑顺手的。百度、有道、腾讯、讯飞、苹果、Google、华为和 CatchLine 对照着看。 | `/zh/compare/` | 无/草 | 2026-12-18 |
 | `/learn/` | 问答 | article |  | Learn | 问答 | Answers to common questions about live captions and translation on iPhone. Made by build_site.py. | `/` | 无/无 |  |
 | `/learn/which-iphones-have-live-translation` | 问答 | article | G08 | Which iPhones Have Live Translation for Phone Calls? | 哪些 iPhone 有电话实时翻译 | is live translation available on iphone 14 | `/learn/` | 草/无 | 2026-12-07 |
 | `/learn/google-live-transcribe-iphone` | 问答 | article | G14 | Is Google Live Transcribe Available for iPhone? | iPhone 上有 Google 实时转写吗 | is google live transcribe available for iphone | `/learn/` | 草/无 | 2026-12-15 |
@@ -60,6 +68,7 @@
 | `/learn/transcribe-phone-call-iphone` | 问答 | article | G15 | Can iPhone Transcribe a Phone Call? Yes, Two Ways | iPhone 能把电话转成文字吗 | can iphone transcribe phone call | `/learn/` | 草/无 | 2027-01-15 |
 | `/learn/translate-whatsapp-facetime-calls` | 问答 | article | G38 | Can WhatsApp or FaceTime Calls Be Translated or Captioned? | WhatsApp、FaceTime 通话能翻译或加字幕吗 | can whatsapp translate phone calls | `/learn/` | 草/无 | 2027-01-19 |
 | `/learn/captions-noisy-room-group` | 问答 | article | G33 | Do Caption Apps Work in Noisy Rooms and Groups? | 嘈杂环境和多人说话时字幕 App 好用吗 | speech to text background noise | `/learn/` | 草/无 | 2027-01-20 |
+| `/zh/learn/iphone-live-captions-translate-chinese` | 问答 | article | ZG05 |  | iPhone 实时字幕能翻译吗？有没有中文？ | iPhone 实时字幕能识别普通话和粤语，但不会把英语翻成中文。这里讲怎么打开、FaceTime 里怎么用、找不到选项怎么办，以及想看中文翻译有哪些办法。 | `/zh/learn/` | 无/草 | 2026-12-16 |
 | `/glossary/` | 名词解释 | glossary |  | Glossary | 名词解释 | Short definitions of the terms used on this site. Made by build_site.py. | `/` | 无/无 |  |
 
 ## 留在老地址的页（不搬，新官网链过去）

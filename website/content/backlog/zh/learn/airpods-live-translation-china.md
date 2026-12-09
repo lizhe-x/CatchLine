@@ -134,6 +134,8 @@ status: backlog
 
 ## 下一步
 
+- [实时翻译 App：别人边说，你边看译文](/live-translation-app)
+- [iPhone 实时字幕能翻译吗？有没有中文？](/learn/iphone-live-captions-translate-chinese)
 - [面对面翻译：一台 iPhone，各说各的语言](/face-to-face-translation)
 - [看看 CatchLine 的全部功能](/features)
 - [常见问题](/faq)

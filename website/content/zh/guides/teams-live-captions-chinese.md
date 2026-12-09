@@ -37,8 +37,9 @@ verify:
   - claim: "CatchLine 放在电脑扬声器旁能听清 Teams 会议；关键词、自动识别语言、导出的用法"
     why: "按麦克风收音的原理和 2.0.1 的中文文案写，没专门用 Teams 会议在真机上测过"
 related: [/features, /download, /faq]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-23
+publish_on: 2026-12-23   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Teams 实时字幕怎么变成中文？
@@ -135,6 +136,8 @@ Teams 会议里打开实时字幕，进字幕设置，把「翻译为」选成�
 
 ## 下一步
 
+- [会议实时翻译：各种会场手机怎么摆](/meeting-translation)
+- [Zoom 怎么把英文实时翻译成中文字幕](/guides/zoom-chinese-translated-captions)
 - [CatchLine 能做什么、做不到什么](/features)
 - [常见问题：语言、隐私、锁屏后还能不能用](/faq)
 - [在 iPhone 上下载 CatchLine](/download)

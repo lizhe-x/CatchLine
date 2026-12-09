@@ -36,8 +36,9 @@ verify:
   - claim: "CatchLine 能听清电脑外放的 Zoom 会议；戴耳机听不到；App 里的步骤和按钮名"
     why: "按麦克风收音的原理和 2.0.1 的中文文案写，没专门用 Zoom 会议在真机上测过"
 related: [/features, /download, /faq]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-22
+publish_on: 2026-12-22   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # Zoom 怎么把英文实时翻译成中文字幕？
@@ -146,6 +147,8 @@ Zoom 帮助页只写了怎么选翻译语言，没写双语对照，可以在字
 
 ## 下一步
 
+- [会议实时翻译：各种会场手机怎么摆](/meeting-translation)
+- [英文会议听不懂怎么办：会前会中会后照着做](/use-cases/english-meeting-cant-follow)
 - [看看 CatchLine 的全部功能](/features)
 - [下载 CatchLine](/download)
 - [用之前想先弄清楚的问题](/faq)

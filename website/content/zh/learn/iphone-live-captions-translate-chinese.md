@@ -47,8 +47,9 @@ verify:
   - claim: "CatchLine 字幕模式：译文大字在上、原文小字在下，一两秒内出字幕，60 种语言，锁屏继续，开始、停止、导出、关键词"
     why: "来自官网中文功能页和 App Store 说明；没为本页在真机上试"
 related: [/features, /download, /faq, /face-to-face-translation]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-16
+publish_on: 2026-12-16   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # iPhone 实时字幕能翻译吗？有没有中文？
@@ -134,6 +135,8 @@ CatchLine 靠 iPhone 的麦克风收音，要联网，不能给同一台 iPhone 
 
 ## 下一步
 
+- [实时字幕：用手机把身边的话变成文字](/live-captions-app)
+- [同声传译软件哪个好：按四种场景来选](/compare/simultaneous-interpretation-apps)
 - [看看 CatchLine 的字幕和翻译功能](/features)
 - [和外国人面对面说话：面对面翻译怎么用](/face-to-face-translation)
 - [常见问题](/faq)

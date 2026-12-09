@@ -17,10 +17,7 @@
 
 ## 这几天
 
-- [ ] **登记百度搜索资源平台**（2026-12-07 负责人定要登记，明天做）：
-  1. Mac 的 Chrome 打开 https://ziyuan.baidu.com/site/index ，用你的百度账号登录（没有就用手机号注册）。
-  2. 告诉 Claude 登好了：Claude 添加网站 `https://catchlineapp.com`，在 Cloudflare 加百度给的验证记录（只做 DNS，不开代理），点验证，再提交站点地图 `https://catchlineapp.com/sitemap.xml`。
-
+- [x] **登记百度搜索资源平台**（2026-12-09 完成：站点 www.catchlineapp.com 已验证，中文首页已提交；站点地图额度为 0，没交）
 - [x] **App Store Connect 里中国大陆两项「缺信息」**：2026-12-06 负责人定两项都选「否」，Claude 提交，状态 Active（苹果期限 2027-01-31）。
 
 - [ ] **真机测试两个 App 改动**，测过告诉 Claude 再合并：

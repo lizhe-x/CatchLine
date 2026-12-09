@@ -65,8 +65,9 @@ verify:
   - claim: "CatchLine 少数语言组合不能双向翻译"
     why: "来自现有中文页，正文没有列是哪些组合"
 related: [/face-to-face-translation, /features, /download, /faq]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-18
+publish_on: 2026-12-18   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # 面对面翻译软件哪个好？问路、看病、没网分开选
@@ -177,6 +178,7 @@ CatchLine 的「面对面」换了个做法：手机一直在你手里。你按�
 
 ## 下一步
 
+- [同声传译软件哪个好：按四种场景来选](/compare/simultaneous-interpretation-apps)
 - [CatchLine 的面对面翻译怎么用](/face-to-face-translation)
 - [看看全部功能](/features)
 - [常见问题](/faq)

@@ -35,8 +35,9 @@ verify:
   - claim: "CatchLine 在电脑外放腾讯会议时的效果；四步用法；AI 同传开着时译音也会被手机收进去"
     why: "按麦克风收音的原理和 2.0.1 的中文文案写，没专门用腾讯会议在真机上测过"
 related: [/features, /download, /face-to-face-translation]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-17
+publish_on: 2026-12-17   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # 腾讯会议实时翻译功能怎么用？
@@ -136,5 +137,7 @@ status: backlog
 
 ## 下一步
 
+- [会议实时翻译：各种会场手机怎么摆](/meeting-translation)
+- [英文会议听不懂怎么办：会前会中会后照着做](/use-cases/english-meeting-cant-follow)
 - [先看 CatchLine 有哪些功能](/features)
 - [到 App Store 下载 CatchLine](/download)

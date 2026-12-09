@@ -41,8 +41,9 @@ verify:
   - claim: "CatchLine 一两秒出字幕，中文大字在上、英文小字在下"
     why: "依据 App Store 页面和官网功能页，没为这篇在真机上重试"
 related: [/features, /faq, /download]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-21
+publish_on: 2026-12-21   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # 英文面试听不懂怎么办？请对方重复的现成句子
@@ -160,6 +161,7 @@ status: backlog
 
 ## 下一步
 
+- [英文会议听不懂怎么办：会前会中会后照着做](/use-cases/english-meeting-cant-follow)
 - [看看 CatchLine 的全部功能](/features)
 - [CatchLine 常见问题](/faq)
 - [下载 CatchLine](/download)

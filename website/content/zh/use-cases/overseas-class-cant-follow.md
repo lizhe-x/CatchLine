@@ -52,8 +52,9 @@ verify:
   - claim: "CatchLine 一两秒出字幕，导出带时间的文字"
     why: "依据 App Store 页面和官网功能页，没为这篇在真机上重试"
 related: [/features, /face-to-face-translation, /faq, /download]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-24
+publish_on: 2026-12-24   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # 留学生上课听不懂怎么办？课前课中课后的做法
@@ -160,6 +161,8 @@ status: backlog
 
 ## 下一步
 
+- [实时字幕：用手机把身边的话变成文字](/live-captions-app)
+- [英文面试听不懂怎么办：请对方重复的现成句子](/use-cases/english-interview-cant-understand)
 - [看看 CatchLine 的全部功能](/features)
 - [和同学、房东当面聊：面对面翻译](/face-to-face-translation)
 - [CatchLine 常见问题](/faq)

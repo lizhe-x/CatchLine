@@ -43,8 +43,9 @@ verify:
   - claim: "CatchLine 一两秒出字幕、锁屏继续、导出带时间和译文的文字"
     why: "依据 App Store 页面、官网功能页和 App 文案，没为这篇在真机上重试"
 related: [/features, /face-to-face-translation, /faq, /download]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-14
+publish_on: 2026-12-14   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # 英文会议听不懂怎么办？会前会中会后照着做
@@ -151,6 +152,7 @@ status: backlog
 
 ## 下一步
 
+- [会议实时翻译：各种会场手机怎么摆](/meeting-translation)
 - [看看 CatchLine 的全部功能](/features)
 - [要和外国同事当面聊：面对面翻译](/face-to-face-translation)
 - [CatchLine 常见问题](/faq)

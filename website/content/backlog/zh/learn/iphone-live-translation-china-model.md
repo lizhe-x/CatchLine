@@ -152,6 +152,8 @@ CatchLine 做不到的也说清楚：iOS 不允许 App 获取同一台 iPhone �
 
 ## 下一步
 
+- [实时翻译 App：别人边说，你边看译文](/live-translation-app)
+- [iPhone 实时字幕能翻译吗？有没有中文？](/learn/iphone-live-captions-translate-chinese)
 - [看看 CatchLine 能做什么](/features)
 - [和外国人面对面说话：面对面翻译](/face-to-face-translation)
 - [常见问题](/faq)

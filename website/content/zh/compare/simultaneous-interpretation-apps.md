@@ -88,8 +88,9 @@ verify:
   - claim: "CatchLine 没有投屏和分享字幕到别人手机的功能，不能离线，没有安卓版"
     why: "来自现有中文功能页和英文对比页，上线前对一下当时的版本"
 related: [/face-to-face-translation, /features, /download, /faq]
-updated: 2026-12-09
-status: backlog
+updated: 2026-12-15
+publish_on: 2026-12-15   # 排期：这天以前 build_site.py 不发这篇
+status: approved
 ---
 
 # 同声传译软件哪个好？按四种场景来选
@@ -195,6 +196,8 @@ iPhone 自带的「翻译」免费，但一人一句，更像对话。讯飞同�
 
 ## 下一步
 
+- [实时翻译 App：别人边说，你边看译文](/live-translation-app)
+- [英文会议听不懂怎么办：会前会中会后照着做](/use-cases/english-meeting-cant-follow)
 - [看看 CatchLine 的全部功能](/features)
 - [和对方一来一回地聊：面对面翻译](/face-to-face-translation)
 - [CatchLine 常见问题](/faq)
