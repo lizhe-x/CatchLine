@@ -235,7 +235,11 @@ def scenario_metrics(events):
 # A real iPhone (run.sh --device): what the simulator can't measure. Every
 # time is on the phone's own clock. (label, stat)
 DEVICE_METRICS = [
-    ("mic_start_call_ms", "Starting the microphone blocks the main thread (cold press / Start)", "median"),
+    ("press_to_shown_ms", "Press / Start → the screen reacts (“connecting”)", "median"),
+    ("stop_to_shown_ms", "Stop → the screen reacts (“finishing”)", "median"),
+    ("stop_to_mic_off_ms", "Stop → microphone and audio session off", "median"),
+    ("request_to_sound_ms", "Sentence ready → first sound (not a cached replay)", "median"),
+    ("mic_start_call_ms", "Starting the microphone on the main thread (none since 2.0.2)", "median"),
     ("touch_to_first_audio_ms", "Touch → microphone delivering audio (cold)", "median"),
     ("release_to_audible_ms", "Release → the phone's voice audible at its own microphone", "median"),
     ("first_sound_to_audible_ms", "Voice handed to the player → audible", "median"),
@@ -277,6 +281,24 @@ def device_metrics(events):
                 m["cold_presses"].append({"trigger": trigger["e"], "mic_start_call_ms": started.get("ms") if started else None,
                                           "touch_to_first_audio_ms": round(first["audio_start"] - touched),
                                           "first_chunk_zero": first.get("zero")})
+        # What the user sees: how long after a press or Stop the screen changes.
+        for e in run:
+            if e["e"] in ("bar.down", "captions.start_tap"):
+                shown = after(run, "status", e["t"], until=e["t"] + 2000)
+                asked = after(run, "captions.start_requested", e["t"], until=e["t"] + 1000)
+                if asked and shown and shown.get("value") == "starting":
+                    m["press_to_shown_ms"].append(shown["t"] - e["t"])
+            elif e["e"] == "captions.stop_requested":
+                shown = after(run, "status", e["t"], until=e["t"] + 2000)
+                off = after(run, "audio.stop", e["t"], until=e["t"] + 3000)
+                if shown:
+                    m["stop_to_shown_ms"].append(shown["t"] - e["t"])
+                if off:
+                    m["stop_to_mic_off_ms"].append(off["t"] - e["t"])
+            elif e["e"] == "speech.requested" and not e.get("cached"):
+                sound = after(run, "speech.first_sound", e["t"], until=e["t"] + 8000)
+                if sound:
+                    m["request_to_sound_ms"].append(sound["t"] - e["t"])
         # Release → the voice: handed to the player, and audible at the phone's own microphone.
         for heard in (e for e in run if e["e"] == "speech.audible" and e.get("after_first_sound_ms") is not None):
             m["first_sound_to_audible_ms"].append(heard["after_first_sound_ms"])
@@ -599,7 +621,7 @@ def main():
             md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['min'])} | {fmt(r['max'])} |")
         if cold_presses:
             md.append("\n### Cold presses: when the speech starts vs. the microphone (DeviceTests.testColdPressFirstWord)\n")
-            md.append("| # | Speech scheduled | Mic start blocks main (ms) | Touch → mic audio (ms) | Speech after touch (ms) | "
+            md.append("| # | Speech scheduled | Mic start (ms) | Touch → mic audio (ms) | Speech after touch (ms) | "
                       "Speech after mic (ms) | Lost (ms) | First word “你好” | CER | Heard |")
             md.append("|---|---|---|---|---|---|---|---|---|---|")
             for c in cold_presses:
