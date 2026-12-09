@@ -15,6 +15,9 @@ nonisolated private final class FakeStream: CaptionStream, @unchecked Sendable {
     private var replies: [SonioxResponse] = []
     private var _closed = false
     private var _sent = 0
+    private var _ids: [UInt8] = []
+    /// The connection breaks at this audio chunk (counted from 1).
+    var breaksAtChunk: Int?
     let openSeconds: Double
     /// `open` succeeds even after `close` (the worst case: it was just done).
     let opensAnyway: Bool
@@ -28,6 +31,8 @@ nonisolated private final class FakeStream: CaptionStream, @unchecked Sendable {
 
     var closed: Bool { lock.withLock { _closed } }
     var sent: Int { lock.withLock { _sent } }
+    /// The first byte of each chunk that got through.
+    var ids: [UInt8] { lock.withLock { _ids } }
 
     static func sleep(_ seconds: Double) async {
         await withCheckedContinuation { c in DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { c.resume() } }
@@ -40,7 +45,14 @@ nonisolated private final class FakeStream: CaptionStream, @unchecked Sendable {
 
     func send(audio: Data) async throws {
         if closed { throw URLError(.cancelled) }
-        lock.withLock { _sent += audio.count }
+        if let breaksAtChunk, ids.count + 1 >= breaksAtChunk {
+            close()
+            throw URLError(.networkConnectionLost)
+        }
+        lock.withLock {
+            _sent += audio.count
+            _ids.append(audio[audio.startIndex])
+        }
     }
 
     func finalize() async throws {}
@@ -85,6 +97,15 @@ nonisolated private final class FakeStream: CaptionStream, @unchecked Sendable {
 nonisolated private final class QuietMicrophone: AudioSource, @unchecked Sendable {
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {}
     func stop() {}
+}
+
+/// A microphone the test speaks into.
+nonisolated private final class FedMicrophone: AudioSource, @unchecked Sendable {
+    private let lock = NSLock()
+    private var onEvent: (@Sendable (AudioCaptureEvent) -> Void)?
+    func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws { lock.withLock { self.onEvent = onEvent } }
+    func stop() { lock.withLock { onEvent = nil } }
+    func hear(_ id: UInt8) { lock.withLock { onEvent }?(.chunk(Data(repeating: id, count: 320))) }
 }
 
 private func final(_ text: String) -> SonioxToken {
@@ -212,6 +233,28 @@ struct CaptionerStopTests {
         #expect(captioner.status == .idle)
         try? await Task.sleep(for: .milliseconds(600))
         #expect(captioner.status == .idle) // not "Waiting for speech"
+    }
+
+    /// What was said while connecting waits. If that connection breaks while
+    /// it's being sent, the rest goes to the next one: no gap.
+    @Test func audioThatWaitedSurvivesAnotherDrop() async {
+        let first = FakeStream(openSeconds: 0.3), second = FakeStream()
+        first.breaksAtChunk = 3
+        let captioner = make([first, second])
+        let microphone = FedMicrophone()
+        captioner.makeSource = { _ in microphone }
+        captioner.stopLimit = .milliseconds(100)
+        await start(captioner)
+        for id in 1...6 as ClosedRange<UInt8> { microphone.hear(id) }
+        await waitUntil { captioner.status == .live }
+        microphone.hear(7) // sends what waited, then itself; breaks at the third
+        await waitUntil { first.closed }
+        await waitUntil { captioner.status == .live }
+        microphone.hear(8)
+        await waitUntil { second.ids.count >= 6 }
+        #expect(first.ids == [1, 2])
+        #expect(second.ids == [3, 4, 5, 6, 7, 8])
+        _ = await stop(captioner)
     }
 
     /// Out of time, just as the user stops: that's a Stop, not a paywall.

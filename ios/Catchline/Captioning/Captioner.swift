@@ -744,6 +744,8 @@ final class Captioner {
     /// none (dormant: audio only feeds `preroll`; connecting: `pending`).
     private func route(_ items: [Outgoing]) async {
         for item in items {
+            // Stopped, and this took too long: `stream` may be the next session's.
+            if Task.isCancelled { return }
             if dormant {
                 switch item {
                 case let .audio(data):
@@ -763,17 +765,23 @@ final class Captioner {
                 trimPending()
                 continue
             }
+            var unsent: [Outgoing] = []
             do {
                 if !pending.isEmpty {
-                    let backlog = pending
+                    unsent = pending
                     pending = []
-                    for queued in backlog { try await send(queued, on: stream) }
+                    while let queued = unsent.first {
+                        try await send(queued, on: stream)
+                        unsent.removeFirst()
+                    }
                 }
                 try await send(item, on: stream)
             } catch {
                 // Stopped: the next session must not get this one's audio.
                 if Task.isCancelled { return }
-                // The receive side sees the same failure and reconnects.
+                // The receive side sees the same failure and reconnects; what
+                // didn't get through goes to the next stream.
+                pending += unsent
                 pending.append(item)
             }
         }
