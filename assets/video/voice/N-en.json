@@ -1,0 +1,97 @@
+{
+ "file": "N-en.wav",
+ "engines": [
+  "generative"
+ ],
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "旁白不加速",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "layout": "一句接一句（开头、结尾各 0.5 秒）",
+ "date": "2026-12-08",
+ "use": "B 版旁白（英语），不加速",
+ "duration": 17.75,
+ "speakers": {
+  "narrator": {
+   "voice": "Ruth",
+   "language": "en-US",
+   "lines": [
+    "N1-en",
+    "N2-en",
+    "N3-en",
+    "N4-en",
+    "N5-en"
+   ],
+   "words": 45,
+   "speaking_sec": 13.95,
+   "wpm": 193.5
+  }
+ },
+ "sentences": [
+  {
+   "id": "N1-en",
+   "who": "narrator",
+   "voice": "Ruth",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "Open CatchLine and pick what you want to do.",
+   "start": 0.5,
+   "end": 2.89,
+   "gap_before": 0.5,
+   "raw_sec": 2.39,
+   "words": 9
+  },
+  {
+   "id": "N2-en",
+   "who": "narrator",
+   "voice": "Ruth",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "To talk with someone in front of you, switch to Face to Face.",
+   "start": 3.59,
+   "end": 6.81,
+   "gap_before": 0.7,
+   "raw_sec": 3.22,
+   "words": 13
+  },
+  {
+   "id": "N3-en",
+   "who": "narrator",
+   "voice": "Ruth",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "Each of you speaks your own language. They never touch your phone.",
+   "start": 7.51,
+   "end": 11.04,
+   "gap_before": 0.7,
+   "raw_sec": 3.53,
+   "words": 12
+  },
+  {
+   "id": "N4-en",
+   "who": "narrator",
+   "voice": "Ruth",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "60 languages. No need to pick first.",
+   "start": 11.74,
+   "end": 14.54,
+   "gap_before": 0.7,
+   "raw_sec": 2.8,
+   "words": 7
+  },
+  {
+   "id": "N5-en",
+   "who": "narrator",
+   "voice": "Ruth",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "CatchLine. Catch every line.",
+   "start": 15.24,
+   "end": 17.25,
+   "gap_before": 0.7,
+   "raw_sec": 2.01,
+   "words": 4
+  }
+ ]
+}

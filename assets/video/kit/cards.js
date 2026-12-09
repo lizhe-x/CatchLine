@@ -29,14 +29,14 @@ window.CARDS = (function () {
   /* 整屏文字卡片：纯底色上一两行大字（B 版过场、说明用） */
   const card = (lines, a = 1) => `<div class="tcard" style="opacity:${a.toFixed(3)}">${[].concat(lines).map((l, i) => `<div class="${i ? 'sub' : 'big'}">${W.esc(l)}</div>`).join('')}</div>`;
 
-  /* 片尾：图标、CatchLine、标语、App Store 徽章、小字。k：0～1 的进场（图标轻轻放大到位） */
+  /* 片尾（第五版第 3 节）：图标、CatchLine、标语、功能行、App Store 徽章、小字 1；有声版再加小字 2（AI 配音声明）。k：0～1 的进场（图标轻轻放大到位） */
   const end = (a = 1, k = 1) => {
     const tl = TEXT[D.textLang()];
     const z = .96 + .04 * W.easeOut(k);
     return `<div class="endcard" style="opacity:${a.toFixed(3)}"><div class="ec-in" style="transform:scale(${z.toFixed(4)})">
       <img class="ec-icon" src="${ICON}">
       <div class="ec-name">CatchLine</div>
-      <div class="ec-tag">${W.esc(tl.tagline)}</div>
+      <div class="ec-tag">${W.esc(tl.tagline)}</div>${tl.feature ? `<div class="ec-feat">${W.esc(tl.feature)}</div>` : ''}
       <img class="ec-badge" src="${BADGES}${tl.badgeFile}">
       <div class="ec-small">${W.esc(tl.small)}</div>${D.audio() ? `<div class="ec-small ec-note">${W.esc(tl.aiVoice)}</div>` : ''}</div></div>`;
   };

@@ -1,30 +1,46 @@
-"""用 Amazon Polly 合成示范语音（剧本第四版 3.1、第 10 节），录制日在 Mac 上放，iPhone 上的 App 听。
+"""用 Amazon Polly 合成示范语音（剧本第五版 2.1、第 4 节；没改的照第四版 3.1、第 10 节），录制日在 Mac 上放，iPhone 上的 App 听。
 
-所有语言版本共用两个文件（第四版：一条片子，片子的钟 = 语音文件的钟），放在 assets/video/voice/：
-  M.wav   开会：M1 M2 M3（Priya，Kiara en-IN）→ L1（Lin，LIN_VOICE）→ M4（备用，片子不用）
-  R.wav   餐厅：R1 R2（Sam，Danielle en-US）→ L2（Lin）→ R3（备用）
+第五版的文件（放在 assets/video/voice/）：
+  M.wav     开会：M2 M3（Priya，Kiara en-IN）→ L1（Lin，Jasmine en-SG）。M1、M4 不进 WAV（缓存还在，要恢复不花钱）。所有语言共用
+  F-zh.wav  餐厅·面对面（中文版）：R1（Sam，Danielle en-US）→ LF-zh（Lin 说中文，LIN_NATIVE['zh']）→ R2（Sam）
+  F-es.wav  餐厅·面对面（西语版、英语字版共用）：同上，LF 换成 LF-es（Lin 说西语，LIN_NATIVE['es']）
+  P1.wav    手机读出来的那句（PHONE_VOICE，不加速，加一点手机喇叭的音色）。**只给成片音轨用，录制日不放**（录制日是真手机在读）
+B 版（第五版 2.5）另出，都只给成片音轨和 B 版的镜头用，录制日不放：
+  F-zh-b.wav、F-es-b.wav  同 F-zh、F-es，再加 Lin 在 r_reply 里说的「Thank you!」（L2，Jasmine，1.25 倍），从 B_THANKS 秒开口
+                          （= 3d/timeline.json 餐厅的 pull + 0.9 + THANKS_AFTER，r_reply 开始后 THANKS_AFTER 秒）。r_reply 的 B 版拿它动 Lin 的嘴
+  N-zh.wav、N-es.wav、N-en.wav  旁白 N1～N5，一句接一句（NARRATOR：中文 Zhiyu、西语 Mia、英语 Ruth；有 generative 用 generative，
+                          没有用 neural）。旁白**不加速**（不是示范语音，照正常语速）。B 版拼片时按 json 的起止把每句剪出来，摆到片子的秒上
+F 的两个文件按绝对时刻摆（FILES 里的 at）：R1 从 1.9 秒开口；LF 固定格 6.0～9.0（不管哪种语言都从 6.0 开始，超过 3.0 秒就报错，
+短了后面补静音）；R2 从 14.4 秒开口。所以两个文件只有 LF 那一格的声音不同，其余逐毫秒相同，R2 的开口、镜头的切点所有语言一样。
+F-xx.json 里另写上负责人要动手的四个时刻 tap_mode、tap_listen、hold_down、hold_up（tools/cue.py 读它们倒数），
+和手机开始读、读完的估计 speak_start、speak_end（实录出来以后以实录为准）。
+
 每个文件旁边再出：
-  <名字>.json                每句起止秒数，每句带 who（priya / sam / lin）和 voice
+  <名字>.json                每句起止秒数，每句带 who（priya / sam / lin / phone）和 voice
   <名字>.envelope.json       整条的音量曲线（tools/envelope.py）
   <名字>.envelope-<who>.json 只有这个人的句子的音量曲线（只拿这个人的声音归一化，别人说话时全是 0）：谁的嘴跟谁的声音动
-另外把这两个文件的 .json 汇总成 voice/notes.md（语速按人分开量）。
-第三版的 M-kiara、M-ruth、R-danielle 不再用（第四版第 7 节），已删掉；Kiara、Danielle 的每一句都在缓存里，重拼不花钱。
+另外把 .json 汇总成 voice/notes.md（语速按人分开量）。
 
 怎么出 1.25 倍（负责人定的，不改）：Polly 按正常语速合成（不用 SSML 调语速），再用 ffmpeg 的 atempo=1.25 加快。只用这一种办法。
-做法：每句单独合成（generative 的 PCM 最高只有 16 kHz，所以要 ogg_vorbis 24 kHz 再用 ffmpeg 解开），
-剪掉每句前后的空白，atempo=1.25，再按精确的停顿拼起来：开头、结尾各 0.5 秒，句间默认 0.7 秒，
-L1、L2、M4、R3 前面的停顿按 GAP_BEFORE（都是加快以后的秒数）。成品：24 kHz、单声道、16 位 PCM 的 WAV。
+P1 例外：它是手机读的，不是示范语音，不加速（第五版 2.1）。
+做法：每句单独合成（generative 的 PCM 最高只有 16 kHz，所以要 ogg_vorbis 24 kHz 再用 ffmpeg 解开），剪掉每句前后的空白，
+加快，再拼起来。M 照旧：开头、结尾各 0.5 秒，句间默认 0.7 秒，L1 前面 3.5 秒。成品：24 kHz、单声道、16 位 PCM 的 WAV。
+
+引擎：Priya、Sam、Lin 说英语都是 generative。Lin 说中文、西语和手机的声音：先问 Polly 这个声音有没有 generative，有就用，
+没有就用 neural（仍是 Polly、同样的商用条款，第五版第 5 节第 2 问）。用了哪个写进 json。
 
 Polly 原样返回的每句音频缓存在 assets/video/out/tts-cache/（out/ 不进 git），按声音 + 引擎 + 格式 + 原文的哈希命名，
 重跑不再花钱。要重新合成某句就删掉对应的缓存文件。
 
-用法：python3 assets/video/tools/tts.py              两个都出
-      python3 assets/video/tools/tts.py --only M      只出一个
-      python3 assets/video/tools/tts.py --dry-run     只列计划和要发给 Polly 的字符数，不连 AWS
-（第四版第 10 节的 --audition 没做：负责人已经定了 Jasmine。）
-要 aws 命令行（profile catchline）和 ffmpeg。不打印、不写任何密钥。
+用法：python3 assets/video/tools/tts.py                    全部出
+      python3 assets/video/tools/tts.py --only F-zh        只出一个
+      python3 assets/video/tools/tts.py --dry-run          只列计划和要发给 Polly 的字符数，不连 AWS
+      python3 assets/video/tools/tts.py --placeholder      AWS 登录不了时：缓存里没有的句子用**静音**占位（按 EST 估的长度），
+                                                           时刻照样排、json 照样写（标 placeholder），嘴按编出来的音量曲线动。
+                                                           只给小样对时间用，不能拿去录制日放、不能进成片。登录以后不带它重跑一遍就换成真声音。
+要 aws 命令行（profile catchline，SSO 登录：aws sso login --profile catchline）和 ffmpeg。不打印、不写任何密钥。
 """
-import argparse, array, hashlib, json, os, shutil, subprocess, sys, tempfile, wave
+import argparse, array, hashlib, json, math, os, shutil, subprocess, sys, tempfile, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))          # assets/video
@@ -33,30 +49,84 @@ CACHE_DIR = os.path.join(ROOT, 'out', 'tts-cache')
 sys.path.insert(0, HERE)
 from envelope import envelope  # noqa: E402
 
-LIN_VOICE = 'Jasmine'            # Lin 的声音：Jasmine（en-SG，generative），2026-12-05 负责人定的（第四版 3.2、第 9 节第 1 问）
+LIN_VOICE = 'Jasmine'            # Lin 说英语：Jasmine（en-SG，generative），2026-12-05 负责人定的（第四版 3.2）
+LIN_NATIVE = {'zh': ('Zhiyu', 'cmn-CN'), 'es': ('Lupe', 'es-US')}   # Lin 说自己的语言（第五版第 5 节第 2 问：Zhiyu、Lupe）
+PHONE_VOICE = ('Matthew', 'en-US')                                   # 手机读出来的那句（同上：男声，一听就是机器在读）
+PHONE_FILTER = 'highpass=f=280,lowpass=f=6500'                       # 一点手机喇叭的音色（只削掉低频和最高频，不做怪声）
+# B 版旁白（第五版 2.5）。和片子里别的声音分开：中文 Polly 只有 Zhiyu 一个（和 Lin 说中文是同一个声音），西语 Mia（es-MX），英语 Ruth（en-US）
+NARRATOR = {'zh': ('Zhiyu', 'cmn-CN'), 'es': ('Mia', 'es-MX'), 'en': ('Ruth', 'en-US')}
 
-# ---- 台词：只在这一处写（剧本第四版 3.1，一字不改）。所有语言版本 M3 都叫 Lin。----
+# ---- 台词：只在这一处写（剧本第五版 2.1，一字不改）。所有语言版本 M3 都叫 Lin。----
 LINES = {
-    'M1': 'Okay, quick update on Atlas before we run out of time.',
+    'M1': 'Okay, quick update on Atlas before we run out of time.',          # 第五版不进 WAV（缓存留着）
     'M2': "We're moving the launch up from Friday to Wednesday, so all testing has to finish by Monday.",
     'M3': 'Lin, can your team get the checkout tests done by then?',
     'L1': "Yes, understood. We'll finish by Monday.",
-    'M4': "If that's too tight, tell me today and we'll shift things around.",
-    'R1': 'Hi, welcome in! Our specials today are the Baja fish tacos and a mushroom risotto.',
-    'R2': 'Both come with soup or salad. Which would you like?',
-    'L2': 'The risotto, please. With salad.',
-    'R3': 'And any allergies I should let the kitchen know about?',
+    'M4': "If that's too tight, tell me today and we'll shift things around.",   # 第五版不进 WAV（缓存留着）
+    'R1': 'Hi there! Are you ready to order?',
+    'LF-zh': '鱼肉塔可，不要香菜，酱汁另外放。',
+    'LF-es': 'Tacos de pescado, sin cilantro y con la salsa aparte.',
+    'R2': 'You got it! No cilantro, sauce on the side.',
+    'P1': 'Fish tacos, no cilantro, and sauce on the side.',                 # 预期译文，以 App 实际输出为准
+    'L2': 'Thank you!',                                                      # B 版 r_reply：Lin 自己说（第五版 2.5）
+    # B 版旁白（第五版 2.5，一字不改）
+    'N1-zh': '打开 CatchLine，先选你想做什么。',
+    'N2-zh': '要和面前的人对话，切到面对面。',
+    'N3-zh': '各说各的语言。对方不用碰你的手机。',
+    'N4-zh': '60 种语言，不用先选。',
+    'N5-zh': 'CatchLine。每一句，都跟得上。',
+    'N1-en': 'Open CatchLine and pick what you want to do.',
+    'N2-en': 'To talk with someone in front of you, switch to Face to Face.',
+    'N3-en': 'Each of you speaks your own language. They never touch your phone.',
+    'N4-en': '60 languages. No need to pick first.',
+    'N5-en': 'CatchLine. Catch every line.',
+    'N1-es': 'Abre CatchLine y elige qué quieres hacer.',
+    'N2-es': 'Para hablar con alguien frente a ti, cambia a Cara a cara.',
+    'N3-es': 'Cada uno habla su idioma. La otra persona no toca tu teléfono.',
+    'N4-es': '60 idiomas, sin elegir antes.',
+    'N5-es': 'CatchLine. Catch every line.',
 }
-# 谁说的：编号开头 M → Priya，R → Sam，L → Lin。每个人一个 Polly 声音
-WHO = {'M': 'priya', 'R': 'sam', 'L': 'lin'}
-VOICES = {'priya': ('Kiara', 'en-IN'), 'sam': ('Danielle', 'en-US'), 'lin': (LIN_VOICE, 'en-SG')}
-# 文件名、念哪几句、用在哪
-FILES = [
-    ('M', ['M1', 'M2', 'M3', 'L1', 'M4'], '开会（所有语言共用；M4 备用，片子不用）'),
-    ('R', ['R1', 'R2', 'L2', 'R3'], '餐厅（所有语言共用；R3 备用，片子不用）'),
-]
+# 占位（--placeholder）时没合成的句子按多长算（秒，加快以后；剧本第五版 2.1 的估计）
+EST = {'M2': 3.8, 'M3': 2.5, 'L1': 2.2, 'R1': 1.7, 'LF-zh': 2.8, 'LF-es': 2.8, 'R2': 2.0, 'P1': 3.1, 'L2': .6}
+EST.update({k: len(v) / (5 if k.endswith('zh') else 15) for k, v in LINES.items() if k.startswith('N')})
+WHO = {'M': 'priya', 'R': 'sam', 'L': 'lin', 'P': 'phone', 'N': 'narrator'}   # 编号开头 → 谁说的
 
-ENGINE = 'generative'
+
+def voice_of(lid):
+    """(Polly 声音, 语言代码, 要不要先试 generative)"""
+    if lid.startswith('LF-'):
+        v, lang = LIN_NATIVE[lid[3:]]; return v, lang, 'try'
+    if lid == 'P1':
+        return PHONE_VOICE[0], PHONE_VOICE[1], 'try'
+    if lid.startswith('N'):
+        v, lang = NARRATOR[lid.split('-')[1]]; return v, lang, 'try'
+    return {'priya': ('Kiara', 'en-IN'), 'sam': ('Danielle', 'en-US'), 'lin': (LIN_VOICE, 'en-SG')}[WHO[lid[0]]] + ('generative',)
+
+
+def who_of(lid):
+    return WHO[lid[0]]
+
+
+# 文件名、怎么摆、用在哪。seq：按停顿一句接一句；abs：每句从固定的秒数开口（('LF-zh', 6.0, 3.0) = 6.0 开口，最长 3.0 秒）
+F_CUES = {'tap_mode': .3, 'tap_listen': 1.2, 'hold_down': 5.8, 'hold_up': 9.2}      # 负责人动手的时刻（第五版 2.3），tools/cue.py 用
+SPEAK_START = 10.5                                                                   # 手机开始读（估计，松手 1.3 秒后；实录为准）
+SPEAK_LATE = 13.9                                                                    # 手机读完晚于这个，R2 就要往后挪（第五版 2.1）
+FILES = [
+    ('M', 'seq', ['M2', 'M3', 'L1'], '开会（所有语言共用）'),
+    ('F-zh', 'abs', [('R1', 1.9), ('LF-zh', 6.0, 3.0), ('R2', 14.4)], '餐厅·面对面，中文版（Lin 说中文）'),
+    ('F-es', 'abs', [('R1', 1.9), ('LF-es', 6.0, 3.0), ('R2', 14.4)], '餐厅·面对面，西语版和英语字版（Lin 说西语）'),
+    ('P1', 'seq', ['P1'], '手机读出来的那句：只给成片音轨用，录制日不放（真手机在读）'),
+]
+THANKS_AFTER = .5                # B 版：r_reply 开始后几秒 Lin 说「Thank you!」（她先笑着点头，Sam 合上本子）
+def _b_thanks():
+    tl = json.load(open(os.path.join(ROOT, '3d', 'timeline.json'), encoding='utf-8'))['restaurant']
+    return round(tl['pull'] + .9 + THANKS_AFTER, 3)              # r_reply 第 0 秒 = PULL + 0.9（bl/dine.py 的 REPLY0）
+B_THANKS = _b_thanks()
+FILES += [
+    ('F-zh-b', 'abs', [('R1', 1.9), ('LF-zh', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，中文版：F-zh 再加 Lin 的「Thank you!」'),
+    ('F-es-b', 'abs', [('R1', 1.9), ('LF-es', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，西语版和英语字版：F-es 再加 Lin 的「Thank you!」'),
+] + [(f'N-{l}', 'seq', [f'N{i}-{l}' for i in range(1, 6)], f'B 版旁白（{n}），不加速') for l, n in (('zh', '中文'), ('es', '西语'), ('en', '英语'))]
+
 PROFILE = 'catchline'
 FALLBACK_REGION = 'us-east-1'
 FORMAT, SRC_RATE = 'ogg_vorbis', 24000   # generative 的 pcm 最高 16 kHz，所以要压缩格式的 24 kHz
@@ -64,28 +134,33 @@ RATE = 24000                             # 成品采样率
 TEMPO = 1.25
 LEAD = 0.5                               # 开头、结尾的空白（秒）
 GAP = 0.7                                # 句间默认停顿（秒，加快以后）
-# 这几句前面停多久（第四版 3.1：L 句前面是「翻译落定 + 看 0.6 + 拉镜头 0.9 + 切到脸」算出来的）
-GAP_BEFORE = {'L1': 3.5, 'L2': 3.2, 'M4': 1.0, 'R3': 1.0}
+GAP_BEFORE = {'L1': 3.5}                 # L1 前面：翻译落定 + 看 0.6 + 拉镜头 0.9 + 切到脸（第四版 3.1）
 SILENCE_DB = -50                         # 低于这个电平算空白（相对满幅）
 WIN = 0.01                               # 找空白时每 10 毫秒看一次
-DATE = '2026-12-05'
+DATE = '2026-12-08'
+_engines = {}
 
 
 def die(msg):
     sys.exit('tts.py：' + msg)
 
 
-def who_of(line_id):
-    return WHO[line_id[0]]
+LOGIN = f'AWS 登录过期或没登录。请负责人在终端跑：aws sso login --profile {PROFILE}（浏览器里点确认），再重跑这个脚本。'
 
 
-def voice_of(line_id):
-    return VOICES[who_of(line_id)]
+def cache_path(voice, engine, text):
+    h = hashlib.sha1(f'{voice}|{engine}|{FORMAT}|{SRC_RATE}|{text}'.encode()).hexdigest()[:12]
+    return os.path.join(CACHE_DIR, f'{voice}-{h}.ogg' if engine == 'generative' else f'{voice}-{engine}-{h}.ogg')
 
 
-def cache_path(voice, text):
-    h = hashlib.sha1(f'{voice}|{ENGINE}|{FORMAT}|{SRC_RATE}|{text}'.encode()).hexdigest()[:12]
-    return os.path.join(CACHE_DIR, f'{voice}-{h}.ogg')
+def cached(lid):
+    """缓存里已有的那份（generative 优先），没有就 None"""
+    voice, _, mode = voice_of(lid)
+    for eng in (('generative',) if mode == 'generative' else ('generative', 'neural')):
+        p = cache_path(voice, eng, LINES[lid])
+        if os.path.exists(p):
+            return p, eng
+    return None
 
 
 def check_tools(need_aws):
@@ -95,7 +170,10 @@ def check_tools(need_aws):
     if need_aws:
         r = subprocess.run(['aws', 'configure', 'list-profiles'], capture_output=True, text=True)
         if PROFILE not in r.stdout.split():
-            die(f'aws 里没有 profile「{PROFILE}」。请负责人用 aws configure --profile {PROFILE} 配好（密钥别发给 Claude）')
+            die(f'aws 里没有 profile「{PROFILE}」。请负责人配好（密钥别发给 Claude）')
+        r = subprocess.run(['aws', '--profile', PROFILE, 'sts', 'get-caller-identity', '--query', 'Account', '--output', 'text'], capture_output=True, text=True)
+        if r.returncode != 0:
+            die(LOGIN + '\n（等不及：带 --placeholder 先出静音占位，只给小样对时间用）')
 
 
 def region():
@@ -103,18 +181,33 @@ def region():
     return r.stdout.strip() or FALLBACK_REGION
 
 
-def synth(voice, text, out, reg):
+def engine_for(lid, reg):
+    """generative 有就用，没有就 neural（只对 LIN_NATIVE、PHONE_VOICE 问；问一次记住）"""
+    voice, lang, mode = voice_of(lid)
+    if mode == 'generative':
+        return 'generative'
+    if voice not in _engines:
+        r = subprocess.run(['aws', '--profile', PROFILE, '--region', reg, 'polly', 'describe-voices', '--engine', 'generative',
+                            '--language-code', lang, '--query', 'Voices[].Id', '--output', 'json'], capture_output=True, text=True)
+        if r.returncode != 0:
+            die(f'问 Polly 有哪些 generative 声音失败（{lang}）：\n{r.stderr.strip()}')
+        _engines[voice] = 'generative' if voice in json.loads(r.stdout or '[]') else 'neural'
+        print(f'  {voice}（{lang}）：{"有" if _engines[voice] == "generative" else "没有"} generative，用 {_engines[voice]}')
+    return _engines[voice]
+
+
+def synth(voice, engine, text, out, reg):
     """调一次 Polly，原样存下来。按正常语速念，不用 SSML。"""
     os.makedirs(CACHE_DIR, exist_ok=True)
     tmp = out + '.part'
     cmd = ['aws', '--profile', PROFILE, '--region', reg, 'polly', 'synthesize-speech',
-           '--engine', ENGINE, '--voice-id', voice, '--output-format', FORMAT, '--sample-rate', str(SRC_RATE),
+           '--engine', engine, '--voice-id', voice, '--output-format', FORMAT, '--sample-rate', str(SRC_RATE),
            '--text-type', 'text', '--text', text, tmp]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         if os.path.exists(tmp):
             os.remove(tmp)
-        die(f'Polly 合成失败（{voice}，{reg}）：\n{r.stderr.strip()}')
+        die(f'Polly 合成失败（{voice}，{engine}，{reg}）：\n{r.stderr.strip()}' + ('\n' + LOGIN if 'token' in r.stderr.lower() or 'expired' in r.stderr.lower() else ''))
     os.replace(tmp, out)
 
 
@@ -151,12 +244,12 @@ def write_wav(path, a):
         w.writeframes(a.tobytes())
 
 
-def speed_up(a):
-    """atempo=1.25：先把剪好的一句写成 WAV，再让 ffmpeg 加快。"""
+def process(a, af):
+    """加快（atempo）或加音色：先把剪好的一句写成 WAV，再让 ffmpeg 处理"""
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, 's.wav')
         write_wav(p, a)
-        return decode(p, f'atempo={TEMPO}')
+        return decode(p, af)
 
 
 def wpm(rows):
@@ -166,28 +259,66 @@ def wpm(rows):
     return words, speak, round(words / speak * 60, 1) if speak else 0
 
 
-def build(name, ids, use, reg):
+def silence(sec):
+    return array.array('h', bytes(2 * max(0, round(sec * RATE))))
+
+
+def one_line(lid, reg, placeholder):
+    """一句：(样本, 加快前的秒数, 引擎)。占位且没缓存：静音，长度按 EST"""
+    voice, _, _ = voice_of(lid)
+    c = cached(lid)
+    if not c:
+        if placeholder:
+            return silence(EST[lid]), None, 'placeholder'
+        eng = engine_for(lid, reg)
+        p = cache_path(voice, eng, LINES[lid])
+        print(f'  合成 {lid}（{voice}，{eng}，{len(LINES[lid])} 字符）…', flush=True)
+        synth(voice, eng, LINES[lid], p, reg)
+        c = (p, eng)
+    raw = trim(decode(c[0]))
+    af = PHONE_FILTER if lid == 'P1' else 'anull' if lid.startswith('N') else f'atempo={TEMPO}'
+    return trim(process(raw, af)), len(raw) / RATE, c[1]
+
+
+def fake_env(n, hz, windows):
+    """占位句子（静音）的音量曲线：说话的那几段按每秒 3.6 个音节编一个起伏，嘴照样会动（不是真声音，只给小样看嘴型）"""
+    v = [0.0] * n
+    for a, b in windows:
+        for i in range(int(a * hz), min(n, int(b * hz) + 1)):
+            t = i / hz - a
+            v[i] = round(.25 + .65 * abs(math.sin(math.pi * 3.6 * t)) * (.75 + .25 * math.sin(t * 2.3)), 3)
+    return {'hz': hz, 'values': v}
+
+
+def build(name, kind, spec, use, reg, placeholder):
     os.makedirs(VOICE_DIR, exist_ok=True)
-    silence = lambda sec: array.array('h', bytes(2 * round(sec * RATE)))
-    out = silence(LEAD)
-    rows = []
-    for k, lid in enumerate(ids):
-        text = LINES[lid]
-        voice, lang = voice_of(lid)
-        c = cache_path(voice, text)
-        if not os.path.exists(c):
-            print(f'  合成 {lid}（{voice}，{len(text)} 字符）…', flush=True)
-            synth(voice, text, c, reg)
-        raw = trim(decode(c))
-        fast = trim(speed_up(raw))
-        if k:
-            out += silence(GAP_BEFORE.get(lid, GAP))
+    rows, out = [], silence(LEAD) if kind == 'seq' else array.array('h')
+    for k, item in enumerate(spec):
+        lid = item if kind == 'seq' else item[0]
+        a, raw_sec, eng = one_line(lid, reg, placeholder)
+        voice, lang, _ = voice_of(lid)
+        if kind == 'seq':
+            if k:
+                out += silence(GAP_BEFORE.get(lid, GAP))
+            gap = GAP_BEFORE.get(lid, GAP) if k else LEAD
+        else:
+            at = item[1]
+            if len(item) > 2 and len(a) / RATE > item[2] + 1e-3:
+                die(f'{lid} 加快以后 {len(a) / RATE:.2f} 秒，超过固定格的 {item[2]} 秒（第五版 2.1）。改短台词，别改格子')
+            if len(out) > round(at * RATE):
+                die(f'{lid} 要从 {at} 秒开口，可前一句到 {len(out) / RATE:.2f} 秒才说完')
+            gap = round(at - len(out) / RATE, 3)
+            out += silence(at - len(out) / RATE)
         start = len(out) / RATE
-        out += fast
+        out += a
         end = len(out) / RATE
-        rows.append({'id': lid, 'who': who_of(lid), 'voice': voice, 'language': lang, 'text': text,
-                     'start': round(start, 3), 'end': round(end, 3), 'gap_before': GAP_BEFORE.get(lid, GAP) if k else LEAD,
-                     'raw_sec': round(len(raw) / RATE, 3), 'words': len(text.split())})
+        if kind == 'abs' and len(item) > 2:
+            out += silence(start + item[2] - end)                    # 固定格：短了后面补静音
+        rows.append({'id': lid, 'who': who_of(lid), 'voice': voice, 'language': lang, 'engine': eng, 'text': LINES[lid],
+                     'start': round(start, 3), 'end': round(end, 3), 'gap_before': gap,
+                     'raw_sec': round(raw_sec, 3) if raw_sec else None, 'words': len(LINES[lid].split()) if ' ' in LINES[lid] else len(LINES[lid]),
+                     **({'placeholder': True} if eng == 'placeholder' else {}),
+                     **({'slot': [item[1], round(item[1] + item[2], 3)]} if kind == 'abs' and len(item) > 2 else {})})
     out += silence(LEAD)
     wav = os.path.join(VOICE_DIR, name + '.wav')
     write_wav(wav, out)
@@ -201,17 +332,40 @@ def build(name, ids, use, reg):
         words, speak, rate = wpm(rs)
         speakers[who] = {'voice': rs[0]['voice'], 'language': rs[0]['language'], 'lines': [r['id'] for r in rs],
                          'words': words, 'speaking_sec': round(speak, 3), 'wpm': rate}
+    ph = [r['id'] for r in rows if r.get('placeholder')]
     meta = {
-        'file': name + '.wav', 'engine': ENGINE, 'region': reg,
-        'polly_format': f'{FORMAT} {SRC_RATE} Hz，按正常语速（不用 SSML）', 'speed': f'ffmpeg atempo={TEMPO}',
-        'output': f'{RATE} Hz 单声道 16 位 PCM', 'lead_sec': LEAD, 'gap_sec': GAP, 'gap_before': GAP_BEFORE, 'date': DATE, 'use': use,
-        'duration': round(total, 3), 'speakers': speakers, 'sentences': rows,
+        'file': name + '.wav', 'engines': sorted({r['engine'] for r in rows}), 'region': reg,
+        'polly_format': f'{FORMAT} {SRC_RATE} Hz，按正常语速（不用 SSML）',
+        'speed': 'P1 不加速，只加手机音色 ' + PHONE_FILTER if name == 'P1' else '旁白不加速' if name.startswith('N-') else f'ffmpeg atempo={TEMPO}',
+        'output': f'{RATE} Hz 单声道 16 位 PCM', 'layout': '一句接一句（开头、结尾各 0.5 秒）' if kind == 'seq' else '每句从固定的秒数开口（第五版 2.1）',
+        'date': DATE, 'use': use, 'duration': round(total, 3), 'speakers': speakers, 'sentences': rows,
     }
+    if ph:
+        meta['placeholder'] = True
+        meta['placeholder_lines'] = ph
+        meta['placeholder_note'] = '这些句子是静音占位（AWS 没登录），长度按估计；不能录制、不能进成片。登录后不带 --placeholder 重跑'
+    if name.startswith('F-'):
+        p1 = os.path.join(VOICE_DIR, 'P1.json')
+        p1d = json.load(open(p1))['sentences'][0] if os.path.exists(p1) else None
+        speak = (p1d['end'] - p1d['start']) if p1d else EST['P1']
+        r2 = next(r for r in rows if r['id'] == 'R2')['start']
+        meta['cues'] = dict(F_CUES, speak_start=SPEAK_START, speak_end=round(SPEAK_START + speak, 3))
+        meta['cues_note'] = ('tap_mode 点「面对面」、tap_listen 点一下说话条、hold_down 按住、hold_up 松手：负责人在录制日照 tools/cue.py 的倒数动手。'
+                             'speak_start、speak_end 是手机开始读、读完的估计（P1 的长度' + ('' if p1d and not p1d.get('placeholder') else '，占位') +
+                             f'），以实录为准；读完晚于 {SPEAK_LATE} 秒就把 R2（现在 {r2} 秒）往后挪，重出 WAV')
+        if meta['cues']['speak_end'] > r2 - .5:
+            print(f'  注意：估计手机 {meta["cues"]["speak_end"]} 秒才读完，离 R2 开口（{r2}）不到 0.5 秒')
     with open(os.path.join(VOICE_DIR, name + '.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
         f.write('\n')
+    hz = 60
+    env = envelope(wav, hz)
+    pw = [(r['start'], r['end']) for r in rows if r.get('placeholder')]
+    if pw:
+        fk = fake_env(len(env['values']), hz, pw)
+        env['values'] = [max(a, b) for a, b in zip(env['values'], fk['values'])]
     with open(os.path.join(VOICE_DIR, name + '.envelope.json'), 'w') as f:
-        json.dump(envelope(wav), f, separators=(',', ':'))
+        json.dump(env, f, separators=(',', ':'))
     # 每个人一条：别人的句子换成静音，只拿这个人的声音归一化（Jasmine 和 Kiara 的响度不一样，嘴张多大各按各的）
     for who, rs in people.items():
         solo = array.array('h', bytes(2 * len(out)))
@@ -221,43 +375,49 @@ def build(name, ids, use, reg):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, 'solo.wav')
             write_wav(p, solo)
-            env = envelope(p)
-        env['who'] = who
+            e = envelope(p, hz)
+        fw = [(r['start'], r['end']) for r in rs if r.get('placeholder')]
+        if fw:
+            fk = fake_env(len(e['values']), hz, fw)
+            e['values'] = [max(a, b) for a, b in zip(e['values'], fk['values'])]
+        e['who'] = who
         with open(os.path.join(VOICE_DIR, f'{name}.envelope-{who}.json'), 'w') as f:
-            json.dump(env, f, separators=(',', ':'))
-    print(f'  {wav}：{total:.2f} 秒；' + '，'.join(f'{w} {s["voice"]} {s["wpm"]:.0f} 词/分钟' for w, s in speakers.items()))
+            json.dump(e, f, separators=(',', ':'))
+    print(f'  {wav}：{total:.2f} 秒' + (f'（占位：{"、".join(ph)} 是静音）' if ph else '') + '；'
+          + '，'.join(f'{w} {s["voice"]} {s["wpm"]:.0f} 词/分钟' for w, s in speakers.items() if w != 'phone'))
 
 
 def notes():
     """把 voice/ 里每个文件的 .json 汇总成 notes.md。"""
     parts = ['# 示范语音（Amazon Polly 合成）\n',
              f'由 `assets/video/tools/tts.py` 生成，别手改；改台词改 tts.py 顶上的 LINES，再跑一遍。合成日期 {DATE}。\n',
-             '剧本第四版：所有语言版本共用这两个文件，录制日每种语言放的都是同一个 WAV，所以每句的开口、说完在所有语言里一样。'
-             '第三版的 `M-kiara`、`M-ruth`、`R-danielle` 不再用，已删掉。\n',
-             f'**倍速的做法**：Polly 按正常语速合成（不用 SSML 调语速），每句剪掉前后空白后用 ffmpeg `atempo={TEMPO}` 加快，'
-             f'再拼成一段：开头、结尾各 {LEAD} 秒空白，句间默认 {GAP} 秒停顿，'
-             + '、'.join(f'{k} 前面 {v} 秒' for k, v in GAP_BEFORE.items()) + '（都是加快以后的秒数）。只用这一种办法。\n',
-             '**语速**是量出来的，按人分开：词数 ÷ 说话时间（这个人每句起止之间的秒数加起来，不算停顿和头尾空白）。对外只能写这里量出来的数。\n',
-             '**声音**：Priya = Kiara（en-IN），Sam（女服务员）= Danielle（en-US），'
-             f'Lin = {LIN_VOICE}（en-SG），都是 generative。Lin 的声音 2026-12-05 负责人定的。\n',
-             '**音量曲线**：`<名字>.envelope.json` 是整条的；`<名字>.envelope-<who>.json` 只有这个人的句子，'
-             '别人说话时是 0，片子里谁的嘴就跟谁的这一条动。\n']
+             '剧本第五版：开会 `M.wav`（M2 M3 L1）所有语言共用；餐厅·面对面 `F-zh.wav`、`F-es.wav` 只有 LF 那一格（6.0～9.0 秒）的声音不同，'
+             '其余逐毫秒相同；`P1.wav` 是手机读出来的那句，只给成片音轨用，录制日不放。第四版的 `R.wav` 不再用。\n',
+             f'**倍速的做法**：Polly 按正常语速合成（不用 SSML 调语速），每句剪掉前后空白后用 ffmpeg `atempo={TEMPO}` 加快（P1 不加速）。只用这一种办法。\n',
+             '**语速**是量出来的，按人分开：词数 ÷ 说话时间。对外只能写这里量出来的数。\n',
+             f'**声音**：Priya = Kiara（en-IN），Sam = Danielle（en-US），Lin 说英语 = {LIN_VOICE}（en-SG），都是 generative；'
+             f'Lin 说中文 = {LIN_NATIVE["zh"][0]}、说西语 = {LIN_NATIVE["es"][0]}，手机 = {PHONE_VOICE[0]}，B 版旁白 = ' + '、'.join(f'{v[0]}（{k}）' for k, v in NARRATOR.items()) +
+             '：有 generative 用 generative，没有用 neural（每句的 engine 写在 json 里）。B 版的 `F-zh-b.wav`、`F-es-b.wav` = F 再加 Lin 的「Thank you!」（L2）；`N-*.wav` 是旁白（不加速）。\n',
+             '**占位**：json 里 `placeholder: true` 的文件有静音占位的句子（AWS 没登录时 `--placeholder` 出的），只给小样对时间，不能录制、不能进成片。\n']
     for name, *_ in FILES:
         p = os.path.join(VOICE_DIR, name + '.json')
         if not os.path.exists(p):
             continue
         m = json.load(open(p, encoding='utf-8'))
         parts.append(f'## `voice/{m["file"]}`（{m["use"]}）\n')
-        parts.append(f'- 引擎 {m["engine"]}，区域 {m["region"]}；Polly 输出：{m["polly_format"]}；加快：{m["speed"]}；成品：{m["output"]}')
-        parts.append(f'- 总长 {m["duration"]:.2f} 秒')
+        parts.append(f'- 引擎 {"、".join(m["engines"])}，区域 {m["region"]}；Polly 输出：{m["polly_format"]}；{m["speed"]}；成品：{m["output"]}；{m["layout"]}')
+        parts.append(f'- 总长 {m["duration"]:.2f} 秒' + ('；**占位：' + '、'.join(m['placeholder_lines']) + ' 是静音**' if m.get('placeholder') else ''))
+        if m.get('cues'):
+            parts.append('- 录制日的时刻（秒）：' + '，'.join(f'{k} {v}' for k, v in m['cues'].items()))
         for who, s in m['speakers'].items():
             parts.append(f'- {who}：{s["voice"]}（{s["language"]}），{"、".join(s["lines"])}，{s["words"]} 词，'
                          f'说话 {s["speaking_sec"]:.2f} 秒，**实测语速 {s["wpm"]:.0f} 词/分钟**')
-        parts.append(f'- 每句时间：`voice/{name}.json`；音量曲线：`voice/{name}.envelope.json`、`voice/{name}.envelope-<who>.json`\n')
-        parts.append('| 编号 | 谁 | 声音 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |')
-        parts.append('|---|---|---|---|---|---|---|---|')
+        parts.append('')
+        parts.append('| 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |')
+        parts.append('|---|---|---|---|---|---|---|---|---|')
         for r in m['sentences']:
-            parts.append(f'| {r["id"]} | {r["who"]} | {r["voice"]} | {r["text"]} | {r["gap_before"]} | {r["start"]:.3f} | {r["end"]:.3f} | {r["raw_sec"]:.3f} |')
+            raw = f'{r["raw_sec"]:.3f}' if r.get('raw_sec') else '—'
+            parts.append(f'| {r["id"]} | {r["who"]} | {r["voice"]} | {r["engine"]} | {r["text"]} | {r["gap_before"]} | {r["start"]:.3f} | {r["end"]:.3f} | {raw} |')
         parts.append('')
     with open(os.path.join(VOICE_DIR, 'notes.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(parts))
@@ -267,28 +427,31 @@ def main():
     ap = argparse.ArgumentParser(description='用 Amazon Polly 合成示范语音')
     ap.add_argument('--only', choices=[f[0] for f in FILES], help='只出这一个文件')
     ap.add_argument('--dry-run', action='store_true', help='只列计划和字符数，不连 AWS')
+    ap.add_argument('--placeholder', action='store_true', help='缓存里没有的句子用静音占位（AWS 登录不了时，只给小样对时间）')
     a = ap.parse_args()
-    jobs = [f for f in FILES if not a.only or f[0] == a.only]
+    # P1 先出：F 的 json 要用它的长度估手机几时读完
+    jobs = sorted([f for f in FILES if not a.only or f[0] == a.only], key=lambda f: f[0] != 'P1')
 
     total = new = 0
-    for name, ids, use in jobs:
+    for name, kind, spec, use in jobs:
         print(f'{name}.wav  {use}')
-        for lid in ids:
+        for item in spec:
+            lid = item if kind == 'seq' else item[0]
             t = LINES[lid]
-            voice, lang = voice_of(lid)
-            cached = os.path.exists(cache_path(voice, t))
+            voice, _, mode = voice_of(lid)
+            c = cached(lid)
             total += len(t)
-            new += 0 if cached else len(t)
-            print(f'  {lid}  {voice:8s} {"已缓存" if cached else "要合成"}  {len(t):3d} 字符  {t}')
+            new += 0 if c else len(t)
+            print(f'  {lid:6s} {voice:8s} {"已缓存（" + c[1] + "）" if c else "要合成" + ("" if mode == "generative" else "（generative，没有就 neural）")}  {len(t):3d} 字符  {t}')
     print(f'共 {total} 字符，这次要发给 Polly 的 {new} 字符（其余已缓存）')
     if a.dry_run:
         return
 
-    check_tools(need_aws=new > 0)
+    check_tools(need_aws=new > 0 and not a.placeholder)
     reg = region() if shutil.which('aws') else FALLBACK_REGION
-    for name, ids, use in jobs:
+    for name, kind, spec, use in jobs:
         print(f'出 {name}.wav（区域 {reg}）')
-        build(name, ids, use, reg)
+        build(name, kind, spec, use, reg, a.placeholder)
     notes()
     print(f'已更新 {os.path.join(VOICE_DIR, "notes.md")}')
 

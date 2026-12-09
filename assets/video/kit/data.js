@@ -55,8 +55,9 @@ window.D = (function () {
     /* 翻译成什么语言：录制开关存的是 Soniox 连接的配置，manifest.py 抄进 meta.target_language */
     target: () => { load(); return (man.meta.target_language || 'zh').split('-')[0]; },
     textLang: () => { load(); return q.get('text') || ((man.meta.target_language || 'zh').startsWith('zh') ? 'zh' : 'en'); },
-    /* App 界面语言：App 不记，manifest.py --ui-lang 手填；没填就按翻译语言猜（英→中用中文界面，其他用英文） */
-    uiLang: () => { load(); return man.meta.ui_lang || ((man.meta.target_language || 'zh').startsWith('zh') ? 'zh-Hans' : 'en'); },
+    /* App 界面语言：App 不记，manifest.py --ui-lang 手填；没填就按翻译语言猜（英→中用中文界面，其他用英文）。
+       地址里 &ui=zh-Hans|es|en 优先（第五版：英语字版 = 英文界面 + 英→西那条实录，和西语版共用实录、只换界面） */
+    uiLang: () => { load(); return q.get('ui') || man.meta.ui_lang || ((man.meta.target_language || 'zh').startsWith('zh') ? 'zh-Hans' : 'en'); },
     placeholder: () => { load(); return !!man.meta.placeholder; },
     /* &clean=1（preview.sh 的 CLEAN=1，只有明说才开）：网站临时版不压「占位」标记——片尾两角的标、手机屏幕上的小标。
        数据还是占位的：placeholder() 照样是真，所以照样不出「真机实录，未加速」角标，也不加任何「真机实录」的话 */

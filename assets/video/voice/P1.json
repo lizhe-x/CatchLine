@@ -1,0 +1,41 @@
+{
+ "file": "P1.wav",
+ "engines": [
+  "generative"
+ ],
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "P1 不加速，只加手机音色 highpass=f=280,lowpass=f=6500",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "layout": "一句接一句（开头、结尾各 0.5 秒）",
+ "date": "2026-12-08",
+ "use": "手机读出来的那句：只给成片音轨用，录制日不放（真手机在读）",
+ "duration": 4.21,
+ "speakers": {
+  "phone": {
+   "voice": "Matthew",
+   "language": "en-US",
+   "lines": [
+    "P1"
+   ],
+   "words": 9,
+   "speaking_sec": 3.21,
+   "wpm": 168.2
+  }
+ },
+ "sentences": [
+  {
+   "id": "P1",
+   "who": "phone",
+   "voice": "Matthew",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "Fish tacos, no cilantro, and sauce on the side.",
+   "start": 0.5,
+   "end": 3.71,
+   "gap_before": 0.5,
+   "raw_sec": 3.25,
+   "words": 9
+  }
+ ]
+}
