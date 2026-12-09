@@ -48,7 +48,7 @@
 | A-040 | `/zh/learn/iphone-live-captions-translate-chinese` | iphone实时字幕能翻译吗 | Z-125, Z-126, Z-130, Z-129, Z-127 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
 | A-041 | `/zh/learn/airpods-live-translation-china` | airpods实时翻译国行用不了 | Z-144, Z-145, Z-146, Z-147 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
 | A-042 | `/zh/learn/iphone-live-translation-china-model` | 苹果实时翻译国行能用吗 | Z-137, Z-138, Z-140, Z-133, Z-135 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
-| A-043 | `/zh/use-cases/english-interview-cant-understand` | 英文面试听不懂怎么办 | （写作时填） | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-043 | `/zh/use-cases/english-interview-cant-understand` | 英文面试听不懂怎么办 | Z-065, Z-064, Z-066, Z-067, Z-070, Z-077 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
 | A-044 | `/zh/use-cases/overseas-class-cant-follow` | 留学生上课听不懂怎么办 | Z-151, Z-150, Z-152 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
 | A-045 | `/zh/compare/simultaneous-interpretation-apps` | 同声传译软件哪个好 | Z-113, Z-107, Z-111, Z-112, Z-103, Z-118 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
 | A-046 | `/zh/compare/face-to-face-translation-apps` | 面对面翻译软件哪个好 | Z-088, Z-089, Z-078, Z-079, Z-081 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |

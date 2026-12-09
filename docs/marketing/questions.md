@@ -1093,7 +1093,7 @@
 | ZG05 | iphone实时字幕能翻译吗 | `/zh/learn/iphone-live-captions-translate-chinese` | 问答 | P0 | Z-125, Z-126, Z-130, Z-129, Z-127 | 占题 A-040 |
 | ZG06 | airpods实时翻译国行用不了 | `/zh/learn/airpods-live-translation-china` | 问答 | P0 | Z-144, Z-145, Z-146, Z-147 | 占题 A-041 |
 | ZG07 | 苹果实时翻译国行能用吗 | `/zh/learn/iphone-live-translation-china-model` | 问答 | P0 | Z-137, Z-138, Z-140, Z-133, Z-135 | 占题 A-042 |
-| ZG08 | 英文面试听不懂怎么办 | `/zh/use-cases/english-interview-cant-understand` | 场景 | P0 | （写作时填） | 占题 A-043 |
+| ZG08 | 英文面试听不懂怎么办 | `/zh/use-cases/english-interview-cant-understand` | 场景 | P0 | Z-065, Z-064, Z-066, Z-067, Z-070, Z-077 | 占题 A-043 |
 | ZG09 | 留学生上课听不懂怎么办 | `/zh/use-cases/overseas-class-cant-follow` | 场景 | P0 | Z-151, Z-150, Z-152 | 占题 A-044 |
 | ZG10 | 同声传译软件哪个好 | `/zh/compare/simultaneous-interpretation-apps` | 对比 | P0 | Z-113, Z-107, Z-111, Z-112, Z-103, Z-118 | 占题 A-045 |
 | ZG11 | 面对面翻译软件哪个好 | `/zh/compare/face-to-face-translation-apps` | 对比 | P0 | Z-088, Z-089, Z-078, Z-079, Z-081 | 占题 A-046 |
