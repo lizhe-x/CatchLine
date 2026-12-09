@@ -107,7 +107,10 @@ final class Captioner {
     private var pumpTask: Task<Void, Never>?
     private var runTask: Task<Void, Never>?
     /// The stream currently accepting audio; nil while (re)connecting.
-    private var stream: SonioxStream?
+    private var stream: CaptionStream?
+    /// The run loop is reading an open stream (maybe one that only finishes
+    /// its last words): Stop waits for those. Otherwise there are none.
+    private var receiving = false
     private var pending: [Outgoing] = []
     private var wantRunning = false
     /// Face-to-face audio path (caption mode: straight through).
@@ -144,7 +147,9 @@ final class Captioner {
     private static let prerollBytes = 16_000 * 2 * 1
     /// Close the stream after this long without sound. Long enough that
     /// pauses, thinking and turn-taking don't cut a conversation up.
-    private static let idleCloseSeconds = 20.0
+    @ObservationIgnored var idleCloseSeconds = 20.0
+    /// Stop waits this long for the last words, whatever the network does.
+    @ObservationIgnored var stopLimit: Duration = .seconds(5)
     /// Chunk RMS (full scale 1.0) counted as sound, about -44 dBFS: low, so
     /// quiet and far-away voices (a phone on speaker) still count.
     static let soundRMS = 0.006
@@ -152,9 +157,14 @@ final class Captioner {
     /// Tests replace these (no microphone, no system prompt).
     @ObservationIgnored var makeSource: (_ loudspeaker: Bool) -> AudioSource = { Captioner.microphone(loudspeaker: $0) }
     @ObservationIgnored var requestMicrophone: () async -> Bool = { await MicrophonePermission.request() }
+    @ObservationIgnored var makeStream: (_ apiKey: String) -> CaptionStream = { SonioxStream(apiKey: $0) }
+    @ObservationIgnored var startLease: () async throws -> SessionLease
+    @ObservationIgnored var endLease: () async throws -> PlanStatus
 
     init(api: APIClient) {
         self.api = api
+        startLease = { try await api.startSession() }
+        endLease = { try await api.endSession() }
     }
 
     /// Seconds left right now: server figure minus time streamed in this lease.
@@ -277,7 +287,10 @@ final class Captioner {
         #endif
         wantRunning = false
         status = .stopping
+        message = nil // e.g. "captions resume automatically": not any more
         resumeWake()
+        let (pump, run) = (pumpTask, runTask)
+        let deadline = ContinuousClock.now + stopLimit
 
         if let source {
             self.source = nil
@@ -286,30 +299,40 @@ final class Captioner {
         }
         audioContinuation?.finish()
         audioContinuation = nil
-        await pumpTask?.value // flush captured audio into the live stream
+        await Self.wait(for: pump, until: deadline) // flush captured audio into the live stream
 
-        if let stream {
-            // Ask Soniox to finalize the tail; the run loop exits on `finished`.
-            await stream.finish()
-            let run = runTask
-            let finishedInTime = await withTaskGroup(of: Bool.self) { group in
-                group.addTask { await run?.value; return true }
-                group.addTask { try? await Task.sleep(for: .seconds(5)); return false }
-                let first = await group.next() ?? false
-                group.cancelAll()
-                return first
-            }
-            if !finishedInTime { stream.close() }
-        }
-        runTask?.cancel()
-        await runTask?.value
+        // Ask Soniox to finalize the tail; the run loop exits on `finished`.
+        if let stream { Task { await stream.finish() } }
+        if receiving { await Self.wait(for: run, until: deadline) }
+        // Connecting, or out of time: cancelling closes the socket. From here
+        // on neither task touches anything; what they leave is cleared here.
+        run?.cancel()
+        pump?.cancel()
+        let soon = ContinuousClock.now + .seconds(1)
+        await Self.wait(for: run, until: soon)
+        await Self.wait(for: pump, until: soon)
+        stream = nil
+        receiving = false
+        leaseStartedAt = nil
 
         transcript.commitLive()
         endedAt = .now
         UIApplication.shared.isIdleTimerDisabled = false
-        if status == .stopping { status = .idle }
+        status = .idle
         // Settle the lease by server clock and refresh what's left.
-        if let latest = try? await api.endSession() { plan = latest }
+        if let latest = try? await endLease() { plan = latest }
+    }
+
+    /// Until `task` is over or it's `deadline`: on a bad network some of what
+    /// it waits for can't be hurried.
+    private static func wait(for task: Task<Void, Never>?, until deadline: ContinuousClock.Instant) async {
+        guard let task else { return }
+        let (over, signal) = AsyncStream.makeStream(of: Never.self)
+        let watch = Task { await task.value; signal.finish() }
+        let alarm = Task { try? await Task.sleep(until: deadline, clock: .continuous); signal.finish() }
+        for await _ in over {}
+        watch.cancel()
+        alarm.cancel()
     }
 
     #if DEBUG
@@ -493,7 +516,7 @@ final class Captioner {
     /// observer run by run, turning each `<fin>` into the id of the `finalize`
     /// it answers — in order, so the observer can open and close the held row
     /// exactly at the window's edges.
-    private func deliver(_ tokens: [SonioxToken], from stream: SonioxStream) {
+    private func deliver(_ tokens: [SonioxToken], from stream: CaptionStream) {
         guard let onStreamEvent else { return }
         Self.splitAtMarkers(tokens) { run in
             transcript.apply(run)
@@ -526,7 +549,7 @@ final class Captioner {
     }
 
     /// A stream is gone: whatever it was going to finalize, it has.
-    private func releaseMarkers(of stream: SonioxStream) {
+    private func releaseMarkers(of stream: CaptionStream) {
         let key = ObjectIdentifier(stream)
         let done = markersInFlight.filter { $0.stream == key }.map(\.id)
         markersInFlight.removeAll { $0.stream == key }
@@ -535,12 +558,18 @@ final class Captioner {
 
     // MARK: - Run loop
 
+    /// Once `stop` has cancelled it, it must not touch anything any more: what
+    /// it waits for can outlast Stop, and a new session may be running.
     private func runLoop() async {
+        func giveUp(_ status: Status, _ message: String) {
+            if !Task.isCancelled { fail(status, message) }
+        }
         var failures = 0
         while wantRunning && !Task.isCancelled {
             if dormant {
                 // Settle the lease now so the silence isn't billed, then wait.
-                if let latest = try? await api.endSession() { plan = latest }
+                if let latest = try? await endLease() { plan = latest }
+                guard wantRunning, !Task.isCancelled else { break }
                 if dormant, status != .interrupted { status = .waiting }
                 await waitForSound()
                 guard wantRunning, !Task.isCancelled else { break }
@@ -550,13 +579,22 @@ final class Captioner {
             do {
                 guard let config else { return }
                 let version = configVersion
-                let lease = try await api.startSession()
+                let lease = try await startLease()
+                guard wantRunning, !Task.isCancelled else { break }
                 plan = lease.plan
                 #if DEBUG
                 SelfTest.mark("lease.ok", ["seconds": lease.leaseSeconds])
                 #endif
-                let stream = SonioxStream(apiKey: lease.apiKey)
+                let stream = makeStream(lease.apiKey)
                 try await stream.open(config: config)
+                #if DEBUG
+                await SelfTest.slowConnect()
+                #endif
+                guard wantRunning, !Task.isCancelled else {
+                    // Stopped while connecting: nothing may come back to life.
+                    stream.close()
+                    break
+                }
                 #if DEBUG
                 SelfTest.mark("ws.open", ["twoWay": config.isTwoWay])
                 #endif
@@ -568,6 +606,7 @@ final class Captioner {
 
                 transcript.sessionRestarted()
                 self.stream = stream
+                receiving = true
                 openedAt = .now
                 leaseStartedAt = openedAt
                 if status != .interrupted { status = .live }
@@ -591,7 +630,7 @@ final class Captioner {
                     while !Task.isCancelled {
                         try? await Task.sleep(for: .seconds(1))
                         guard let self, self.stream === stream else { return }
-                        if Date.now.timeIntervalSince(self.lastSoundAt) >= Self.idleCloseSeconds {
+                        if Date.now.timeIntervalSince(self.lastSoundAt) >= self.idleCloseSeconds {
                             print("[captioner] silence: closing the stream")
                             self.dormant = true
                             self.stream = nil
@@ -603,9 +642,12 @@ final class Captioner {
                 defer {
                     rotation.cancel()
                     idleWatch.cancel()
-                    if self.stream === stream { self.stream = nil }
                     stream.close()
-                    leaseStartedAt = nil
+                    if !Task.isCancelled {
+                        self.stream = nil
+                        receiving = false
+                        leaseStartedAt = nil
+                    }
                     releaseMarkers(of: stream)
                     #if DEBUG
                     SelfTest.mark("ws.closed")
@@ -633,14 +675,15 @@ final class Captioner {
                 SelfTest.mark("quota.exhausted")
                 #endif
                 if let latest { plan = latest }
-                fail(.quotaExhausted, plan?.kind == .free ? String(localized: "You’ve used today’s free minutes") : String(localized: "You’ve used this period’s hours"))
+                giveUp(.quotaExhausted, plan?.kind == .free ? String(localized: "You’ve used today’s free minutes") : String(localized: "You’ve used this period’s hours"))
                 return
             } catch APIError.attestationUnsupported {
-                fail(.error, String(localized: "This device doesn’t support App Attest, which CatchLine requires"))
+                giveUp(.error, String(localized: "This device doesn’t support App Attest, which CatchLine requires"))
                 return
             } catch let error as SonioxServerError where config?.isTwoWay == true && SonioxConfig.isUnsupportedTwoWay(error) && twoWayFallback != nil {
                 // The two languages can't be translated both ways: keep going as
                 // one-way captions instead of stopping (face to face).
+                guard !Task.isCancelled else { break }
                 print("[captioner] two-way refused:", error.message)
                 config = twoWayFallback
                 twoWayFallback = nil
@@ -649,7 +692,7 @@ final class Captioner {
                 onTwoWayUnsupported?(error.message)
             } catch let error as SonioxServerError where error.code == 400 || error.code == 402 {
                 // Bad config or Soniox balance/budget exhausted: retrying won't help.
-                fail(.error, "Soniox：\(error.message)")
+                giveUp(.error, "Soniox：\(error.message)")
                 return
             } catch {
                 guard wantRunning, !Task.isCancelled else { break }
@@ -684,6 +727,7 @@ final class Captioner {
             if holding { lastSoundAt = .now }
             await route(line.push(data))
         case .interrupted:
+            guard wantRunning else { return } // stopping
             status = .interrupted
             message = String(localized: "The microphone is in use by the system (e.g. a call). Captions resume automatically afterwards.")
         case .resumed:
@@ -727,13 +771,15 @@ final class Captioner {
                 }
                 try await send(item, on: stream)
             } catch {
+                // Stopped: the next session must not get this one's audio.
+                if Task.isCancelled { return }
                 // The receive side sees the same failure and reconnects.
                 pending.append(item)
             }
         }
     }
 
-    private func send(_ item: Outgoing, on stream: SonioxStream) async throws {
+    private func send(_ item: Outgoing, on stream: CaptionStream) async throws {
         switch item {
         case let .audio(data):
             try await stream.send(audio: data)
@@ -788,7 +834,7 @@ final class Captioner {
         endedAt = .now
         self.status = status
         self.message = message
-        Task { if let latest = try? await api.endSession() { plan = latest } }
+        Task { if let latest = try? await endLease() { plan = latest } }
     }
 
     private func waitForSound() async {

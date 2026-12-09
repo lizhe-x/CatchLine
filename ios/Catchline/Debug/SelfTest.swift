@@ -26,6 +26,8 @@
 //   -CatchlineSeed <path.json>       then write these settings ({"key": value})
 //   -CatchlineMockURL <url>          mock API base (default http://localhost:5173)
 //   -CatchlineSeedJSON <base64>      the seed inline (a real iPhone can't read a Mac path)
+//   -CatchlineSlowConnect <seconds>  opening a stream takes this much longer, and can't be
+//                                    hurried by cancelling (a slow network)
 //
 // A relative -CatchlineSelfTestDir is under Documents (a real iPhone). The
 // real-device mode (-CatchlineSelfTestHub …) is in SelfTestDevice.swift.
@@ -81,6 +83,12 @@ nonisolated enum SelfTest {
         HangWatchdog.start()
         _ = ScenarioFeed.shared
         DeviceSelfTest.start()
+    }
+
+    static func slowConnect() async {
+        let seconds = UserDefaults.standard.double(forKey: "CatchlineSlowConnect")
+        guard isEnabled, seconds > 0 else { return }
+        await withCheckedContinuation { c in DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { c.resume() } }
     }
 
     /// One probe event. Cheap no-op unless the self-test is on.
