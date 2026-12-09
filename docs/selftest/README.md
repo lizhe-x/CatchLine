@@ -58,7 +58,8 @@ tools/selftest/run.sh --only FaceToFaceTests/testHoldSpeakRelease   # 只跑一�
 | `CaptionsTests.testSpanishIntoChinese` | 西班牙语讲话 → 中文：译文是大字、原文小字；先出 "…" 再出译文；任何时刻西班牙语原文都没当过大字（不跳）；停止后没有残留 "…"；有导出按钮 |
 | `CaptionsTests.testChineseSpeech` | 中文讲话译成中文：原文大字、没有小字行；中英混说一句（截图） |
 | `CaptionsTests.testLecture` | 43 秒英文讲座：最新在上（按讲稿顺序倒序）；往下翻旧内容出现「回到最新」，点了消失；停止后没有残留 "…" |
-| `FaceToFaceTests.testHoldSpeakRelease` | 对方西班牙语：按住说中文（这一下同时开始会话）→ 松手 → 读出西班牙语（系统语音）；我的行译文大字、原文小字；对方回话有字幕、中文大字、不读出；第二句；行上的喇叭：点了变「停止」，点另一行就切过去（只有一行在播、重播走缓存），再点停止；双击句子 → 全屏，点一下关闭 |
+| `FaceToFaceTests.testHoldSpeakRelease` | 对方西班牙语：按住说中文（这一下同时开始会话）→ 松手 → 读出西班牙语（系统语音）；我的行译文大字、原文小字；对方回话有字幕、中文大字、不读出；第二句；行上的喇叭：点了变「停止」，点另一行就切过去（只有一行在播、重播走缓存），再点停止；双击句子 → 全屏，点一下关闭；停止后点喇叭仍能重播到底、不会重新开始听、读完把音频交还系统；再点一下说话条能正常开始 |
+| `FaceToFaceTests.testFirstPressAtTheBarsEdgeCounts` | 第一次按在说话条最右端：「停止」按钮出现把条挤窄，手指没动不算滑出，照样读出来 |
 | `FaceToFaceTests.testTapListensAndTheirReplyAndSlideOff` | 对方「自动」：点一下说话条只开始听、不读；对方说西班牙语 → 有字幕、认出语言、顶部「自动 · 西班牙语」；面对面的语言页（标题、两个分区、面对面脚注）；按住后滑出说话条松手 = 取消、不读 |
 | `FaceToFaceTests.testAutoAsksWhichLanguage` | 对方「自动」时自己先说：松手弹出「把这句话读成…」→ 选西班牙语 → 直接读出、不用重说；那句只出现一次；顶部记住西班牙语 |
 | `FaceToFaceTests.testFullScreenTipAtMostThreeTimes` | 全屏提示已出现过 2 次：这次出现（第 3 次）；重开 App 再说一句，不再出现 |

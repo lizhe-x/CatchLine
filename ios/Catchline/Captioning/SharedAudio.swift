@@ -71,7 +71,7 @@ nonisolated final class SharedAudio: @unchecked Sendable {
     func microphoneDidStop() {
         dispatchPrecondition(condition: .onQueue(queue))
         microphoneOn = false
-        try? session.deactivate()
+        letSessionGo()
     }
 
     // MARK: - Loudspeaker (on the queue)
@@ -100,8 +100,22 @@ nonisolated final class SharedAudio: @unchecked Sendable {
         queue.asyncAfter(deadline: .now() + idleSeconds) { [self] in
             guard loudspeakerUse == use, loudspeaker != nil, !microphoneOn else { return }
             stopLoudspeaker()
-            try? session.deactivate()
+            letSessionGo()
         }
+    }
+
+    private func letSessionGo() {
+        #if DEBUG
+        let began = SelfTest.nowMs()
+        #endif
+        var failure: Error?
+        do { try session.deactivate() } catch { failure = error }
+        if let failure { print("[audio] the session wasn't let go:", failure) }
+        #if DEBUG
+        var fields: [String: Any] = ["ms": (SelfTest.nowMs() - began).rounded()]
+        if let failure { fields["error"] = "\(failure)" }
+        SelfTest.mark("session.released", fields)
+        #endif
     }
 
     private func stopLoudspeaker() {
