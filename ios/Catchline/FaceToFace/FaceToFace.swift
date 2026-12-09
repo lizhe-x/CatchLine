@@ -380,7 +380,13 @@ final class FaceToFace {
         cold = .starting
         abortColdStart = false
         warmUpVoice() // if it isn't ready yet: while the microphone opens and the user speaks
+        let slow = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { self?.isOpeningMicrophone = true }
+        }
         let open = await openSession(config(for: settings), fallbackConfig(for: settings), openWindow: true)
+        slow.cancel()
+        isOpeningMicrophone = false
         cold = .none
         if abortColdStart {
             // Switched to the other mode meanwhile: that ends this session too.
@@ -527,6 +533,12 @@ final class FaceToFace {
         armTimeout(holdStartedSession ? coldReleaseTimeout : releaseTimeout)
         finishIfComplete()
     }
+
+    /// The hold that starts listening waits noticeably long for the
+    /// microphone. Usually it opens in ~0.16 s; while another app plays
+    /// something that has to stop first: ~1.2 s (iPhone 11 Pro Max, Safari).
+    /// What's said before is lost, so the bar must not say "Listening…" yet.
+    private(set) var isOpeningMicrophone = false
 
     /// Released, and the session started by this hold isn't connected yet.
     var isConnecting: Bool {

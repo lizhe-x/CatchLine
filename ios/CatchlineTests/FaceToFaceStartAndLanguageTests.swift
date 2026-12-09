@@ -147,6 +147,23 @@ struct NoSeparateStartTests {
         #expect(rig.starts == [true]) // one session
     }
 
+    /// Music plays elsewhere: it has to stop before the microphone opens
+    /// (over a second). The bar doesn't claim to listen before it does.
+    @Test func aSlowMicrophoneIsShownWhileHolding() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(700)
+        rig.f2f.press()
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(!rig.f2f.isOpeningMicrophone) // usually it's open by now: no flicker
+        await waitFor { rig.f2f.isOpeningMicrophone }
+        #expect(!rig.captioner.isRunning)
+        #expect(TalkBarLabel.make(rig.f2f.talk, cancelled: false, theirLanguage: "Spanish", opening: true).title == "Connecting…")
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(!rig.f2f.isOpeningMicrophone)
+        #expect(rig.f2f.talk == .holding)
+    }
+
     /// Two taps while the microphone opens, together longer than a hold: still taps.
     @Test func aDoubleTapWhileOpeningSaysNothing() async {
         let rig = ColdStartRig()

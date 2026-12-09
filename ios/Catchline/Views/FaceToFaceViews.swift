@@ -74,7 +74,8 @@ struct TalkBar: View {
             cancelled: cancelledAt != nil,
             theirLanguage: their == Language.auto ? nil : Language(code: their).inlineName,
             listening: listening,
-            connecting: faceToFace.isConnecting
+            connecting: faceToFace.isConnecting,
+            opening: faceToFace.isOpeningMicrophone
         )
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -115,6 +116,10 @@ struct TalkBar: View {
         .frame(height: Self.height)
         .scaleEffect(pad.look == .pressed ? 0.97 : 1)
         .onAppear { haptics.prepare() }
+        .onChange(of: faceToFace.isOpeningMicrophone) { _, opening in
+            // The microphone took a while: a tick says "now".
+            if !opening, pad.look == .pressed { haptics.play(.edge) }
+        }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label.subtitle.map { "\(label.title), \($0)" } ?? label.title))
         .accessibilityHint(listening
