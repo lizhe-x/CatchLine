@@ -243,6 +243,10 @@ struct TalkTouchArea: UIViewRepresentable {
         var onUp: (Bool, Date) -> Void = { _, _ in }
         var onSystemCancel: () -> Void = {}
         private var tracking: UITouch?
+        /// Where the bar was when the finger touched it (in the window). The
+        /// first press makes the Stop button appear next to the bar, which gets
+        /// narrower under the finger: one that didn't move hasn't slid off.
+        private var pressedFrame = CGRect.null
 
         /// A touch's timestamp (seconds since boot) as a date.
         private static func date(of touch: UITouch) -> Date {
@@ -253,6 +257,7 @@ struct TalkTouchArea: UIViewRepresentable {
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard tracking == nil, let touch = touches.first else { return }
             tracking = touch
+            pressedFrame = convert(bounds, to: nil)
             onDown(Self.date(of: touch))
         }
 
@@ -275,7 +280,7 @@ struct TalkTouchArea: UIViewRepresentable {
 
         /// A little slack so a thumb wobble doesn't cancel.
         private func isInside(_ touch: UITouch) -> Bool {
-            bounds.insetBy(dx: -24, dy: -24).contains(touch.location(in: self))
+            pressedFrame.insetBy(dx: -24, dy: -24).contains(touch.location(in: nil))
         }
     }
 }
