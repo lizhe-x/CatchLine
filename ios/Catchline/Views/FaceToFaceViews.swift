@@ -74,7 +74,8 @@ struct TalkBar: View {
             cancelled: cancelledAt != nil,
             theirLanguage: their == Language.auto ? nil : Language(code: their).inlineName,
             listening: listening,
-            connecting: faceToFace.isConnecting
+            connecting: faceToFace.isConnecting,
+            opening: faceToFace.isOpeningMicrophone
         )
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -115,6 +116,10 @@ struct TalkBar: View {
         .frame(height: Self.height)
         .scaleEffect(pad.look == .pressed ? 0.97 : 1)
         .onAppear { haptics.prepare() }
+        .onChange(of: faceToFace.isOpeningMicrophone) { _, opening in
+            // The microphone took a while: a tick says "now".
+            if !opening, shownState == .holding { haptics.play(.edge) }
+        }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label.subtitle.map { "\(label.title), \($0)" } ?? label.title))
         .accessibilityHint(listening
@@ -134,7 +139,9 @@ struct TalkBar: View {
     /// The finger decides the look while it's down; the model after that.
     private var shownState: FaceToFace.TalkState {
         switch pad.look {
-        case .pressed: return .holding
+        // Held, but nothing listens (the microphone wouldn't open, the last
+        // session is still finishing): don't claim it does.
+        case .pressed: return faceToFace.talk == .idle ? .idle : .holding
         case .cancelArmed: return .cancelArmed
         case .idle:
             if faceToFace.talk == .holding || faceToFace.talk == .cancelArmed { return .idle }
@@ -243,6 +250,10 @@ struct TalkTouchArea: UIViewRepresentable {
         var onUp: (Bool, Date) -> Void = { _, _ in }
         var onSystemCancel: () -> Void = {}
         private var tracking: UITouch?
+        /// Where the bar was when the finger touched it (in the window). The
+        /// first press makes the Stop button appear next to the bar, which gets
+        /// narrower under the finger: one that didn't move hasn't slid off.
+        private var pressedFrame = CGRect.null
 
         /// A touch's timestamp (seconds since boot) as a date.
         private static func date(of touch: UITouch) -> Date {
@@ -253,6 +264,7 @@ struct TalkTouchArea: UIViewRepresentable {
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard tracking == nil, let touch = touches.first else { return }
             tracking = touch
+            pressedFrame = convert(bounds, to: nil)
             onDown(Self.date(of: touch))
         }
 
@@ -275,7 +287,7 @@ struct TalkTouchArea: UIViewRepresentable {
 
         /// A little slack so a thumb wobble doesn't cancel.
         private func isInside(_ touch: UITouch) -> Bool {
-            bounds.insetBy(dx: -24, dy: -24).contains(touch.location(in: self))
+            pressedFrame.insetBy(dx: -24, dy: -24).contains(touch.location(in: nil))
         }
     }
 }

@@ -111,6 +111,37 @@ final class FaceToFaceTests: SelfTestCase {
         element("stop").tap()
         waitForEvent("captions.stopped", timeout: 10)
         snap("stopped")
+
+        // 6. Stopped: a sentence can still be replayed, to its end, without
+        // listening again; the audio session is given back afterwards. Then
+        // the bar starts a new session as if nothing had happened.
+        let t4 = Self.nowMs()
+        rowSpeakerButtons.element(boundBy: 0).tap()
+        waitForEvent("speech.first_sound", after: t4, timeout: 5)
+        let ended = waitForEvent("speech.end", after: t4, timeout: 20)
+        XCTAssertTrue(events("captions.start_requested", after: t4).isEmpty, "a replay doesn't start listening")
+        let released = waitForEvent("session.released", after: ended?["t"] as? Double ?? t4, timeout: 5)
+        XCTAssertNil(released?["error"], "the audio session is given back after a replay")
+        let t5 = Self.nowMs()
+        element("talkbar").tap()
+        waitForEvent("ws.open", after: t5, timeout: 15)
+        element("stop").tap()
+        waitForEvent("captions.stopped", after: t5, timeout: 10)
+    }
+
+    /// The very first press, at the bar's right end: the Stop button appears
+    /// next to the bar while the finger is down and makes the bar narrower.
+    /// The finger didn't move: it still counts as a release on the bar.
+    func testFirstPressAtTheBarsEdgeCounts() throws {
+        launchFaceToFace(their: "es", cues: [Cue(on: "bar.down", n: 1, delay: 0.4, clip: "me_zh_station")])
+        let t0 = Self.nowMs()
+        element("talkbar").coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5))
+            .press(forDuration: Clip.named("me_zh_station").holdSeconds())
+        let release = waitForEvent("f2f.release", after: t0, timeout: 10)
+        XCTAssertEqual(release?["inside"] as? Bool, true, "released where it was pressed")
+        waitForEvent("speech.first_sound", after: t0, timeout: 15)
+        element("stop").tap()
+        waitForEvent("captions.stopped", timeout: 10)
     }
 
     func testTapListensAndTheirReplyAndSlideOff() throws {

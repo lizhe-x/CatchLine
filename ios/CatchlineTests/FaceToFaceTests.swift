@@ -578,10 +578,12 @@ struct TranscriptLanguageTests {
 /// Records what would have been played; `finish()` plays everything queued.
 @MainActor
 final class FakeOutput: AudioOutput {
+    var prepares = 0
     var scheduled: [Data] = []
     var stops = 0
     private var queue: [() -> Void] = []
 
+    func prepare() { prepares += 1 }
     func start() throws {}
     func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {
         scheduled.append(pcm)
@@ -672,6 +674,45 @@ struct PlaybackTests {
         output.finish()
         await waitUntil { !player.isPlaying }
         #expect(changes == [true, false])
+    }
+}
+
+/// An output that iOS can take away (a call), and that counts its starts.
+@MainActor
+private final class InterruptibleOutput: AudioOutput {
+    var starts = 0
+    var stops = 0
+    var onInterrupted: (@MainActor () -> Void)?
+    func start() throws { starts += 1 }
+    func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {} // never heard
+    func stop() { stops += 1 }
+}
+
+@MainActor
+struct PlaybackInterruptionTests {
+    /// A call takes the audio while the phone speaks: what was queued is
+    /// never heard, so nothing would end the sentence.
+    @Test func aCallEndsTheSentence() async {
+        let output = InterruptibleOutput()
+        let player = SpeechPlayer(output: output)
+        player.play(key: "A", audio: AsyncThrowingStream { $0.yield(Data([1, 0])); $0.finish() })
+        await waitUntil { output.starts == 1 }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(player.isPlaying)
+        output.onInterrupted?()
+        #expect(!player.isPlaying) // the microphone unmutes
+        #expect(output.stops == 1)
+    }
+
+    /// Stopped in the same breath: the output must not be started after that,
+    /// nothing would let it go again.
+    @Test func stoppedBeforeItBeganNeverStartsTheOutput() async {
+        let output = InterruptibleOutput()
+        let player = SpeechPlayer(output: output)
+        player.play(key: "A", audio: AsyncThrowingStream { $0.yield(Data([1, 0])); $0.finish() })
+        player.stop()
+        try? await Task.sleep(for: .milliseconds(80))
+        #expect(output.starts == 0)
     }
 }
 
@@ -907,15 +948,21 @@ struct OneHoldOneRowTests {
 
 // MARK: - Owner feedback round 2: haptics while recording, toggle, full-screen button
 
-/// Records what the capture setup asks of the audio session.
-final class FakeSession: RecordingSession {
+/// Records what the app asks of the audio session (`log`: everything, in order).
+nonisolated final class FakeSession: RecordingSession, @unchecked Sendable {
     var categories: [AVAudioSession.Category] = []
     var allowCalls: [Bool] = []
     var allowHapticsAndSystemSoundsDuringRecording = false
+    var log: [String] = []
 
     func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws {
         categories.append(category)
+        log.append(category == .record ? "record" : "playAndRecord")
     }
+
+    func activate() throws { log.append("activate") }
+    func deactivate() throws { log.append("deactivate") }
+    func forceSpeaker() { log.append("speaker") }
 
     func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws {
         allowCalls.append(inValue)

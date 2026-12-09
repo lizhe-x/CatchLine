@@ -31,6 +31,31 @@ final class AppFlowTests: SelfTestCase {
         snap("back-to-captions")
     }
 
+    /// Stop while it still says “Connecting…”: up to 2.0.1 the app then came
+    /// up as “Live” with the microphone off and a Stop button that did nothing.
+    func testStopWhileConnecting() throws {
+        launch(extra: ["-CatchlineSlowConnect", "2"])
+        for (mode, starter) in [("captions", "start"), ("face to face", "talkbar")] {
+            if starter == "talkbar" { modeSegment("Face to Face").tap() }
+            let t0 = Self.nowMs()
+            expectVisible(starter, timeout: 10).tap()
+            expectVisible("stop", timeout: 3, "Stop is there while connecting (\(mode))")
+            XCTAssertEqual(element("status").label, L("Connecting…"), mode)
+            element("stop").tap()
+            waitForEvent("captions.stopped", after: t0, timeout: 5)
+            snap("stopped-while-connecting")
+            Thread.sleep(forTimeInterval: 2.5) // the connection would be there by now
+            XCTAssertEqual(element("status").label, L("Ready"), "it stays stopped (\(mode))")
+            XCTAssertFalse(element("stop").exists, "no Stop button left (\(mode))")
+        }
+        // And it still works.
+        let t1 = Self.nowMs()
+        element("talkbar").tap()
+        waitForEvent("status", after: t1, timeout: 15) { $0["value"] as? String == "live" }
+        element("stop").tap()
+        waitForEvent("captions.stopped", after: t1, timeout: 8)
+    }
+
     /// The shared language sheet, in caption mode.
     func testLanguageSheetCaptions() throws {
         launch(seed: Self.baseSeed.merging(["sourceLang": "es"]) { $1 })

@@ -109,6 +109,77 @@ struct NoSeparateStartTests {
         #expect(rig.engine.calls.isEmpty)
     }
 
+    /// The main thread was busy (launch, coming back): touch and lift are
+    /// handled one right after the other, before anything could start.
+    @Test func aTapHandledInOneGoStillJustListens() async {
+        let rig = ColdStartRig()
+        let touched = Date.now.addingTimeInterval(-0.4)
+        rig.f2f.press(at: touched)
+        rig.f2f.release(inside: true, at: touched.addingTimeInterval(0.1))
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(rig.f2f.talk == .idle) // the lift was lost: the bar stayed "pressed"
+        rig.f2f.press()
+        #expect(rig.f2f.talk == .holding) // and the next touch is its own
+    }
+
+    /// A tap, and right away the hold they speak in, while the microphone is
+    /// still opening: the second touch counts.
+    @Test func holdingRightAfterATapWhileOpeningSpeaks() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(300)
+        rig.f2f.press()
+        try? await Task.sleep(for: .milliseconds(60))
+        rig.f2f.release(inside: true)
+        #expect(rig.f2f.talk == .idle)
+        try? await Task.sleep(for: .milliseconds(60))
+        rig.f2f.press()
+        #expect(rig.f2f.talk == .holding)
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(400))
+        #expect(rig.f2f.talk == .holding)
+        rig.f2f.release(inside: true)
+        #expect(rig.f2f.talk == .preparing)
+        try? await Task.sleep(for: .milliseconds(30))
+        rig.answerWindow("你好", "Hola", into: "es")
+        await waitFor { !rig.output.scheduled.isEmpty }
+        #expect(rig.engine.calls == ["Hola"])
+        #expect(rig.starts == [true]) // one session
+    }
+
+    /// Music plays elsewhere: it has to stop before the microphone opens
+    /// (over a second). The bar doesn't claim to listen before it does.
+    @Test func aSlowMicrophoneIsShownWhileHolding() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(700)
+        rig.f2f.press()
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(!rig.f2f.isOpeningMicrophone) // usually it's open by now: no flicker
+        await waitFor { rig.f2f.isOpeningMicrophone }
+        #expect(!rig.captioner.isRunning)
+        #expect(TalkBarLabel.make(rig.f2f.talk, cancelled: false, theirLanguage: "Spanish", opening: true).title == "Connecting…")
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(!rig.f2f.isOpeningMicrophone)
+        #expect(rig.f2f.talk == .holding)
+    }
+
+    /// Two taps while the microphone opens, together longer than a hold: still taps.
+    @Test func aDoubleTapWhileOpeningSaysNothing() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(500)
+        for _ in 0..<2 {
+            rig.f2f.press()
+            try? await Task.sleep(for: .milliseconds(60))
+            rig.f2f.release(inside: true)
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(rig.f2f.talk == .idle)
+        #expect(rig.engine.calls.isEmpty)
+    }
+
     /// The hold that starts the session is the first utterance, spoken once.
     @Test func firstHoldIsSpokenOnce() async {
         let rig = ColdStartRig()
@@ -130,19 +201,38 @@ struct NoSeparateStartTests {
         #expect(rig.engine.calls.count == 1)
     }
 
-    @Test func holdReleasedBeforeTheSessionIsUpIsStillSpoken() async {
+    /// The microphone is open, the stream isn't yet: the words wait for it.
+    @Test func holdReleasedWhileConnectingIsStillSpoken() async {
         let rig = ColdStartRig()
-        rig.startDelay = .milliseconds(500)
         rig.f2f.press()
+        await waitFor { rig.captioner.isRunning } // the microphone is open
         try? await Task.sleep(for: .milliseconds(350))
         rig.f2f.release(inside: true) // finger up while still connecting
         #expect(rig.f2f.talk == .preparing)
-        await waitFor { rig.captioner.isRunning }
-        #expect(rig.f2f.isConnecting) // released, stream not up yet: "Connecting…"
+        #expect(rig.f2f.isConnecting) // "Connecting…"
         try? await Task.sleep(for: .milliseconds(30))
         rig.answerWindow("你好", "Hola", into: "es")
         await waitFor { !rig.output.scheduled.isEmpty }
         #expect(rig.engine.calls == ["Hola"])
+    }
+
+    /// Lifted before the microphone was even open (music had to stop first):
+    /// nothing was heard. The user is told, and nothing goes to Soniox that
+    /// it could make a word of.
+    @Test func holdReleasedBeforeTheMicrophoneIsOpenSaysSo() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(700)
+        rig.f2f.press()
+        try? await Task.sleep(for: .milliseconds(400))
+        rig.f2f.release(inside: true)
+        await waitFor { rig.captioner.isRunning }
+        for _ in 0..<5 { rig.captioner.feedForTesting(Data(count: 3200)) }
+        try? await Task.sleep(for: .milliseconds(60))
+        #expect(rig.f2f.talk == .idle)
+        #expect(rig.f2f.notice?.isEmpty == false)
+        #expect(rig.engine.calls.isEmpty)
+        #expect(rig.captioner.isRunning) // it listens now, like after a tap
+        #expect(!rig.captioner.pendingForTesting.contains { if case .finalize = $0 { true } else { false } })
     }
 
     /// Chosen: sliding off cancels the words, but the touch still started

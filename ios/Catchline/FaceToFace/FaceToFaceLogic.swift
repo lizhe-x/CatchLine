@@ -479,15 +479,16 @@ struct TalkBarLabel: Equatable {
     /// `listening`: a session is running. Before it is, the bar itself starts
     /// one (no separate Start): hold = start and speak, tap = just listen.
     /// `connecting`: released, and the session this hold started isn't up yet.
+    /// `opening`: held, but the microphone isn't open yet and takes its time.
     static func make(_ state: FaceToFace.TalkState, cancelled: Bool, theirLanguage: String?,
-                     listening: Bool = true, connecting: Bool = false) -> TalkBarLabel {
+                     listening: Bool = true, connecting: Bool = false, opening: Bool = false) -> TalkBarLabel {
         if cancelled, state == .idle {
             return .init(title: String(localized: "Cancelled"), subtitle: nil, icon: "xmark")
         }
         switch state {
         case .idle where !listening:
             return .init(title: String(localized: "Hold and Speak"), subtitle: String(localized: "or tap to just listen"), icon: sayAloudIcon)
-        case .preparing where connecting:
+        case .preparing where connecting, .holding where opening:
             return .init(title: String(localized: "Connecting…"), subtitle: nil, icon: speakingIcon)
         case .idle:
             return .init(

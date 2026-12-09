@@ -25,6 +25,12 @@
 //   -CatchlineResetState YES         wipe this app's settings first (true first launch)
 //   -CatchlineSeed <path.json>       then write these settings ({"key": value})
 //   -CatchlineMockURL <url>          mock API base (default http://localhost:5173)
+//   -CatchlineSeedJSON <base64>      the seed inline (a real iPhone can't read a Mac path)
+//   -CatchlineSlowConnect <seconds>  opening a stream takes this much longer, and can't be
+//                                    hurried by cancelling (a slow network)
+//
+// A relative -CatchlineSelfTestDir is under Documents (a real iPhone). The
+// real-device mode (-CatchlineSelfTestHub …) is in SelfTestDevice.swift.
 
 import Foundation
 import AVFoundation
@@ -38,12 +44,17 @@ nonisolated enum SelfTest {
     static var isEnabled: Bool { label != nil }
 
     private static let queue = DispatchQueue(label: "catchline.selftest.log")
-    private static let handle: FileHandle? = {
+    /// `<dir>/<label>.jsonl`; a relative dir is under Documents (a real iPhone).
+    static let logURL: URL? = {
         guard let label else { return nil }
-        let dir = UserDefaults.standard.string(forKey: "CatchlineSelfTestDir").map { URL(fileURLWithPath: $0) }
-            ?? URL.documentsDirectory.appending(path: "SelfTest", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appending(path: "\(label).jsonl")
+        let dir = UserDefaults.standard.string(forKey: "CatchlineSelfTestDir").map { path in
+            path.hasPrefix("/") ? URL(fileURLWithPath: path) : URL.documentsDirectory.appending(path: path, directoryHint: .isDirectory)
+        } ?? URL.documentsDirectory.appending(path: "SelfTest", directoryHint: .isDirectory)
+        return dir.appending(path: "\(label).jsonl")
+    }()
+    private static let handle: FileHandle? = {
+        guard let url = logURL else { return nil }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
         let handle = try? FileHandle(forWritingTo: url)
         _ = try? handle?.seekToEnd()
@@ -63,10 +74,21 @@ nonisolated enum SelfTest {
            let seed = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for (key, value) in seed { defaults.set(value, forKey: key) }
         }
+        if let seed = DeviceSelfTest.json(forKey: "CatchlineSeedJSON") as? [String: Any] {
+            for (key, value) in seed { defaults.set(value, forKey: key) }
+        }
         guard isEnabled else { return }
-        mark("app.launch", ["process_start": processStartMs() as Any, "build": Bundle.main.infoDictionary?["CFBundleVersion"] as Any])
+        mark("app.launch", ["process_start": processStartMs() as Any, "build": Bundle.main.infoDictionary?["CFBundleVersion"] as Any,
+                            "device": DeviceSelfTest.isEnabled])
         HangWatchdog.start()
         _ = ScenarioFeed.shared
+        DeviceSelfTest.start()
+    }
+
+    static func slowConnect() async {
+        let seconds = UserDefaults.standard.double(forKey: "CatchlineSlowConnect")
+        guard isEnabled, seconds > 0 else { return }
+        await withCheckedContinuation { c in DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { c.resume() } }
     }
 
     /// One probe event. Cheap no-op unless the self-test is on.
@@ -79,8 +101,11 @@ nonisolated enum SelfTest {
         queue.async {
             guard let data = try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys]) else { return }
             handle?.write(data + Data("\n".utf8))
+            HubLink.shared?.send(data)
         }
         ScenarioFeed.shared?.notify(event)
+        RemoteCues.shared?.notify(event, at: t)
+        if DeviceSelfTest.isEnabled { OwnVoice.notify(event, at: t) }
     }
 
     /// When this process started, on the `nowMs()` clock.
@@ -97,11 +122,14 @@ nonisolated enum SelfTest {
 }
 
 /// Main-thread stalls over 250 ms, logged when they end (`hang`, `ms`).
+/// On a real iPhone (device mode) stalls of 100–250 ms are logged too (`stall`).
 nonisolated enum HangWatchdog {
     private static let lastSeen = OSAllocatedUnfairLock(initialState: SelfTest.nowMs())
     static let thresholdMs = 250.0
+    static let stallMs = 100.0
 
     static func start() {
+        let watchFrom = DeviceSelfTest.isEnabled ? stallMs : thresholdMs
         let thread = Thread {
             var worst = 0.0
             var started: Double?
@@ -110,11 +138,11 @@ nonisolated enum HangWatchdog {
                 Thread.sleep(forTimeInterval: 0.05)
                 let now = SelfTest.nowMs()
                 let gap = now - lastSeen.withLock { $0 }
-                if gap > thresholdMs {
+                if gap > watchFrom {
                     if started == nil { started = now - gap }
                     worst = max(worst, gap)
                 } else if let begin = started {
-                    SelfTest.mark("hang", ["ms": (worst).rounded()], at: begin)
+                    SelfTest.mark(worst > thresholdMs ? "hang" : "stall", ["ms": (worst).rounded()], at: begin)
                     started = nil
                     worst = 0
                 }
@@ -303,12 +331,8 @@ nonisolated final class ScenarioAudioSource: AudioSource, @unchecked Sendable {
     }
 
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {
-        if loudspeaker {
-            // Face to face in the simulator: playback needs an active session.
-            let session = AVAudioSession.sharedInstance()
-            try AudioRoute.useLoudspeaker(session)
-            try session.setActive(true)
-        }
+        // Face to face in the simulator: playback needs an active session.
+        if loudspeaker { try SharedAudio.shared.microphoneWillStart(loudspeaker: true) }
         lock.withLock { running = true }
         let chunkMs = 100.0
         let start = SelfTest.nowMs()
@@ -331,6 +355,10 @@ nonisolated final class ScenarioAudioSource: AudioSource, @unchecked Sendable {
     func stop() {
         lock.withLock { running = false }
         feed.setGrid(nil)
+        if loudspeaker {
+            SharedAudio.shared.microphoneWillStop()
+            SharedAudio.shared.microphoneDidStop()
+        }
         SelfTest.mark("audio.stop")
     }
 }

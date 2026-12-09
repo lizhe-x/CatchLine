@@ -8,6 +8,8 @@
 #   --no-build                       reuse the last build-for-testing
 #   --keep-mocks                     leave the mock servers running afterwards
 #   --no-history                     don't append to docs/selftest/history.csv
+#   --device <udid>                  phase 2: a real iPhone, real sound through the air
+#                                    (run_device.sh; its own options follow)
 #
 # Writes /Volumes/zheli/devtools/selftest-reports/<version>-<build>-<timestamp>/
 # (report.md, index.html, screenshots/, variants/) and appends one line to
@@ -16,6 +18,7 @@ set -u
 setopt pipefail
 
 MODE=quick; ONLY=(); BUILD=1; KEEP_MOCKS=0; HISTORY=1
+[[ ${1:-} == --device ]] && { shift; exec ${0:A:h}/run_device.sh "$@"; }
 while (( $# )); do
   case $1 in
     --quick) MODE=quick ;;
@@ -24,7 +27,7 @@ while (( $# )); do
     --no-build) BUILD=0 ;;
     --keep-mocks) KEEP_MOCKS=1 ;;
     --no-history) HISTORY=0 ;;
-    -h|--help) sed -n 2,16p $0; exit 0 ;;
+    -h|--help) sed -n 2,18p $0; exit 0 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
   shift
@@ -142,7 +145,7 @@ run_variant() { # name udid lang gallery(0/1) [xcodebuild test selectors...]
 if (( ${#ONLY} )); then
   SELECT=(); for t in $ONLY; do SELECT+=(-only-testing:CatchlineUITests/$t); done
 else
-  SELECT=(-skip-testing:CatchlineUITests/GalleryTests)
+  SELECT=(-skip-testing:CatchlineUITests/GalleryTests -skip-testing:CatchlineUITests/DeviceTests)
 fi
 run_variant main $MAIN zh-Hans 0 $SELECT
 

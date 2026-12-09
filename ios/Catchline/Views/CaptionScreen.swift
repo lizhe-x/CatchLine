@@ -16,6 +16,7 @@ struct CaptionScreen: View {
     @State private var showModeChooser = false
     @Environment(FaceToFace.self) private var faceToFace
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
     @State private var showPaywall = false
     @State private var confirmNewSession = false
@@ -74,6 +75,13 @@ struct CaptionScreen: View {
             if AppConfig.showSettings { showSettings = true }
             if AppConfig.showPaywall { showPaywall = true }
             offerModeChooser()
+            // Opened in face to face: the voice, once the launch is over.
+            try? await Task.sleep(for: .seconds(1))
+            if mode == .faceToFace { faceToFace.warmUpVoice() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Voices don't stay loaded in the background (SystemSpeechEngine).
+            if phase == .active, mode == .faceToFace { faceToFace.warmUpVoice() }
         }
         .sheet(isPresented: $showModeChooser) {
             ModeChooserCard(current: mode) { chosen in
@@ -260,7 +268,7 @@ struct CaptionScreen: View {
     private func sourceTip(_ code: String) -> some View {
         let name = Language(code: code).name
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Most of what you heard was \(name). Set it as the language you’ll hear for more accurate captions?")
+            Text("Most of what you heard was \(name). Set it as their language for more accurate captions?")
                 .font(.footnote)
             HStack {
                 Button("Use \(name)") {
@@ -405,8 +413,12 @@ private struct AllowanceBar: View {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let left = captioner.remainingSeconds(at: context.date) ?? plan.remainingSeconds
                 HStack(spacing: 8) {
-                    Image(systemName: "clock")
-                    Text(label(plan.kind, left)).monospacedDigit()
+                    Group {
+                        Image(systemName: "clock")
+                        Text(label(plan.kind, left)).monospacedDigit()
+                    }
+                    // Not on the whole row: the button's white text would turn grey too.
+                    .foregroundStyle(left < 60 ? .orange : .secondary)
                     Spacer()
                     if plan.kind == .free {
                         Button("Upgrade to Pro", action: onUpgrade)
@@ -417,7 +429,6 @@ private struct AllowanceBar: View {
                     }
                 }
                 .font(.footnote)
-                .foregroundStyle(left < 60 ? .orange : .secondary)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
             }

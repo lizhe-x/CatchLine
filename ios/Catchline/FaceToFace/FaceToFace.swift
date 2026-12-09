@@ -256,12 +256,21 @@ final class FaceToFace {
         defer { SelfTest.mark("mode.switch_done", ["listening": captioner.isRunning]) }
         #endif
         if cold == .starting { abortColdStart = true } // a hold was starting a session
+        if mode == .faceToFace { warmUpVoice() }
         guard captioner.isRunning else {
             if cold != .starting { resetSession() }
             return
         }
         resetSession()
         await captioner.stop()
+    }
+
+    /// Face to face is on screen: get their language's voice ready, so the
+    /// first sentence doesn't wait for it (it takes 0.5–2.5 s to load on an
+    /// iPhone 11, by language). Nothing is played and no microphone opens.
+    /// With their language on Auto there's nothing to load until it's known.
+    func warmUpVoice() {
+        if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
     }
 
     /// The mode changed while a hold was still opening the session: close it again.
@@ -296,6 +305,7 @@ final class FaceToFace {
         appliedTheirLanguage = theirLanguage
         detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
         if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
+        player.prepare()
     }
 
     private func sessionLanguageChanged(settings: CaptionSettings) {
@@ -362,12 +372,21 @@ final class FaceToFace {
 
     private func coldStart() async {
         let settings = storedSettings()
-        let (keepGesture, keepTalk) = (gesture, talk)
-        resetSession() // the previous session's leftovers, not this touch
-        (gesture, talk) = (keepGesture, keepTalk)
+        // The previous session's leftovers go, this touch stays (it may even
+        // be over already, if the main thread was busy).
+        let (keepGesture, keepTalk, keepRelease) = (gesture, talk, pendingRelease)
+        resetSession()
+        (gesture, talk, pendingRelease) = (keepGesture, keepTalk, keepRelease)
         cold = .starting
         abortColdStart = false
+        warmUpVoice() // if it isn't ready yet: while the microphone opens and the user speaks
+        let slow = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { self?.isOpeningMicrophone = true }
+        }
         let open = await openSession(config(for: settings), fallbackConfig(for: settings), openWindow: true)
+        slow.cancel()
+        isOpeningMicrophone = false
         cold = .none
         if abortColdStart {
             // Switched to the other mode meanwhile: that ends this session too.
@@ -394,8 +413,13 @@ final class FaceToFace {
         captioner.transcript.beginHold(language: myLanguage)
         presynthesized = []
         if let release = pendingRelease {
+            // Lifted before the microphone was open: none of it was heard. No
+            // `finalize` over what came after (Soniox can invent a word there).
             pendingRelease = nil
-            finishRelease(inside: release.inside, at: release.at)
+            var touch = gesture
+            let spoke = touch.release(at: release.at, inside: release.inside) == .speak
+            finishRelease(inside: false, at: release.at)
+            if spoke { notice = String(localized: "Didn’t catch that. Hold the bar and speak again.") }
         }
     }
 
@@ -411,6 +435,15 @@ final class FaceToFace {
         #if DEBUG
         SelfTest.mark("f2f.press", ["listening": captioner.isRunning])
         #endif
+        if cold == .starting, pendingRelease != nil {
+            // Touched again while the microphone still opens: a tap, and now
+            // the hold they speak in. This touch takes over.
+            pendingRelease = nil
+            gesture = HoldGesture()
+            gesture.press(at: date)
+            talk = .holding
+            return
+        }
         guard !gesture.isPressed else { return }
         guard captioner.isRunning else { return coldPress(at: date) }
         guard captioner.isFaceToFace else { return }
@@ -505,6 +538,12 @@ final class FaceToFace {
         armTimeout(holdStartedSession ? coldReleaseTimeout : releaseTimeout)
         finishIfComplete()
     }
+
+    /// The hold that starts listening waits noticeably long for the
+    /// microphone. Usually it opens in ~0.16 s; while another app plays
+    /// something that has to stop first: ~1.2 s (iPhone 11 Pro Max, Safari).
+    /// What's said before is lost, so the bar must not say "Listening…" yet.
+    private(set) var isOpeningMicrophone = false
 
     /// Released, and the session started by this hold isn't connected yet.
     var isConnecting: Bool {

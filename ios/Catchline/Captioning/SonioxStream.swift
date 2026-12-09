@@ -83,19 +83,36 @@ nonisolated struct SonioxServerError: Error, Equatable, Sendable {
     let message: String
 }
 
+/// What `Captioner` needs of a stream (`SonioxStream`; a fake in tests).
+nonisolated protocol CaptionStream: AnyObject, Sendable {
+    func open(config: SonioxConfig) async throws
+    func send(audio: Data) async throws
+    /// Finalizes everything sent so far; the stream keeps going.
+    func finalize() async throws
+    /// Finalizes everything and ends: `receive` gets the last words, then `finished`.
+    func finish() async
+    func receive() async throws -> SonioxResponse
+    /// At once: whatever waits on the stream throws.
+    func close()
+}
+
 /// One Soniox real-time stream over `URLSessionWebSocketTask`.
-nonisolated final class SonioxStream: Sendable {
+///
+/// The socket ignores task cancellation: on a dead or slow connection `open`
+/// and `receive` would go on waiting for 20 s and more. Here cancelling the
+/// task closes the socket.
+nonisolated final class SonioxStream: CaptionStream {
     private let task: URLSessionWebSocketTask
 
-    init(apiKey: String) {
-        task = URLSession.shared.webSocketTask(with: Self.request(apiKey: apiKey))
+    init(apiKey: String, url: URL = AppConfig.sonioxWebSocketURL) {
+        task = URLSession.shared.webSocketTask(with: Self.request(apiKey: apiKey, url: url))
     }
 
     /// The key travels in the upgrade request. Soniox refuses a connection
     /// that sends it only in the config message from 2027-01-15:
     /// https://docs.soniox.com/authentication/migrate-websocket-authentication
-    static func request(apiKey: String) -> URLRequest {
-        var request = URLRequest(url: AppConfig.sonioxWebSocketURL)
+    static func request(apiKey: String, url: URL = AppConfig.sonioxWebSocketURL) -> URLRequest {
+        var request = URLRequest(url: url)
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         return request
     }
@@ -106,7 +123,11 @@ nonisolated final class SonioxStream: Sendable {
         #if DEBUG
         SessionRecorder.current?.streamOpened(self, config: json)
         #endif
-        try await task.send(.string(String(decoding: json, as: UTF8.self)))
+        try await withTaskCancellationHandler {
+            try await task.send(.string(String(decoding: json, as: UTF8.self)))
+        } onCancel: {
+            close()
+        }
     }
 
     func send(audio: Data) async throws {
@@ -133,7 +154,11 @@ nonisolated final class SonioxStream: Sendable {
     /// Next server message. Throws on socket errors and server error replies.
     func receive() async throws -> SonioxResponse {
         while true {
-            let message = try await task.receive()
+            let message = try await withTaskCancellationHandler {
+                try await task.receive()
+            } onCancel: {
+                close()
+            }
             #if DEBUG
             let receivedAt = SessionRecorder.current?.now()
             #endif

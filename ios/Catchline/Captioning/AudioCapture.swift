@@ -18,6 +18,8 @@ nonisolated enum AudioCaptureEvent: Sendable {
     case failed(String)
 }
 
+/// Both calls block while the audio hardware starts or stops (0.1–0.2 s on a
+/// phone): they run on the audio queue (`SharedAudio`), never on the main thread.
 nonisolated protocol AudioSource: AnyObject, Sendable {
     /// Starts capture; events arrive on an arbitrary thread, in order.
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws
@@ -56,10 +58,6 @@ nonisolated enum AudioRoute {
         }
     }
 
-    static func useLoudspeaker(_ session: AVAudioSession) throws {
-        try configure(session, loudspeaker: true)
-    }
-
     static func forceSpeaker(_ session: AVAudioSession) {
         guard session.category == .playAndRecord else { return }
         let onSpeaker = session.currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
@@ -67,14 +65,23 @@ nonisolated enum AudioRoute {
     }
 }
 
-/// The parts of `AVAudioSession` the capture setup touches (a fake in tests).
+/// The parts of `AVAudioSession` the app touches (a fake in tests).
 nonisolated protocol RecordingSession: AnyObject {
     func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws
     func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws
     var allowHapticsAndSystemSoundsDuringRecording: Bool { get }
+    func activate() throws
+    /// Lets other apps' audio resume.
+    func deactivate() throws
+    /// See `AudioRoute.forceSpeaker`.
+    func forceSpeaker()
 }
 
-extension AVAudioSession: RecordingSession {}
+extension AVAudioSession: RecordingSession {
+    nonisolated func activate() throws { try setActive(true) }
+    nonisolated func deactivate() throws { try setActive(false, options: .notifyOthersOnDeactivation) }
+    nonisolated func forceSpeaker() { AudioRoute.forceSpeaker(self) }
+}
 
 enum MicrophonePermission {
     enum State { case undetermined, granted, denied }
@@ -95,7 +102,10 @@ enum MicrophonePermission {
 
 /// Microphone via AVAudioEngine. Keeps running in the background (the app
 /// declares the `audio` background mode), so captions continue on lock screen.
+///
+/// The engine and the observers are only touched on the audio queue.
 nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
+    private let audio = SharedAudio.shared
     private let engine = AVAudioEngine()
     private let lock = NSLock()
     private var converter: AVAudioConverter?
@@ -111,19 +121,21 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {
         lock.withLock { self.onEvent = onEvent }
 
+        do {
+            try audio.microphoneWillStart(loudspeaker: loudspeaker)
+            try startEngine()
+        } catch {
+            stop() // nothing stays half on
+            throw error
+        }
+
         let session = AVAudioSession.sharedInstance()
-        try AudioRoute.configure(session, loudspeaker: loudspeaker)
-        try session.setActive(true)
-        if loudspeaker { AudioRoute.forceSpeaker(session) }
-
-        try startEngine()
-
         let center = NotificationCenter.default
         if loudspeaker {
             // Headphones plugged in or AirPods connecting mid-conversation:
             // keep the voice on the loudspeaker.
-            observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: nil) { _ in
-                AudioRoute.forceSpeaker(session)
+            observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: nil) { [audio] _ in
+                audio.enqueue { AudioRoute.forceSpeaker(session) }
             })
         }
         observers += [
@@ -131,11 +143,11 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
                 self?.handleInterruption(note)
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: nil) { [weak self] _ in
-                self?.restartAfterReset()
+                self?.restartSoon(sessionLost: true)
             },
             // Input device changed (e.g. AirPods connected): formats change, rebuild the tap.
             center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
-                self?.restartAfterReset()
+                self?.restartSoon()
             },
         ]
     }
@@ -143,10 +155,11 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
     func stop() {
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
+        audio.microphoneWillStop()
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         lock.withLock { onEvent = nil }
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        audio.microphoneDidStop()
     }
 
     private func startEngine() throws {
@@ -201,20 +214,26 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
         case .began:
             emit?(.interrupted)
         case .ended:
-            restartAfterReset()
+            restartSoon()
         @unknown default:
             break
         }
     }
 
-    private func restartAfterReset() {
+    /// Notifications come on the system's threads (the engine's own, for its
+    /// configuration changes): the restart waits its turn on the audio queue.
+    private func restartSoon(sessionLost: Bool = false) {
+        audio.enqueue { [weak self] in self?.restartAfterReset(sessionLost: sessionLost) }
+    }
+
+    private func restartAfterReset(sessionLost: Bool) {
         let emit = lock.withLock { onEvent }
         guard emit != nil else { return } // stopped
         do {
             engine.stop()
-            // Face to face: a media-services reset drops the session's settings
-            // (loudspeaker route, haptics while recording); put them back.
-            if loudspeaker { try AudioRoute.useLoudspeaker(AVAudioSession.sharedInstance()) }
+            // A media-services reset drops the session's settings (recording;
+            // in face to face the loudspeaker route and haptics): put them back.
+            if loudspeaker || sessionLost { try AudioRoute.configure(AVAudioSession.sharedInstance(), loudspeaker: loudspeaker) }
             try AVAudioSession.sharedInstance().setActive(true)
             if loudspeaker { AudioRoute.forceSpeaker(AVAudioSession.sharedInstance()) }
             try startEngine()
@@ -239,12 +258,8 @@ nonisolated final class FileSource: AudioSource, @unchecked Sendable {
     }
 
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {
-        if loudspeaker {
-            // Face to face in the simulator: playback needs an active session.
-            let session = AVAudioSession.sharedInstance()
-            try AudioRoute.useLoudspeaker(session)
-            try session.setActive(true)
-        }
+        // Face to face in the simulator: playback needs an active session.
+        if loudspeaker { try SharedAudio.shared.microphoneWillStart(loudspeaker: true) }
         let file = try AVAudioFile(forReading: url)
         guard let converter = AVAudioConverter(from: file.processingFormat, to: StreamAudioFormat.pcm),
               let source = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))
@@ -277,6 +292,10 @@ nonisolated final class FileSource: AudioSource, @unchecked Sendable {
     func stop() {
         task?.cancel()
         task = nil
+        if loudspeaker {
+            SharedAudio.shared.microphoneWillStop()
+            SharedAudio.shared.microphoneDidStop()
+        }
     }
 }
 #endif

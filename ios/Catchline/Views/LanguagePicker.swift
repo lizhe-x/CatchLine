@@ -89,7 +89,7 @@ struct LanguageSections: View {
             case (.captions, true):
                 Text("Same language: captions only, no translation.")
             case (.captions, false):
-                Text("Optional. Picking the language you’ll hear makes captions more accurate. Auto-detect works for any language, even mixed.")
+                Text("Optional. Picking their language makes captions more accurate. Auto-detect works for any language, even mixed.")
             }
         }
         Section {
