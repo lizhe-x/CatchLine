@@ -106,7 +106,7 @@ ins=(); fl=(); i=1
 for x in $NARR; do
   k=${x%%:*}; r=${x#*:}; at=${r%%:*}; r=${r#*:}; s=${r%%:*}; e=${r#*:}
   ffmpeg -v error -y -i voice/N-$lang.wav -af "atrim=$(( s - 0.03 )):$(( e + 0.06 )),asetpts=N/SR/TB,aresample=48000" -ac 1 -c:a pcm_s16le $A/$k.wav
-  ins+=(-i $A/$k.wav); fl+=("[$i:a]adelay=$(python3 -c "print(round(($at-0.03)*1000))"):all=1,apad[n$i]"); (( i++ ))
+  ins+=(-i $A/$k.wav); fl+=("[${i}:a]adelay=$(python3 -c "print(round(($at-0.03)*1000))"):all=1,apad[n$i]"); (( i++ ))
 done
 ffmpeg -v error -y $(for k in N1 N2 N3 N4 N5; do echo -i $A/$k.wav; done) -filter_complex "concat=n=5:v=0:a=1" -c:a pcm_s16le $A/narr-all.wav
 gain=$(python3 -c "print(round($(lufs $A/dialog.wav) - $(lufs $A/narr-all.wav) - 1.0, 2))")
