@@ -204,30 +204,71 @@ def try_link(lang):
 # keeps the drawn phone until then. A home page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg
 # (the first frame, shown until the film plays).
 HERO_VIDEO_LABEL = {
-    'en': 'Promo film: in an English video meeting and at a restaurant, an iPhone beside her shows each line as '
-          'captions with the translation underneath.',
-    'zh-Hans': '宣传片：英文视频会议和餐厅点菜，旁边的 iPhone 把对方说的每句话变成字幕，中文翻译就在下面。',
-    'es': 'Vídeo: en una videollamada en inglés y en un restaurante, el iPhone a su lado muestra cada frase como '
-          'subtítulo, con la traducción debajo.',  # AI translation (website-seo.md 4)
+    'en': 'Promo film: in an English video meeting the iPhone shows each line as captions with the translation; at a '
+          'restaurant she switches to Face to Face, speaks her own language and the iPhone says it aloud in English.',
+    'zh-Hans': '宣传片：英文视频会议里，iPhone 把对方说的每句话变成字幕和中文翻译；到了餐厅切到面对面，她说中文，'
+               'iPhone 用英语读给服务员听。',
+    'es': 'Vídeo: en una videollamada en inglés, el iPhone muestra cada frase como subtítulo con la traducción; en un '
+          'restaurante cambia a Cara a cara, habla en su idioma y el iPhone lo dice en inglés.',  # AI translation (website-seo.md 4)
 }
 
 
 SOUND_LABEL = {  # the speaker button on the film: (turn sound on, turn sound off, note shown while the sound is on)
     # The note: the owner wants AI voices declared (2026-12-05); the end card says it too, but someone who turns
-    # the sound on midway may never reach the end card. Same wording as the end card of the -audio films.
-    'en': ('Turn sound on', 'Turn sound off', 'English voices are AI-generated'),
-    'zh-Hans': ('打开声音', '关闭声音', '英语配音为 AI 合成'),
-    'es': ('Activar sonido', 'Silenciar', 'Voces en inglés generadas con IA'),  # AI translation (website-seo.md 4)
+    # the sound on midway may never reach the end card. Film v5 (2026-12-09) has Chinese and Spanish voices too.
+    'en': ('Turn sound on', 'Turn sound off', 'All voices are AI-generated'),
+    'zh-Hans': ('打开声音', '关闭声音', '配音均为 AI 合成'),
+    'es': ('Activar sonido', 'Silenciar', 'Voces generadas con IA'),  # AI translation (website-seo.md 4)
+}
+PLAYER_LABEL = {  # (play, pause, seek, full screen) for the film's control bar (owner, 2026-12-09)
+    'en': ('Play', 'Pause', 'Seek', 'Full screen'),
+    'zh-Hans': ('播放', '暂停', '进度', '全屏'),
+    'es': ('Reproducir', 'Pausar', 'Progreso', 'Pantalla completa'),  # AI translation (website-seo.md 4)
 }
 SPEAKER = ('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" '
            'fill="currentColor"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'
            '</g><g class="off"><path d="m16 9 6 6"/><path d="m22 9-6 6"/></g></svg>')
+PLAY_ICON = ('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">'
+             '<path class="on" d="M7 4.5v15l13-7.5z"/><g class="off"><rect x="6" y="4.5" width="4" height="15" rx="1"/>'
+             '<rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg>')
+FULL_ICON = ('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5'
+             'M9 20H4v-5"/></svg>')
 
 
 def has_audio(path):
     """True when an MP4 has a sound track: a 'hdlr' box whose handler type is 'soun'."""
     return re.search(rb'hdlr.{8}soun', path.read_bytes(), re.S) is not None
+
+
+# The film's player script. Muted + playsinline + loop: iPhone Safari autoplays it. The owner (2026-12-09) wants a
+# progress bar, pause and full screen: a small control bar along the bottom (play/pause, seek, time, sound, full
+# screen), always shown on touch screens and on hover / focus / pause with a mouse. With "reduce motion" on, the film
+# waits on its first frame for the play button. Sound (owner, 2026-12-06): silent by default; the first time the
+# speaker is turned on, the film starts from the beginning so the whole conversation is heard. Full screen: the
+# figure itself (our bar stays); iPhone Safari can only put the <video> in its own player, so it uses that.
+HERO_PLAYER_JS = """<script>(function(){var f=document.querySelector(".hero-video"),v=f&&f.querySelector("video");
+if(!v)return;var q=function(s){return f.querySelector(s)},pb=q(".hv-play"),sk=q(".hv-seek"),tm=q(".hv-time"),
+sb=q(".hv-sound"),fb=q(".hv-full"),heard=false;
+function play(){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+function mmss(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+("0"+t%60).slice(-2);}
+function paint(){var on=!v.paused;f.classList.toggle("is-paused",!on);pb.setAttribute("aria-pressed",on?"true":"false");
+pb.setAttribute("aria-label",on?pb.dataset.off:pb.dataset.on);}
+function tick(){var d=v.duration||0,r=d?v.currentTime/d:0;sk.value=Math.round(r*1000);sk.style.setProperty("--p",(r*100)+"%");
+tm.textContent=mmss(v.currentTime)+" / "+mmss(d);}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause();}
+v.addEventListener("play",paint);v.addEventListener("pause",paint);v.addEventListener("timeupdate",tick);
+v.addEventListener("loadedmetadata",tick);paint();tick();
+pb.addEventListener("click",function(){if(v.paused)play();else v.pause();});
+v.addEventListener("click",function(){if(v.paused)play();else v.pause();});
+sk.addEventListener("input",function(){if(v.duration)v.currentTime=sk.value/1000*v.duration;tick();});
+if(sb)sb.addEventListener("click",function(){var on=v.muted;v.muted=!on;if(on&&!heard){heard=true;v.currentTime=0;}
+if(on)play();sb.setAttribute("aria-pressed",on?"true":"false");sb.setAttribute("aria-label",on?sb.dataset.off:sb.dataset.on);});
+fb.addEventListener("click",function(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){
+(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
+var r=f.requestFullscreen||f.webkitRequestFullscreen;if(r){var p=r.call(f);if(p&&p.catch)p.catch(function(){});}
+else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen();}});})();</script>""".replace('\n', '')
 
 
 def hero_video(lang):
@@ -237,28 +278,23 @@ def hero_video(lang):
     if missing:
         problems.append(f'{{{{hero_video}}}} on the {lang} home page needs static/{", static/".join(missing)}')
         return ''
-    # Muted + playsinline: iPhone Safari autoplays it. With "reduce motion" on, it stops on the first frame and
-    # shows the controls instead. role="img" + label: screen readers and the .md copy get one line about it.
-    # Sound (owner, 2026-12-06): silent by default; when the file has a sound track, a speaker button turns it
-    # on, starting the film from the beginning the first time so the whole conversation is heard.
-    btn = ''
+    play, pause, seek, full = PLAYER_LABEL[lang]
+    snd = note = ''
     if has_audio(STATIC / mp4):
-        on, off, note = SOUND_LABEL[lang]
-        btn = (f'<button type="button" class="hv-sound" aria-pressed="false" aria-label="{esc(on)}" '
-               f'data-on="{esc(on)}" data-off="{esc(off)}">{SPEAKER}</button>'
-               f'<span class="hv-note">{esc(note)}</span>')
+        on, off, nt = SOUND_LABEL[lang]
+        snd = (f'<button type="button" class="hv-btn hv-sound" aria-pressed="false" aria-label="{esc(on)}" '
+               f'data-on="{esc(on)}" data-off="{esc(off)}">{SPEAKER}</button>')
+        note = f'<span class="hv-note">{esc(nt)}</span>'
+    bar = (f'<div class="hv-bar">'
+           f'<button type="button" class="hv-btn hv-play" aria-pressed="true" aria-label="{esc(pause)}" '
+           f'data-on="{esc(play)}" data-off="{esc(pause)}">{PLAY_ICON}</button>'
+           f'<input type="range" class="hv-seek" min="0" max="1000" step="1" value="0" aria-label="{esc(seek)}">'
+           f'<span class="hv-time">0:00 / 0:00</span>{snd}'
+           f'<button type="button" class="hv-btn hv-full" aria-label="{esc(full)}">{FULL_ICON}</button></div>')
+    # role="img" + label: screen readers and the .md copy get one line about it.
     return (f'<figure class="hero-video"><div role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
             f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1280" height="720" '
-            f'autoplay muted loop playsinline preload="auto"></video></div>{btn}</figure>\n'
-            '<script>(function(){var f=document.querySelector(".hero-video"),v=f&&f.querySelector("video");'
-            'if(!v)return;if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");'
-            'v.pause();v.controls=true;}'
-            'var b=f.querySelector(".hv-sound"),heard=false;if(!b)return;'
-            'b.addEventListener("click",function(){var on=v.muted;v.muted=!on;'
-            'if(on&&!heard){heard=true;v.currentTime=0;}'
-            'if(on){var p=v.play();if(p&&p.catch)p.catch(function(){});}'
-            'b.setAttribute("aria-pressed",on?"true":"false");'
-            'b.setAttribute("aria-label",on?b.dataset.off:b.dataset.on);});})();</script>')
+            f'autoplay muted loop playsinline preload="auto"></video></div>{note}{bar}</figure>\n' + HERO_PLAYER_JS)
 
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:

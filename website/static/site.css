@@ -149,19 +149,45 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 .hero-video { margin: 26px auto 0; max-width: 1040px; border-radius: 16px; overflow: hidden; background: #0a1a1c;
   box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
 .hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-/* speaker button on the film (only when the file has sound): muted by default, tap to hear it */
+/* the film's control bar (owner, 2026-12-09: progress bar, pause, full screen): always on touch screens; with a mouse
+   on hover, keyboard focus or while paused */
 .hero-video { position: relative; }
-.hv-sound { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%;
-  border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; color: #fff;
-  background: rgba(10, 26, 28, .62); box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
-.hv-sound:hover { background: rgba(10, 26, 28, .8); }
-.hv-sound:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-.hv-sound .on, .hv-sound[aria-pressed="true"] .off { display: none; }
-.hv-sound[aria-pressed="true"] .on { display: inline; }
-/* "AI voices" note beside the speaker, only while the sound is on */
-.hv-note { position: absolute; right: 64px; bottom: 22px; padding: 3px 9px; border-radius: 999px; font-size: 12px;
+.hero-video video { cursor: pointer; }
+.hv-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px;
+  padding: 22px 10px 8px; color: #fff; background: linear-gradient(transparent, rgba(5, 14, 16, .72));
+  transition: opacity .2s; }
+@media (hover: hover) and (pointer: fine) {
+  .hv-bar { opacity: 0; }
+  .hero-video:hover .hv-bar, .hero-video:focus-within .hv-bar, .hero-video.is-paused .hv-bar { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .hv-bar { transition: none; } }
+.hv-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; display: grid;
+  place-items: center; cursor: pointer; color: #fff; background: transparent; }
+.hv-btn:hover { background: rgba(255, 255, 255, .16); }
+.hv-btn:focus-visible, .hv-seek:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.hv-btn .on, .hv-btn[aria-pressed="true"] .off { display: none; }
+.hv-btn[aria-pressed="true"] .on { display: inline; }
+.hv-play .on { display: inline; } .hv-play .off { display: none; }
+.hv-play[aria-pressed="true"] .on { display: none; } .hv-play[aria-pressed="true"] .off { display: inline; }
+.hv-seek { flex: 1; min-width: 0; height: 28px; margin: 0 4px; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none; --p: 0%; }
+.hv-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, #fff var(--p), rgba(255, 255, 255, .35) var(--p)); }
+.hv-seek::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
+.hv-seek::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
+.hv-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px;
+  border-radius: 50%; background: #fff; border: 0; }
+.hv-seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; }
+.hv-time { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
+/* "AI voices" note above the bar, only while the sound is on */
+.hv-note { position: absolute; right: 12px; bottom: 58px; padding: 3px 9px; border-radius: 999px; font-size: 12px;
   line-height: 1.4; color: #fff; background: rgba(10, 26, 28, .62); white-space: nowrap; display: none; }
-.hv-sound[aria-pressed="true"] + .hv-note { display: block; }
+.hero-video:has(.hv-sound[aria-pressed="true"]) .hv-note { display: block; }
+/* full screen on the figure: the film fills the screen, the bar stays */
+.hero-video:fullscreen { max-width: none; border-radius: 0; display: flex; align-items: center; background: #000; }
+.hero-video:fullscreen > div { width: 100%; }
+.hero-video:fullscreen video { max-height: 100vh; object-fit: contain; }
+@media (max-width: 420px) { .hv-time { display: none; } }
 .hero-foot { max-width: 1040px; margin: 0 auto; }
 .hero-film .pts { margin: 26px auto 0; text-align: left; max-width: 26em; }
 .hero-film .note { text-align: center; }
