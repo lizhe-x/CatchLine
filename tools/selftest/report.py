@@ -128,6 +128,20 @@ def after(events, name, t, until=None, pred=lambda e: True):
     return None
 
 
+QUIET = {"hang", "stall", "tokens", "clock.sync", "net.path", "status", "mic.sound_on", "mic.sound_off",
+         "clip.onset", "clip.end", "clip.heard", "clip.scheduled", "hub.unreachable", "hub.route", "audio.first_sent",
+         "mic.first_chunk", "mic.first_data", "audio.start", "speech.audible", "speech.tail"}
+
+
+def hang_context(run, hang):
+    """What the main thread was doing: the first app event inside the hang, else the last one before it."""
+    inside = [e for e in run if e["e"] not in QUIET and hang["t"] - 50 <= e["t"] <= hang["t"] + hang["ms"]]
+    if inside:
+        return "at " + inside[0]["e"] + ("" if len(inside) == 1 else f" (+{inside[-1]['e']})")
+    before = [e for e in run if e["e"] not in QUIET and hang["t"] - 1500 <= e["t"] < hang["t"]]
+    return f"after {before[-1]['e']}" if before else "(no app event nearby)"
+
+
 def scenario_metrics(events):
     m = {k: [] for k, _, _ in METRICS}
     m["clips"] = []
@@ -153,7 +167,7 @@ def scenario_metrics(events):
                 m["touch_to_listening_ms"].append(opened["t"] - trigger["t"])
 
         # Per clip: from the moment the speech really started / ended.
-        onsets = [e for e in run if e["e"] == "clip.onset"]
+        onsets = [e for e in run if e["e"] == "clip.onset" and e["clip"] != "click"]  # the calibration click isn't speech
         for onset in onsets:
             end = after(run, "clip.end", onset["t"], pred=lambda e: e["clip"] == onset["clip"])
             if not end:
@@ -165,6 +179,11 @@ def scenario_metrics(events):
             finals = [e for e in window if e.get("fs")]
             translations = [e for e in window if e.get("ft")]
             clip = {"scenario_clip": onset["clip"], "lost_ms": onset.get("lost_ms", 0)}
+            heard = after(run, "clip.heard", onset["t"] - 1, until=onset["t"] + 1, pred=lambda e: e["clip"] == onset["clip"])
+            if heard:
+                clip["heard_delta_ms"] = heard.get("delta_ms")
+            if end.get("peak_db") is not None:
+                clip["peak_db"] = end["peak_db"]
             interrupted = any(e["e"] in ("captions.stop_requested", "mode.switch") and onset["t"] <= e["t"] <= end["t"] for e in run)
             expected = TEXTS.get(onset["clip"], "")
             if expected and not interrupted:
@@ -203,12 +222,90 @@ def scenario_metrics(events):
         m["player_stop_ms"] += [e["ms"] for e in run if e["e"] == "player.stop"]
         for h in (e for e in run if e["e"] == "hang"):
             (m["launch_hangs"] if h["t"] - launch_t < 3000 else m["hangs"]).append(h["ms"])
+            m.setdefault("hang_details", []).append(f"{h['ms']:.0f} ms {hang_context(run, h)}")
         sent = [e.get("audio_sent_s", 0) for e in run if e["e"] == "captions.stopped"]
         if sent:
             m["audio_sent_s"] += max(sent)
     m["hang_max_ms"] = [max(m["hangs"])] if m["hangs"] else [0]
     m["hang_count"] = [len(m["hangs"])]
     m["launch_hang_max_ms"] = [max(m["launch_hangs"])] if m["launch_hangs"] else [0]
+    return m
+
+
+# A real iPhone (run.sh --device): what the simulator can't measure. Every
+# time is on the phone's own clock. (label, stat)
+DEVICE_METRICS = [
+    ("mic_start_call_ms", "Starting the microphone blocks the main thread (cold press / Start)", "median"),
+    ("touch_to_first_audio_ms", "Touch → microphone delivering audio (cold)", "median"),
+    ("release_to_audible_ms", "Release → the phone's voice audible at its own microphone", "median"),
+    ("first_sound_to_audible_ms", "Voice handed to the player → audible", "median"),
+    ("speech_tail_ms", "Phone's voice still audible after playback ended (unmute at +300 ms)", "max"),
+    ("stall_count", "Main-thread stalls 100–250 ms after launch", "max"),
+    ("stall_max_ms", "Longest main-thread stall 100–250 ms after launch", "max"),
+    ("schedule_error_ms", "Timing check: a click heard vs. scheduled (DeviceTests.testClockCalibration)", "median"),
+    ("clock_rtt_ms", "Phone ↔ Mac clock sync round trip (best per sync)", "median"),
+    ("speech_peak_db", "Speech level at the phone's microphone (peak, dBFS)", "median"),
+    ("noise_floor_db", "Room noise floor at the phone's microphone (dBFS)", "median"),
+]
+
+
+def touch_time(e):
+    """bar.down / bar.up carry how late they were handled: the touch's own time."""
+    return e["t"] - (e.get("late_ms") or 0)
+
+
+def device_metrics(events):
+    m = {k: [] for k, _, _ in DEVICE_METRICS}
+    m["cold_presses"] = []
+    for run in launches(events):
+        launch = next((e for e in run if e["e"] == "app.launch"), None)
+        launch_t = launch["t"] if launch else run[0]["t"]
+        # The microphone: each start, how long the caller was blocked, when audio came.
+        for start in (e for e in run if e["e"] == "mic.start"):
+            started = after(run, "mic.started", start["t"])
+            first = after(run, "mic.first_chunk", start["t"])
+            if started and started.get("main"):
+                m["mic_start_call_ms"].append(started["ms"])
+            trigger = None
+            for e in run:
+                if e["e"] in ("bar.down", "captions.start_tap") and start["t"] - 3000 <= e["t"] <= start["t"]:
+                    trigger = e
+            touched = (touch_time(trigger) if trigger["e"] == "bar.down" else trigger["t"]) if trigger else None
+            # A permission prompt between the touch and the microphone isn't a cold press.
+            if trigger and first and start["t"] - touched < 1000:
+                m["touch_to_first_audio_ms"].append(first["audio_start"] - touched)
+                m["cold_presses"].append({"trigger": trigger["e"], "mic_start_call_ms": started.get("ms") if started else None,
+                                          "touch_to_first_audio_ms": round(first["audio_start"] - touched),
+                                          "first_chunk_zero": first.get("zero")})
+        # Release → the voice: handed to the player, and audible at the phone's own microphone.
+        for heard in (e for e in run if e["e"] == "speech.audible" and e.get("after_first_sound_ms") is not None):
+            m["first_sound_to_audible_ms"].append(heard["after_first_sound_ms"])
+            sound = None
+            for e in run:
+                if e["e"] == "speech.first_sound" and e["t"] <= heard["t"]:
+                    sound = e
+            if sound is None or sound.get("sinceRelease_ms") is None:
+                continue  # a replay, not a release
+            release = None
+            for e in run:
+                if e["e"] == "bar.up" and e["t"] <= sound["t"]:
+                    release = e
+            if release:
+                m["release_to_audible_ms"].append(heard["t"] - touch_time(release))
+        m["speech_tail_ms"] += [e["after_end_ms"] for e in run if e["e"] == "speech.tail" and e.get("after_end_ms") is not None]
+        m["stall_count"].append(sum(1 for e in run if e["e"] == "stall" and e["t"] - launch_t >= 3000))
+        m["stall_max_ms"] += [e["ms"] for e in run if e["e"] == "stall" and e["t"] - launch_t >= 3000]
+        m["schedule_error_ms"] += [e["delta_ms"] for e in run if e["e"] == "clip.heard" and e.get("delta_ms") is not None
+                                   and e.get("clip") == "click"]
+        m["clock_rtt_ms"] += [e["rtt_ms"] for e in run if e["e"] == "clock.sync"]
+        m["speech_peak_db"] += [e["peak_db"] for e in run if e["e"] == "clip.end" and e.get("peak_db") is not None
+                                and e.get("clip") != "click"]
+        # The room before anyone speaks: the first sound onset after each microphone start.
+        for first in (e for e in run if e["e"] == "mic.first_chunk"):
+            onset = after(run, "mic.sound_on", first["t"] - 200, until=first["t"] + 3000)
+            if onset and onset.get("floor_db") is not None:
+                m["noise_floor_db"].append(onset["floor_db"])
+    m["stall_count"] = [sum(m["stall_count"])]
     return m
 
 
@@ -317,6 +414,7 @@ def main():
     parser.add_argument("run")
     parser.add_argument("--history", default=os.path.join(REPO, "docs", "selftest", "history.csv"))
     parser.add_argument("--no-history", action="store_true")
+    parser.add_argument("--simulator", help="device mode: the simulator run (folder) to compare with")
     args = parser.parse_args()
     run_dir = os.path.abspath(args.run)
     with open(os.path.join(run_dir, "run.json")) as f:
@@ -329,11 +427,16 @@ def main():
         with open(known_path) as f:
             known = json.load(f)
 
+    device_mode = info.get("mode") == "device"
+    primary = "device" if device_mode else "main"
     variants_dir = os.path.join(run_dir, "variants")
     variants = sorted(os.listdir(variants_dir)) if os.path.isdir(variants_dir) else []
     all_cases, shots = [], {}
     per_scenario = {}
     pooled = {k: [] for k, _, _ in METRICS}
+    device_pooled = {k: [] for k, _, _ in DEVICE_METRICS}
+    routes = set()
+    cold_presses, echo_checks, test_notes = [], [], {}
     audio_total = 0.0
     for variant in variants:
         vdir = os.path.join(variants_dir, variant)
@@ -348,21 +451,35 @@ def main():
         if not os.path.isdir(mdir):
             continue
         for name in sorted(os.listdir(mdir)):
+            if name.endswith(".test.jsonl") and variant == primary:
+                notes = load_events(os.path.join(mdir, name))
+                label = name[:-len(".test.jsonl")]
+                test_notes[label] = notes
+                cold_presses += [dict(n, scenario=label) for n in notes if n["e"] == "test.coldpress"]
+                echo_checks += [dict(n, scenario=label) for n in notes if n["e"] == "test.echo"]
             if not name.endswith(".jsonl") or name.endswith(".test.jsonl"):
                 continue
-            m = scenario_metrics(load_events(os.path.join(mdir, name)))
+            events = load_events(os.path.join(mdir, name))
+            m = scenario_metrics(events)
             label = name[:-len(".jsonl")]
             per_scenario[(variant, label)] = m
             audio_total += m["audio_sent_s"]
-            if variant == "main":
+            if variant == primary:
                 for k, _, _ in METRICS:
                     if k in ("hang_count",):
                         continue
                     pooled[k] += m[k]
-    pooled["hang_count"] = [sum(len(m["hangs"]) for (v, _), m in per_scenario.items() if v == "main")]
-    all_hangs = [h for (v, _), m in per_scenario.items() if v == "main" for h in m["hangs"]]
+                if device_mode:
+                    routes.update(e.get("host", "?") for e in events if e["e"] == "hub.route")
+                    d = device_metrics(events)
+                    m["device"] = d
+                    for k, _, _ in DEVICE_METRICS:
+                        device_pooled[k] += d[k]
+    device_pooled["stall_count"] = [sum(device_pooled["stall_count"])]
+    pooled["hang_count"] = [sum(len(m["hangs"]) for (v, _), m in per_scenario.items() if v == primary)]
+    all_hangs = [h for (v, _), m in per_scenario.items() if v == primary for h in m["hangs"]]
     pooled["hang_max_ms"] = [max(all_hangs)] if all_hangs else [0]
-    launch_hangs = [h for (v, _), m in per_scenario.items() if v == "main" for h in m["launch_hangs"]]
+    launch_hangs = [h for (v, _), m in per_scenario.items() if v == primary for h in m["launch_hangs"]]
     pooled["launch_hang_max_ms"] = [max(launch_hangs)] if launch_hangs else [0]
 
     def shown(case):
@@ -383,7 +500,16 @@ def main():
     failed = sum(1 for c in all_cases if c["result"] == "Failed")
 
     history = [h for h in read_history(args.history) if h.get("run") != info["run"]]  # not this run itself
-    previous = next((h for h in reversed(history) if h.get("mode") == info["mode"]), None) or (history[-1] if history else None)
+    previous = next((h for h in reversed(history) if h.get("mode") == info["mode"]), None)
+    if previous is None and not device_mode:
+        previous = history[-1] if history else None
+    # A real iPhone's numbers next to the latest simulator run's.
+    simulator = None
+    if device_mode and args.simulator and os.path.exists(os.path.join(args.simulator, "summary.json")):
+        with open(os.path.join(args.simulator, "summary.json")) as f:
+            simulator = json.load(f)["summary"]
+    elif device_mode:
+        simulator = next((h for h in reversed(history) if h.get("mode") in ("quick", "full")), None)
 
     summary = {"run": info["run"], "commit": info["commit"], "version": info["version"], "build": info["build"],
                "mode": info["mode"], "passed": passed, "failed": failed, "known_failures": expected,
@@ -405,12 +531,23 @@ def main():
             status.append(f"+{(value / prev - 1) * 100:.0f}% vs previous")
         if status:
             misses.append(f"{label}: {fmt(value)} ({', '.join(status)})")
+        sim = simulator.get(key) if simulator else None
+        sim = float(sim) if sim not in (None, "", "None") else None
         rows.append({"key": key, "label": label, "stat": how, "n": len(values), "value": value,
                      "p90": p90(values) if how == "median" else None, "max": max(values) if values else None,
-                     "limit": limit, "previous": prev, "status": "; ".join(status) or "ok"})
+                     "limit": limit, "previous": prev, "simulator": sim, "status": "; ".join(status) or "ok"})
+    device_rows = []
+    for key, label, how in (DEVICE_METRICS if device_mode else []):
+        values = device_pooled[key]
+        value = stat(values, how)
+        summary[key] = None if value is None else round(value, 1)
+        device_rows.append({"key": key, "label": label, "stat": how, "n": len(values), "value": value,
+                            "p90": p90(values) if how == "median" else None,
+                            "min": min(values) if values else None, "max": max(values) if values else None})
 
     with open(os.path.join(run_dir, "summary.json"), "w") as f:
-        json.dump({"summary": summary, "metrics": rows, "tests": all_cases,
+        json.dump({"summary": summary, "metrics": rows, "device_metrics": device_rows, "cold_presses": cold_presses,
+                   "echo_checks": echo_checks, "tests": all_cases,
                    "scenarios": {f"{v}/{k}": {kk: vv for kk, vv in m.items()} for (v, k), m in per_scenario.items()}},
                   f, indent=2, ensure_ascii=False, default=str)
 
@@ -421,6 +558,16 @@ def main():
     md.append(f"- Mode: **{info['mode']}** · devices: {', '.join(info.get('devices', []))} · took {info.get('minutes', '?')} min")
     md.append(f"- Result: **{passed} passed, {failed} failed** ({expected} hit a known app bug) · audio sent to Soniox: {audio_total:.0f} s")
     md.append(f"- Previous run compared: {previous['run'] if previous else 'none'}\n")
+    if device_mode:
+        snd, load_ = info.get("sound", {}), info.get("mac_load", {})
+        md.append(f"- Real iPhone: {', '.join(info.get('devices', []))}. Speech from the Mac's “{snd.get('speaker')}” at volume "
+                  f"{snd.get('volume_during_run')} (before the run {snd.get('volume_before')}, muted {snd.get('muted_before')}; "
+                  f"{'restored' if snd.get('restored') else 'unchanged'}); {snd.get('distance')}.")
+        wifi = info.get("network", {}).get("mac")
+        paths = ", ".join(f"{r} ({'Wi-Fi' if r == wifi else 'USB, the Mac’s Internet Sharing'})" for r in sorted(routes)) or "–"
+        md.append(f"- Mac load average (1/5/15 min): start {load_.get('start')} · end {load_.get('end')}. "
+                  f"The app reached the Mac at: {paths}; its Soniox traffic took the same way out.")
+        md.append(f"- Simulator run compared: {simulator['run'] if simulator else 'none'}\n")
     if misses:
         md.append("**Flags:** " + "; ".join(misses) + "\n")
     md.append("## Scenarios\n")
@@ -434,20 +581,64 @@ def main():
         md.append("\n## App findings (known; the self-test doesn't change the app)\n")
         for f in findings:
             md.append(f"- **{f['title']}** — {f['detail']} Where: {f['where']}. Evidence: {f['evidence']}.")
-    md.append("\n## Speed (main device)\n")
+    md.append(f"\n## Speed ({'real iPhone' if device_mode else 'main device'})\n")
     md.append("Thresholds: tools/selftest/thresholds.json. Flags: over threshold, or > 20 % (and ≥ 50 ms) slower than the previous run.\n")
-    md.append("| Metric | Stat | n | Value (ms) | p90 | Max | Threshold | Previous | Status |")
-    md.append("|---|---|---|---|---|---|---|---|---|")
-    for r in rows:
-        md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['max'])} | "
-                  f"{fmt(r['limit'])} | {fmt(r['previous'])} | {r['status']} |")
-    md.append("\n## Per clip (main device)\n")
-    md.append(f"Recognition accuracy: character error rate of the recognized speech against the clip's script "
-              f"(sentences.json); the tests fail above {int(MAX_CER * 100)} %. – = not checked (clip cut short).\n")
-    md.append("| Scenario | Clip | Lost at start | Onset → caption | Onset → translation | End → final | End → translation done | Recognition (CER) | Recognized |")
-    md.append("|---|---|---|---|---|---|---|---|---|")
+    if device_mode:
+        md.append("On the iPhone the speech travels through the air from the Mac's speaker, so “speech starts” is when it "
+                  "reaches the phone (scheduled on the Mac, checked against the phone's own microphone). The thresholds were "
+                  "set on the simulator; the Simulator column is the latest simulator run.\n")
+        md.append("| Metric | Stat | n | iPhone (ms) | p90 | Max | Simulator | Threshold | Previous (device) | Status |")
+        md.append("|---|---|---|---|---|---|---|---|---|---|")
+        for r in rows:
+            md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['max'])} | "
+                      f"{fmt(r['simulator'])} | {fmt(r['limit'])} | {fmt(r['previous'])} | {r['status']} |")
+        md.append("\n### Only on the iPhone\n")
+        md.append("| Metric | Stat | n | Value | p90 | Min | Max |")
+        md.append("|---|---|---|---|---|---|---|")
+        for r in device_rows:
+            md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['min'])} | {fmt(r['max'])} |")
+        if cold_presses:
+            md.append("\n### Cold presses: when the speech starts vs. the microphone (DeviceTests.testColdPressFirstWord)\n")
+            md.append("| # | Speech scheduled | Mic start blocks main (ms) | Touch → mic audio (ms) | Speech after touch (ms) | "
+                      "Speech after mic (ms) | Lost (ms) | First word “你好” | CER | Heard |")
+            md.append("|---|---|---|---|---|---|---|---|---|---|")
+            for c in cold_presses:
+                cer_ = c.get("cer")
+                md.append(f"| {c.get('i', 0) + 1} | {c.get('trigger')} + {c.get('delay')} s | {fmt(c.get('mic_start_call_ms'))} | "
+                          f"{fmt(c.get('touch_to_first_audio_ms'))} | {fmt(c.get('onset_after_touch_ms'))} | "
+                          f"{fmt(c.get('onset_after_mic_ms'))} | {fmt(c.get('lost_ms'))} | {'yes' if c.get('first_word') else '**no**'} | "
+                          f"{'–' if cer_ is None else f'{cer_ * 100:.0f} %'} | {str(c.get('text', '')).replace('|', '/')} |")
+        if echo_checks:
+            md.append("\n### The phone's own voice (DeviceTests.testOwnVoiceIsNotCaptioned)\n")
+            for c in echo_checks:
+                md.append(f"- Said “{c.get('spoken')}”; caption rows from it: {c.get('their_rows') or 'none'}; "
+                          f"speech recognized after it started: {c.get('later_speech') or 'none'}.")
+    else:
+        md.append("| Metric | Stat | n | Value (ms) | p90 | Max | Threshold | Previous | Status |")
+        md.append("|---|---|---|---|---|---|---|---|---|")
+        for r in rows:
+            md.append(f"| {r['label']} | {r['stat']} | {r['n']} | {fmt(r['value'])} | {fmt(r['p90'])} | {fmt(r['max'])} | "
+                      f"{fmt(r['limit'])} | {fmt(r['previous'])} | {r['status']} |")
+    md.append(f"\n## Per clip ({'real iPhone' if device_mode else 'main device'})\n")
+    if device_mode:
+        over = [c for (v, _), m in per_scenario.items() if v == primary for c in m["clips"] if c.get("cer", 0) > MAX_CER]
+        heard = [c for (v, _), m in per_scenario.items() if v == primary for c in m["clips"] if "cer" in c]
+        md.append(f"Recognition accuracy: character error rate against the clip's script (sentences.json). Through the air it "
+                  f"is reported, not asserted (the simulator asserts ≤ {int(MAX_CER * 100)} %): {len(over)} of {len(heard)} "
+                  f"clips over {int(MAX_CER * 100)} % this run. – = not checked (clip cut short).\n")
+    else:
+        md.append(f"Recognition accuracy: character error rate of the recognized speech against the clip's script "
+                  f"(sentences.json); the tests fail above {int(MAX_CER * 100)} %. – = not checked (clip cut short).\n")
+    if device_mode:
+        md.append("Onsets are when the Mac scheduled the speech to be heard, on the phone's clock (the click calibration "
+                  "above: right to about ±20 ms). First sound Δ: the first sound the phone's microphone picked up near "
+                  "that onset, minus the onset; it runs early for speech with a soft start, or right after the microphone "
+                  "opened (its own start-up noise), so it's a sanity check only. Peak: the speech level at the phone (dBFS).\n")
+    md.append("| Scenario | Clip | Lost at start | Onset → caption | Onset → translation | End → final | End → translation done | Recognition (CER) | Recognized |"
+              + (" First sound Δ | Peak |" if device_mode else ""))
+    md.append("|---|---|---|---|---|---|---|---|---|" + ("---|---|" if device_mode else ""))
     for (v, label), m in sorted(per_scenario.items()):
-        if v != "main":
+        if v != primary:
             continue
         for c in m["clips"]:
             acc = "–"
@@ -458,11 +649,14 @@ def main():
                 heard = heard[:57] + "…"
             md.append(f"| {label} | {c['scenario_clip']} | {fmt(c.get('lost_ms'))} | {fmt(c.get('onset_to_first_caption_ms'))} | "
                       f"{fmt(c.get('onset_to_first_translation_ms'))} | {fmt(c.get('end_to_final_caption_ms'))} | "
-                      f"{fmt(c.get('end_to_translation_done_ms'))} | {acc} | {heard} |")
+                      f"{fmt(c.get('end_to_translation_done_ms'))} | {acc} | {heard} |"
+                      + (f" {fmt(c.get('heard_delta_ms'))} | {fmt(c.get('peak_db'), '')} |" if device_mode else ""))
     md.append("\n## Hangs (> 250 ms, main thread)\n")
     for (v, label), m in sorted(per_scenario.items()):
         if m["hangs"] or m["launch_hangs"]:
             md.append(f"- {v} / {label}: launch {m['launch_hangs'] or '–'}, after launch {m['hangs'] or '–'}")
+            if device_mode and m.get("hang_details"):
+                md.append("  - " + "; ".join(m["hang_details"]))
     md.append("\n## Screenshots\n")
     md.append("See index.html in this folder (grouped by device and scenario).")
     for (v, test), files in sorted(shots.items()):
