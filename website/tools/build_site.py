@@ -203,21 +203,22 @@ def try_link(lang):
 # (2026-12-06): like apple.com, the film must be on the first screen; a language gets it once its render exists and
 # keeps the drawn phone until then. A home page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg
 # (the first frame, shown until the film plays).
-HERO_VIDEO_LABEL = {
-    'en': 'Promo film: in an English video meeting and at a restaurant, an iPhone beside her shows each line as '
-          'captions with the translation underneath.',
-    'zh-Hans': '宣传片：英文视频会议和餐厅点菜，旁边的 iPhone 把对方说的每句话变成字幕，中文翻译就在下面。',
-    'es': 'Vídeo: en una videollamada en inglés y en un restaurante, el iPhone a su lado muestra cada frase como '
-          'subtítulo, con la traducción debajo.',  # AI translation (website-seo.md 4)
+HERO_VIDEO_LABEL = {  # film v5 (docs/marketing/video/script-v5.md): captions in a meeting, Face to Face at a restaurant
+    'en': 'Promo film: in an English video meeting, an iPhone shows each line as captions translated into her language; '
+          'at a restaurant she switches to Face to Face, speaks her own language and the iPhone says it in English.',
+    'zh-Hans': '宣传片：英文视频会议里，iPhone 把对方说的每句话变成字幕、翻成中文；到了餐厅，她切到面对面，说中文，iPhone 用英语读给服务员听。',
+    'es': 'Vídeo: en una videollamada en inglés, el iPhone muestra cada frase como subtítulo traducido a su idioma; '
+          'en un restaurante cambia a Cara a cara, habla en español y el iPhone lo dice en inglés.',  # AI translation (website-seo.md 4)
 }
 
 
 SOUND_LABEL = {  # the speaker button on the film: (turn sound on, turn sound off, note shown while the sound is on)
     # The note: the owner wants AI voices declared (2026-12-05); the end card says it too, but someone who turns
-    # the sound on midway may never reach the end card. Same wording as the end card of the -audio films.
-    'en': ('Turn sound on', 'Turn sound off', 'English voices are AI-generated'),
-    'zh-Hans': ('打开声音', '关闭声音', '英语配音为 AI 合成'),
-    'es': ('Activar sonido', 'Silenciar', 'Voces en inglés generadas con IA'),  # AI translation (website-seo.md 4)
+    # the sound on midway may never reach the end card. Film v5: every voice is AI (Lin also speaks Chinese/Spanish),
+    # so the note is the short form of the end card's line (script-v5.md section 3: 「AI 配音」 beside the button).
+    'en': ('Turn sound on', 'Turn sound off', 'AI voices'),
+    'zh-Hans': ('打开声音', '关闭声音', 'AI 配音'),
+    'es': ('Activar sonido', 'Silenciar', 'Voces generadas con IA'),  # AI translation (website-seo.md 4)
 }
 SPEAKER = ('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" '
