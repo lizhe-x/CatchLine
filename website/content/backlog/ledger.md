@@ -2,7 +2,7 @@
 
 > 规矩见 skill `.claude/skills/website-article/SKILL.md`「写进库存」和第 7 步。**只有总调度（主会话）改这张表**，写文章的子 agent 不碰它，免得并行时互相覆盖。一篇一行，按编号往下加，不删行：放弃的写「弃：原因」，别人就知道这个题看过了。
 
-状态：`占题`（题定了、正在写）→ `入库`（写完、复核过、检查全 OK、已提交）→ `排期 <日期>`（`publish_from_backlog.py publish --on` 挪进 `website/content/en/`，到日子自动上线）或 `已发布 <日期>`；中途不写了标 `弃：原因`，同时删掉文件。网址那一格必须写成 ``| `/learn/xxx` |``（带反引号、斜杠开头、单独一格），检查脚本只认这种写法。问题编号来自 [docs/marketing/questions.md](../../../docs/marketing/questions.md)，第一个是主问题。
+状态：`占题`（题定了、正在写）→ `入库`（写完、复核过、检查全 OK、已提交）→ `排期 <日期>`（`publish_from_backlog.py publish --on` 挪进 `website/content/en/`，到日子自动上线）或 `已发布 <日期>`；中途不写了标 `弃：原因`，同时删掉文件。网址那一格必须写成 ``| `/learn/xxx` |``（带反引号、斜杠开头、单独一格），检查脚本只认这种写法；中文文章写 ``| `/zh/learn/xxx` |``，编号和英文的接着排，问题编号用 `Z-`。问题编号来自 [docs/marketing/questions.md](../../../docs/marketing/questions.md)，第一个是主问题。
 
 | 编号 | 网址 | 主问题（用户原话） | 问题编号 | 真实出处 | 最像的现有页和为什么不重复 | 状态 | 最后更新 |
 |---|---|---|---|---|---|---|---|
@@ -54,5 +54,5 @@
 | iPhone 双向翻译 App（two-way translation app iPhone） | /compare/two-way-translation-apps-iphone | A-002 是全品类清单；这篇只比能双向、能读出来的几家 |
 | Google 翻译对话模式和 CatchLine 比（Google Translate conversation mode vs CatchLine） | 写前先查重 | A-024 已按面对面改写，大半可能重复，多半并进 A-024 |
 | 和公婆、岳父母、护工用他们的语言聊天（talking with in-laws / a caregiver in their language） | /use-cases/talk-with-in-laws-caregiver-another-language | 家里长时间的对话，和陌生人的短对话不同 |
-| 中文：面对面翻译软件哪个好 | 等中文文章的规矩定了再定网址（keywords.md 第 3 节） | 中文核心词 K3；现在只有核心词主页 /zh/face-to-face-translation |
+| 中文：面对面翻译软件哪个好 | 网址待定（中文文章的规矩 2026-12-09 已定） | 中文核心词 K3；现在只有核心词主页 /zh/face-to-face-translation |
 | 中文：和外国人交流用什么翻译软件 | 同上 | 同上 |

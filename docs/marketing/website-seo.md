@@ -9,8 +9,8 @@
 > 相关文件：
 > - [questions.md](questions.md)：问题库。用户会怎么问，一条一条记下来，每条落到一页。补内容从这里开始。
 > - [website-sitemap.md](website-sitemap.md)：全站页面总表。
-> - `website/pages/en/`、`website/pages/zh/`、`website/pages/es/`：7 页主要页面的源文件（HTML 片段）。
-> - `website/content/`：文章。已发布的放 `en/<栏目>/<网址名>.md`，库存放 `backlog/en/…`，模板是 `_template.md`。
+> - `website/pages/en/`、`website/pages/zh/`、`website/pages/es/`：主要页面和核心词主页的源文件（HTML 片段）。
+> - `website/content/`：文章。已发布的放 `en/<栏目>/<网址名>.md`，库存放 `backlog/en/…`，模板是 `_template.md`；中文的放 `zh/…`、`backlog/zh/…`，模板是 `_template.zh.md`。
 > - `website/tools/`：生成和检查工具，见第 3 节。
 
 ---
@@ -62,15 +62,17 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 
 **栏目首页**：这一栏有了第一篇文章，`build_site.py` 自动生成首页（标题、一句话、定义、本栏全部页面）。想自己写，就放 `website/content/en/<栏目>/index.md`。
 
+**核心词主页**（[keywords.md](keywords.md) 的 K1、K2、K4：`/live-translation-app`、`/live-captions-app`、`/meeting-translation`）：写法和主要页面一样，放 `website/pages/<语言>/<网址名>.html`，**哪种语言有文件就只出哪种语言**（负责人 2026-12-09：先出中文），自动进那种语言的页脚、sitemap、`/sitemap` 页和 llms.txt。再加新的，先在 `build_site.py` 的 `PILLARS` 加一行（页脚用的短名）。这些页不过 `lint_article.py`，只有 `audit_site.py` 查。
+
 **加新栏目**：要同时改 `build_site.py` 的 `SECTION_KEYS`、`SECTION_TEXT`，`cf_rules.py`，`cloudfront/cf-rewrite.js` 和 `test_functions.cjs`，`audit_site.py` 的 `SECTIONS`。
 
 ### 2.1 总表：[website-sitemap.md](website-sitemap.md)
 
-全站每一页一行，顺序就是 sitemap、`/sitemap` 页、llms.txt 里的顺序。列：网址、栏目、类型、问题组、英文标题、中文标题、一句话说明（英文，20 词内）、上级、状态（en/zh）、最后更新。新文章由发布工具插行；手写也照这个格式。
+全站每一页一行，顺序就是 sitemap、`/sitemap` 页、llms.txt 里的顺序。列：网址、栏目、类型、问题组、英文标题、中文标题、一句话说明（英文，20 词内）、上级、状态（en/zh）、最后更新。新文章由发布工具插行；手写也照这个格式。中文文章自己占一行，网址写 `/zh/…`。
 
 ### 2.2 三种网站地图
 
-- **`/sitemap.xml`**：索引，列 `/sitemap-en.xml`、`/sitemap-zh.xml`、`/sitemap-es.xml`。每个网址写 `<loc>`（和 canonical 一样）、`<lastmod>`、各语言的 `hreflang`，加一条 `x-default` 指向英文。只列已发布的页；`publish_on` 没到的不列。
+- **`/sitemap.xml`**：索引，列 `/sitemap-en.xml`、`/sitemap-zh.xml`、`/sitemap-es.xml`。每个网址写 `<loc>`（和 canonical 一样）、`<lastmod>`、各语言的 `hreflang`，加一条 `x-default` 指向英文（没有英文版的页指向它自己）。只列已发布的页；`publish_on` 没到的不列。
 - **`/sitemap` 页**：给人看，每种语言一页，开头一句话加一句话定义，按栏目分组。
 - **`/llms.txt`**（llmstxt.org 格式）：`# CatchLine`，引用块写一句话定义，「关键事实」几条（`build_site.py` 的 `KEY_FACTS`），再按栏目列每页的 `.md` 链接。`/zh/llms.txt` 是中文，`/es/llms.txt` 是西班牙语（栏目标题和中文版一样用英文）。`/llms-full.txt` 把英文全部 `.md` 接起来。
 
@@ -131,10 +133,10 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 ## 4. 语言
 
 - 英文在根目录，简体中文在 `/zh/`，西班牙语在 `/es/`。路径部分各语言一样。
-- **主要页面中英西三种都有；文章只写英文**（plan.md 已定）。西语只做 7 页主要页面（负责人 2026-12-05 定：美国家里说西语的人远多于其他语言，英西互译是美国最大的一对），文章暂不出西语版。其他语言等有数据再说。
+- **主要页面中英西三种都有；文章写英文和中文**（负责人 2026-12-09 定，取代「文章只写英文」）。中文文章按中文读者自己的问法另选题、另写，不是英文文章的翻译，规矩见第 5.8 节；中英文各排各的期。碰巧中英文有同一个 `<栏目>/<网址名>`，就当成同一页的两种语言互相指（hreflang），所以**只有内容真的对应时才用同一个网址名**。西语只做 7 页主要页面（负责人 2026-12-05 定：美国家里说西语的人远多于其他语言，英西互译是美国最大的一对），文章暂不出西语版。其他语言等有数据再说。
 - **西语文字由 AI 翻译，发布前要请西语母语者核对。** 包括 `website/pages/es/` 的 7 页、`build_site.py` 里西语的 `DEFINITION`、`KEY_FACTS`、`SECTION_TEXT`、`UI`、首页「试一试」的文字，`try-demo.js` 的西语提示和 `lang-hint.js` 的西语提示条。核对完把这句改成「已由 ×× 于 ×× 核对」。
 - 西语写法：对用户用 tú（和 App 的西语界面一样），面向美国和拉美，用拉美常见的词（computadora、audífonos、agregar）；标语照用英文「Catch every line.」，不另造西语标语（标签加 `lang="en"`）；价格写美元，格式 `US$9.99`，并注明各国家和地区价格不同。
-- hreflang 只列真有的语言版本；没有中文版或西语版的文章，语言链接去 `/zh/`、`/es/` 首页。
+- hreflang 只列真有的语言版本；没有那种语言版本的页，语言链接去那种语言的首页。
 - **语言栏**：每页最上面一条细栏，用各自的文字写出全部语言「English · 中文 · Español」，当前语言填色，随页面滚走；页脚也列全部语言。负责人 2026-12-05 定：要一眼看得到、点一下就换（原来顶栏是个「EN ▾」小菜单，不显眼）。语言超过 5 种再改回菜单。
 - **只有首页自动跳一次**（负责人 2026-12-05 定）：从站外打开英文首页 `/` 时，按访客选过的语言（点语言栏时记在浏览器里），没选过就按浏览器语言，简体中文去 `/zh/`，西语去 `/es/`，其他语言留在英文。从本站别的页点过来的不跳，所以点 English 一定能回英文首页；选过 English 的以后也不跳。搜索引擎用英文抓取，不跳，`/` 仍是 x-default。不按 IP 跳。代码在 `build_site.py` 的 `home_redirect()`，放在 `<head>` 里，英文页不会先闪一下。
 - **其他页都不自动跳**：浏览器语言和当前页不一样、另一种语言的版本存在时，顶上提示一行「这页有简体中文版 ›」或「Esta página está disponible en español ›」（`website/static/lang-hint.js`，只用 JavaScript 加，正文不变；繁体中文浏览器不提示；es-US、es-MX、es-419 等都算西语）。
@@ -160,7 +162,7 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 
 - 主问题用用户的原话（问题库来），标题就是这个问题或它的答案。
 - **开头 2～3 句直接给出完整答案**：英文 40～80 词，中文 80～150 字（照 Word 的字数数）。写全名「CatchLine」，不用「它」「这个 App」。
-- 后面的小标题也是问题，小标题下第一句就是答案。每节 80～250 个英文词。
+- 后面的小标题也是问题，小标题下第一句就是答案。每节 80～250 个英文词，中文 150～500 字。
 
 ### 5.2 每页都要有的
 
@@ -171,7 +173,7 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
    > **CatchLine 是一款 iPhone App，为你身边的语音实时显示字幕和翻译：会议、面试、开外放的电话、面对面交谈都能用。**
 
    （两句都是草稿，plan.md 第 2.2 步等负责人确认。代码里只在 `build_site.py` 的 `DEFINITION` 定义一次，主要页面用 `{{definition}}`，`lint_article.py` 从 `build_site.py` 读；英文这句原文另外出现在本节、文章模板 `_template.md` 和 skill 的 `SKILL.md`，哪处不一样 `lint_article.py` 都会报。改句子：`grep -rl` 旧句子，在列出的每个文件里整句替换。）
-2. **适合谁、不适合谁**：英文用 `> **Who this is for:** …` 和 `> **Not for you if:** …`，不适合的人告诉他该用什么。
+2. **适合谁、不适合谁**：英文用 `> **Who this is for:** …` 和 `> **Not for you if:** …`，中文用 `> **适合谁：** …` 和 `> **不适合：** …`，不适合的人告诉他该用什么。
 3. **具体事实**：系统要求、步骤、限制、价格。数字带条件，没测过的不写。
 4. **出处**：讲 iOS、Apple、对手的事，链到官方原页，写核对日期（文件头 `sources`）。
 5. **最后更新日期**：程序从文件头 `updated` 加，内容真改了才改。
@@ -229,14 +231,33 @@ python3 -I website/tools/indexnow.py --site <目录> --state <json> [--dry-run] 
 - [ ] `build_site.py` 生成通过，`audit_site.py` 0 条。
 - [ ] 总表 [website-sitemap.md](website-sitemap.md) 里这一页有行。
 
+### 5.8 中文文章（负责人 2026-12-09 定）
+
+前面 5.1～5.7 都照办，另外这几条。`lint_article.py` 查文章，`audit_site.py` 查 `/zh/` 下每一页（包括核心词主页）；词表只在 `audit_site.py` 的 `ZH_CLAIMS`、`ZH_REDLINES`、`ZH_ABSOLUTE` 写一份。
+
+| 项目 | 限制（字数照 Word：汉字、中文标点、英文单词、数字各算 1） |
+|---|---|
+| 标题 | 宽 60 以内（汉字算 2，字母数字算 1），就是 30 个汉字 |
+| description | 至少 50 字，宽 150 以内，就是 75 个汉字 |
+| 开头答案 | 80～150 字，写全名 CatchLine，不用「它」「这个」「我们」开头 |
+| 每节（`##`，常见问题和下一步除外） | 150～500 字，表格不算进上限 |
+| 全页 | 至少 700 字 |
+| 常见问题 | 3～6 条 |
+
+1. **不写价格**（国区和美区不同，也可能调）。只写「每天免费 3 分钟」，价格写「以 App Store 显示的为准」。
+2. **广告法**：最好、最佳、最准、最快、第一、唯一、顶级、国家级、独家、领先、极致这类绝对化用语，说谁都不用，依据见 [china-channels.md](china-channels.md) 第 4 节；「强大、无缝、革命性、神器、轻松搞定」也不用。用户原话里有的，只能留在 `primary_question` 和「常见问题」的问题里，**标题和小标题不行**。想说「最好先试一次」就写「建议先试一次」。
+3. **红线的中文说法**：同一台 iPhone 上的通话只能写「不能」；不写医疗级、法律级、百分之百、准确率数字；不提语音服务商；不写苹果官方 App（写「iPhone 自带的……」）；不写「还没有」「即将」「敬请期待」「暂不支持」；写「聋人」「听障者」「听力不好的人」，不写「聋哑」「残疾」「正常人」；不说、也不暗示对方看不到、不知道你在用；不提会议机器人；面试只说看清问题，不提示答案。
+4. **主问题从 [china-channels.md](china-channels.md) 第 5.2 节来**，编号是 `Z-` 加那张表的序号；标了「不写」的不能用。新问法接着那张表往下加。
+
 ---
 
 ## 6. 文章文件的格式
 
 - 已发布：`website/content/en/<栏目>/<网址名>.md`，网址就是 `/<栏目>/<网址名>`（排错是 `guides/troubleshooting/<网址名>.md`）。
 - 库存：`website/content/backlog/en/…`，同样的路径。`build_site.py` 不读库存。
+- 中文：`website/content/zh/…`、`website/content/backlog/zh/…`，上线网址前面加 `/zh`。**文件里的 `path`、`related` 和正文链接都不写 `/zh`**，程序会加；台账、网站地图总表、发布命令里写 `/zh/…`。模板 `_template.zh.md`。
 - 模板：`website/content/_template.md`，文件头格式同 CouchShip（`docs/website-content/_template.md`）。**字段名以模板为准**，工具跟着模板改。`build_site.py` 用到的字段：`path`（可省，省了按文件位置算；写了要和位置一致）、`title`、`description`、`updated`（必填）、`schema`、`sources`（每条 `url`、`title`、`checked`）、`answer`（名词解释页的 `DefinedTerm`）、`publish_on`。其余字段（`id`、`type`、`lang`、`primary_question`、`question_ids`、`who_for`、`not_for`、`verify`、`related`、`status`）给 `lint_article.py` 和 `publish_from_backlog.py` 用，不上页面。值后面可以带 `   # 说明`（模板里就有），三个工具都会去掉。
-- Markdown 支持：标题、段落、加粗、斜体、行内代码、链接、编号和圆点列表（可嵌套）、表格、引用块、代码块、分隔线。`## Frequently asked questions` 下面的 `**问题？**` 加下一行答案，自动生成 `FAQPage`。
+- Markdown 支持：标题、段落、加粗、斜体、行内代码、链接、编号和圆点列表（可嵌套）、表格、引用块、代码块、分隔线。`## Frequently asked questions`（中文 `## 常见问题`）下面的 `**问题？**` 加下一行答案，自动生成 `FAQPage`。
 - 正文里可以用 `{{definition}}`、`{{price_monthly}}` 这类占位符，见第 3 节。
 
 ---
