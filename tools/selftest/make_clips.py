@@ -62,10 +62,11 @@ def write_silence(path, seconds):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="/Volumes/zheli/devtools/selftest/clips")
+    parser.add_argument("--spec", default=os.path.join(HERE, "sentences.json"), help="which sentences file")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    with open(os.path.join(HERE, "sentences.json"), encoding="utf-8") as f:
+    with open(args.spec, encoding="utf-8") as f:
         spec = json.load(f)["clips"]
 
     manifest_path = os.path.join(args.out, "manifest.json")
