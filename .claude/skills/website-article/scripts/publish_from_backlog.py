@@ -8,9 +8,13 @@ Usage:
       (rows of its question group in docs/marketing/questions.md), plus what was published or scheduled lately,
       so the next pick does not pile onto one topic.
   python3 -I .claude/skills/website-article/scripts/publish_from_backlog.py publish /learn/xxx --zh-title "中文标题" [--on next|YYYY-MM-DD]
+  python3 -I .claude/skills/website-article/scripts/publish_from_backlog.py publish /zh/learn/xxx [--on next|YYYY-MM-DD]
+      /zh/... is a Chinese article: backlog/zh/ -> zh/, called /zh/... in the ledger, the site map table and the other
+      lists, its question group is a ZG.. row of questions.md section 4.1, and --zh-title is not needed.
       Without --on the article goes live with the next deploy. With --on it is scheduled: the file gets
       publish_on: <day>, build_site.py leaves it out until that day, and the daily publish job (WebsiteStack,
-      plan.md 3.2) puts it live; `--on next` takes the first weekday after the last scheduled one.
+      plan.md 3.2) puts it live; `--on next` takes the first weekday after the last scheduled one of the same
+      language: English and Chinese are two schedules, one article each per weekday.
       Either way it: git mv backlog/en/<path>.md -> en/<path>.md; sets status approved, updated (= go-live day) and
       every sources[].checked (= today); adds a row to the site map table (docs/marketing/website-sitemap.md);
       marks the article's question group in docs/marketing/questions.md section 4 with the page and the date;
@@ -27,7 +31,6 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 CONTENT = REPO / 'website' / 'content'
-EN = CONTENT / 'en'
 BACKLOG = CONTENT / 'backlog'
 LEDGER = BACKLOG / 'ledger.md'
 SITEMAP = REPO / 'docs' / 'marketing' / 'website-sitemap.md'
@@ -40,14 +43,24 @@ sys.path.insert(0, str(LINT.parent))
 from lint_article import field as lint_field, uncomment  # noqa: E402  (front matter read the same way as the check)
 
 
+def split_lang(address):
+    """'/zh/learn/x' -> ('zh', '/learn/x'); '/learn/x' -> ('en', '/learn/x'). The folder name and the path in it."""
+    address = '/' + address.strip('/')
+    return ('zh', address[len('/zh'):]) if address.startswith('/zh/') else ('en', address)
+
+
 def sitemap_cells(path, kind, group, title, zh_title, desc, question, on):
     """One row of the site map table, columns in its order: 网址 | 栏目 | 类型 | 问题组 | 英文标题 | 中文标题 |
     一句话说明 | 上级 | 状态 | 最后更新. 栏目 is the Chinese section name build_site.py uses (SECTION_TEXT, 产品
     for /features/<x>); 上级 is the section home page (/guides/troubleshooting/ for a troubleshooting page);
-    一句话说明 is English, at most 20 words: the description when it fits, else the primary question."""
-    sec = B.section_of(path)
+    一句话说明 is English, at most 20 words: the description when it fits, else the primary question. A Chinese
+    article (/zh/...) has no English title, its 一句话说明 is the Chinese description and its 状态 无/草."""
+    lang, page = split_lang(path)
+    sec = B.section_of(page)
     label = B.SECTION_TEXT['zh-Hans'][sec][0]
-    parent = '/' + sec + '/' if sec else '/' + path.strip('/').split('/')[0]
+    parent = '/' + sec + '/' if sec else '/' + page.strip('/').split('/')[0]
+    if lang == 'zh':
+        return [f'`{path}`', label, kind, group, '', title, desc.replace('|', '/'), f'`/zh{parent}`', '无/草', on]
     line = desc if len(desc.split()) <= 20 else question
     return [f'`{path}`', label, kind, group, title, zh_title, line, f'`{parent}`', '草/无', on]
 
@@ -102,12 +115,16 @@ def claims(head):
 
 
 def question_groups():
-    """question id -> group (last column of every question row in docs/marketing/questions.md)."""
+    """question id -> group: English, the last column of every question row in docs/marketing/questions.md; Chinese,
+    the 问题编号 column of the ZG.. rows in its section 4.1 (the questions are in china-channels.md 5.2)."""
     out = {}
     for line in read(QUESTIONS).splitlines():
         if re.match(r'\| E-\d+ \|', line):
             c = cells(line)
             out[c[0]] = c[-1]
+        elif re.match(r'\| ZG\d+ \|', line):
+            c = cells(line)
+            out.update({q: c[0] for q in re.findall(r'\bZ-\d+\b', c[5])})
     return out
 
 
@@ -119,18 +136,19 @@ def group_sizes():
 
 
 def first_qid(qids):
-    m = re.search(r'\bE-\d+\b', qids or '')
+    m = re.search(r'\b[EZ]-\d+\b', qids or '')
     return m.group(0) if m else ''
 
 
 def cmd_list(_):
     rows = ledger_rows()
-    stock = [r for r in rows if r['status'] == '入库' and (BACKLOG / 'en' / (r['path'].strip('/') + '.md')).exists()]
+    stock = [r for r in rows if r['status'] == '入库' and stock_file(r['path']).exists()]
     done = [r for r in rows if r['status'].startswith('已发布')]
     planned = [r for r in rows if r['status'].startswith('排期')]
     groups, sizes = question_groups(), group_sizes()
     print(f'库存里还有 {len(stock)} 篇；已从库存发布 {len(done)} 篇；排了期、还没到日子的 {len(planned)} 篇'
-          f'（排到 {last_scheduled() or "无"}，下一个空的工作日 {next_free_day()}）。')
+          f'（英文排到 {last_scheduled() or "无"}，下一个空的工作日 {next_free_day()}；'
+          f'中文排到 {last_scheduled("zh") or "无"}，下一个空的工作日 {next_free_day("zh")}）。')
     for r in planned:
         print(f"  {r['status']}  {r['id']}  {r['path']}")
     if done:
@@ -143,15 +161,20 @@ def cmd_list(_):
         print(f"  {n:>2}  {r['id']}  {r['path']}  | {r['question'][:90]}")
 
 
-def last_scheduled():
-    days = [m for r in ledger_rows() for m in re.findall(r'^(?:排期|已发布) (\d{4}-\d{2}-\d{2})', r['status'])]
+def stock_file(address):
+    lang, page = split_lang(address)
+    return BACKLOG / lang / (page.strip('/') + '.md')
+
+
+def last_scheduled(lang='en'):
+    days = [m for r in ledger_rows() if split_lang(r['path'])[0] == lang for m in re.findall(r'^(?:排期|已发布) (\d{4}-\d{2}-\d{2})', r['status'])]
     return max(days) if days else ''
 
 
-def next_free_day():
-    """First weekday after the last scheduled or published day, and not before today."""
+def next_free_day(lang='en'):
+    """First weekday after the last scheduled or published day of this language, and not before today."""
     t = datetime.date.fromisoformat(today())
-    last = last_scheduled()
+    last = last_scheduled(lang)
     d = max(datetime.date.fromisoformat(last) + datetime.timedelta(days=1), t) if last else t
     while d.weekday() >= 5:
         d += datetime.timedelta(days=1)
@@ -169,14 +192,16 @@ def insert_after_last(lines, pred, new, start=0, stop=None):
 
 def cmd_publish(a):
     date = a.date or today()
-    on = next_free_day() if a.on == 'next' else (a.on or date)
+    path = '/' + a.path.strip('/')
+    lang, page = split_lang(path)
+    if lang == 'en' and not a.zh_title:
+        sys.exit('--zh-title is needed for an English article (the site map table has a column for it).')
+    on = next_free_day(lang) if a.on == 'next' else (a.on or date)
     datetime.date.fromisoformat(on)
     if on < date:
         sys.exit(f'--on {on} is before today ({date}).')
     scheduled = on > date
-    path = '/' + a.path.strip('/')
-    rel = path.strip('/') + '.md'
-    src, dst = BACKLOG / 'en' / rel, EN / rel
+    src, dst = stock_file(path), CONTENT / lang / (page.strip('/') + '.md')
     row = next((r for r in ledger_rows() if r['path'] == path), None)
     if not row:
         sys.exit(f'{path} is not in the ledger.')
@@ -195,7 +220,11 @@ def cmd_publish(a):
     qid = first_qid(field(front(read(src)), 'question_ids'))
     group = question_groups().get(qid, '')
     if not group:  # checked before anything moves
-        sys.exit(f'{qid or "no question id"}: not found in {QUESTIONS.relative_to(REPO)}; fix question_ids first.')
+        sys.exit(f'{qid or "no question id"}: not found in {QUESTIONS.relative_to(REPO)}'
+                 + (', section 4.1: add its ZG.. row first.' if lang == 'zh' else '; fix question_ids first.'))
+
+    if lang == 'zh' and not group.startswith('ZG'):  # would overwrite the English page of that group
+        sys.exit(f'{qid} is an English question: the first question_ids of a Chinese article must be a Z- one.')
 
     # 1. move the file and set the publish fields
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -220,15 +249,19 @@ def cmd_publish(a):
     lines = sm.split('\n')
     c = sitemap_cells(path, kind, group, title, a.zh_title, desc, field(head, 'primary_question'), on)
     new = '| ' + ' | '.join(c) + ' |'
-    sec, parent = B.section_of(path), c[7].strip('`')
+    sec, parent = B.section_of(page), c[7].strip('`')
 
     def same_section(line):
         m = re.match(r'^\| `([^`]+)` \|', line)
         if not m:
             return False
         p = m.group(1)
-        return p == parent or (p.startswith(parent) and B.section_of(p) == sec and not p.endswith('/'))
-    if not (insert_after_last(lines, same_section, new)
+        return p == parent or (p.startswith(parent) and B.section_of(split_lang(p)[1]) == sec and not p.endswith('/'))
+
+    def same_section_en(line):  # the first Chinese article of a section goes after the English ones
+        m = re.match(r'^\| `(/[^`]*)` \|', line)
+        return bool(m) and lang == 'zh' and split_lang(m.group(1))[0] == 'en' and B.section_of(m.group(1)) == sec
+    if not (insert_after_last(lines, same_section, new) or insert_after_last(lines, same_section_en, new)
             or insert_after_last(lines, lambda l: l.startswith('| `/'), new)):
         lines.append(new)
     write(SITEMAP, '\n'.join(lines))
@@ -281,7 +314,7 @@ def main():
     sub.add_parser('list')
     pp = sub.add_parser('publish')
     pp.add_argument('path')
-    pp.add_argument('--zh-title', required=True, help='中文标题，网站地图总表要一列')
+    pp.add_argument('--zh-title', help='英文文章的中文标题，网站地图总表要一列；中文文章不用')
     pp.add_argument('--date', help='today (the day the sources were re-checked), default today US Eastern')
     pp.add_argument('--on', help="go-live day: YYYY-MM-DD, or next = first weekday after the last scheduled one")
     a = p.parse_args()

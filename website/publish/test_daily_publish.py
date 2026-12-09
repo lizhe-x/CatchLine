@@ -14,6 +14,7 @@ import daily_publish as D  # noqa: E402
 SITE_B, SRC_B = 'site-bucket', 'source-bucket'
 CFG = {'site_bucket': SITE_B, 'source_bucket': SRC_B, 'distribution_id': 'EDIST', 'site_url': 'https://catchlineapp.com'}
 DAY0, DAY1 = '2031-03-03', '2031-03-04'  # a Monday and Tuesday far from any real schedule
+DAY2 = '2031-03-05'  # the Chinese-only article below goes live
 ARTICLE = f"""---
 id: guides-daily-publish-test
 type: guide
@@ -38,6 +39,24 @@ CatchLine's daily publish puts a scheduled article online on its day.
 ## Does it work?
 
 Yes.
+"""
+
+
+ARTICLE_ZH = f"""---
+id: zh-learn-daily-publish-test-zh
+type: article
+lang: zh
+path: /learn/daily-publish-test-zh
+title: "每日上线测试"
+description: "只在 test_daily_publish.py 里有。"
+updated: {DAY2}
+publish_on: {DAY2}
+status: approved
+---
+
+# 每日上线测试
+
+到了日子，CatchLine 的中文文章自己上线。
 """
 
 
@@ -111,6 +130,9 @@ class DailyPublishTest(unittest.TestCase):
         art = src / 'website/content/en/guides/daily-publish-test.md'
         art.parent.mkdir(parents=True, exist_ok=True)
         art.write_text(ARTICLE, encoding='utf-8')
+        art = src / 'website/content/zh/learn/daily-publish-test-zh.md'
+        art.parent.mkdir(parents=True, exist_ok=True)
+        art.write_text(ARTICLE_ZH, encoding='utf-8')
         cls.bundle = cls.tmp / 'bundle.tar.gz'
         with tarfile.open(cls.bundle, 'w:gz') as t:
             for p in sorted(src.rglob('*')):
@@ -197,6 +219,20 @@ class DailyPublishTest(unittest.TestCase):
         self.assertEqual(len(cf.invalidations), n_inv)
         self.assertEqual({k for b, k in s3.puts if b == SITE_B}, set())
         self.assertEqual(len(self.runs(s3)), 3)
+
+    def test_chinese_only_article_goes_live_on_its_day(self):
+        s3, cf = self.fresh()
+        self.publish(s3, cf, DAY1)
+        self.assertNotIn('zh/learn/daily-publish-test-zh.html', s3.keys(SITE_B))
+        self.assertNotIn(b'daily-publish-test-zh', s3.objects[(SITE_B, 'sitemap-zh.xml')][0])
+        r = self.publish(s3, cf, DAY2)
+        self.assertEqual(r['status'], 'ok', r.get('error'))
+        for k in ('zh/learn/daily-publish-test-zh.html', 'zh/learn/daily-publish-test-zh.md'):
+            self.assertIn(k, r['added'])
+        for k in ('zh/learn/index.html', 'zh/articles.html', 'zh/llms.txt', 'sitemap-zh.xml'):  # new or changed
+            self.assertIn(b'daily-publish-test-zh', s3.objects[(SITE_B, k)][0], k)
+        self.assertNotIn('learn/daily-publish-test-zh.html', s3.keys(SITE_B))
+        self.assertNotIn(b'daily-publish-test-zh', s3.objects[(SITE_B, 'sitemap-en.xml')][0])
 
     def test_failed_check_is_recorded(self):
         s3, cf = self.fresh()

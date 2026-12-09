@@ -2,7 +2,7 @@
 # ===== 文件头：每一项都要填。写法规则见 .claude/skills/website-article/SKILL.md 和 docs/marketing/plan.md「先记住的规矩」 =====
 id: learn-caption-speakerphone-calls-on-iphone   # 栏目-网址最后一段，全站唯一
 type: guide            # feature / use-case / guide / troubleshooting / compare / article / glossary
-lang: en               # 文章只写英文
+lang: en               # 中文文章用 _template.zh.md
 path: /guides/caption-speakerphone-calls-on-iphone   # 网址；文件放 website/content/en/<栏目>/<网址名>.md，库存放 website/content/backlog/en/ 同样的路径
 title: "How to Get Live Captions for a Speakerphone Call on iPhone"   # 60 个字符以内
 description: "Put the call on speaker on another phone and let CatchLine on your iPhone show live captions and a translation, line by line."   # 150 个字符以内

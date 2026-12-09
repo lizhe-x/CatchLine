@@ -2,7 +2,7 @@
 
 > 规矩见 skill `.claude/skills/website-article/SKILL.md`「写进库存」和第 7 步。**只有总调度（主会话）改这张表**，写文章的子 agent 不碰它，免得并行时互相覆盖。一篇一行，按编号往下加，不删行：放弃的写「弃：原因」，别人就知道这个题看过了。
 
-状态：`占题`（题定了、正在写）→ `入库`（写完、复核过、检查全 OK、已提交）→ `排期 <日期>`（`publish_from_backlog.py publish --on` 挪进 `website/content/en/`，到日子自动上线）或 `已发布 <日期>`；中途不写了标 `弃：原因`，同时删掉文件。网址那一格必须写成 ``| `/learn/xxx` |``（带反引号、斜杠开头、单独一格），检查脚本只认这种写法。问题编号来自 [docs/marketing/questions.md](../../../docs/marketing/questions.md)，第一个是主问题。
+状态：`占题`（题定了、正在写）→ `入库`（写完、复核过、检查全 OK、已提交）→ `排期 <日期>`（`publish_from_backlog.py publish --on` 挪进 `website/content/en/`，到日子自动上线）或 `已发布 <日期>`；中途不写了标 `弃：原因`，同时删掉文件。网址那一格必须写成 ``| `/learn/xxx` |``（带反引号、斜杠开头、单独一格），检查脚本只认这种写法；中文文章写 ``| `/zh/learn/xxx` |``，编号和英文的接着排，问题编号用 `Z-`。问题编号来自 [docs/marketing/questions.md](../../../docs/marketing/questions.md)，第一个是主问题。
 
 | 编号 | 网址 | 主问题（用户原话） | 问题编号 | 真实出处 | 最像的现有页和为什么不重复 | 状态 | 最后更新 |
 |---|---|---|---|---|---|---|---|
@@ -41,6 +41,17 @@
 | A-033 | `/learn/captions-noisy-room-group` | speech to text background noise | E-626, E-627, E-631, E-628, E-629, E-630, E-461, E-462, E-463, E-464 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=speech+to+text+background+noise) | A-008、A-021、A-007 只一两句带过噪音；这篇专讲噪音和多人说话为什么出错、手机怎么摆、何时改用别的办法 | 排期 2027-01-20（G33，2026-12-06 核对） | 2026-12-06 |
 | A-034 | `/features/custom-vocabulary` | add words to improve transcription accuracy | E-640, E-641, E-642, E-643, E-458, E-459 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=improve%20transcription%20accuracy)（2026-12-06） | A-021 只一步提到 Keywords；这篇专讲 Keywords 和 Background 怎么填、限制、通用技巧、各家自定义词对照 | 排期 2027-01-18（G31，2026-12-06 核对） | 2026-12-06 |
 | A-035 | `/learn/live-translation-languages` | live translation app languages | E-644, E-645, E-646, E-647, E-648, E-649, E-465, E-467 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translation%20app%20languages)（2026-12-06） | A-001 讲机型只列通话语言，A-009 讲字幕能不能翻译；这篇是各家语言事实表和按语言查的表 | 排期 2027-01-12（G34，2026-12-06 核对） | 2026-12-06 |
+| A-036 | `/zh/use-cases/english-meeting-cant-follow` | 英文会议听不懂怎么办 | Z-001, Z-002, Z-004, Z-007, Z-008, Z-011, Z-012 | china-channels.md 5.2 | 中文第一篇；/zh/meeting-translation 讲产品怎么摆，这篇讲会前会中会后整套办法 | 排期 2026-12-14（ZG01，2026-12-09 核对） | 2026-12-09 |
+| A-037 | `/zh/guides/zoom-chinese-translated-captions` | zoom实时翻译英文成中文字幕 | Z-043, Z-041, Z-044, Z-045, Z-048 | china-channels.md 5.2 | /zh/meeting-translation 只一行讲 Zoom；这篇是完整开启步骤 | 排期 2026-12-22（ZG02，2026-12-09 核对） | 2026-12-09 |
+| A-038 | `/zh/guides/teams-live-captions-chinese` | Teams实时字幕怎么变成中文 | Z-050, Z-051, Z-053, Z-055, Z-056 | china-channels.md 5.2 | 同上，只讲 Teams | 排期 2026-12-23（ZG03，2026-12-09 核对） | 2026-12-09 |
+| A-039 | `/zh/guides/tencent-meeting-live-translation` | 腾讯会议实时翻译功能怎么用 | Z-031, Z-032, Z-030, Z-038, Z-039 | china-channels.md 5.2 | 同上，只讲腾讯会议的字幕翻译和 AI 同传 | 排期 2026-12-17（ZG04，2026-12-09 核对） | 2026-12-09 |
+| A-040 | `/zh/learn/iphone-live-captions-translate-chinese` | iphone实时字幕能翻译吗 | Z-125, Z-126, Z-130, Z-129, Z-127 | china-channels.md 5.2 | /zh/live-captions-app 讲怎么用；这篇专答 iPhone 自带字幕能不能翻译、有没有中文 | 排期 2026-12-16（ZG05，2026-12-09 核对） | 2026-12-09 |
+| A-041 | `/zh/learn/airpods-live-translation-china` | airpods实时翻译国行用不了 | Z-144, Z-145, Z-146, Z-147 | china-channels.md 5.2 | A-040 讲字幕，这篇讲 AirPods 的国行限制 | 入库 | 2026-12-09 |
+| A-042 | `/zh/learn/iphone-live-translation-china-model` | 苹果实时翻译国行能用吗 | Z-137, Z-138, Z-140, Z-133, Z-135 | china-channels.md 5.2 | A-041 讲耳机，这篇讲电话、FaceTime、信息 | 入库 | 2026-12-09 |
+| A-043 | `/zh/use-cases/english-interview-cant-understand` | 英文面试听不懂怎么办 | Z-065, Z-064, Z-066, Z-067, Z-070, Z-077 | china-channels.md 5.2 | A-036 是会议；这篇是面试，字幕要公司同意 | 排期 2026-12-21（ZG08，2026-12-09 核对） | 2026-12-09 |
+| A-044 | `/zh/use-cases/overseas-class-cant-follow` | 留学生上课听不懂怎么办 | Z-151, Z-150, Z-152 | china-channels.md 5.2 | A-036 是会议；这篇是上课，先找学校支持 | 排期 2026-12-24（ZG09，2026-12-09 核对） | 2026-12-09 |
+| A-045 | `/zh/compare/simultaneous-interpretation-apps` | 同声传译软件哪个好 | Z-113, Z-107, Z-111, Z-112, Z-103, Z-118 | china-channels.md 5.2 | /zh/live-translation-app 是产品页；这篇按场景比各家同传软件 | 排期 2026-12-15（ZG10，2026-12-09 核对） | 2026-12-09 |
+| A-046 | `/zh/compare/face-to-face-translation-apps` | 面对面翻译软件哪个好 | Z-088, Z-089, Z-078, Z-079, Z-081 | china-channels.md 5.2 | /zh/face-to-face-translation 是产品页；这篇按场景比各家面对面翻译 | 排期 2026-12-18（ZG11，2026-12-09 核对） | 2026-12-09 |
 
 ## 候选题（2.0.1 面对面模式，2026-12-08 记，还没占题）
 
@@ -54,5 +65,5 @@
 | iPhone 双向翻译 App（two-way translation app iPhone） | /compare/two-way-translation-apps-iphone | A-002 是全品类清单；这篇只比能双向、能读出来的几家 |
 | Google 翻译对话模式和 CatchLine 比（Google Translate conversation mode vs CatchLine） | 写前先查重 | A-024 已按面对面改写，大半可能重复，多半并进 A-024 |
 | 和公婆、岳父母、护工用他们的语言聊天（talking with in-laws / a caregiver in their language） | /use-cases/talk-with-in-laws-caregiver-another-language | 家里长时间的对话，和陌生人的短对话不同 |
-| 中文：面对面翻译软件哪个好 | 等中文文章的规矩定了再定网址（keywords.md 第 3 节） | 中文核心词 K3；现在只有核心词主页 /zh/face-to-face-translation |
+| 中文：面对面翻译软件哪个好 | 网址待定（中文文章的规矩 2026-12-09 已定） | 中文核心词 K3；现在只有核心词主页 /zh/face-to-face-translation |
 | 中文：和外国人交流用什么翻译软件 | 同上 | 同上 |
