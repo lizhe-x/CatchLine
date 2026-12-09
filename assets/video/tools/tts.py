@@ -5,6 +5,11 @@
   F-zh.wav  餐厅·面对面（中文版）：R1（Sam，Danielle en-US）→ LF-zh（Lin 说中文，LIN_NATIVE['zh']）→ R2（Sam）
   F-es.wav  餐厅·面对面（西语版、英语字版共用）：同上，LF 换成 LF-es（Lin 说西语，LIN_NATIVE['es']）
   P1.wav    手机读出来的那句（PHONE_VOICE，不加速，加一点手机喇叭的音色）。**只给成片音轨用，录制日不放**（录制日是真手机在读）
+B 版（第五版 2.5）另出，都只给成片音轨和 B 版的镜头用，录制日不放：
+  F-zh-b.wav、F-es-b.wav  同 F-zh、F-es，再加 Lin 在 r_reply 里说的「Thank you!」（L2，Jasmine，1.25 倍），从 B_THANKS 秒开口
+                          （= 3d/timeline.json 餐厅的 pull + 0.9 + THANKS_AFTER，r_reply 开始后 THANKS_AFTER 秒）。r_reply 的 B 版拿它动 Lin 的嘴
+  N-zh.wav、N-es.wav、N-en.wav  旁白 N1～N5，一句接一句（NARRATOR：中文 Zhiyu、西语 Mia、英语 Ruth；有 generative 用 generative，
+                          没有用 neural）。旁白**不加速**（不是示范语音，照正常语速）。B 版拼片时按 json 的起止把每句剪出来，摆到片子的秒上
 F 的两个文件按绝对时刻摆（FILES 里的 at）：R1 从 1.9 秒开口；LF 固定格 6.0～9.0（不管哪种语言都从 6.0 开始，超过 3.0 秒就报错，
 短了后面补静音）；R2 从 14.4 秒开口。所以两个文件只有 LF 那一格的声音不同，其余逐毫秒相同，R2 的开口、镜头的切点所有语言一样。
 F-xx.json 里另写上负责人要动手的四个时刻 tap_mode、tap_listen、hold_down、hold_up（tools/cue.py 读它们倒数），
@@ -48,6 +53,8 @@ LIN_VOICE = 'Jasmine'            # Lin 说英语：Jasmine（en-SG，generative�
 LIN_NATIVE = {'zh': ('Zhiyu', 'cmn-CN'), 'es': ('Lupe', 'es-US')}   # Lin 说自己的语言（第五版第 5 节第 2 问：Zhiyu、Lupe）
 PHONE_VOICE = ('Matthew', 'en-US')                                   # 手机读出来的那句（同上：男声，一听就是机器在读）
 PHONE_FILTER = 'highpass=f=280,lowpass=f=6500'                       # 一点手机喇叭的音色（只削掉低频和最高频，不做怪声）
+# B 版旁白（第五版 2.5）。和片子里别的声音分开：中文 Polly 只有 Zhiyu 一个（和 Lin 说中文是同一个声音），西语 Mia（es-MX），英语 Ruth（en-US）
+NARRATOR = {'zh': ('Zhiyu', 'cmn-CN'), 'es': ('Mia', 'es-MX'), 'en': ('Ruth', 'en-US')}
 
 # ---- 台词：只在这一处写（剧本第五版 2.1，一字不改）。所有语言版本 M3 都叫 Lin。----
 LINES = {
@@ -61,10 +68,28 @@ LINES = {
     'LF-es': 'Tacos de pescado, sin cilantro y con la salsa aparte.',
     'R2': 'You got it! No cilantro, sauce on the side.',
     'P1': 'Fish tacos, no cilantro, and sauce on the side.',                 # 预期译文，以 App 实际输出为准
+    'L2': 'Thank you!',                                                      # B 版 r_reply：Lin 自己说（第五版 2.5）
+    # B 版旁白（第五版 2.5，一字不改）
+    'N1-zh': '打开 CatchLine，先选你想做什么。',
+    'N2-zh': '要和面前的人对话，切到面对面。',
+    'N3-zh': '各说各的语言。对方不用碰你的手机。',
+    'N4-zh': '60 种语言，不用先选。',
+    'N5-zh': 'CatchLine。每一句，都跟得上。',
+    'N1-en': 'Open CatchLine and pick what you want to do.',
+    'N2-en': 'To talk with someone in front of you, switch to Face to Face.',
+    'N3-en': 'Each of you speaks your own language. They never touch your phone.',
+    'N4-en': '60 languages. No need to pick first.',
+    'N5-en': 'CatchLine. Catch every line.',
+    'N1-es': 'Abre CatchLine y elige qué quieres hacer.',
+    'N2-es': 'Para hablar con alguien frente a ti, cambia a Cara a cara.',
+    'N3-es': 'Cada uno habla su idioma. La otra persona no toca tu teléfono.',
+    'N4-es': '60 idiomas, sin elegir antes.',
+    'N5-es': 'CatchLine. Catch every line.',
 }
 # 占位（--placeholder）时没合成的句子按多长算（秒，加快以后；剧本第五版 2.1 的估计）
-EST = {'M2': 3.8, 'M3': 2.5, 'L1': 2.2, 'R1': 1.7, 'LF-zh': 2.8, 'LF-es': 2.8, 'R2': 2.0, 'P1': 3.1}
-WHO = {'M': 'priya', 'R': 'sam', 'L': 'lin', 'P': 'phone'}           # 编号开头 → 谁说的
+EST = {'M2': 3.8, 'M3': 2.5, 'L1': 2.2, 'R1': 1.7, 'LF-zh': 2.8, 'LF-es': 2.8, 'R2': 2.0, 'P1': 3.1, 'L2': .6}
+EST.update({k: len(v) / (5 if k.endswith('zh') else 15) for k, v in LINES.items() if k.startswith('N')})
+WHO = {'M': 'priya', 'R': 'sam', 'L': 'lin', 'P': 'phone', 'N': 'narrator'}   # 编号开头 → 谁说的
 
 
 def voice_of(lid):
@@ -73,6 +98,8 @@ def voice_of(lid):
         v, lang = LIN_NATIVE[lid[3:]]; return v, lang, 'try'
     if lid == 'P1':
         return PHONE_VOICE[0], PHONE_VOICE[1], 'try'
+    if lid.startswith('N'):
+        v, lang = NARRATOR[lid.split('-')[1]]; return v, lang, 'try'
     return {'priya': ('Kiara', 'en-IN'), 'sam': ('Danielle', 'en-US'), 'lin': (LIN_VOICE, 'en-SG')}[WHO[lid[0]]] + ('generative',)
 
 
@@ -90,6 +117,15 @@ FILES = [
     ('F-es', 'abs', [('R1', 1.9), ('LF-es', 6.0, 3.0), ('R2', 14.4)], '餐厅·面对面，西语版和英语字版（Lin 说西语）'),
     ('P1', 'seq', ['P1'], '手机读出来的那句：只给成片音轨用，录制日不放（真手机在读）'),
 ]
+THANKS_AFTER = .5                # B 版：r_reply 开始后几秒 Lin 说「Thank you!」（她先笑着点头，Sam 合上本子）
+def _b_thanks():
+    tl = json.load(open(os.path.join(ROOT, '3d', 'timeline.json'), encoding='utf-8'))['restaurant']
+    return round(tl['pull'] + .9 + THANKS_AFTER, 3)              # r_reply 第 0 秒 = PULL + 0.9（bl/dine.py 的 REPLY0）
+B_THANKS = _b_thanks()
+FILES += [
+    ('F-zh-b', 'abs', [('R1', 1.9), ('LF-zh', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，中文版：F-zh 再加 Lin 的「Thank you!」'),
+    ('F-es-b', 'abs', [('R1', 1.9), ('LF-es', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，西语版和英语字版：F-es 再加 Lin 的「Thank you!」'),
+] + [(f'N-{l}', 'seq', [f'N{i}-{l}' for i in range(1, 6)], f'B 版旁白（{n}），不加速') for l, n in (('zh', '中文'), ('es', '西语'), ('en', '英语'))]
 
 PROFILE = 'catchline'
 FALLBACK_REGION = 'us-east-1'
@@ -240,7 +276,7 @@ def one_line(lid, reg, placeholder):
         synth(voice, eng, LINES[lid], p, reg)
         c = (p, eng)
     raw = trim(decode(c[0]))
-    af = PHONE_FILTER if lid == 'P1' else f'atempo={TEMPO}'
+    af = PHONE_FILTER if lid == 'P1' else 'anull' if lid.startswith('N') else f'atempo={TEMPO}'
     return trim(process(raw, af)), len(raw) / RATE, c[1]
 
 
@@ -300,7 +336,7 @@ def build(name, kind, spec, use, reg, placeholder):
     meta = {
         'file': name + '.wav', 'engines': sorted({r['engine'] for r in rows}), 'region': reg,
         'polly_format': f'{FORMAT} {SRC_RATE} Hz，按正常语速（不用 SSML）',
-        'speed': 'P1 不加速，只加手机音色 ' + PHONE_FILTER if name == 'P1' else f'ffmpeg atempo={TEMPO}',
+        'speed': 'P1 不加速，只加手机音色 ' + PHONE_FILTER if name == 'P1' else '旁白不加速' if name.startswith('N-') else f'ffmpeg atempo={TEMPO}',
         'output': f'{RATE} Hz 单声道 16 位 PCM', 'layout': '一句接一句（开头、结尾各 0.5 秒）' if kind == 'seq' else '每句从固定的秒数开口（第五版 2.1）',
         'date': DATE, 'use': use, 'duration': round(total, 3), 'speakers': speakers, 'sentences': rows,
     }
@@ -360,7 +396,8 @@ def notes():
              f'**倍速的做法**：Polly 按正常语速合成（不用 SSML 调语速），每句剪掉前后空白后用 ffmpeg `atempo={TEMPO}` 加快（P1 不加速）。只用这一种办法。\n',
              '**语速**是量出来的，按人分开：词数 ÷ 说话时间。对外只能写这里量出来的数。\n',
              f'**声音**：Priya = Kiara（en-IN），Sam = Danielle（en-US），Lin 说英语 = {LIN_VOICE}（en-SG），都是 generative；'
-             f'Lin 说中文 = {LIN_NATIVE["zh"][0]}、说西语 = {LIN_NATIVE["es"][0]}，手机 = {PHONE_VOICE[0]}：有 generative 用 generative，没有用 neural（每句的 engine 写在 json 里）。\n',
+             f'Lin 说中文 = {LIN_NATIVE["zh"][0]}、说西语 = {LIN_NATIVE["es"][0]}，手机 = {PHONE_VOICE[0]}，B 版旁白 = ' + '、'.join(f'{v[0]}（{k}）' for k, v in NARRATOR.items()) +
+             '：有 generative 用 generative，没有用 neural（每句的 engine 写在 json 里）。B 版的 `F-zh-b.wav`、`F-es-b.wav` = F 再加 Lin 的「Thank you!」（L2）；`N-*.wav` 是旁白（不加速）。\n',
              '**占位**：json 里 `placeholder: true` 的文件有静音占位的句子（AWS 没登录时 `--placeholder` 出的），只给小样对时间，不能录制、不能进成片。\n']
     for name, *_ in FILES:
         p = os.path.join(VOICE_DIR, name + '.json')

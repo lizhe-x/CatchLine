@@ -1,0 +1,97 @@
+{
+ "file": "N-es.wav",
+ "engines": [
+  "generative"
+ ],
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "旁白不加速",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "layout": "一句接一句（开头、结尾各 0.5 秒）",
+ "date": "2026-12-08",
+ "use": "B 版旁白（西语），不加速",
+ "duration": 18.32,
+ "speakers": {
+  "narrator": {
+   "voice": "Mia",
+   "language": "es-MX",
+   "lines": [
+    "N1-es",
+    "N2-es",
+    "N3-es",
+    "N4-es",
+    "N5-es"
+   ],
+   "words": 40,
+   "speaking_sec": 14.52,
+   "wpm": 165.3
+  }
+ },
+ "sentences": [
+  {
+   "id": "N1-es",
+   "who": "narrator",
+   "voice": "Mia",
+   "language": "es-MX",
+   "engine": "generative",
+   "text": "Abre CatchLine y elige qué quieres hacer.",
+   "start": 0.5,
+   "end": 2.91,
+   "gap_before": 0.5,
+   "raw_sec": 2.41,
+   "words": 7
+  },
+  {
+   "id": "N2-es",
+   "who": "narrator",
+   "voice": "Mia",
+   "language": "es-MX",
+   "engine": "generative",
+   "text": "Para hablar con alguien frente a ti, cambia a Cara a cara.",
+   "start": 3.61,
+   "end": 6.88,
+   "gap_before": 0.7,
+   "raw_sec": 3.27,
+   "words": 12
+  },
+  {
+   "id": "N3-es",
+   "who": "narrator",
+   "voice": "Mia",
+   "language": "es-MX",
+   "engine": "generative",
+   "text": "Cada uno habla su idioma. La otra persona no toca tu teléfono.",
+   "start": 7.58,
+   "end": 11.95,
+   "gap_before": 0.7,
+   "raw_sec": 4.37,
+   "words": 12
+  },
+  {
+   "id": "N4-es",
+   "who": "narrator",
+   "voice": "Mia",
+   "language": "es-MX",
+   "engine": "generative",
+   "text": "60 idiomas, sin elegir antes.",
+   "start": 12.65,
+   "end": 15.26,
+   "gap_before": 0.7,
+   "raw_sec": 2.61,
+   "words": 5
+  },
+  {
+   "id": "N5-es",
+   "who": "narrator",
+   "voice": "Mia",
+   "language": "es-MX",
+   "engine": "generative",
+   "text": "CatchLine. Catch every line.",
+   "start": 15.96,
+   "end": 17.82,
+   "gap_before": 0.7,
+   "raw_sec": 1.86,
+   "words": 4
+  }
+ ]
+}

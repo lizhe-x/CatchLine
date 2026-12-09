@@ -8,7 +8,7 @@
 
 **语速**是量出来的，按人分开：词数 ÷ 说话时间。对外只能写这里量出来的数。
 
-**声音**：Priya = Kiara（en-IN），Sam = Danielle（en-US），Lin 说英语 = Jasmine（en-SG），都是 generative；Lin 说中文 = Zhiyu、说西语 = Lupe，手机 = Matthew：有 generative 用 generative，没有用 neural（每句的 engine 写在 json 里）。
+**声音**：Priya = Kiara（en-IN），Sam = Danielle（en-US），Lin 说英语 = Jasmine（en-SG），都是 generative；Lin 说中文 = Zhiyu、说西语 = Lupe，手机 = Matthew，B 版旁白 = Zhiyu（zh）、Mia（es）、Ruth（en）：有 generative 用 generative，没有用 neural（每句的 engine 写在 json 里）。B 版的 `F-zh-b.wav`、`F-es-b.wav` = F 再加 Lin 的「Thank you!」（L2）；`N-*.wav` 是旁白（不加速）。
 
 **占位**：json 里 `placeholder: true` 的文件有静音占位的句子（AWS 没登录时 `--placeholder` 出的），只给小样对时间，不能录制、不能进成片。
 
@@ -62,3 +62,75 @@
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
 | P1 | phone | Matthew | generative | Fish tacos, no cilantro, and sauce on the side. | 0.5 | 0.500 | 3.710 | 3.250 |
+
+## `voice/F-zh-b.wav`（B 版餐厅，中文版：F-zh 再加 Lin 的「Thank you!」）
+
+- 引擎 generative、neural，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM；每句从固定的秒数开口（第五版 2.1）
+- 总长 20.64 秒
+- 录制日的时刻（秒）：tap_mode 0.3，tap_listen 1.2，hold_down 5.8，hold_up 9.2，speak_start 10.5，speak_end 13.71
+- sam：Danielle（en-US），R1、R2，16 词，说话 3.59 秒，**实测语速 267 词/分钟**
+- lin：Zhiyu（cmn-CN），LF-zh、L2，18 词，说话 2.93 秒，**实测语速 369 词/分钟**
+
+| 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
+|---|---|---|---|---|---|---|---|---|
+| R1 | sam | Danielle | generative | Hi there! Are you ready to order? | 1.9 | 1.900 | 3.230 | 1.660 |
+| LF-zh | lin | Zhiyu | neural | 鱼肉塔可，不要香菜，酱汁另外放。 | 2.77 | 6.000 | 8.470 | 3.090 |
+| R2 | sam | Danielle | generative | You got it! No cilantro, sauce on the side. | 5.4 | 14.400 | 16.660 | 2.830 |
+| L2 | lin | Jasmine | generative | Thank you! | 3.019 | 19.679 | 20.137 | 0.570 |
+
+## `voice/F-es-b.wav`（B 版餐厅，西语版和英语字版：F-es 再加 Lin 的「Thank you!」）
+
+- 引擎 generative，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM；每句从固定的秒数开口（第五版 2.1）
+- 总长 20.64 秒
+- 录制日的时刻（秒）：tap_mode 0.3，tap_listen 1.2，hold_down 5.8，hold_up 9.2，speak_start 10.5，speak_end 13.71
+- sam：Danielle（en-US），R1、R2，16 词，说话 3.59 秒，**实测语速 267 词/分钟**
+- lin：Lupe（es-US），LF-es、L2，12 词，说话 3.12 秒，**实测语速 231 词/分钟**
+
+| 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
+|---|---|---|---|---|---|---|---|---|
+| R1 | sam | Danielle | generative | Hi there! Are you ready to order? | 1.9 | 1.900 | 3.230 | 1.660 |
+| LF-es | lin | Lupe | generative | Tacos de pescado, sin cilantro y con la salsa aparte. | 2.77 | 6.000 | 8.659 | 3.320 |
+| R2 | sam | Danielle | generative | You got it! No cilantro, sauce on the side. | 5.4 | 14.400 | 16.660 | 2.830 |
+| L2 | lin | Jasmine | generative | Thank you! | 3.019 | 19.679 | 20.137 | 0.570 |
+
+## `voice/N-zh.wav`（B 版旁白（中文），不加速）
+
+- 引擎 neural，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；旁白不加速；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
+- 总长 17.19 秒
+- narrator：Zhiyu（cmn-CN），N1-zh、N2-zh、N3-zh、N4-zh、N5-zh，55 词，说话 13.39 秒，**实测语速 246 词/分钟**
+
+| 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
+|---|---|---|---|---|---|---|---|---|
+| N1-zh | narrator | Zhiyu | neural | 打开 CatchLine，先选你想做什么。 | 0.5 | 0.500 | 3.150 | 2.650 |
+| N2-zh | narrator | Zhiyu | neural | 要和面前的人对话，切到面对面。 | 0.7 | 3.850 | 6.660 | 2.810 |
+| N3-zh | narrator | Zhiyu | neural | 各说各的语言。对方不用碰你的手机。 | 0.7 | 7.360 | 10.800 | 3.440 |
+| N4-zh | narrator | Zhiyu | neural | 60 种语言，不用先选。 | 0.7 | 11.500 | 13.670 | 2.170 |
+| N5-zh | narrator | Zhiyu | neural | CatchLine。每一句，都跟得上。 | 0.7 | 14.370 | 16.690 | 2.320 |
+
+## `voice/N-es.wav`（B 版旁白（西语），不加速）
+
+- 引擎 generative，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；旁白不加速；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
+- 总长 18.32 秒
+- narrator：Mia（es-MX），N1-es、N2-es、N3-es、N4-es、N5-es，40 词，说话 14.52 秒，**实测语速 165 词/分钟**
+
+| 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
+|---|---|---|---|---|---|---|---|---|
+| N1-es | narrator | Mia | generative | Abre CatchLine y elige qué quieres hacer. | 0.5 | 0.500 | 2.910 | 2.410 |
+| N2-es | narrator | Mia | generative | Para hablar con alguien frente a ti, cambia a Cara a cara. | 0.7 | 3.610 | 6.880 | 3.270 |
+| N3-es | narrator | Mia | generative | Cada uno habla su idioma. La otra persona no toca tu teléfono. | 0.7 | 7.580 | 11.950 | 4.370 |
+| N4-es | narrator | Mia | generative | 60 idiomas, sin elegir antes. | 0.7 | 12.650 | 15.260 | 2.610 |
+| N5-es | narrator | Mia | generative | CatchLine. Catch every line. | 0.7 | 15.960 | 17.820 | 1.860 |
+
+## `voice/N-en.wav`（B 版旁白（英语），不加速）
+
+- 引擎 generative，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；旁白不加速；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
+- 总长 17.75 秒
+- narrator：Ruth（en-US），N1-en、N2-en、N3-en、N4-en、N5-en，45 词，说话 13.95 秒，**实测语速 194 词/分钟**
+
+| 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
+|---|---|---|---|---|---|---|---|---|
+| N1-en | narrator | Ruth | generative | Open CatchLine and pick what you want to do. | 0.5 | 0.500 | 2.890 | 2.390 |
+| N2-en | narrator | Ruth | generative | To talk with someone in front of you, switch to Face to Face. | 0.7 | 3.590 | 6.810 | 3.220 |
+| N3-en | narrator | Ruth | generative | Each of you speaks your own language. They never touch your phone. | 0.7 | 7.510 | 11.040 | 3.530 |
+| N4-en | narrator | Ruth | generative | 60 languages. No need to pick first. | 0.7 | 11.740 | 14.540 | 2.800 |
+| N5-en | narrator | Ruth | generative | CatchLine. Catch every line. | 0.7 | 15.240 | 17.250 | 2.010 |

@@ -1,0 +1,105 @@
+{
+ "file": "F-es-b.wav",
+ "engines": [
+  "generative"
+ ],
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "ffmpeg atempo=1.25",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "layout": "每句从固定的秒数开口（第五版 2.1）",
+ "date": "2026-12-08",
+ "use": "B 版餐厅，西语版和英语字版：F-es 再加 Lin 的「Thank you!」",
+ "duration": 20.637,
+ "speakers": {
+  "sam": {
+   "voice": "Danielle",
+   "language": "en-US",
+   "lines": [
+    "R1",
+    "R2"
+   ],
+   "words": 16,
+   "speaking_sec": 3.59,
+   "wpm": 267.4
+  },
+  "lin": {
+   "voice": "Lupe",
+   "language": "es-US",
+   "lines": [
+    "LF-es",
+    "L2"
+   ],
+   "words": 12,
+   "speaking_sec": 3.117,
+   "wpm": 231.0
+  }
+ },
+ "sentences": [
+  {
+   "id": "R1",
+   "who": "sam",
+   "voice": "Danielle",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "Hi there! Are you ready to order?",
+   "start": 1.9,
+   "end": 3.23,
+   "gap_before": 1.9,
+   "raw_sec": 1.66,
+   "words": 7
+  },
+  {
+   "id": "LF-es",
+   "who": "lin",
+   "voice": "Lupe",
+   "language": "es-US",
+   "engine": "generative",
+   "text": "Tacos de pescado, sin cilantro y con la salsa aparte.",
+   "start": 6.0,
+   "end": 8.659,
+   "gap_before": 2.77,
+   "raw_sec": 3.32,
+   "words": 10,
+   "slot": [
+    6.0,
+    9.0
+   ]
+  },
+  {
+   "id": "R2",
+   "who": "sam",
+   "voice": "Danielle",
+   "language": "en-US",
+   "engine": "generative",
+   "text": "You got it! No cilantro, sauce on the side.",
+   "start": 14.4,
+   "end": 16.66,
+   "gap_before": 5.4,
+   "raw_sec": 2.83,
+   "words": 9
+  },
+  {
+   "id": "L2",
+   "who": "lin",
+   "voice": "Jasmine",
+   "language": "en-SG",
+   "engine": "generative",
+   "text": "Thank you!",
+   "start": 19.679,
+   "end": 20.137,
+   "gap_before": 3.019,
+   "raw_sec": 0.57,
+   "words": 2
+  }
+ ],
+ "cues": {
+  "tap_mode": 0.3,
+  "tap_listen": 1.2,
+  "hold_down": 5.8,
+  "hold_up": 9.2,
+  "speak_start": 10.5,
+  "speak_end": 13.71
+ },
+ "cues_note": "tap_mode 点「面对面」、tap_listen 点一下说话条、hold_down 按住、hold_up 松手：负责人在录制日照 tools/cue.py 的倒数动手。speak_start、speak_end 是手机开始读、读完的估计（P1 的长度），以实录为准；读完晚于 13.9 秒就把 R2（现在 14.4 秒）往后挪，重出 WAV"
+}

@@ -1,0 +1,97 @@
+{
+ "file": "N-zh.wav",
+ "engines": [
+  "neural"
+ ],
+ "region": "us-east-1",
+ "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "speed": "旁白不加速",
+ "output": "24000 Hz 单声道 16 位 PCM",
+ "layout": "一句接一句（开头、结尾各 0.5 秒）",
+ "date": "2026-12-08",
+ "use": "B 版旁白（中文），不加速",
+ "duration": 17.19,
+ "speakers": {
+  "narrator": {
+   "voice": "Zhiyu",
+   "language": "cmn-CN",
+   "lines": [
+    "N1-zh",
+    "N2-zh",
+    "N3-zh",
+    "N4-zh",
+    "N5-zh"
+   ],
+   "words": 55,
+   "speaking_sec": 13.39,
+   "wpm": 246.5
+  }
+ },
+ "sentences": [
+  {
+   "id": "N1-zh",
+   "who": "narrator",
+   "voice": "Zhiyu",
+   "language": "cmn-CN",
+   "engine": "neural",
+   "text": "打开 CatchLine，先选你想做什么。",
+   "start": 0.5,
+   "end": 3.15,
+   "gap_before": 0.5,
+   "raw_sec": 2.65,
+   "words": 2
+  },
+  {
+   "id": "N2-zh",
+   "who": "narrator",
+   "voice": "Zhiyu",
+   "language": "cmn-CN",
+   "engine": "neural",
+   "text": "要和面前的人对话，切到面对面。",
+   "start": 3.85,
+   "end": 6.66,
+   "gap_before": 0.7,
+   "raw_sec": 2.81,
+   "words": 15
+  },
+  {
+   "id": "N3-zh",
+   "who": "narrator",
+   "voice": "Zhiyu",
+   "language": "cmn-CN",
+   "engine": "neural",
+   "text": "各说各的语言。对方不用碰你的手机。",
+   "start": 7.36,
+   "end": 10.8,
+   "gap_before": 0.7,
+   "raw_sec": 3.44,
+   "words": 17
+  },
+  {
+   "id": "N4-zh",
+   "who": "narrator",
+   "voice": "Zhiyu",
+   "language": "cmn-CN",
+   "engine": "neural",
+   "text": "60 种语言，不用先选。",
+   "start": 11.5,
+   "end": 13.67,
+   "gap_before": 0.7,
+   "raw_sec": 2.17,
+   "words": 2
+  },
+  {
+   "id": "N5-zh",
+   "who": "narrator",
+   "voice": "Zhiyu",
+   "language": "cmn-CN",
+   "engine": "neural",
+   "text": "CatchLine。每一句，都跟得上。",
+   "start": 14.37,
+   "end": 16.69,
+   "gap_before": 0.7,
+   "raw_sec": 2.32,
+   "words": 19
+  }
+ ]
+}
