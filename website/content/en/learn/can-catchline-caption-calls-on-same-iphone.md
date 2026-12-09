@@ -85,7 +85,7 @@ Move the call to a second device and put it on speaker:
 1. Open CatchLine. In Settings, choose the language you're listening to and the language to translate into.
 2. Make or answer the call on another phone, a landline, a work phone or a computer, and turn on its speaker.
 3. Put your iPhone close to that speaker and tap Start.
-4. Read the captions, with your language under each line, and talk into the other device as usual.
+4. Read the captions in your language, and talk into the other device as usual.
 5. Tap Stop when the call ends, then Export if you want the text with timestamps.
 
 This setup is worth it when you need a translation in one of CatchLine's 60 languages, your iPhone doesn't have Live Translation, or the call is already on a landline or a work phone.

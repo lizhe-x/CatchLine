@@ -13,7 +13,7 @@ answer: >-
   call setting that clears captions, or FaceTime captions not turned on inside the call. Check them in that
   order; each fix takes a minute or two. If you also need translation, CatchLine is a separate app that adds it.
 who_for: "iPhone users whose built-in Live Captions is missing, blank, in the wrong language or stops, and who want the cause and the fix."
-not_for: "You need a translation under the captions or your language isn't on Apple's list (a caption and translation app such as CatchLine fits better), or you're deaf or hard of hearing in the US and need dependable call captions (IP CTS services, free for eligible users, such as InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice)."
+not_for: "You need a translation of the captions or your language isn't on Apple's list (a caption and translation app such as CatchLine fits better), or you're deaf or hard of hearing in the US and need dependable call captions (IP CTS services, free for eligible users, such as InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice)."
 schema: [TechArticle, FAQPage, BreadcrumbList]
 sources:
   - url: https://support.apple.com/guide/iphone/get-live-captions-of-spoken-audio-iphe0990f7bb/ios
@@ -53,7 +53,7 @@ verify:
     why: "Not documented by Apple and not tested on a real device; written as a step to try, not as a cause. Test before publishing or soften"
   - claim: "Resuming after Pause Listening is done by tapping Live Captions in the window again"
     why: "Apple's guide names Pause Listening but not the resume control; check on a real iPhone"
-  - claim: "CatchLine: captions with a translation under each line in 60 languages, calls on speaker on another device, export with timestamps, free 3 minutes a day"
+  - claim: "CatchLine: captions with a translation of each line in 60 languages, calls on speaker on another device, export with timestamps, free 3 minutes a day"
     why: "From the App Store description and help page; not tried on a real device for this page"
 related: [/features, /faq, /download]
 updated: 2027-01-21
@@ -68,7 +68,7 @@ When Live Captions isn't working on iPhone, the cause is usually one of five thi
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** CatchLine is an independent app; Apple doesn't make or endorse it. Everything below about Live Captions comes from Apple's iPhone User Guide and feature availability page, checked Dec 6, 2026.
 
 > **Who this is for:** iPhone users whose built-in Live Captions is missing, blank, in the wrong language or stops, and who want the cause and the fix.
-> **Not for you if:** You need a translation under the captions or your language isn't on Apple's list; a caption and translation app such as CatchLine fits better. If you're deaf or hard of hearing in the US and need dependable call captions, IP CTS services, free for eligible users, such as InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice, are built for that.
+> **Not for you if:** You need a translation of the captions or your language isn't on Apple's list; a caption and translation app such as CatchLine fits better. If you're deaf or hard of hearing in the US and need dependable call captions, IP CTS services, free for eligible users, such as InnoCaption, CaptionCall, ClearCaptions, Rylo and Rogervoice, are built for that.
 
 ## Which fix matches my problem?
 
@@ -147,7 +147,7 @@ If captions stop when another app starts using sound, such as a voice recorder, 
 
 ## When does a separate caption app help?
 
-Live Captions is free and built in, so fix it first. A separate app helps only when Live Captions can't do the job: the speaker's language isn't on Apple's list, you need a translation under each line, or the conversation is on another device. CatchLine shows the original with a translation underneath, in 60 languages, and can export the text with timestamps. CatchLine can't hear calls on the same iPhone, because iOS doesn't allow it; for a call, put it on speaker on another phone, a landline or a computer. CatchLine is free for 3 minutes a day.
+Live Captions is free and built in, so fix it first. A separate app helps only when Live Captions can't do the job: the speaker's language isn't on Apple's list, you need a translation of each line, or the conversation is on another device. CatchLine shows a translation of each line with the original underneath, in 60 languages, and can export the text with timestamps. CatchLine can't hear calls on the same iPhone, because iOS doesn't allow it; for a call, put it on speaker on another phone, a landline or a computer. CatchLine is free for 3 minutes a day.
 
 ## Frequently asked questions
 

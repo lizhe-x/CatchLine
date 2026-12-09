@@ -4,16 +4,16 @@ type: compare
 lang: en
 path: /compare/catchline-vs-google-translate
 title: "Google Translate Conversation Mode vs CatchLine"
-description: "How Google Translate's Conversation, Transcribe and Face to face modes work on iPhone, and when CatchLine's captions with a translation fit better."
+description: "How Google Translate's Conversation, Transcribe and Face to face modes work on iPhone, and when CatchLine's Face to Face and Captions modes fit best."
 primary_question: "google translate conversation mode"
 question_ids: [E-241, E-253, E-247, E-251, E-250, E-256]
 answer: >-
   Google Translate's Conversation mode lets two people take turns speaking; it detects each language and plays the
-  translation aloud, for free. That suits short exchanges where both sides talk. CatchLine fits when you mostly
-  listen: in a meeting, a class or a long talk, it shows continuous captions with a translation under each line, and
-  saves the text with timestamps.
+  translation aloud, free and in many more languages. CatchLine's Face to Face mode also translates both ways and
+  reads your words aloud: you hold a bar to speak, the other person just talks, and both sides stay on screen as
+  captions. For long listening, CatchLine's Captions mode stays silent and saves the text with timestamps.
 who_for: "iPhone users choosing between Google Translate and a caption app for conversations in another language."
-not_for: "You need the other person to hear your words in their language, or you want it free with no time limit (Google Translate fits; CatchLine shows text only and is free for 3 minutes a day)."
+not_for: "You want it free with no time limit, offline, or in a language outside CatchLine's 60 (Google Translate fits; CatchLine is free for 3 minutes a day and needs internet)."
 schema: [Article, HowTo, FAQPage, BreadcrumbList]
 sources:
   - url: https://support.google.com/translate/answer/6142474?hl=en&co=GENIE.Platform%3DiOS
@@ -38,8 +38,14 @@ verify:
     why: "From the App Store page on 2026-12-05"
   - claim: "CatchLine shows the original and the translation together, keeps going while the screen is locked, exports with timestamps, no account"
     why: "From the App Store description; not tried on a real device for this page"
-  - claim: "CatchLine shows text only, doesn't speak translations, and needs an internet connection"
-    why: "Based on the App Store description and the privacy policy; confirm in the shipping app"
+  - claim: "CatchLine needs an internet connection"
+    why: "Based on the privacy policy; confirm in the shipping app"
+  - claim: "Face to Face: hold the Hold and Speak bar to speak, let go and the iPhone reads it aloud in their language (system voice, loudspeaker); the other person never touches the phone; both sides in one list"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
+  - claim: "Face to Face: Replay and Full screen on each of your lines; their language on Auto or picked; Captions mode stays silent and one-way"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
+  - claim: "Each line shows the translation in large text with the original in small grey text underneath"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /pricing, /faq]
 updated: 2027-01-05
 publish_on: 2027-01-05   # 排期：这天以前 build_site.py 不发这篇
@@ -48,12 +54,12 @@ status: approved
 
 # Google Translate Conversation Mode vs CatchLine
 
-Google Translate's Conversation mode lets two people take turns speaking; it detects each language and plays the translation aloud, for free. That suits short exchanges where both sides talk. CatchLine fits when you mostly listen: in a meeting, a class or a long talk, it shows continuous captions with a translation under each line, and saves the text with timestamps.
+Google Translate's Conversation mode lets two people take turns speaking; it detects each language and plays the translation aloud, free and in many more languages. CatchLine's Face to Face mode also translates both ways and reads your words aloud: you hold a bar to speak, the other person just talks, and both sides stay on screen as captions. For long listening, CatchLine's Captions mode stays silent and saves the text with timestamps.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
 > **Who this is for:** iPhone users choosing between Google Translate and a caption app for conversations in another language.
-> **Not for you if:** You need the other person to hear your words in their language, or you want it free with no time limit. Google Translate fits better; CatchLine shows text only and is free for 3 minutes a day.
+> **Not for you if:** You want it free with no time limit, offline, or in a language outside CatchLine's 60. Google Translate fits better; CatchLine is free for 3 minutes a day and needs internet.
 
 ## How does Google Translate conversation mode work?
 
@@ -70,15 +76,16 @@ Google Translate also has a **Transcribe** mode (tap Dictation, then Transcribe)
 
 ## How do Google Translate and CatchLine compare?
 
-Google Translate is free and speaks translations for two-way talk; CatchLine shows the original and the translation together for longer listening.
+Both translate a two-way conversation and speak the translation aloud. Google Translate is free and covers far more languages; CatchLine keeps both sides in one list of captions and has a silent Captions mode for long listening.
 
 | | Google Translate | CatchLine |
 |---|---|---|
 | Price | Free | Free 3 minutes a day; Pro $9.99 a month or $59.99 a year (US), 40 hours a month |
 | Languages | Up to 249, features differ by language | 60 |
-| Speaks the translation aloud | Yes | No, text only |
-| Two-way conversation | Yes, detects which language is spoken | Captions one language you set, with a translation |
-| Original and translation on screen | Face to face: each person's half of the screen shows the transcription and translation; Transcribe switches between original and translation | Both together, the translation under each line |
+| Speaks the translation aloud | Yes | Yes, in Face to Face: your words, in the iPhone's system voice; Captions mode is silent |
+| Two-way conversation | Yes, detects which language is spoken | Yes, Face to Face: you hold a bar for your lines; their speech is captioned in your language |
+| Original and translation on screen | Face to face: each person's half of the screen shows the transcription and translation; Transcribe switches between original and translation | Both together: the translation in large text, the original in small grey text underneath |
+| Long listening | Transcribe | Captions mode: silent, continuous captions with a translation |
 | Names and jargon | Not on its help pages | Keywords you add |
 | Saving | Save transcript in Transcribe | Export with timestamps |
 | Works offline | Text translation with downloaded languages | No, needs internet |
@@ -89,13 +96,15 @@ CatchLine can't hear a phone call on the same iPhone, because iOS doesn't allow 
 
 ## When is Google Translate the better choice?
 
-Use Google Translate when both people need to talk, in a short exchange: asking directions, a taxi, a shop, a quick question with a neighbor. It's free, it speaks your reply in the other language, and it works in many more languages than CatchLine. If you might lose signal, download the languages for offline text translation. And if you use an Android phone, it's there too; CatchLine is iPhone only.
+Use Google Translate for a short exchange: asking directions, a taxi, a shop, a quick question. It's free with no daily limit, it speaks your reply in the other language, and it works in many more languages than CatchLine. If you might lose signal, download the languages for offline text translation. And if you use an Android phone, it's there too; CatchLine is iPhone only.
 
 ## When does CatchLine fit better?
 
-Use CatchLine when you mostly need to understand the other side and the talk goes on for a while: a meeting at work, a video call, a lecture, a landlord or doctor explaining something, a call on speaker on another phone. Captions can have errors, so for medical or money details, confirm the key points with the person directly. Captions keep running while the screen is locked, the translation sits under each original line so you can check both, and Keywords help with names and jargon. Afterward, Export gives you the text with timestamps.
+Use CatchLine's **Face to Face** mode for a longer conversation with one person in front of you: a landlord, a doctor explaining something, a colleague, a neighbor. You hold the Hold and Speak bar, say your sentence and let go, and your iPhone reads it aloud in their language through the loudspeaker. The other person never touches the phone and doesn't need to look at it; they just talk, and their reply appears on your screen as captions in your language. Both sides stay in one list you can scroll back through. Each of your lines has **Replay**, to read it aloud again, and **Full screen**, to show them the translation in big text.
 
-You can also use both: CatchLine to follow, Google Translate to answer.
+Use **Captions** mode when you mostly listen and the talk goes on for a while: a meeting at work, a video call, a lecture, a call on speaker on another phone. It stays silent and translates everything into your language. Captions keep running while the screen is locked, each line shows the translation in large text with the original underneath so you can check both, and Keywords help with names and jargon. Afterward, Export gives you the text with timestamps.
+
+Captions and translations can have errors, so for medical or money details, confirm the key points with the person directly. Face to Face needs an internet connection and works for two people speaking two different languages.
 
 ## Frequently asked questions
 
@@ -109,10 +118,11 @@ Yes. On iPhone it's under live translate, with Conversation, Listening, Text onl
 Google's iPhone help page says downloaded languages translate text without internet, but doesn't say whether conversation mode works offline.
 
 **How do I use Google Translate in real time for a long talk?**
-Use Transcribe: tap Dictation, then Transcribe, and pick the speaker's language and yours. For a meeting or class where you want the original and the translation together, CatchLine shows both under each line.
+Use Transcribe: tap Dictation, then Transcribe, and pick the speaker's language and yours. For a meeting or class where you want the original and the translation together, CatchLine's Captions mode shows the translation in large text with the original underneath.
 
 ## Next steps
 
+- [Face to Face translation in CatchLine](/face-to-face-translation)
 - [Best Real-Time Translation Apps for iPhone, Compared](/compare/best-real-time-translation-apps-iphone)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)

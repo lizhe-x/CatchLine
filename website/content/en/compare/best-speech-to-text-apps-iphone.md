@@ -50,7 +50,7 @@ verify:
     why: "Otter's pricing changes and had a temporary promotion on 2026-12-05; media reported 31 languages. Re-check the pricing page on publish day and never quote a promo price"
   - claim: "Hearing Buddy, Earshot and Ava prices, language counts and iOS requirements; Ava offline on mobile"
     why: "From App Store and pricing pages on 2026-12-05; re-open each page on publish day"
-  - claim: "CatchLine: 60 languages, translation under each line, captions within a second or two, keywords, export with timestamps, keeps going while the screen is locked"
+  - claim: "CatchLine: 60 languages, translation of each line, captions within a second or two, keywords, export with timestamps, keeps going while the screen is locked"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "Which Ava plans include translation (pricing page may list it on Free as well as Community)"
     why: "competitors.md says Community; the pricing page read on 2026-12-05 looked different. Re-check on publish day"
@@ -86,7 +86,7 @@ Live transcription turns speech into text while people are still talking, so you
 | Hearing Buddy | On-device captions, unlimited | Buddy+ $14.99/month | 18 language regions | Free in shared captions; your own captions need Buddy+ | Yes | Not needed for core features |
 | Earshot | Free, no in-app purchases | None | 99 | Into English only | Yes | None |
 | Ava | Up to 40 minutes per session, unlimited sessions | Community $14.99/month | Translation: 16 (App Store) or 20+ (pricing page) | Yes; check which plan includes it | Yes, on mobile (per its pricing page) | Required |
-| CatchLine | 3 minutes a day | Pro $9.99/month or $59.99/year | 60 | Yes, under each line | No | None |
+| CatchLine | 3 minutes a day | Pro $9.99/month or $59.99/year | 60 | Yes, every line | No | None |
 
 Prices vary by country and region. iOS requirements differ: Hearing Buddy needs iOS 26, Ava iOS 18.6, Earshot iOS 17 and CatchLine iOS 18.
 
@@ -99,7 +99,7 @@ Choose by what you'll do with the text:
 - **Several people reading one conversation on their own phones:** Ava or Hearing Buddy.
 - **A transcript after a phone call:** iPhone's call recording can record and transcribe calls in supported countries and languages; everyone on the call hears that it's being recorded.
 - **Live captions for a call on this iPhone:** Live Captions. It can caption calls on the same iPhone, which CatchLine can't.
-- **Meetings, interviews or talks in a language you're still learning:** CatchLine. Each line appears within a second or two with your language right under it, and you can add names and jargon as keywords.
+- **Meetings, interviews or talks in a language you're still learning:** CatchLine. Each line appears within a second or two in your language, with the original underneath, and you can add names and jargon as keywords.
 
 ## Where is CatchLine weaker?
 

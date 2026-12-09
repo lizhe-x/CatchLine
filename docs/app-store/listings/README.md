@@ -1,5 +1,7 @@
 # App Store 商店文案：新增 7 种语言
 
+> **2026-12-08**：这套文案没随 2.0.1 上，跟之后的版本一起上传。上传前还要做：介绍和推广文本里正式加一段面对面（照 `docs/marketing/keywords.md` 第 5 节）、更新说明（What's New）、西语名字和 keywords.md 草案（「Traductor en vivo」）统一、截图按 keywords.md 7 种语言各做一套。见 `docs/marketing/owner-todo.md`「下个版本」。
+
 > **所有文案都是 AI 翻译，待母语者核对。** 核对完、负责人确认之前，不要运行 `--apply`。
 
 负责人 2026-12-05 定：下一个版本在 App Store 上补 7 种商店语言。现在线上 1.0.1 只有 en-US 和 zh-Hans。
@@ -48,7 +50,7 @@
 - 关键词用单个词，逗号分隔，逗号前后不留空格，省字节。日语、韩语一个字 3 字节，只能放 30 个字左右。
 - **不放别家 App 或商标的名字**（2.3.7）。提示里有 Google、Papago、DeepL、Teams、AirPods 等，全部排除。
 - **不放会误导的词**：「给电话翻译」（如西语「traductor de llamadas」）——iOS 不允许听本机通话；「录音」（韩语「녹음」）——CatchLine 不存音频；面试类词（entrevista、面接、면접、Vorstellungsgespräch）——提示里全是「AI 面试答题」，和「只出字幕、不提示答案」相反，只在介绍里写面试场景。
-- 定位照 plan.md：开会（尤其远程）、面试、和外国人沟通时听懂；介绍里写明「只帮你听懂，不替你说话、不提示答案」。
+- 定位照 plan.md：开会（尤其远程）、面试、和外国人沟通时听懂；介绍里写明「不提示答案」；2.0.1 起有面对面模式，介绍里写「面对面模式会用对方的语言读出你说的话」（2026-12-08 改，原来写的「不替你说话」不再成立）。
 
 分语言：
 - **es-MX**：名字「Subtítulos en vivo」（品类词），副标题「Traductor en tiempo real」（美国西语和墨西哥都是热词）。关键词补「voz / texto」（拼出 traductor de voz、voz a texto）、「transcribir / transcripción」、「inglés」（美国西语用户搜「traductor inglés español」）。
@@ -65,7 +67,7 @@
 
 和 en-US 不一样的地方（按 plan.md 2026-12-05 的定位改的）：
 - en-US 开头是「英文电话听不过来」，新语言的开头换成「会议、面试、和外国人沟通」，电话放在场景列表里，并且写的是「另一部手机开免提」；
-- 加了一句「CatchLine 只帮你听懂，不替你说话、不提示答案」，面试那条也写明只出字幕；
+- 加了一句「CatchLine 不提示答案；面对面模式会用对方的语言读出你说的话」（2026-12-08 由「只帮你听懂，不替你说话」改来，模式名和 App 里一致：Cara a cara、Frente a frente、対面、대면、Face à face、Gegenüber），面试那条也写明只出字幕；
 - 60 种语言举例时把当地语言放在最前面；
 - 订阅管理路径写成「设置 > [你的名字] > 订阅」这种说法，不写 iOS 版本相关的菜单名。
 

@@ -38,7 +38,7 @@ verify:
     why: "Follows from Apple's description of Microphone mode; not tried on a device"
   - claim: "Apple's guide doesn't describe custom vocabulary, timestamped export, or whether Live Captions keeps running with the screen locked"
     why: "Absent from the guide on 2026-12-05; written as 'not in Apple's guide', not as 'can't'. Re-check"
-  - claim: "CatchLine: 60 languages, translation under each line, keywords, keeps running with the screen locked, export with timestamps, no account, iOS 18 or later"
+  - claim: "CatchLine: 60 languages, translation of each line, keywords, keeps running with the screen locked, export with timestamps, no account, iOS 18 or later"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine can't caption sound playing on the same iPhone; it listens through the microphone"
     why: "The privacy policy only says it uses the microphone; not tested on a device"
@@ -75,7 +75,7 @@ The short version: Live Captions wins on price and on calls on your own iPhone; 
 | Calls on speaker on another device | Yes, with Microphone mode | Yes |
 | People talking near you | Yes, with Microphone mode | Yes |
 | Sound playing on the iPhone | Yes (iPhone Audio, apps such as FaceTime) | No, it listens through the microphone |
-| Translation | No | Yes, under each line |
+| Translation | No | Yes, every line |
 | Languages | 18 language regions | 60 languages |
 | Names and jargon | Not in Apple's guide | Keywords for names, companies and terms |
 | Saving the text | Copy Captions; call captions kept up to 1 hour if you choose (everyone on the call then hears that it's being transcribed) | Export with timestamps |
@@ -94,7 +94,7 @@ Live Captions is also the only one of the two that can caption a call on your ow
 
 CatchLine fits when you need the meaning in your own language, not just the words. Typical cases:
 
-1. **English isn't your first language.** You follow a meeting, an interview or a lecture by reading the English line and your language right under it. CatchLine shows captions only; it doesn't suggest answers.
+1. **English isn't your first language.** You follow a meeting, an interview or a lecture by reading each line in your language, with the English in small text under it. In Captions mode CatchLine stays silent, and it never suggests answers.
 2. **The speaker's language isn't on Apple's list.** CatchLine covers 60 languages, including Arabic, Hindi and Vietnamese.
 3. **The call is on another device.** A landline, a work phone or a laptop on speaker; CatchLine on your iPhone listens.
 4. **You need names right and a record afterward.** Add Keywords for names and jargon, then Export the text with timestamps.
@@ -113,7 +113,7 @@ If you mostly need captions in the same language and rarely need translation, Li
 Yes. Live Captions is built into iPhone 11 and later, under Settings, Accessibility, Live Captions. It's free, captions speech in 18 language regions and doesn't translate.
 
 **What is a good live captions alternative that translates?**
-CatchLine shows live captions with a translation under each line, in 60 languages, for meetings, conversations and calls on speaker on another device. It can't caption calls on the same iPhone, which Live Captions can.
+CatchLine shows live captions with a translation of each line, in 60 languages, for meetings, conversations and calls on speaker on another device. It can't caption calls on the same iPhone, which Live Captions can.
 
 **What's the difference between Live Caption and live transcribe?**
 On Android, Google's Live Caption captions media and calls, and Google's Live Transcribe app captions speech around you; Google's Live Transcribe is only on Android. On iPhone, the built-in feature is Live Captions, which covers both. Neither Live Transcribe nor iPhone Live Captions translates; for captions with a translation on iPhone, use a caption and translation app such as CatchLine.

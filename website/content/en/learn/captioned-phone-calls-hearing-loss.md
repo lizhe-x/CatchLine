@@ -64,7 +64,7 @@ verify:
     why: "From each App Store page and rogervoice.com on 2026-12-06; these change often, re-open each page on publish day"
   - claim: "Live Captions: iPhone 11 or later, Settings > Accessibility > Live Captions, Keep Call Captions 1 Minute or 1 Hour, 1 Hour plays an announcement to everyone on the call, not available in all languages, countries or regions"
     why: "From Apple's iPhone User Guide on 2026-12-06; re-check on publish day"
-  - claim: "CatchLine captions a call on speaker on a landline or another phone placed near the iPhone, captions within a second or two, with a translation under each line; free 3 minutes a day; no account"
+  - claim: "CatchLine captions a call on speaker on a landline or another phone placed near the iPhone, captions within a second or two, with a translation of each line; free 3 minutes a day; no account"
     why: "From the App Store page and help page; not tested with a landline speakerphone on a real device for this page"
 related: [/features, /download, /faq, /pricing]
 updated: 2027-01-08
@@ -149,7 +149,7 @@ Live Captions isn't available in all languages, countries or regions, and it doe
 
 ## Where does CatchLine fit?
 
-CatchLine fits when the call isn't on your own iPhone: a landline, a work desk phone or someone else's phone on speaker. CatchLine listens through your iPhone's microphone, shows captions within a second or two, and can put a translation in one of 60 languages under each line. No eligibility check, no account.
+CatchLine fits when the call isn't on your own iPhone: a landline, a work desk phone or someone else's phone on speaker. CatchLine listens through your iPhone's microphone, shows captions within a second or two, and can translate each line into one of 60 languages. No eligibility check, no account.
 
 CatchLine can't caption a call on the iPhone it runs on, because iOS doesn't let apps hear phone-call audio; for that, use an IP CTS app or Live Captions. CatchLine is free for 3 minutes a day; Pro is $9.99 a month or $59.99 a year in the US, with 40 hours a month under fair use.
 

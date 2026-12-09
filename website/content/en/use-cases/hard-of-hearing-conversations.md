@@ -11,7 +11,7 @@ answer: >-
   Start with what's free: Live Captions, built into iPhone 11 and later, captions apps, calls on that iPhone, and
   people near you. In the US, people with hearing loss who qualify get free phone captions from IP CTS apps such
   as InnoCaption, CaptionCall, ClearCaptions, Rylo (formerly Nagish) and Rogervoice. Hearing Buddy and Earshot add
-  free on-device captions, and CatchLine shows a translation under each line in 60 languages.
+  free on-device captions, and CatchLine translates each line into one of 60 languages.
 who_for: "People who are deaf or hard of hearing, and family members choosing iPhone caption apps for them."
 not_for: "You're in the US, you qualify for IP CTS, and you mainly need captions for calls on your own iPhone (use a free IP CTS app such as InnoCaption, CaptionCall, ClearCaptions, Rylo or Rogervoice)."
 schema: [Article, FAQPage, BreadcrumbList]
@@ -63,7 +63,7 @@ verify:
     why: "The FCC page returned 403 on 2026-12-05; facts come from FCC search excerpts and the federal notices on each provider's App Store page. Open the FCC page in a browser before publishing"
   - claim: "Hearing Buddy, Earshot and Ava prices, features and iOS requirements; Rogervoice's free in-person captions"
     why: "From App Store and official pages on 2026-12-05; re-open each page on publish day"
-  - claim: "CatchLine: 60 languages, translation under each line, keywords, export with timestamps, no account"
+  - claim: "CatchLine: 60 languages, translation of each line, keywords, export with timestamps, no account"
     why: "From the App Store description; not tried on a real device for this page"
 related: [/guides/iphone-live-captions, /features, /download, /faq]
 updated: 2026-12-16
@@ -73,7 +73,7 @@ status: approved
 
 # Best iPhone Apps for People Who Are Hard of Hearing
 
-Start with what's free: Live Captions, built into iPhone 11 and later, captions apps, calls on that iPhone, and people near you. In the US, people with hearing loss who qualify get free phone captions from IP CTS apps such as InnoCaption, CaptionCall, ClearCaptions, Rylo (formerly Nagish) and Rogervoice. Hearing Buddy and Earshot add free on-device captions, and CatchLine shows a translation under each line in 60 languages.
+Start with what's free: Live Captions, built into iPhone 11 and later, captions apps, calls on that iPhone, and people near you. In the US, people with hearing loss who qualify get free phone captions from IP CTS apps such as InnoCaption, CaptionCall, ClearCaptions, Rylo (formerly Nagish) and Rogervoice. Hearing Buddy and Earshot add free on-device captions, and CatchLine translates each line into one of 60 languages.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.** We make CatchLine. For many people with hearing loss, a free option below is the better first choice, so we list those first. Facts about other services come from their official pages, checked Dec 5, 2026.
 
@@ -106,7 +106,7 @@ Other apps make sense when the free options above don't cover your situation:
 | You need | Consider | Why |
 |---|---|---|
 | Several people reading one conversation on their own phones | Ava (free sessions up to 40 minutes) | Group captions by QR code or link, with colors per speaker |
-| Captions with a translation, in a language you didn't grow up with | CatchLine | Original on top, translation under each line, 60 languages (Earshot translates into English for free) |
+| Captions with a translation, in a language you didn't grow up with | CatchLine | Translation in large text, original underneath, 60 languages (Earshot translates into English for free) |
 | Captions for a call on speaker on a landline or someone else's phone | Live Captions (Microphone), Hearing Buddy, Earshot or CatchLine | Free mic-based apps can caption a speakerphone too; CatchLine adds translation, keywords and export, with no eligibility check or account |
 | Meeting notes and summaries | Otter | Built for online meetings; free plan has 300 minutes a month |
 

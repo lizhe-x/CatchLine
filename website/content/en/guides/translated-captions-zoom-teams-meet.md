@@ -108,7 +108,7 @@ Use CatchLine on your iPhone as a second screen. It listens through the iPhone's
 1. Join the meeting on your computer and play the sound through its speakers. Your iPhone can't hear sound that only goes into headphones.
 2. Open CatchLine. In Settings, set the language you're listening to and the language to translate into.
 3. Under Keywords, add colleagues' names, product names and team jargon.
-4. Put the iPhone next to the computer's speaker and tap Start. Captions appear within a second or two, with the translation under each line.
+4. Put the iPhone next to the computer's speaker and tap Start. Captions appear within a second or two, with the translation in large text and the original underneath.
 5. Tap Stop at the end, then Export to save the text with timestamps.
 
 Run the meeting on a computer or another device, not on the same iPhone. CatchLine is free for 3 minutes a day, enough to test your setup; a full meeting needs CatchLine Pro, $9.99 a month or $59.99 a year in the US (prices vary by country and region). New subscribers get a 7-day free trial with 3 hours.

@@ -6,7 +6,7 @@ Usage (from anywhere):  python3 -I website/tools/build_site.py --out <folder> [-
   weekday, so a scheduled article goes live by itself.
 
 What it reads (all in this repo):
-  website/pages/en|zh|es/*.html                      the 7 main pages (home, features, pricing, download, faq,
+  website/pages/en|zh|es/*.html                      the 8 main pages (home, features, face-to-face-translation, pricing, download, faq,
                                                      about, website-privacy): English at /, Simplified Chinese at /zh/,
                                                      Spanish at /es/ (main pages only, no articles yet)
   website/static/                                    styles, icons, App Store badges, share images
@@ -73,7 +73,8 @@ AS_OF = os.environ.get('CATCHLINE_AS_OF') or today_et()
 LANGS = [('en', '', 'en', 'en'), ('zh-Hans', '/zh', 'zh', 'zh'), ('es', '/es', 'es', 'es')]
 # Campaign tag start per language (plan.md 2.8): ct=site-<page>, site-zh-<page>, site-es-<page>.
 CT = {'en': 'site-', 'zh-Hans': 'site-zh-', 'es': 'site-es-'}
-CORE = ['home', 'features', 'pricing', 'download', 'faq', 'about', 'website-privacy']
+CORE = ['home', 'features', 'face-to-face-translation', 'pricing', 'download', 'faq', 'about', 'website-privacy']
+# face-to-face-translation: core keyword page K3 (docs/marketing/keywords.md), added with app 2.0.1 (Face to Face mode).
 
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
 
@@ -82,7 +83,7 @@ COMPANY = 'Lengjie (Beijing) Technology Co., Ltd.'  # the seller; the App Store 
 COMPANY_ZH = '棱界（北京）科技有限公司'  # the registered Chinese name (web/public/privacy.html), for Chinese pages
 EMAIL = 'lengjie@getbot.me'                          # support address on catchline.deskfox.cn/support.html
 APP_ID = '6821463028'
-APP_STORE_PAGE = 'https://apps.apple.com/us/app/catchline-live-call-captions/id6821463028'
+APP_STORE_PAGE = 'https://apps.apple.com/us/app/catchline-live-translator/id6821463028'
 DEVELOPER_PAGE = 'https://apps.apple.com/us/developer/lengjie-beijing-technology-co-ltd/id6773654466'
 # Campaign links (plan.md 2.8): App Store Connect › App Analytics › Acquisition › Campaigns counts downloads by ct=.
 # Apple's link generator also adds pt=<provider token> (the same number for every app of the team; read from
@@ -272,26 +273,29 @@ DEFINITION = {
     'es': 'CatchLine es una app para iPhone que muestra subtítulos y traducciones en tiempo real de lo que se habla a tu alrededor: reuniones, entrevistas, llamadas en altavoz y conversaciones cara a cara.',  # noqa: E501
 }
 KEY_FACTS = {
-    'en': ['CatchLine listens through the iPhone microphone and shows captions within a second or two, with a translation into your language underneath.',
+    'en': ['CatchLine listens through the iPhone microphone and shows captions within a second or two, translated into your language: the translation in large text, the original in small text underneath.',
            '60 languages to listen to or translate into.',
            'For iPhone. Requires iOS 18 or later.',
-           'Best for English meetings (in person or remote), interviews, calls on speaker and face-to-face conversations: set the iPhone beside you. It only helps you understand: it shows captions and translation, and does not speak or suggest answers for you.',
+           'Best for English meetings (in person or remote), interviews, calls on speaker and face-to-face conversations: set the iPhone beside you.',
+           'Two modes. Captions mode is silent: captions and a translation into your language. Face to Face reads your words aloud in the other person\'s language (hold to speak, the iPhone\'s built-in voice through the loudspeaker); their replies appear as captions in yours. It never suggests answers.',
            'iOS does not let apps hear phone-call audio on the same iPhone: put the call on speaker on another phone, or run CatchLine on a second device.',
            'Free: 3 minutes a day. CatchLine Pro, monthly or yearly: 40 hours a month (fair use), with a 7-day free trial that includes 3 hours. US prices: $9.99 a month or $59.99 a year; prices differ by country or region.',
            'No account, no sign-up, no ads. Audio is not stored on our servers.',
            f'CatchLine is made by {COMPANY} It is an independent app, not made by Apple.'],
-    'zh-Hans': ['CatchLine 用 iPhone 的麦克风收音，一两秒内出字幕，下面紧跟你的语言的翻译。',
+    'zh-Hans': ['CatchLine 用 iPhone 的麦克风收音，一两秒内出字幕，翻成你的语言：译文是大字，原文是下面的小字。',
                 '能听、能翻译的语言共 60 种。',
                 '用于 iPhone。需要 iOS 18 或更高版本。',
-                '最适合英文开会（现场或远程）、面试、开外放的电话和面对面交谈：把手机放在旁边。它只帮你听懂：显示字幕和翻译，不替你说话，也不提示答案。',
+                '最适合英文开会（现场或远程）、面试、开外放的电话和面对面交谈：把手机放在旁边。',
+                '两种模式。字幕模式不出声：显示字幕和翻译成你的语言。面对面模式把你的话用对方的语言读出来（按住说话，用 iPhone 自带的语音从扬声器读出），对方的回答翻成你的语言显示成字幕。它从不提示答案。',
                 'iOS 不允许 App 获取同一台 iPhone 上的通话声音：请在另一台手机上开外放，或者在第二台设备上用 CatchLine。',
                 '免费版每天 3 分钟。CatchLine Pro 月付或年付，每月 40 小时（合理使用），新订阅有 7 天免费试用，含 3 小时。美国区价格：每月 9.99 美元或每年 59.99 美元，各国家和地区价格不同。',
                 '不用注册账号，没有广告。音频不保存在我们的服务器上。',
                 f'CatchLine 由 {COMPANY} 开发，是独立 App，不是 Apple 出品。'],
-    'es': ['CatchLine escucha con el micrófono del iPhone y muestra subtítulos en uno o dos segundos, con la traducción a tu idioma justo debajo.',
+    'es': ['CatchLine escucha con el micrófono del iPhone y muestra subtítulos en uno o dos segundos, traducidos a tu idioma: la traducción en letra grande y el original en letra pequeña debajo.',
            '60 idiomas para escuchar o traducir.',
            'Para iPhone. Requiere iOS 18 o posterior.',
-           'Ideal para reuniones en inglés (en persona o a distancia), entrevistas, llamadas en altavoz y conversaciones cara a cara: deja el iPhone a tu lado. Solo te ayuda a entender: muestra subtítulos y traducción, y no habla ni sugiere respuestas por ti.',
+           'Ideal para reuniones en inglés (en persona o a distancia), entrevistas, llamadas en altavoz y conversaciones cara a cara: deja el iPhone a tu lado.',
+           'Dos modos. El modo Subtítulos no emite sonido: muestra subtítulos y la traducción a tu idioma. Cara a cara lee tus palabras en voz alta en el idioma de la otra persona (mantén pulsado para hablar; voz integrada del iPhone por el altavoz) y sus respuestas aparecen como subtítulos en el tuyo. Nunca sugiere respuestas.',
            'iOS no permite que las apps oigan el audio de una llamada en el mismo iPhone: pon la llamada en altavoz en otro teléfono o usa CatchLine en un segundo dispositivo.',
            'Gratis: 3 minutos al día. CatchLine Pro, mensual o anual: 40 horas al mes (uso justo), con una prueba gratis de 7 días que incluye 3 horas. Precios en EE. UU.: US$9.99 al mes o US$59.99 al año; los precios varían según el país o la región.',
            'Sin cuenta, sin registro y sin anuncios. El audio no se guarda en nuestros servidores.',
@@ -329,7 +333,7 @@ UI = {
            'checked': 'checked', 'sitemap': 'Site map', 'sitemap_lede': 'Every page on the CatchLine website.',
            'faq_h': 'Frequently asked questions', 'locale': 'en_US', 'facts': 'Key facts:',
            'features': 'Features', 'pricing': 'Pricing', 'download': 'Download', 'faq': 'FAQ', 'about': 'About',
-           'website-privacy': 'Website privacy',
+           'website-privacy': 'Website privacy', 'face-to-face-translation': 'Face to face translation',
            'help': 'Help', 'privacy': 'Privacy policy', 'fair_use': 'Fair use', 'contact': 'Contact',
            'product': 'Product', 'learn_col': 'Learn', 'company': 'Company', 'get': 'Get the app',
            'menu': 'Main', 'lang_name': 'English', 'lang_label': 'English', 'lang_menu': 'Language',
@@ -343,7 +347,7 @@ UI = {
                 'checked': '核对于', 'sitemap': '网站地图', 'sitemap_lede': 'CatchLine 官网的所有页面。',
                 'faq_h': '常见问题', 'locale': 'zh_CN', 'facts': '关键事实：',
                 'features': '功能', 'pricing': '价格', 'download': '下载', 'faq': '常见问题', 'about': '关于',
-                'website-privacy': '网站隐私说明',
+                'website-privacy': '网站隐私说明', 'face-to-face-translation': '面对面翻译',
                 'help': '帮助', 'privacy': '隐私政策', 'fair_use': '合理使用', 'contact': '联系我们',
                 'product': '产品', 'learn_col': '了解更多', 'company': '公司', 'get': '下载 App',
                 'menu': '主菜单', 'lang_name': '简体中文', 'lang_label': '中文', 'lang_menu': '语言',
@@ -356,7 +360,7 @@ UI = {
            'checked': 'consultado el', 'sitemap': 'Mapa del sitio', 'sitemap_lede': 'Todas las páginas del sitio web de CatchLine.',
            'faq_h': 'Preguntas frecuentes', 'locale': 'es_US', 'facts': 'Datos clave:',
            'features': 'Funciones', 'pricing': 'Precios', 'download': 'Descargar', 'faq': 'Preguntas', 'about': 'Acerca de',
-           'website-privacy': 'Privacidad del sitio web',
+           'website-privacy': 'Privacidad del sitio web', 'face-to-face-translation': 'Traducción cara a cara',
            'help': 'Ayuda', 'privacy': 'Política de privacidad', 'fair_use': 'Uso justo', 'contact': 'Contacto',
            'product': 'Producto', 'learn_col': 'Aprende', 'company': 'Empresa', 'get': 'Descárgala',
            'menu': 'Principal', 'lang_name': 'Español', 'lang_label': 'Español', 'lang_menu': 'Idioma',
@@ -809,7 +813,7 @@ def app_ld(lang, prefix):
                'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}},
               {'@type': 'Offer', 'name': 'CatchLine Pro Yearly', 'price': PRICES['yearly'], 'priceCurrency': 'USD',
                'url': APP_STORE_PAGE, 'eligibleRegion': {'@type': 'Country', 'name': 'US'}}]
-    return {'@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': NAME, 'alternateName': 'CatchLine: Live Call Captions',
+    return {'@type': 'SoftwareApplication', '@id': SITE + '/#app', 'name': NAME, 'alternateName': 'CatchLine: Live Translator',
             'description': DEFINITION[lang], 'applicationCategory': 'UtilitiesApplication',
             'operatingSystem': f'{MIN_OS} or later', 'url': SITE + url_of(prefix, '/'), 'inLanguage': lang,
             'downloadUrl': APP_STORE_PAGE, 'installUrl': APP_STORE_PAGE, 'sameAs': [APP_STORE_PAGE],
@@ -941,7 +945,7 @@ def footer(lang, prefix, sections_here, page_ct='site'):
     """Footer: product pages, the section homes this language has, the pages on catchline.deskfox.cn, the download
     block (small QR code on a computer, the button on a phone), languages."""
     u = UI[lang]
-    prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{u[k]}</a>' for k in ('features', 'pricing', 'download', 'faq'))
+    prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{u[k]}</a>' for k in ('features', 'face-to-face-translation', 'pricing', 'download', 'faq'))
     learn = ''.join(f'<a href="{url_of(prefix, "/" + s + "/")}">{SECTION_TEXT[lang][s][0]}</a>'
                     for s in SECTION_KEYS if s and s in sections_here)
     art = articles_link(lang, prefix)

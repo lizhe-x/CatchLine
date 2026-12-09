@@ -8,7 +8,7 @@
 | 副标题 | Tradutor de voz em tempo real | 29 / 30 字符 |
 | 关键词 | `transcrever,transcrição,texto,áudio,tradução,intérprete,simultâneo,reunião,inglês,surdos` | 97 / 100 字节 |
 | 宣传文本 | Legendas ao vivo com a tradução logo abaixo de cada frase, em um ou dois segundos. Para reuniões, entrevistas e conversas em outro idioma. Sem cadastro. | 152 / 170 字符 |
-| 介绍 | 见下文 | 2315 / 4000 字符 |
+| 介绍 | 见下文 | 2363 / 4000 字符 |
 
 ## 请母语者重点核对
 
@@ -21,7 +21,7 @@
 ```text
 Uma reunião, uma entrevista ou uma conversa em outro idioma está rápida demais? O CatchLine escuta pelo microfone do seu iPhone e mostra legendas ao vivo do que está sendo dito, com a tradução para o seu idioma logo abaixo de cada frase.
 
-Deixe o iPhone ao seu lado numa reunião presencial ou on-line, numa entrevista, numa conversa cara a cara ou perto de uma ligação no viva-voz em outro celular, e acompanhe lendo. As legendas aparecem em um ou dois segundos, então você responde sem pedir para repetirem. O CatchLine só ajuda você a entender: ele não fala por você nem sugere respostas.
+Deixe o iPhone ao seu lado numa reunião presencial ou on-line, numa entrevista, numa conversa cara a cara ou perto de uma ligação no viva-voz em outro celular, e acompanhe lendo. As legendas aparecem em um ou dois segundos, então você responde sem pedir para repetirem. O CatchLine nunca sugere respostas. No modo "Frente a frente", o iPhone lê em voz alta o que você diz, no idioma da outra pessoa.
 
 POR QUE O CATCHLINE
 • Legendas e tradução juntas: em cima o original, embaixo o seu idioma

@@ -83,7 +83,7 @@ CatchLine 自己（作为对照基准，来自 [App Store 页面](https://apps.a
 - **能做什么**：「对话」页一个麦克风按钮，自动识别两种语言，各自的话以气泡显示并翻译；「自动翻译」检测说话开始和停止，不用一直点；面对面视图。下载语言后可开「设备端模式」完全离线。
 - **限制**：App Store 页列出的翻译语言约 21 项（远少于 CatchLine 的 60）；官方页没写能导出对话记录；不是为长时间会议设计的（官方没说，属推断，不写进对外页面）。
 - **价格**：免费。**平台**：iPhone、iPad（iOS 14+）、Apple Watch。
-- **和 CatchLine 比**：短时间面对面问路、点菜之类，Apple 翻译免费、能离线、还能读出译文，更合适。长时间会议、要锁屏继续、要术语和导出、语言不在 Apple 名单里 → CatchLine。
+- **和 CatchLine 比**：短时间面对面问路、点菜之类，Apple 翻译免费、能离线，没网时更合适。CatchLine 2.0.1 起也有「面对面」（按住说话、用对方的语言外放读出、对方的回答显示成字幕），区别是对方不用碰手机、整段对话在一个列表里、每句能重播和全屏大字、60 种语言。长时间会议、要锁屏继续、要术语和导出、语言不在 Apple 名单里 → CatchLine 的字幕模式。
 - **出处**：[App Store：翻译](https://apps.apple.com/us/app/translate/id1514844618)。核对日期 2026-12-05。
 
 ### 4. 顺带：iPhone 通话录音和转写
@@ -112,7 +112,7 @@ CatchLine 自己（作为对照基准，来自 [App Store 页面](https://apps.a
   - App Store 页写最多 249 种语言互译（各功能支持不同），有离线文字翻译、相机翻译。
 - **限制**：转写模式支持哪些语言官方没列，按钮变灰即不支持；官方页没写转写时长限制、没写锁屏是否继续（Android 版写了切 App 或锁屏会继续，iOS 版没写）。
 - **价格**：免费。**平台**：iPhone（iOS 18+）、Android。
-- **和 CatchLine 比**：Google 翻译免费、语言多、能读出译文，**旅行和短对话更合适**。CatchLine 的区别在于同屏原文加译文的连续字幕、专有名词、带时间戳导出，适合长时间开会和免提电话。不能说 CatchLine 语言更多。
+- **和 CatchLine 比**：Google 翻译免费、不限时、语言多、能离线（下载语言后），**没网、预算为零、语言不在 60 种里时更合适**。两家都能双向翻译并读出译文（CatchLine 2.0.1 的「面对面」）。CatchLine 的区别：对方什么都不用按、不用看屏幕；双方的话在一个连续列表里（译文大字、原文小字）；每句可重播、可全屏大字给对方看；另有不出声的字幕模式，适合长时间开会和免提电话，有专有名词和带时间戳导出。不能说 CatchLine 语言更多。
 - **出处**：[Google 翻译帮助：转写（iOS）](https://support.google.com/translate/answer/9724492?hl=en&co=GENIE.Platform%3DiOS)；[Google 翻译帮助：实时翻译（iOS）](https://support.google.com/translate/answer/6142474?hl=en&co=GENIE.Platform%3DiOS)；[App Store：Google 翻译](https://apps.apple.com/us/app/google-translate/id414706506)。核对日期 2026-12-05。
 - **没核实**：iPhone 版是否需要登录 Google 账号；语音功能能否离线。
 
@@ -262,7 +262,7 @@ CatchLine 自己（作为对照基准，来自 [App Store 页面](https://apps.a
 - **限制**：**必须联网**；最近一次更新 2025-04-01（只修 bug），更新不频繁。
 - **价格**：免费下载，内购列表很乱：周订阅 $4.99、年订阅 $69.99 等，页面没对应清楚。
 - **平台**：iPhone（iOS 14+）、Apple Watch。
-- **和 CatchLine 比**：旅行中需要把译文读出来给对方听 → iTranslate Converse 或 Apple/Google 翻译更合适。长时间字幕、会议、电话免提 → CatchLine。
+- **和 CatchLine 比**：要用 Apple Watch、要离线 → iTranslate Converse 或 Apple/Google 翻译更合适。把译文读出来给对方听，CatchLine 2.0.1 的「面对面」也能做到（iPhone 系统语音，60 种语言，对方不用碰手机，可重播、全屏大字）。长时间字幕、会议、电话免提 → CatchLine 的字幕模式。
 - **出处**：[App Store：iTranslate Converse](https://apps.apple.com/us/app/itranslate-converse/id1241264761)。核对日期 2026-12-05。
 
 ### 21. Papago（Naver）
@@ -324,12 +324,14 @@ CatchLine 自己（作为对照基准，来自 [App Store 页面](https://apps.a
 
 ### CatchLine 确实更合适的地方（有事实撑的）
 
-1. **字幕和译文同屏、连续显示**，60 种语言。Apple 的电话/FaceTime 实时翻译约 10 种语言，实时字幕 18 个语言地区，Hearing Buddy 18 个，Otter 定价页 17 种，Ava 16～20+。
+1. **字幕和译文同屏、连续显示**（2.0.1 起两种模式都是译文大字在上、原文灰色小字在下），60 种语言。Apple 的电话/FaceTime 实时翻译约 10 种语言，实时字幕 18 个语言地区，Hearing Buddy 18 个，Otter 定价页 17 种，Ava 16～20+。
 2. **不挑 iPhone 机型**：iOS 18 就能用；Apple 实时翻译要 Apple Intelligence（iPhone 15 Pro 及以后），中国大陆不可用。
 3. **电话在别的设备上**：座机、别人的手机、电脑上的会议开免提，CatchLine 都能听。IP CTS App 和 Apple 功能只管本机通话。
 4. **不限地区、不用资格认证**：IP CTS 免费服务只给合资格美国听障用户，还要交身份信息；CatchLine 不用注册。
 5. **自定义人名、公司名、术语**，**锁屏继续**，**带时间戳导出**。（注意：Otter、Ava、InnoCaption、Google 实时转写也都有自定义词，不能说「只有我们有」。）
 6. 一个 App 覆盖电话免提、会议、面对面三种场景，且都有翻译。
+7. **面对面双向翻译，对方什么都不用碰**（2.0.1「面对面」）：使用者按住说话、松手后用对方的语言从扬声器读出来（戴 AirPods 也外放），对方照常说、回答显示成使用者的字幕。对方不用碰手机、不用看屏幕、不用装 App；每句可重播、可全屏大字（双击也行）；60 种语言；读出来不另外扣时长。Google 翻译「面对面」要两人各看半屏，Apple 翻译要对方看气泡或戴 AirPods。
+8. **听和说分成两个模式**：「字幕」模式不出声、单向翻成使用者的语言，适合会议、课堂、视频、免提电话；「面对面」才出声。
 
 ### CatchLine 不如别人的地方（对比页要照写）
 
@@ -337,7 +339,7 @@ CatchLine 自己（作为对照基准，来自 [App Store 页面](https://apps.a
 2. **免费额度小**：每天 3 分钟。Apple、Google、Earshot、Hearing Buddy 设备端字幕都免费不限量；Otter 免费每月 300 分钟；Ava 免费不限基本字幕（每次 40 分钟）。
 3. **不能离线**（云端识别）；Apple 实时翻译、Apple 翻译设备端模式、Hearing Buddy、Earshot、Google 实时转写能离线。
 4. **没有真人字幕员**：InnoCaption、ClearCaptions、Ava（Scribe）有。
-5. **不读出译文**（按现有产品描述只显示文字）：Apple 电话实时翻译、AirPods 实时翻译、Google 翻译、iTranslate 都能读出来。上线前请再确认 CatchLine 是否真的没有语音输出。
+5. **电话里不出声**：「面对面」（2.0.1）能把使用者的话读出来，但只给面前的人；电话里对方听不到译文。Apple 电话实时翻译能在本机通话里读出来。读出来用的是 iPhone 系统语音，不像真人；Google、iTranslate 的声音选择不比它少。面对面只支持两个人、两种语言，少数语言对不能双向（App 退回单向字幕）。
 6. **没有多设备共享同一场字幕**：Ava、Hearing Buddy 有。
 7. **没有会议机器人和 AI 摘要**：Otter 有。
 8. **没有 Android 版**。
@@ -372,4 +374,4 @@ CatchLine 自己（作为对照基准，来自 [App Store 页面](https://apps.a
 - Otter 语言数（定价页 17 种 vs 媒体报道 31 种）。
 - Microsoft Translator 一对一对话是否还在。
 - Tingdong 的点数怎么折算成字幕时长；Tingdong、Ekto 更新很快，写对比页前重新打开 App Store 页。
-- CatchLine 自己：60 种语言的具体名单、是否有语音读出译文、是否有离线兜底，和对比页里写的一致。
+- CatchLine 自己：60 种语言的具体名单、哪些语言对不能双向、是否有离线兜底，和对比页里写的一致。语音读出已定：2.0.1「面对面」用 iPhone 系统语音，字幕模式不出声。

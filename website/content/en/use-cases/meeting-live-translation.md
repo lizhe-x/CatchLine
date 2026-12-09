@@ -10,8 +10,7 @@ question_ids: [E-387, E-388, E-393, E-390, E-391, E-386]
 answer: >-
   To follow an English meeting when English isn't your first language, first check whether your meeting app offers
   translated captions: Zoom, Microsoft Teams and Google Meet do on some paid plans. If yours doesn't, or the meeting
-  is in a room, put your iPhone beside you and open CatchLine, which shows live English captions with your
-  language under each line.
+  is in a room, put your iPhone beside you and open CatchLine, which shows live English captions with each line in your language.
 who_for: "People whose first language isn't English and who work, study or interview in English, in meeting rooms or on video calls."
 not_for: "Your company's meeting app already gives you translated captions in your language (use those; they're built into the call)."
 schema: [Article, HowTo, FAQPage, BreadcrumbList]
@@ -39,19 +38,19 @@ verify:
     why: "Not tested whether CatchLine can hear a meeting app playing on the same iPhone; confirm before publishing"
   - claim: "CatchLine steps and button names: Start, Settings, Keywords, Stop, Export"
     why: "From the CatchLine support page; confirm in the shipping app"
-  - claim: "Captions appear within a second or two, with the translation under each line; keeps going while the screen is locked; export with timestamps; no account"
+  - claim: "Captions appear within a second or two, with a translation of each line; keeps going while the screen is locked; export with timestamps; no account"
     why: "From the App Store description; not tried on a real device for this page"
-  - claim: "CatchLine needs an internet connection; it doesn't write meeting summaries or speak for you"
+  - claim: "CatchLine needs an internet connection; it doesn't write meeting summaries and stays silent in Captions mode"
     why: "Not stated on the App Store page or support page; confirm in the shipping app"
 related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing]
-updated: 2026-12-08
+updated: 2026-12-09
 publish_on: 2026-12-08   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
 
 # How to Translate English Meetings in Real Time
 
-To follow an English meeting when English isn't your first language, first check whether your meeting app offers translated captions: Zoom, Microsoft Teams and Google Meet do on some paid plans. If yours doesn't, or the meeting is in a room, put your iPhone beside you and open CatchLine, which shows live English captions with your language under each line.
+To follow an English meeting when English isn't your first language, first check whether your meeting app offers translated captions: Zoom, Microsoft Teams and Google Meet do on some paid plans. If yours doesn't, or the meeting is in a room, put your iPhone beside you and open CatchLine, which shows live English captions with each line in your language.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
@@ -78,7 +77,7 @@ CatchLine listens through your iPhone's microphone, so it works with any meeting
 2. Under Keywords, add your colleagues' names, product names and team jargon.
 3. Join the meeting on your computer and play the sound through its speakers. Don't wear headphones: your iPhone can't hear sound that only goes into your ears.
 4. Put your iPhone next to the computer's speaker and tap Start.
-5. Read along. Captions appear within a second or two, and the translation follows right under each line.
+5. Read along. Captions appear within a second or two, with the translation in large text and the original underneath.
 6. Tap Stop when the meeting ends, then Export to save the text with timestamps.
 
 CatchLine listens through your iPhone's microphone, so run the meeting on a computer or another device, not on the same iPhone. If your company has rules about transcription tools in meetings, follow them.
@@ -91,7 +90,7 @@ Captions get less reliable when several people talk at once, the room is noisy o
 
 ## Can I use CatchLine in a job interview?
 
-Yes, as a way to follow each question. CatchLine shows the interviewer's words as captions with a translation underneath; it doesn't suggest answers or write anything for you. Some companies have rules about using tools during interviews. If you're not sure, ask the recruiter or interviewer before the interview.
+Yes, as a way to follow each question. CatchLine shows the interviewer's words as captions with a translation; it doesn't suggest answers or write anything for you. Some companies have rules about using tools during interviews. If you're not sure, ask the recruiter or interviewer before the interview.
 
 For a video interview, set it up as you would for a remote meeting: computer on speaker, iPhone beside it.
 
@@ -99,7 +98,7 @@ For a video interview, set it up as you would for a remote meeting: computer on 
 
 CatchLine is free for 3 minutes a day, which is enough to test your setup. A full meeting needs CatchLine Pro: $9.99 a month or $59.99 a year in the US, with 40 hours a month under fair use (prices vary by country and region). New subscribers get a 7-day free trial with 3 hours. There's no account or sign-up.
 
-CatchLine doesn't speak for you, doesn't write meeting summaries and needs an internet connection. Automatic captions can be wrong, so don't treat them as the official record of a meeting.
+CatchLine stays silent in Captions mode, doesn't write meeting summaries and needs an internet connection. Automatic captions can be wrong, so don't treat them as the official record of a meeting.
 
 ## Frequently asked questions
 

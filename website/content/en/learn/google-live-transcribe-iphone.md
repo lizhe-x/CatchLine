@@ -11,7 +11,7 @@ answer: >-
   No. Google's Live Transcribe & Sound Notifications is an Android app, and Google's help pages list no iPhone
   version. On iPhone, the closest free option is Live Captions, built into iOS on iPhone 11 and later. The App
   Store app called Live Transcribe is made by Mighty Fine Apps, not Google. CatchLine is another option when you
-  need captions with a translation underneath.
+  need captions with a translation.
 who_for: "iPhone users who used or heard about Google Live Transcribe and want the same thing on iPhone."
 not_for: "You use an Android phone (install Google's Live Transcribe & Sound Notifications from Google Play; it's made for Android)."
 schema: [Article, FAQPage, BreadcrumbList]
@@ -50,7 +50,7 @@ verify:
     why: "Taken from App Store and pricing pages on 2026-12-05; re-open each page on publish day"
   - claim: "Ava works offline on mobile, per its pricing page"
     why: "Ava's pricing table marks offline as mobile only; which plans include it is unclear. Re-check on publish day"
-  - claim: "CatchLine: 60 languages, translation under each line, captions within a second or two, keywords, export with timestamps, runs on iOS 18"
+  - claim: "CatchLine: 60 languages, translation of each line, captions within a second or two, keywords, export with timestamps, runs on iOS 18"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine needs an internet connection (no offline mode)"
     why: "competitors.md says cloud recognition; confirm in the shipping app"
@@ -62,7 +62,7 @@ status: approved
 
 # Is Google Live Transcribe Available for iPhone?
 
-No. Google's Live Transcribe & Sound Notifications is an Android app, and Google's help pages list no iPhone version. On iPhone, the closest free option is Live Captions, built into iOS on iPhone 11 and later. The App Store app called Live Transcribe is made by Mighty Fine Apps, not Google. CatchLine is another option when you need captions with a translation underneath.
+No. Google's Live Transcribe & Sound Notifications is an Android app, and Google's help pages list no iPhone version. On iPhone, the closest free option is Live Captions, built into iOS on iPhone 11 and later. The App Store app called Live Transcribe is made by Mighty Fine Apps, not Google. CatchLine is another option when you need captions with a translation.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
@@ -89,13 +89,13 @@ Five realistic choices, checked on their official pages on Dec 5, 2026:
 | Hearing Buddy | Free on-device captions; Buddy+ $14.99/month | iOS 26 or later | 18 language regions | Free in shared captions; your own captions need Buddy+ | Yes |
 | Earshot Live Transcription | Free, no in-app purchases | iOS 17 or later | 99 | Into English only | Yes |
 | Ava | Free (40 minutes per session); Community $14.99/month | iOS 18.6 or later | Translation on Community: 16 to 20+ | On Community plan | Yes, on mobile (per its pricing page) |
-| CatchLine | 3 free minutes a day; Pro $9.99/month or $59.99/year | iOS 18 or later | 60 | Yes, under each line | No |
+| CatchLine | 3 free minutes a day; Pro $9.99/month or $59.99/year | iOS 18 or later | 60 | Yes, every line | No |
 
 Prices are US prices and vary by country and region.
 
 - **Closest to Google's app, at no cost:** Live Captions, Hearing Buddy or Earshot.
 - **Several people reading one conversation on their own phones:** Ava or Hearing Buddy.
-- **You need a translation, not just captions:** CatchLine. It shows the original on top and your language below, in 60 languages. It's built for English meetings, interviews and talking with people in another language, and you can add names and jargon as keywords.
+- **You need a translation, not just captions:** CatchLine. It shows each line in your language, with the original in small text underneath, in 60 languages. It's built for English meetings, interviews and talking with people in another language, and you can add names and jargon as keywords.
 
 ## How do I turn on Live Captions on iPhone?
 

@@ -10,8 +10,8 @@ question_ids: [E-560, E-471, E-474, E-475, E-477, E-469, E-479]
 answer: >-
   Yes, with Apple's Live Translation, if you have supported AirPods, an iPhone 15 Pro or later on iOS 26, and Apple
   Intelligence turned on. The other person's Spanish plays in your ears in English. If your iPhone or AirPods don't
-  qualify, or you'd rather read than listen, CatchLine shows their Spanish as live captions with English under each
-  line on your iPhone screen.
+  qualify, or you'd rather read than listen, CatchLine shows their Spanish as live English captions on your
+  iPhone screen, and its Face to Face mode reads your replies aloud in Spanish.
 who_for: "English speakers who need to understand someone speaking Spanish (or the reverse), and anyone deciding between AirPods translation and on-screen captions."
 not_for: "You have supported AirPods and iPhone and only need conversations in Apple's languages (Live Translation is free and already on your iPhone; use it)."
 schema: [Article, HowTo, FAQPage, BreadcrumbList]
@@ -35,10 +35,14 @@ verify:
     why: "From Apple's feature availability page via competitors.md (2026-12-05); re-check on publish day"
   - claim: "CatchLine can listen to Spanish and translate into English, and the reverse"
     why: "The App Store page lists Spanish among the 60 languages; confirm both pairs in the shipping app"
-  - claim: "CatchLine steps: Settings, Keywords, Start, Stop, Export; captions within a second or two; translation under each line"
+  - claim: "CatchLine steps: Settings, Keywords, Start, Stop, Export; captions within a second or two"
     why: "From the support page and App Store description; not tried on a real device for this page"
-  - claim: "CatchLine shows text only and needs an internet connection"
-    why: "Based on the App Store description and the privacy policy; confirm in the shipping app"
+  - claim: "Each line shows the translation in large text with the original in small grey text underneath"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
+  - claim: "CatchLine needs an internet connection"
+    why: "Based on the privacy policy; confirm in the shipping app"
+  - claim: "Face to Face: switch at the top of the screen; hold the Hold and Speak bar, speak, let go and the iPhone reads it aloud in their language through the loudspeaker, even with AirPods connected; the other person just talks, needs no AirPods and doesn't look at the screen; their reply appears as captions in your language"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/compare/catchline-vs-iphone-live-translation, /features, /download, /pricing, /faq]
 updated: 2027-01-04
 publish_on: 2027-01-04   # 排期：这天以前 build_site.py 不发这篇
@@ -47,7 +51,7 @@ status: approved
 
 # Can AirPods Translate Spanish to English in Real Time?
 
-Yes, with Apple's Live Translation, if you have supported AirPods, an iPhone 15 Pro or later on iOS 26, and Apple Intelligence turned on. The other person's Spanish plays in your ears in English. If your iPhone or AirPods don't qualify, or you'd rather read than listen, CatchLine shows their Spanish as live captions with English under each line on your iPhone screen.
+Yes, with Apple's Live Translation, if you have supported AirPods, an iPhone 15 Pro or later on iOS 26, and Apple Intelligence turned on. The other person's Spanish plays in your ears in English. If your iPhone or AirPods don't qualify, or you'd rather read than listen, CatchLine shows their Spanish as live English captions on your iPhone screen, and its Face to Face mode reads your replies aloud in Spanish.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
@@ -85,13 +89,14 @@ Tap the X to stop.
 CatchLine fits when Apple's option doesn't cover you, or when reading suits you better than listening:
 
 - **Your iPhone or AirPods aren't on Apple's list.** CatchLine runs on iOS 18 or later and uses the iPhone's microphone, so it doesn't need special AirPods.
-- **You'd rather read along.** Captions stay on screen with the original Spanish and the English together, so in a meeting, a class or a long visit you can glance back at a line you missed.
+- **The other person doesn't have AirPods.** In CatchLine's Face to Face mode, you hold a bar and speak, and your iPhone reads your words aloud in Spanish through its loudspeaker. The other person doesn't need AirPods or the app and doesn't have to look at the screen; they just answer, and their Spanish appears on your screen in English.
+- **You'd rather read along.** Captions stay on screen, each line with the English in large text and the original Spanish in small grey text underneath, so in a meeting, a class or a long visit you can glance back at a line you missed.
 - **Your language isn't on Apple's list.** CatchLine supports 60 languages, including Arabic, Hindi and Vietnamese.
 - **You want a record.** Export saves the text with timestamps.
 
-To use it: in Settings, set Spanish as the language you're listening to and English as the translation (or the reverse), add names under Keywords, put the iPhone between you and tap Start.
+To talk both ways: at the top of the screen, tap Face to Face, set Your language to English and Their language to Spanish (or Auto), put the iPhone between you, and hold the Hold and Speak bar when it's your turn. To only listen, for example in a class: tap Captions, set Spanish as the language you're listening to and English as the translation, add names under Keywords, and tap Start.
 
-CatchLine shows text only and needs an internet connection; Live Translation speaks your replies and runs on the iPhone. CatchLine is free for 3 minutes a day; CatchLine Pro is $9.99 a month or $59.99 a year in the US (prices vary by country and region).
+CatchLine needs an internet connection and reads aloud in the iPhone's standard system voice; Live Translation runs on the iPhone. CatchLine is free for 3 minutes a day; CatchLine Pro is $9.99 a month or $59.99 a year in the US (prices vary by country and region).
 
 ## Can AirPods translate phone calls?
 
@@ -106,13 +111,14 @@ Yes. Live Translation with AirPods plays the other person's words in your langua
 In Settings, tap your AirPods, then Live Translation (Beta), and download two languages. Then open Translate, tap Live and tap Start Translation.
 
 **Do I need AirPods to translate a conversation?**
-No. Apple Translate's Conversation mode works on the iPhone alone, and CatchLine shows live captions with a translation on the iPhone screen.
+No. Apple Translate's Conversation mode works on the iPhone alone. CatchLine's Face to Face mode also needs only the iPhone: it reads your words aloud from the speaker and shows the other person's replies as captions in your language.
 
 **Which Spanish does AirPods Live Translation support?**
 Apple's feature availability page lists Spanish (Spain) for Live Translation.
 
 ## Next steps
 
+- [Face to Face translation in CatchLine](/face-to-face-translation)
 - [CatchLine vs iPhone Live Translation: Which to Use](/compare/catchline-vs-iphone-live-translation)
 - [See what CatchLine does](/features)
 - [CatchLine pricing](/pricing)

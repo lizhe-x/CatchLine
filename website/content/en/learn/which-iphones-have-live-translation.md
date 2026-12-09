@@ -36,7 +36,7 @@ verify:
     why: "Apple's language list changes with iOS updates; re-check the feature availability page on publish day"
   - claim: "Apple Intelligence models: iPhone 15 Pro, 15 Pro Max, iPhone 16 models or later, iPhone Air, iPhone Duo"
     why: "Re-check support.apple.com/121115 on publish day; new models are added each year"
-  - claim: "CatchLine captions a call on speaker on another device, with the translation underneath, within a second or two"
+  - claim: "CatchLine captions a call on speaker on another device, with the translation in large text and the original in small grey text underneath, within a second or two"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine supports 60 languages, including Arabic, Hindi and Vietnamese"
     why: "From the App Store description; not tried on a real device for this page"
@@ -44,8 +44,12 @@ verify:
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine runs on any iPhone with iOS 18 or later, including iPhone 11 to 14"
     why: "App Store lists iOS 18.0 minimum; not tried on each model"
+  - claim: "Face to Face mode: hold the bar, speak, let go, and the iPhone reads your sentence aloud in the other person's language through the loudspeaker; their replies appear as captions in your language"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
+  - claim: "CatchLine doesn't speak into calls; on a call the other person doesn't hear a translation"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/features, /download, /faq]
-updated: 2026-12-07
+updated: 2026-12-09
 publish_on: 2026-12-07   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
@@ -105,14 +109,14 @@ The other person hears a spoken translation of what you say, and their replies a
 You have three realistic options:
 
 1. **Live Captions, if you only need captions.** It's free on iPhone 11 or later and works on calls on that iPhone. It doesn't translate, and it covers 18 language regions.
-2. **A translation app for in-person talk.** Apple Translate and Google Translate are free and handle short face-to-face exchanges. They aren't built for phone calls.
-3. **CatchLine, for calls on speaker on another device.** iOS doesn't let any app hear a call on the same iPhone, so CatchLine can't caption a call you make on that iPhone. Put the call on speaker on a landline, another phone or a computer. CatchLine listens through your iPhone's microphone and shows live captions with your language underneath.
+2. **A translation app for in-person talk.** Apple Translate and Google Translate are free and handle short face-to-face exchanges. CatchLine's [Face to Face mode](/face-to-face-translation) also works in person: you hold the bar and speak, and your iPhone reads your sentence aloud in their language. None of these are built for phone calls.
+3. **CatchLine, for calls on speaker on another device.** iOS doesn't let any app hear a call on the same iPhone, so CatchLine can't caption a call you make on that iPhone. Put the call on speaker on a landline, another phone or a computer. CatchLine listens through your iPhone's microphone and shows each line translated into your language in large text, with the original in small grey text underneath.
 
 CatchLine is free for 3 minutes a day. CatchLine Pro is $9.99 a month or $59.99 a year in the US (prices vary by country and region) and includes 40 hours a month under fair use.
 
 ## When is Apple's Live Translation the better choice?
 
-Apple's Live Translation is the better choice whenever your iPhone and language are supported. It's free, works on the call itself with no second device, and the other person hears your words in their language. CatchLine can't do that: it only shows text on your iPhone.
+Apple's Live Translation is the better choice whenever your iPhone and language are supported. It's free, works on the call itself with no second device, and the other person hears your words in their language. On calls, CatchLine can't do that: it only shows text on your iPhone, and the person on the other end doesn't hear a translation. (For in-person conversations, CatchLine's Face to Face mode does read your words aloud.)
 
 CatchLine fits when your iPhone is older, your language isn't on Apple's list, the call is on another device, or you want to export the conversation as text with timestamps.
 

@@ -9,8 +9,7 @@ primary_question: "live captions for interview"
 question_ids: [E-521, E-522]
 answer: >-
   To follow every question in an English video interview, join on your computer with its speakers on and put
-  your iPhone beside it with CatchLine open. CatchLine shows each question as live English captions with a
-  translation underneath. CatchLine only shows what the interviewer says; it doesn't suggest answers. Some
+  your iPhone beside it with CatchLine open. CatchLine shows each question as live English captions with a translation. CatchLine only shows what the interviewer says; it doesn't suggest answers. Some
   companies have rules about tools in interviews, so ask the recruiter first.
 who_for: "Job seekers whose first language isn't English and who interview in English on Zoom, Microsoft Teams, Google Meet or in person."
 not_for: "You want help with what to say: CatchLine doesn't suggest or write answers (prepare with practice interviews instead). Or the company has said no tools during the interview (follow its rules)."
@@ -35,7 +34,7 @@ verify:
     why: "Follows from listening through the iPhone microphone; confirm on a real device"
   - claim: "Run the interview on a computer or another device, not the same iPhone, for CatchLine to hear it"
     why: "Not tested whether CatchLine can hear a meeting app on the same iPhone"
-  - claim: "CatchLine shows captions within a second or two with the translation under each line; keywords; keeps running with the screen locked; export with timestamps"
+  - claim: "CatchLine shows captions within a second or two with a translation of each line; keywords; keeps running with the screen locked; export with timestamps"
     why: "From the App Store description; not tried on a real device for this page"
   - claim: "CatchLine steps and button names: Settings, Keywords, Start, Stop, Export"
     why: "From the CatchLine support page; confirm in the shipping app"
@@ -49,7 +48,7 @@ status: approved
 
 # How to Follow Every Question in an English Video Interview
 
-To follow every question in an English video interview, join on your computer with its speakers on and put your iPhone beside it with CatchLine open. CatchLine shows each question as live English captions with a translation underneath. CatchLine only shows what the interviewer says; it doesn't suggest answers. Some companies have rules about tools in interviews, so ask the recruiter first.
+To follow every question in an English video interview, join on your computer with its speakers on and put your iPhone beside it with CatchLine open. CatchLine shows each question as live English captions with a translation. CatchLine only shows what the interviewer says; it doesn't suggest answers. Some companies have rules about tools in interviews, so ask the recruiter first.
 
 **CatchLine is an iPhone app that shows live captions and translations of the speech around you: meetings, interviews, calls on speaker, and face-to-face conversations.**
 
@@ -79,7 +78,7 @@ Run the interview on a computer or another device, not on the iPhone that runs C
 
 ## What does it look like during the interview?
 
-You listen as usual and glance down when a word slips past. Each line of English appears within a second or two, with your language under it, so you can check a question you half heard instead of guessing. Then you answer in your own words.
+You listen as usual and glance down when a word slips past. Each line of English appears within a second or two, translated into your language, so you can check a question you half heard instead of guessing. Then you answer in your own words.
 
 For an in-person interview, the same approach works with your iPhone on the table, again after asking first.
 
@@ -105,7 +104,7 @@ CatchLine is free for 3 minutes a day, enough to test your setup but not for a f
 Often yes, but ask the recruiter or interviewer first, because some companies have rules about tools during interviews. CatchLine shows the interviewer's words as captions with a translation and doesn't suggest answers.
 
 **Is there an interview translation app that doesn't answer for me?**
-CatchLine only shows what the interviewer says, as live captions with a translation under each line. It doesn't generate answers, coach you or speak for you.
+CatchLine only shows what the interviewer says, as live captions with a translation of each line. It doesn't generate answers, coach you or speak for you.
 
 **Does CatchLine work with Zoom, Teams and Google Meet?**
 Yes, as long as the call plays through your computer's speakers. CatchLine listens through your iPhone's microphone, so it works with any meeting app on another device.
