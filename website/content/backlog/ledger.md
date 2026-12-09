@@ -41,6 +41,17 @@
 | A-033 | `/learn/captions-noisy-room-group` | speech to text background noise | E-626, E-627, E-631, E-628, E-629, E-630, E-461, E-462, E-463, E-464 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=speech+to+text+background+noise) | A-008、A-021、A-007 只一两句带过噪音；这篇专讲噪音和多人说话为什么出错、手机怎么摆、何时改用别的办法 | 排期 2027-01-20（G33，2026-12-06 核对） | 2026-12-06 |
 | A-034 | `/features/custom-vocabulary` | add words to improve transcription accuracy | E-640, E-641, E-642, E-643, E-458, E-459 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=improve%20transcription%20accuracy)（2026-12-06） | A-021 只一步提到 Keywords；这篇专讲 Keywords 和 Background 怎么填、限制、通用技巧、各家自定义词对照 | 排期 2027-01-18（G31，2026-12-06 核对） | 2026-12-06 |
 | A-035 | `/learn/live-translation-languages` | live translation app languages | E-644, E-645, E-646, E-647, E-648, E-649, E-465, E-467 | [Google 联想](https://suggestqueries.google.com/complete/search?client=firefox&q=translation%20app%20languages)（2026-12-06） | A-001 讲机型只列通话语言，A-009 讲字幕能不能翻译；这篇是各家语言事实表和按语言查的表 | 排期 2027-01-12（G34，2026-12-06 核对） | 2026-12-06 |
+| A-036 | `/zh/use-cases/english-meeting-cant-follow` | 英文会议听不懂怎么办 | Z-001, Z-002, Z-004, Z-007, Z-008, Z-011, Z-012 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-037 | `/zh/guides/zoom-chinese-translated-captions` | zoom实时翻译英文成中文字幕 | Z-043, Z-041, Z-044, Z-045, Z-048 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-038 | `/zh/guides/teams-live-captions-chinese` | Teams实时字幕怎么变成中文 | Z-050, Z-051, Z-053, Z-055, Z-056 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-039 | `/zh/guides/tencent-meeting-live-translation` | 腾讯会议实时翻译功能怎么用 | Z-031, Z-032, Z-030, Z-038, Z-039 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-040 | `/zh/learn/iphone-live-captions-translate-chinese` | iphone实时字幕能翻译吗 | Z-125, Z-126, Z-130, Z-129, Z-127 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-041 | `/zh/learn/airpods-live-translation-china` | airpods实时翻译国行用不了 | Z-144, Z-145, Z-146, Z-147 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-042 | `/zh/learn/iphone-live-translation-china-model` | 苹果实时翻译国行能用吗 | Z-137, Z-138, Z-140, Z-133, Z-135 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-043 | `/zh/use-cases/english-interview-cant-understand` | 英文面试听不懂怎么办 | （写作时填） | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-044 | `/zh/use-cases/overseas-class-cant-follow` | 留学生上课听不懂怎么办 | Z-151, Z-150, Z-152 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-045 | `/zh/compare/simultaneous-interpretation-apps` | 同声传译软件哪个好 | Z-113, Z-107, Z-111, Z-112, Z-103, Z-118 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
+| A-046 | `/zh/compare/face-to-face-translation-apps` | 面对面翻译软件哪个好 | Z-088, Z-089, Z-078, Z-079, Z-081 | china-channels.md 5.2 | 占题 | 占题 | 2026-12-09 |
 
 ## 候选题（2.0.1 面对面模式，2026-12-08 记，还没占题）
 
