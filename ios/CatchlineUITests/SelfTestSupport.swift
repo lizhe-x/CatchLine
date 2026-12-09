@@ -138,7 +138,13 @@ class SelfTestCase: XCTestCase {
 
     static func nowMs() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000 }
 
+    /// Real iPhone: the app heard speech that nobody played. Someone is talking
+    /// in the room: the rest of the run is skipped (run_device.sh then throws
+    /// the run's logs away).
+    private static var someoneElseIsTalking = false
+
     override func setUpWithError() throws {
+        try XCTSkipIf(Self.someoneElseIsTalking, "someone is talking in the room: nothing more is played")
         continueAfterFailure = false
         // On a real iPhone this is the runner's own scratch folder (the app's log is in its container).
         try FileManager.default.createDirectory(atPath: SelfTestEnv.metricsDir, withIntermediateDirectories: true)
@@ -196,6 +202,11 @@ class SelfTestCase: XCTestCase {
             }
             let cer = Self.characterErrorRate(expected: clip.text, recognized: text)
             let lost = onset["lost_ms"] as? Double ?? 0
+            if SelfTestEnv.device, cer > 0.9 {
+                // Badly heard clips stay under 65 %: this is mostly other words. Not logged.
+                Self.someoneElseIsTalking = true
+                return XCTFail("SOMEONE ELSE IS TALKING: what came back isn't \(name) (CER \(Int(cer * 100)) %)")
+            }
             log("test.recognition", ["clip": name, "cer": cer, "text": text, "lost_ms": lost])
             guard recognitionChecked(lostMs: lost) else { continue }
             let note = lost > 0 ? " — the first \(Int(lost)) ms were said before the microphone was on" : ""

@@ -33,6 +33,17 @@ final class DeviceTests: SelfTestCase {
         return (text, all[i]["lost_ms"] as? Double ?? 0, onset)
     }
 
+    /// run_device.sh runs this before anything else: no speech is played into
+    /// a room where people talk, and their words never reach the recognizer.
+    /// The phone only measures how loud the room is.
+    func testRoomIsQuiet() throws {
+        launch(extra: ["-CatchlineRoomCheck", "8"])
+        guard let check = waitForEvent("room.check", timeout: 20) else { return }
+        try XCTSkipUnless(check["permission"] as? Bool == true, "no microphone permission yet: asked again after the first-use test")
+        XCTAssertLessThan(check["loud_ms"] as? Double ?? .infinity, 400,
+                          "the room isn't quiet (ms of sound well above the room's floor, in 7 s): \(check)")
+    }
+
     /// Five sharp clicks (60 ms tone bursts) out of the Mac's speaker while the
     /// app listens: when the phone's microphone hears each one vs. when it was
     /// scheduled (`clip.heard`) is the whole chain's timing error (clock sync,

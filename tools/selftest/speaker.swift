@@ -8,6 +8,7 @@
 //   selftest-speaker devices                       output devices: name, volume, muted
 //   selftest-speaker volume <device>               "<volume 0…1 or -> <muted 0/1 or ->"
 //   selftest-speaker volume <device> <0…1> <0|1>   set volume and mute
+//   selftest-speaker capturing                     apps using a microphone right now (a call?), one per line
 //   selftest-speaker serve <device>                commands on stdin, one per line:
 //       play <id> <wav> <at_ns>   at_ns: when the file's first sample should be heard,
 //                                 in ns on the Mac's monotonic clock (CLOCK_UPTIME_RAW =
@@ -82,6 +83,26 @@ func device(named wanted: String) -> AudioDeviceID {
     if let exact = all.first(where: { name(of: $0) == wanted }) { return exact }
     if let partial = all.first(where: { name(of: $0).localizedCaseInsensitiveContains(wanted) }) { return partial }
     fail("no output device named \(wanted); have: \(all.map(name(of:)).joined(separator: ", "))")
+}
+
+/// Bundle ids of the processes that capture audio right now.
+func capturingApps() -> [String] {
+    let system = AudioObjectID(kAudioObjectSystemObject)
+    var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyProcessObjectList, mScope: kAudioObjectPropertyScopeGlobal,
+                                             mElement: kAudioObjectPropertyElementMain)
+    var size: UInt32 = 0
+    guard AudioObjectGetPropertyDataSize(system, &address, 0, nil, &size) == noErr, size > 0 else { return [] }
+    var ids = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
+    guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &ids) == noErr else { return [] }
+    return ids.filter { property($0, kAudioProcessPropertyIsRunningInput, UInt32(0)) == 1 }.map { id in
+        var name: Unmanaged<CFString>?
+        var length = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        var bundle = AudioObjectPropertyAddress(mSelector: kAudioProcessPropertyBundleID, mScope: kAudioObjectPropertyScopeGlobal,
+                                                mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectGetPropertyData(id, &bundle, 0, nil, &length, &name) == noErr, let name else { return "unknown app" }
+        let text = name.takeRetainedValue() as String
+        return text.isEmpty ? "unknown app" : text
+    }
 }
 
 /// Main element first, else channel 1 (some devices only have per-channel volume).
@@ -188,7 +209,7 @@ final class Speaker {
 
 setvbuf(stdout, nil, _IOLBF, 0)
 let args = CommandLine.arguments
-guard args.count >= 2 else { fail("usage: selftest-speaker devices | volume <device> [v m] | serve <device>") }
+guard args.count >= 2 else { fail("usage: selftest-speaker devices | volume <device> [v m] | capturing | serve <device>") }
 switch args[1] {
 case "devices":
     for id in outputDevices() {
@@ -201,6 +222,8 @@ case "volume":
     if args.count >= 5, let v = Float32(args[3]), let m = UInt32(args[4]) { setVolume(id, v, muted: m) }
     let (v, m) = volume(id)
     print("\(v.map { String(format: "%.3f", $0) } ?? "-") \(m.map(String.init) ?? "-")")
+case "capturing":
+    capturingApps().forEach { print($0) }
 case "serve":
     guard args.count >= 3 else { fail("serve <device>") }
     let speaker = Speaker(device: device(named: args[2]))

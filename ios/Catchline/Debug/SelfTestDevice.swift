@@ -14,6 +14,7 @@
 //   -CatchlineRemoteCues <base64url>   {"cues": [...]}, the same cues as
 //                                      -CatchlineScenario, but the clips play on the Mac
 //   -CatchlineSelfTestReaderPort <n>   loopback port for the UI test runner (default 5199)
+//   -CatchlineRoomCheck <seconds>      only measure how loud the room is (see RoomCheck)
 //
 // URLs and JSON go in base64url: launched on a real iPhone, an argument's
 // "//" arrives as "/" (http://… became http:/…).
@@ -84,6 +85,38 @@ nonisolated enum DeviceSelfTest {
         HubLink.shared?.start()
         _ = RemoteCues.shared
         EventReader.shared.start(port: readerPort)
+        RoomCheck.startIfAsked()
+    }
+}
+
+/// Is anyone talking in the room? Asked before a run plays anything
+/// (`-CatchlineRoomCheck <seconds>`, DeviceTests.testRoomIsQuiet). Only the
+/// loudness at the phone's microphone is measured: nothing is recorded, and
+/// nothing goes to the recognizer. Answers with one `room.check` event.
+nonisolated enum RoomCheck {
+    static func startIfAsked() {
+        let seconds = UserDefaults.standard.double(forKey: "CatchlineRoomCheck")
+        guard seconds > 0 else { return }
+        guard AVAudioApplication.shared.recordPermission == .granted else {
+            return SelfTest.mark("room.check", ["permission": false])
+        }
+        let audio = SharedAudio.shared
+        let microphone = MicProbe.wrap(MicrophoneSource())
+        let from = SelfTest.nowMs() + 1000 // not the microphone's own start-up noise
+        audio.enqueue {
+            do { try microphone.start { _ in } } catch { SelfTest.mark("room.check", ["permission": true, "error": "\(error)"]) }
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + seconds) {
+            audio.enqueue {
+                microphone.stop()
+                let levels = MicProbe.levels(from: from, to: SelfTest.nowMs()).map(\.db).sorted()
+                guard !levels.isEmpty else { return }
+                let floor = levels[levels.count / 10]
+                let loud = levels.filter { $0 > max(floor + 12, -55) }.count
+                SelfTest.mark("room.check", ["permission": true, "loud_ms": loud * 20, "measured_ms": levels.count * 20,
+                                             "floor_db": floor.rounded(), "peak_db": (levels.last ?? 0).rounded()])
+            }
+        }
     }
 }
 

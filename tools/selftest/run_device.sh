@@ -2,7 +2,10 @@
 # CatchLine self-test, phase 2: a real iPhone, real sound through the air
 # (docs/selftest/README.md, “第二阶段：真机”). Started by `run.sh --device <udid>`.
 #
-#   tools/selftest/run.sh --device <udid>              the device suite (~8 min)
+#   tools/selftest/run.sh --device <udid> --room-is-free   the device suite (~8 min)
+#   --room-is-free            required: the owner said, just now, that it may make noise.
+#                             It plays speech out loud for ~4 min, and the phone hears
+#                             whatever is said in the room.
 #   --only Class[/test]       run just these (repeatable; no history line)
 #   --no-build                reuse the last device build
 #   --no-history              don't append to docs/selftest/history.csv
@@ -18,17 +21,18 @@ set -u
 setopt pipefail
 
 UDID=${1:-}
-[[ -n $UDID && $UDID != -* ]] || { sed -n 2,17p $0; exit 2; }
+[[ -n $UDID && $UDID != -* ]] || { sed -n 2,20p $0; exit 2; }
 shift
-ONLY=(); BUILD=1; HISTORY=1; SPEAKER="Mac mini Speakers"; VOLUME=0.5
+ONLY=(); BUILD=1; HISTORY=1; SPEAKER="Mac mini Speakers"; VOLUME=0.5; ROOM_IS_FREE=0
 while (( $# )); do
   case $1 in
     --only) ONLY+=("$2"); shift ;;
+    --room-is-free) ROOM_IS_FREE=1 ;;
     --no-build) BUILD=0 ;;
     --no-history) HISTORY=0 ;;
     --speaker) SPEAKER=$2; shift ;;
     --volume) VOLUME=$2; shift ;;
-    -h|--help) sed -n 2,17p $0; exit 0 ;;
+    -h|--help) sed -n 2,20p $0; exit 0 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
   shift
@@ -55,6 +59,9 @@ say_step() { print -P "%F{cyan}▶ $*%f"; }
 die() { print -P "%F{red}✗ $*%f"; exit 2; }
 load() { uptime | sed -E 's/.*load averages?: //'; }
 LOAD_START=$(load)
+
+# 2026-12-09: a run played into someone's meeting, and their words were recognized and logged.
+(( ROOM_IS_FREE )) || die "this plays speech out loud for ~4 min, and the phone hears the room: ask the owner, then add --room-is-free"
 
 # ---- the phone -----------------------------------------------------------------
 say_step "iPhone $UDID"
@@ -113,6 +120,9 @@ if [[ ! -x $SPEAKER_BIN || $HERE/speaker.swift -nt $SPEAKER_BIN ]]; then
   swiftc -O -swift-version 5 $HERE/speaker.swift -o $SPEAKER_BIN >$LOGS/speaker-build.log 2>&1 || die "speaker build failed ($LOGS/speaker-build.log)"
 fi
 
+CAPTURING=$($SPEAKER_BIN capturing)
+[[ -z $CAPTURING ]] || die "someone may be in a call on this Mac (using the microphone: ${CAPTURING//$'\n'/, }); nothing was played"
+
 VERSION=$(grep -m1 'MARKETING_VERSION' $IOS/project.yml | sed -E 's/.*"(.*)".*/\1/')
 BUILDNO=$(grep -m1 'CURRENT_PROJECT_VERSION' $IOS/project.yml | sed -E 's/.*"(.*)".*/\1/')
 RUN=$VERSION-$BUILDNO-device-$(date +%Y%m%d-%H%M%S)
@@ -131,14 +141,16 @@ if [[ $DEV_MUTED == 1 ]] || python3 -c "import sys; sys.exit(0 if float('$DEV_VO
   $SPEAKER_BIN volume $SPEAKER $VOLUME 0 >/dev/null
   RESTORE_VOLUME=1
 fi
-PLAY_VOLUME=$($SPEAKER_BIN volume $SPEAKER | cut -d' ' -f1)
+SET_VOLUME=$($SPEAKER_BIN volume $SPEAKER)   # what it reads as now, to see later whether someone changed it
+PLAY_VOLUME=${SET_VOLUME%% *}
 
 # ---- mock (loopback) + hub (LAN) --------------------------------------------------------
 PIDS=()
 cleanup() {
   for pid in $PIDS; do kill $pid 2>/dev/null; done
   pkill -f "vite.js --port $MOCK_PORT " 2>/dev/null
-  if (( RESTORE_VOLUME )); then
+  # Put the volume back, unless someone changed it meanwhile: then it's theirs.
+  if (( RESTORE_VOLUME )) && [[ $($SPEAKER_BIN volume $SPEAKER 2>/dev/null) == $SET_VOLUME ]]; then
     $SPEAKER_BIN volume $SPEAKER $DEV_VOLUME $DEV_MUTED >/dev/null 2>&1
   fi
 }
@@ -186,12 +198,34 @@ run_tests() { # name selectors...
   grep -q "^Test Case " $VDIR/$name.log || { grep -E "error|Error" $VDIR/$name.log | head -8; die "no tests ran ($VDIR/$name.log)"; }
   grep -E "^Test Case .*(passed|failed|skipped) \(" $VDIR/$name.log | sed -E 's/^Test Case .-\[CatchlineUITests\.//; s/\]. / /'
 }
+# The room, measured by the phone before anything is played or recognized.
+ROOM=unknown
+check_room() { # name
+  run_tests $1 -only-testing:CatchlineUITests/DeviceTests/testRoomIsQuiet
+  if grep -qE "testRoomIsQuiet\]' failed" $VDIR/$1.log; then
+    die "the room isn't quiet ($(grep -oE "loud_ms[^,\]]*" $VDIR/$1.log | head -1 | tr -d '\"')): someone may be talking; nothing was played"
+  fi
+  grep -qE "testRoomIsQuiet\]' passed" $VDIR/$1.log && ROOM=quiet
+}
+# Speech that nobody played: people's words don't stay in a test report.
+throw_away_if_someone_talked() {
+  grep -q "SOMEONE ELSE IS TALKING" $VDIR/*.log || return 0
+  rm -rf $OUT $LOGS/pull-$RUN
+  local empty=$(mktemp -d); echo "thrown away: someone was talking in the room" >$empty/note.txt
+  xcrun devicectl device copy to --device $UDID --domain-type appDataContainer --domain-identifier $BUNDLE \
+    --source $empty --destination Documents/SelfTest/$RUN --remove-existing-content true >/dev/null 2>&1
+  rm -rf $empty
+  die "someone was talking in the room: stopped, and this run's logs are deleted (Mac and iPhone)"
+}
+check_room room
 if (( ${#ONLY} )); then
   SELECT=(); for t in $ONLY; do SELECT+=(-only-testing:CatchlineUITests/$t); done
   run_tests only $SELECT
+  throw_away_if_someone_talked
 else
   # First use first: it answers the real microphone prompt (the rest need the microphone).
   run_tests first-use -only-testing:CatchlineUITests/FirstUseTests/testFirstUse
+  [[ $ROOM == quiet ]] || check_room room-again # no permission before the first use
   run_tests suite \
     -only-testing:CatchlineUITests/CaptionsTests/testSpanishIntoChinese \
     -only-testing:CatchlineUITests/CaptionsTests/testLecture \
@@ -200,6 +234,7 @@ else
     -only-testing:CatchlineUITests/DeviceTests/testClockCalibration \
     -only-testing:CatchlineUITests/DeviceTests/testColdPressFirstWord \
     -only-testing:CatchlineUITests/DeviceTests/testOwnVoiceIsNotCaptioned
+  throw_away_if_someone_talked
 fi
 
 # ---- the app's own logs (the record; the hub's copy is a fallback) -----------------------------
