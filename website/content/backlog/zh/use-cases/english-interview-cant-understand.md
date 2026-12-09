@@ -64,7 +64,7 @@ status: backlog
 | 说得太快 | Could you say that a little more slowly, please? |
 | 听清了，没懂意思 | Could you rephrase the question? |
 | 有个词不认识 | I'm not familiar with that term. What does it mean here? |
-| 题目太长 | There were a few parts there. Which one should I start with? |
+| 题目太长 | There were a few parts to that question. Which one should I start with? |
 | 声音断了 | The audio cut out for a second. Could you say the last part again? |
 | 想确认理解 | Just to make sure, are you asking about how I handled the conflict? |
 | 要时间想 | That's a good question. Let me think for a moment. |
@@ -120,13 +120,13 @@ status: backlog
 
 先问，公司明确同意了再用。各家规定差别很大，2026 年 12 月 9 日查到的几个例子：
 
-- **LinkedIn** 请候选人不要在实时面试中用 AI，除非招聘团队事先说明可以。
+- **LinkedIn** 请候选人不要在实时面试中用 AI，除非招聘团队事先说明，这个岗位的面试可以用。
 - **College Board** 要求实时面试不用 AI 辅助工具，也不用第三方录制软件。
 - **Berkshire Hathaway GUARD** 不许候选人录制或转写面试，除非事先拿到书面同意；想用转写或辅助工具的，要提前申请。
 
-你觉得只是看字幕，公司可能会把它算成转写或 AI 工具。可以这样写邮件问：
+你觉得只是看字幕，公司可能会把它算成转写或 AI 工具。写邮件问的时候，把声音要发到网上处理也说清楚：
 
-> English is my second language. May I use a live caption app on my phone during the interview? It shows your questions as text with a Chinese translation. It does not suggest answers. If this is not allowed, I completely understand.
+> English is my second language. May I use a live caption app on my phone during the interview? It sends the audio to an online service and shows your questions as text with a Chinese translation. It does not suggest answers. If this is not allowed, I completely understand.
 
 回复说不行，或者一直没回复，就不用。改成问 Would it be possible to have the questions in the chat as well? 有听力方面的需要，也在这封邮件里说明，请公司安排。
 

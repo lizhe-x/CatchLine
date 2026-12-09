@@ -34,6 +34,9 @@ sources:
   - url: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060844
     title: "Zoom 支持：以其他语言查看字幕（英文）"
     checked: 2026-12-09
+  - url: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059081
+    title: "Zoom 支持：开启和设置翻译字幕（英文）"
+    checked: 2026-12-09
   - url: https://apps.apple.com/cn/app/catchline/id6821463028
     title: "App Store：CatchLine"
     checked: 2026-12-09
@@ -96,7 +99,7 @@ status: backlog
 - **笔记分两栏。** 左边记听到的关键词，中英混着写都行；右边画问号，写下讲义页码，课后补。
 - **别抄整句。** 讲义上有的不用抄，把精力留给老师嘴里多说的那些。
 - **当场问一句。** Could you explain that last point again? 不想当众问，下课走到讲台前问。
-- **小组讨论先占一句。** 先说 Can I check I understood the question? 让同学帮你把题目理清。
+- **小组讨论先占一句。** 先说 Can I check that I understood the question? 让同学帮你把题目理清。
 
 可以和一位同学约好，课后花十分钟对笔记。你补他漏的，他补你漏的，两个人都不白帮忙。
 
@@ -105,7 +108,7 @@ status: backlog
 网课比教室好办：能开字幕，能暂停，录播还能放慢。按这个顺序试：
 
 1. **平台自带的字幕。** 在播放器里找 CC 或字幕按钮。没有的话，问老师能不能打开。
-2. **Zoom 直播课。** 点「显示字幕」旁边的向上箭头，打开「翻译」，选简体中文。这一项要学校账号有翻译字幕才会出现。
+2. **Zoom 直播课。** 点「显示字幕」旁边的向上箭头，打开 Translation（翻译），选简体中文。学校账号有翻译字幕才会出现这一项，Zoom 也提醒，有些高校账号用不了。
 3. **在 Chrome 里看的录播。** 在 Chrome 的「设置 › 无障碍功能」里打开「实时字幕」，再打开「实时翻译」，选目标语言。
 4. **Windows 11 电脑。** 按 Windows 键 + Ctrl + L 打开实时字幕。要翻成简体中文，得是 Windows 11 AI+ 电脑，系统 24H2 或更高。
 
@@ -117,7 +120,7 @@ status: backlog
 
 先问老师，同意了再用。有的学校把自动转写和录音放在一起管。南卫理公会大学写明，录音录像包括 AI 生成的文字稿，要先拿到老师的书面许可；耶鲁公共卫生学院也要求，录制课程内容之前先拿到书面许可。你的学校怎么规定，看课程大纲（syllabus）。可以这样问：
 
-> May I use a live caption app on my phone in class? It turns speech into text with a Chinese translation. I would only use it for my own study.
+> May I use a live caption app on my phone in class? It sends the audio to an online service and shows the text with a Chinese translation. I would only use it for my own study.
 
 老师同意以后，CatchLine 可以这样用：
 
@@ -147,7 +150,7 @@ status: backlog
 课前先看讲义、听一遍术语的发音，课中抓结构词和重点，课后当天补漏。再去找学校的学术英语辅导和老师的答疑时间。
 
 **留学听不懂网课怎么办？**
-先开平台自带的字幕，再试 Chrome 的实时字幕和实时翻译。录播放慢到 0.75 倍速。也可以让电脑外放，把 iPhone 放在旁边用 CatchLine 看中文字幕，戴着耳机手机就听不到。
+先开平台自带的字幕，再试 Chrome 的实时字幕和实时翻译。录播放慢到 0.75 倍速。也可以让电脑外放，把 iPhone 放在旁边用 CatchLine 看中文字幕，戴着耳机手机就听不到。直播课和教室里一样，先问老师。
 
 **上课可以录音吗？**
 看学校和老师的规定，不少学校要求事先取得许可。先查课程大纲，再发邮件问，拿到同意再录，也不要传给别人。

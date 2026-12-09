@@ -74,13 +74,13 @@ status: backlog
 
 | 软件 | 怎么开（电脑端） | 条件 |
 |---|---|---|
-| Zoom | 点「显示字幕」旁边的向上箭头，打开「翻译」，选简体中文，保存 | 主持人的套餐里有翻译字幕，或买了附加功能 |
-| Teams | 「更多操作」里进「RTT」，打开「实时字幕」，再到描述文字设置里选「翻译为」 | 组织者有 Teams 高级版或 Microsoft Copilot 许可证，全场都能用；或者你自己有许可证 |
-| 腾讯会议 | 「应用」里点「开启字幕」，再点字幕区域右上角的「翻译」；可以同时显示双语 | 专业版及以上不限时；主持人要允许成员使用字幕 |
+| Zoom | 点「显示字幕」旁边的向上箭头，打开 Translation（翻译），选简体中文，再点 Save（保存） | 主持人的套餐里有翻译字幕，或买了附加功能 |
+| Teams | 「更多操作」里进「RTT」，打开「实时字幕」，再到描述文字设置里选「翻译为」 | 组织者有 Teams 高级版或 Copilot 许可证，全场都能用；或者你自己有许可证 |
+| 腾讯会议 | 「应用」里点「开启字幕」，再点字幕区域右上角的「翻译」；可以同时显示双语 | 专业版、商业版、企业版、教育版等付费或机构版本；主持人要允许成员使用字幕 |
 
 点开没有翻译这一项，多半是账号没有这个功能，不是你点错了。这时先开英文字幕，看着字听也比光听容易。公司已经开通的，就用自带的，不用另装东西。
 
-动手前还有一步：确认会议的口语设成了英语。口语选错，字幕会整段乱掉。
+动手前还有一步：确认会上说的语言选的是英语。这一项选错，字幕会整段乱掉。
 
 ## 听不懂的时候，英文怎么说？
 
@@ -92,7 +92,7 @@ status: backlog
 | 说得太快 | Could you slow down a little, please? |
 | 每个词都听见了，意思没懂 | Could you put that another way? |
 | 只漏了一个数字或日期 | I missed the date. Was it the 13th or the 30th? |
-| 想确认理解对不对 | Let me check I got this right. You want us to ship first, and test later? |
+| 想确认理解对不对 | Let me check I got this right. You want us to ship first and test later, right? |
 | 不想打断全场 | Could you drop that in the chat? |
 | 当场答不上来 | Let me look into it and get back to you by tomorrow. |
 
