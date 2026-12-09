@@ -1080,6 +1080,24 @@
 - G18（听障者的电话字幕）要特别小心：美国合资格的听障用户可以免费用 IP CTS 服务（InnoCaption、CaptionCall、ClearCaptions、Rylo、Rogervoice），页面要先告诉他们这一点，见 [competitors.md](competitors.md)。
 - G03、G07、G08 都绕不开「同一台 iPhone 的通话」：iOS 不允许 App 听到本机通话，而 iPhone 自带的实时字幕和电话实时翻译可以。这几页第一句就要说清楚谁能做什么。
 
+### 4.1 中文问题组 → 页面
+
+中文文章（`/zh/…`）用这张表，一组一页。问法在 [china-channels.md](china-channels.md) 第 5.2 节，编号 `Z-` 加那张表的序号，一条问法只进一组。组号 `ZG` 加两位数字，从 `ZG01` 往后排；状态的写法同上。发布前这一组必须有行：`publish_from_backlog.py` 按「问题编号」一格找组，再改「页面」和「状态」两格。
+
+| 组 | 主问题（中文） | 页面 | 栏目 | 优先 | 问题编号 | 状态 |
+|---|---|---|---|---|---|---|
+| ZG01 | 英文会议听不懂怎么办 | `/zh/use-cases/english-meeting-cant-follow` | 场景 | P0 | Z-001, Z-002, Z-004, Z-007, Z-008, Z-011, Z-012 | 排期 2026-12-14 上线（从库存 A-036，2026-12-09 核对） |
+| ZG02 | zoom实时翻译英文成中文字幕 | `/zh/guides/zoom-chinese-translated-captions` | 教程 | P0 | Z-043, Z-041, Z-044, Z-045, Z-048 | 排期 2026-12-22 上线（从库存 A-037，2026-12-09 核对） |
+| ZG03 | Teams实时字幕怎么变成中文 | `/zh/guides/teams-live-captions-chinese` | 教程 | P0 | Z-050, Z-051, Z-053, Z-055, Z-056 | 排期 2026-12-23 上线（从库存 A-038，2026-12-09 核对） |
+| ZG04 | 腾讯会议实时翻译功能怎么用 | `/zh/guides/tencent-meeting-live-translation` | 教程 | P0 | Z-031, Z-032, Z-030, Z-038, Z-039 | 排期 2026-12-17 上线（从库存 A-039，2026-12-09 核对） |
+| ZG05 | iphone实时字幕能翻译吗 | `/zh/learn/iphone-live-captions-translate-chinese` | 问答 | P0 | Z-125, Z-126, Z-130, Z-129, Z-127 | 排期 2026-12-16 上线（从库存 A-040，2026-12-09 核对） |
+| ZG06 | airpods实时翻译国行用不了 | `/zh/learn/airpods-live-translation-china` | 问答 | P0 | Z-144, Z-145, Z-146, Z-147 | 占题 A-041 |
+| ZG07 | 苹果实时翻译国行能用吗 | `/zh/learn/iphone-live-translation-china-model` | 问答 | P0 | Z-137, Z-138, Z-140, Z-133, Z-135 | 占题 A-042 |
+| ZG08 | 英文面试听不懂怎么办 | `/zh/use-cases/english-interview-cant-understand` | 场景 | P0 | Z-065, Z-064, Z-066, Z-067, Z-070, Z-077 | 排期 2026-12-21 上线（从库存 A-043，2026-12-09 核对） |
+| ZG09 | 留学生上课听不懂怎么办 | `/zh/use-cases/overseas-class-cant-follow` | 场景 | P0 | Z-151, Z-150, Z-152 | 排期 2026-12-24 上线（从库存 A-044，2026-12-09 核对） |
+| ZG10 | 同声传译软件哪个好 | `/zh/compare/simultaneous-interpretation-apps` | 对比 | P0 | Z-113, Z-107, Z-111, Z-112, Z-103, Z-118 | 排期 2026-12-15 上线（从库存 A-045，2026-12-09 核对） |
+| ZG11 | 面对面翻译软件哪个好 | `/zh/compare/face-to-face-translation-apps` | 对比 | P0 | Z-088, Z-089, Z-078, Z-079, Z-081 | 排期 2026-12-18 上线（从库存 A-046，2026-12-09 核对） |
+
 ---
 
 ## 5. 基线测试题（AI 推不推荐我们）

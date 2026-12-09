@@ -1,6 +1,6 @@
 ---
 name: website-article
-description: 给 CatchLine 官网（catchlineapp.com）写新的 SEO / GEO 文章的完整做法：先找真实用户想要实时字幕、通话字幕、翻译或听力帮助时会怎么问 AI 和搜索引擎（Google 联想、People also ask、Reddit、竞品 App Store 评论、AI 追问），从里面挑现有页没答过的问题当标题，照规矩只写英文，自动检查，登记问题库和台账；也管文章库存（website/content/backlog/）和每个工作日从库存排期自动上线。只要是给官网加文章、写库存、补内容、做 SEO、做 GEO、找用户怎么问、排期上线，就用这个 skill。
+description: 给 CatchLine 官网（catchlineapp.com）写新的 SEO / GEO 文章的完整做法：先找真实用户想要实时字幕、通话字幕、翻译或听力帮助时会怎么问 AI 和搜索引擎（Google 联想、People also ask、Reddit、竞品 App Store 评论、AI 追问），从里面挑现有页没答过的问题当标题，照规矩写英文或中文，自动检查，登记问题库和台账；也管文章库存（website/content/backlog/）和每个工作日从库存排期自动上线。只要是给官网加文章、写库存、补内容、做 SEO、做 GEO、找用户怎么问、排期上线，就用这个 skill。
 ---
 
 # 官网新文章：从用户真实问法到上线
@@ -10,7 +10,7 @@ description: 给 CatchLine 官网（catchlineapp.com）写新的 SEO / GEO 文�
 ## 先记住六条
 
 1. **一个问题只写一页**，开头 2～3 句直接给出完整答案。已经上线的页不删、不改；要补内容就**新写**一页。
-2. **只写英文**，放 `website/content/en/<栏目>/<网址名>.md`。
+2. **英文和中文两条线**（负责人 2026-12-09 定）。英文放 `website/content/en/<栏目>/<网址名>.md`，中文放 `website/content/zh/…`。下面各步按英文写；中文不一样的地方都在最后「中文文章」一节。
 3. **只写真的**：不编数字、评价、用户故事；没实测的说法照样写成正式版的样子，但**只**记进文件头 `verify`（内部用，不上页面）。对比别家要公道，对方的长处照写，带官方出处和核对日期。
 4. **按已上线写**：页面上不写「not yet」「coming soon」「planned」「in a future update」这类字。真做不到的写「can't」「doesn't」，再告诉读者该怎么办。
 5. **CatchLine 的红线**（plan.md 第 5 条，脚本会查一部分）：
@@ -18,17 +18,19 @@ description: 给 CatchLine 官网（catchlineapp.com）写新的 SEO / GEO 文�
    - 不说医疗级、法律级、100% 准确；不说能代替口译、CART 字幕员或助听器；不建议在紧急情况下依赖它（紧急情况打 911 或当地急救电话，美国听障用户可用 IP CTS 和 711 中继）。
    - 不冒充 Apple，不提语音服务商的名字。
    - 写给听障人群的内容格外谨慎：不夸大、不煽情，用「deaf or hard of hearing」「people with hearing loss」，不用「hearing impaired」「suffers from」。合资格的美国用户，先告诉他们免费的 IP CTS 电话字幕服务（InnoCaption、CaptionCall、ClearCaptions、Rylo、Rogervoice）。
-6. **节奏**：每个工作日上线 1 篇。平时提前核对一批、排上日期，到日子由 AWS 上的定时任务自己上线（第 7 步）。
+6. **节奏**：每个工作日英文、中文各上线 1 篇，各排各的。平时提前核对一批、排上日期，到日子由 AWS 上的定时任务自己上线（第 7 步）。
 
 ## 文件放哪（官网生成器 `website/tools/build_site.py` 也读这里）
 
 ```
 website/content/
   _template.md                       文章模板（文件头格式和 build_site.py 约定好，不要改字段名）
+  _template.zh.md                    中文文章模板
   en/<栏目>/<网址名>.md               已上线或已排期的英文页；网址 = /<栏目>/<网址名>
   backlog/
     ledger.md                        库存台账：每篇一行，防重复
     en/<栏目>/<网址名>.md             库存：写好、没排期；生成器不读这个目录
+  zh/…、backlog/zh/…                 中文文章，同样的路径；上线网址是 /zh/<栏目>/<网址名>
 docs/marketing/
   questions.md                       问题库（问法、出处、问题组 → 页面）
   competitors.md                     竞品资料（官方出处 + 核对日期）
@@ -148,6 +150,25 @@ python3 -I .claude/skills/website-article/scripts/find_questions.py --reviews --
 3. 每篇一条命令登记并排期：`... publish /guides/xxx --zh-title "中文标题" --on next`（`next` = 已排的最后一天之后的下一个工作日；也可以写具体日期）。它挪文件进 `en/`、写 `publish_on`、`updated`、`checked`、`status: approved`，在网站地图总表同栏目最后一行后面加一行（列和总表一样：网址、栏目、类型、问题组、英文标题、中文标题、一句话说明、上级、状态 `草/无`、最后更新；一句话说明用 `description`，超过 20 个词就用主问题）、在问题库第 4 节那组写上网址和日期、把 `verify` 抄进 `docs/marketing/launch-checks.md`、台账写「排期 <日期>」，最后跑检查。网站地图总表还没建好时它会停下。
 4. 本地生成看一眼：`build_site.py --out <临时目录> --as-of <某个将来的日子>` 应该多出那天以前排的页（栏目首页、sitemap、llms.txt 里也有），`audit_site.py --site <临时目录>` 0 条。报 `links-rule`（没链别的文章）时，在 `website/content/en/` 里给这篇补一条链向同一天或更早上线的文章，再跑 `lint_article.py`。
 5. 提交、推送、开 PR，合进 main 后部署。
+
+## 中文文章
+
+选题、查事实、诚实对比、复核、排期都和英文一样。不一样的只有这些（规矩原文和全部限制：[website-seo.md](../../../docs/marketing/website-seo.md) 第 5.8 节，照模板 [_template.zh.md](../../../website/content/_template.zh.md) 写）：
+
+- **不是翻译英文文章**：从中文读者自己的问法选题。主问题从 [china-channels.md](../../../docs/marketing/china-channels.md) 第 5.2 节挑，编号 `Z-` 加序号；新问法用那一节开头写的百度、360 联想接口找，接着往表里加。
+- **先占题**（主会话做）：`backlog/ledger.md` 加一行，网址写 `/zh/<栏目>/<网址名>`；[questions.md](../../../docs/marketing/questions.md) 第 4.1 节加一行 `ZG..` 组，「问题编号」写全这篇用到的 `Z-` 编号。
+- **文件**：`website/content/backlog/zh/<栏目>/<网址名>.md`，`lang: zh`。文件里的 `path`、`related`、正文链接**都不写 `/zh`**；只能链到有中文版的页（主要页面都有；中文文章和中文核心词主页要已经上线）。
+- **数字**：标题 30 个汉字以内；description 50～75 字；开头答案 80～150 字；每节 150～500 字；全页至少 700 字；常见问题 3～6 条，标题就叫「常见问题」「下一步」。
+- **定义**原样加粗一次：「CatchLine 是一款 iPhone App，……」（模板里有）；小框写 `> **适合谁：** …`、`> **不适合：** …`。
+- **不写价格；不用广告法禁的绝对词**（最好、最准、第一、唯一……，用户原话只能留在 `primary_question` 和常见问题的问题里，标题和小标题不行）；不提会议机器人，不暗示对方不知道。
+- **检查和发布**是同样两个脚本，网址带 `/zh`，不用 `--zh-title`：
+
+  ```bash
+  python3 -I .claude/skills/website-article/scripts/lint_article.py website/content/backlog/zh/learn/<新页>.md
+  python3 -I .claude/skills/website-article/scripts/publish_from_backlog.py publish /zh/learn/<新页> --on next
+  ```
+
+  `--on next` 是最后一篇**中文**之后的下一个工作日。第二篇中文上线起，每篇要链到一篇同一天或更早上线的中文文章（`links-rule`，做法同第 7 步第 4 条）。有对应的中文核心词主页（`/live-translation-app`、`/live-captions-app`、`/meeting-translation`、`/face-to-face-translation`）就链过去。
 
 ## 做完说什么
 

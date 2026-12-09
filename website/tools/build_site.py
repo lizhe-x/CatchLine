@@ -8,10 +8,15 @@ Usage (from anywhere):  python3 -I website/tools/build_site.py --out <folder> [-
 What it reads (all in this repo):
   website/pages/en|zh|es/*.html                      the 8 main pages (home, features, face-to-face-translation, pricing, download, faq,
                                                      about, website-privacy): English at /, Simplified Chinese at /zh/,
-                                                     Spanish at /es/ (main pages only, no articles yet)
+                                                     Spanish at /es/ (no articles there yet). Core keyword pages
+                                                     (PILLARS below) are here too, each only in the languages that
+                                                     have the file
   website/static/                                    styles, icons, App Store badges, share images
   website/content/en/<section>/<name>.md             published articles (Markdown + front matter, see
-                                                     website/content/_template.md); website/content/zh/ likewise
+                                                     website/content/_template.md)
+  website/content/zh/<section>/<name>.md             Chinese articles (_template.zh.md), at /zh/<section>/<name>. A
+                                                     page may exist in one language only; the same <section>/<name>
+                                                     in two languages is one page in two languages (hreflang pairs them)
   docs/marketing/website-sitemap.md                  page order (optional)
   infra/cdk.json                                     free / trial / paid allowances (optional, checked against
                                                      ALLOWANCE below when it is there)
@@ -30,7 +35,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{badge}}        the official "Download on the App Store" badge, linking to {{store}}
   {{get}}          the download block (get): QR code + badge on a computer, one wide "Download free" button on a
                    phone or iPad (CSS only, works without JavaScript); links to {{store}}, the QR code to ct=…qr
-  {{shot:NAME}}    address of the App Store screenshot static/shots/NAME.jpg (with its version, like asset_url)
+  {{shot:NAME}}    address of the app screenshot static/shots/NAME.jpg (with its version, like asset_url)
   {{definition}}   the one-sentence definition (DEFINITION), in the page's language
   {{price_monthly}} {{price_yearly}} {{price_yearly_per_month}}
   {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
@@ -75,6 +80,13 @@ LANGS = [('en', '', 'en', 'en'), ('zh-Hans', '/zh', 'zh', 'zh'), ('es', '/es', '
 CT = {'en': 'site-', 'zh-Hans': 'site-zh-', 'es': 'site-es-'}
 CORE = ['home', 'features', 'face-to-face-translation', 'pricing', 'download', 'faq', 'about', 'website-privacy']
 # face-to-face-translation: core keyword page K3 (docs/marketing/keywords.md), added with app 2.0.1 (Face to Face mode).
+# More core keyword pages: website/pages/<en|zh|es>/<slug>.html, built like a main page but only in the languages that
+# have the file (owner, 2026-12-09: Chinese first). Slug -> short name for the footer; a new one needs a line here.
+PILLARS = {
+    'live-translation-app': {'en': 'Live translation', 'zh-Hans': '实时翻译', 'es': 'Traducción en vivo'},  # K1
+    'live-captions-app': {'en': 'Live captions', 'zh-Hans': '实时字幕', 'es': 'Subtítulos en vivo'},  # K2
+    'meeting-translation': {'en': 'Meeting translation', 'zh-Hans': '会议翻译', 'es': 'Traducción de reuniones'},  # K4
+}  # Spanish: AI translation (website-seo.md 4)
 
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
 
@@ -418,6 +430,9 @@ AI_BOTS = ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Exte
 
 # IndexNow (indexnow.org): after each publish, indexnow.py tells Bing, Yandex, Naver, Seznam… which pages changed.
 # The key is public by design (served as /<key>.txt); it only proves the ping comes from the site owner.
+# 百度搜索资源平台 (ziyuan.baidu.com) site ownership tag, on the home pages only (added 2026-12-09; site there is
+# https://www.catchlineapp.com, which redirects here). Public by design. Keep it: Baidu re-checks it.
+BAIDU_VERIFY = 'codeva-u315lzShgq'
 INDEXNOW_KEY = '3c0f2b7e9a5d4c18b6e1f07a92d4c5e3'  # gitleaks:allow (public by design, served as /<key>.txt)
 
 LOGO = '/icon/catchline-512.png'
@@ -442,6 +457,17 @@ def url_of(prefix, path):
 
 def core_path(page):
     return '/' if page == 'home' else f'/{page}'
+
+
+def pillars(lang):
+    """The core keyword pages this language has, in PILLARS order."""
+    folder = next(f for c, _, f, _ in LANGS if c == lang)
+    return [p for p in PILLARS if (PAGES / folder / f'{p}.html').is_file()]
+
+
+def default_url(lang_urls):
+    """x-default: the English page, or for a page without one the first language of LANGS that has it."""
+    return next(lang_urls[c] for c, _, _, _ in LANGS if c in lang_urls)
 
 
 def width(s):
@@ -551,7 +577,7 @@ def get(lang, href, where=''):
 
 
 def shot_url(name):
-    """{{shot:NAME}}: static/shots/NAME.jpg, a real App Store screenshot (598 x 1300)."""
+    """{{shot:NAME}}: static/shots/NAME.jpg, a real app screenshot (598 x 1300; tools/website-shots)."""
     if not (STATIC / 'shots' / f'{name}.jpg').is_file():
         problems.append(f'{{{{shot:{name}}}}} needs static/shots/{name}.jpg')
         return ''
@@ -790,7 +816,7 @@ def clean_md(body):
 
 def head_links(lang_urls, canonical, md_url):
     h = ''.join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{u}">\n' for c, u in lang_urls.items())
-    h += f'<link rel="alternate" hreflang="x-default" href="{SITE}{lang_urls["en"]}">\n'
+    h += f'<link rel="alternate" hreflang="x-default" href="{SITE}{default_url(lang_urls)}">\n'
     h += f'<link rel="canonical" href="{SITE}{canonical}">\n'
     if md_url:
         h += f'<link rel="alternate" type="text/markdown" href="{SITE}{md_url}">\n'
@@ -874,8 +900,8 @@ def ld_script(graph):
     return f'<script type="application/ld+json">{ld}</script>\n'
 
 
-# Languages that have articles today (set by build() from the content it publishes). Articles are written in English
-# only (website-article skill), so /zh and /es link to the English /articles page until they have their own.
+# Languages that have articles today (set by build() from the content it publishes). A language without any links to
+# the English /articles page until it has its own (Spanish today; Chinese until its first article is live).
 ARTICLE_LANGS = set()
 ARTICLES_TEXT = {
     'en': {'title': 'Articles', 'lede': 'Every article on the CatchLine website, newest first.', 'by_section': 'By section',
@@ -984,7 +1010,9 @@ def footer(lang, prefix, sections_here, page_ct='site'):
     """Footer: product pages, the section homes this language has, the pages on catchline.deskfox.cn, the download
     block (small QR code on a computer, the button on a phone), languages."""
     u = UI[lang]
-    prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{u[k]}</a>' for k in ('features', 'face-to-face-translation', 'pricing', 'download', 'faq'))
+    names = {**u, **{k: v[lang] for k, v in PILLARS.items()}}
+    prod = ''.join(f'<a href="{url_of(prefix, core_path(k))}">{names[k]}</a>'
+                   for k in ('features', 'face-to-face-translation', *pillars(lang), 'pricing', 'download', 'faq'))
     learn = ''.join(f'<a href="{url_of(prefix, "/" + s + "/")}">{SECTION_TEXT[lang][s][0]}</a>'
                     for s in SECTION_KEYS if s and s in sections_here)
     art = articles_link(lang, prefix)
@@ -1033,7 +1061,9 @@ def page_html(lang, title, desc, canonical, lang_urls, md_url, graph, body, kind
     """One whole page: head, top bar, body, footer. head_first goes right after the viewport tag (home_redirect)."""
     t = (f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
          '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-         + head_first +
+         + head_first
+         + (f'<meta name="baidu-site-verification" content="{BAIDU_VERIFY}">\n'
+            if canonical in {url_of(p, '/') for _, p, _, _ in LANGS} else '') +
          f'<title>{esc(title)}</title>\n'
          + (f'<meta name="description" content="{esc(desc)}">\n' if desc else '')
          + head_links(lang_urls, canonical, md_url)
@@ -1220,7 +1250,10 @@ def sitemap_order():
     if not SITEMAP_MD.is_file():
         return {}
     rows = re.findall(r'^\| `([^`]+)` \|', SITEMAP_MD.read_text(encoding='utf-8'), re.M)
-    return {p: n for n, p in enumerate(rows)}
+    order = {}
+    for n, p in enumerate(rows):  # a Chinese article has a row of its own, /zh/...; pages here are keyed without /zh
+        order.setdefault(re.sub(r'^/zh(?=/)', '', p), n)
+    return order
 
 
 def section_of(path):
@@ -1369,7 +1402,8 @@ def hub_page(sec, lang, prefix, members, subhubs, lang_urls, sections_here):
             f'<p class="meta">{u["updated"]}: <time datetime="{updated}">{fmt_date(updated, lang)}</time> · {u["team"]}</p>\n'
             '</article></main>')
     graph = site_ld(lang, prefix) + [
-        {'@type': 'CollectionPage', 'name': label, 'url': SITE + me, 'inLanguage': lang, 'description': line},
+        {'@type': 'DefinedTermSet' if sec == 'glossary' else 'CollectionPage', 'name': label, 'url': SITE + me,
+         'inLanguage': lang, 'description': line},
         crumbs_ld(crumbs + [(label, me)])]
     title = f'{label} | {NAME}'
     page = page_html(lang, title, line, me, lang_urls, md_url_of(me), graph, body, 'website',
@@ -1414,13 +1448,15 @@ def build(dst):
     ARTICLE_LANGS.clear()
     ARTICLE_LANGS.update(c for c in sections_here if sections_here[c])
 
+    def langs_with(path):
+        """{lang: url} of every language this article or section home exists in."""
+        sec = path.strip('/') if path.endswith('/') else None
+        return {c: url_of(p, path) for c, p, _, _ in LANGS if c in pages.get(path, {}) or sec in sections_here[c]}
+
     # ---- content pages
     for path in sorted(pages, key=lambda p: (order.get(p, 10_000), p)):
         langs_here = pages[path]
-        lang_urls = {lang: url_of(prefix, path) for lang, prefix, _, _ in LANGS if lang in langs_here}
-        if 'en' not in lang_urls:
-            problems.append(f'{path}: no English version')
-            continue
+        lang_urls = langs_with(path)
         for lang, prefix, _, _ in LANGS:
             if lang not in langs_here:
                 continue
@@ -1435,14 +1471,9 @@ def build(dst):
     # ---- section home pages the content doesn't have
     for sec in [s for s in SECTION_KEYS if s]:
         hub = '/' + sec + '/'
-        if hub in pages:
-            continue
-        have = [c for c, _, _, _ in LANGS if sec in sections_here[c]]
-        if 'en' not in have:
-            continue
-        lang_urls = {c: url_of(p, hub) for c, p, _, _ in LANGS if c in have}
+        lang_urls = langs_with(hub)
         for lang, prefix, _, _ in LANGS:
-            if lang not in have:
+            if lang not in lang_urls or lang in pages.get(hub, {}):  # no articles there, or it has its own index.md
                 continue
             members = [e for e in published[lang] if e[3] == sec and e[0] != lang_urls[lang]]
             subs = [s for s in SECTION_KEYS if s.startswith(sec + '/') and s in sections_here[lang]]
@@ -1457,8 +1488,15 @@ def build(dst):
 
     # ---- main pages
     core_entries = {c: [] for c, _, _, _ in LANGS}
+    page_langs = {page: [c for c, _, _, _ in LANGS if page in CORE or page in pillars(c)] for page in CORE + list(PILLARS)}
     for lang, prefix, folder, _ in LANGS:
-        for page in CORE:
+        for f in sorted((PAGES / folder).glob('*.html')):
+            if f.stem not in page_langs:
+                problems.append(f'{f.relative_to(REPO)}: neither a main page (CORE) nor a core keyword page (PILLARS): '
+                                'add it to build_site.py')
+        for page in page_langs:
+            if lang not in page_langs[page]:
+                continue  # a core keyword page this language doesn't have
             src = PAGES / folder / f'{page}.html'
             if not src.is_file():
                 problems.append(f'missing {src.relative_to(REPO)}')
@@ -1469,7 +1507,7 @@ def build(dst):
             main = re.search(r'<main\b.*?</main>', raw, re.S).group(0)
             main = re.sub(r'href="/(?!/)', f'href="{prefix}/', main) if prefix else main
             main = re.sub(r'<!--.*?-->', '', main, flags=re.S)
-            lang_urls = {c: url_of(p, core_path(page)) for c, p, _, _ in LANGS}
+            lang_urls = {c: url_of(p, core_path(page)) for c, p, _, _ in LANGS if c in page_langs[page]}
             me = lang_urls[lang]
             h1 = strip_tags(re.search(r'<h1[^>]*>(.*?)</h1>', main, re.S).group(1))
             graph = site_ld(lang, prefix)
@@ -1609,7 +1647,7 @@ def sitemap_xml(dst, published):
                 continue
             e = ls[lang]
             alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{ls[c][0]}"/>' for c, _, _, _ in LANGS if c in ls)
-            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{ls.get("en", e)[0]}"/>'
+            alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{default_url({c: x[0] for c, x in ls.items()})}"/>'
             lm = f'<lastmod>{e[4]}</lastmod>' if e[4] else ''
             rows.append(f'<url><loc>{SITE}{e[0]}</loc>{lm}{alts}</url>')
         name = f'sitemap-{lang.split("-")[0]}.xml'

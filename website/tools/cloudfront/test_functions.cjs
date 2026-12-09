@@ -36,6 +36,12 @@ const cases = [
   ['/guides', '301 /guides/'],
   ['/guides/', 'serve /guides/index.html'],
   ['/zh/guides', '301 /zh/guides/'],
+  ['/zh/learn', '301 /zh/learn/'],
+  ['/zh/learn/', 'serve /zh/learn/index.html'],
+  ['/zh/learn/some-article', 'serve /zh/learn/some-article.html'],
+  ['/zh/guides/troubleshooting', '301 /zh/guides/troubleshooting/'],
+  ['/zh/articles', 'serve /zh/articles.html'],
+  ['/zh/live-translation-app/', '301 /zh/live-translation-app'],
   ['/use-cases', '301 /use-cases/'],
   ['/compare', '301 /compare/'],
   ['/learn', '301 /learn/'],
@@ -86,6 +92,12 @@ for (const [uri, want] of cases) {
     fail++; console.log('FAIL www redirect');
   }
 }
+// Baidu's ownership file: 200 with the code on both hosts, and only for that exact address
+for (const host of ['www.catchlineapp.com', 'catchlineapp.com']) {
+  const r = req('/baidu_verify_codeva-u315lzShgq.html', host);
+  if (!(r.statusCode === 200 && r.body.data === 'd19cee248187c935c9a6cc511ff95192')) { fail++; console.log(`FAIL baidu file on ${host}`); }
+}
+if (req('/baidu_verify_other.html', 'www.catchlineapp.com').statusCode !== 301) { fail++; console.log('FAIL baidu: other address must redirect'); }
 // viewer-response: Link header on .md only
 const hcases = [
   ['/guides/export-transcript.md', 200, '<https://catchlineapp.com/guides/export-transcript>; rel="canonical"'],
@@ -104,5 +116,5 @@ for (const [uri, status, want] of hcases) {
   const got = res.headers.link && res.headers.link.value;
   if (got !== want) { fail++; console.log(`FAIL header ${uri}: got ${got}, want ${want}`); }
 }
-console.log(fail ? `${fail} failed` : `all ${cases.length + 1 + hcases.length} passed`);
+console.log(fail ? `${fail} failed` : `all ${cases.length + 4 + hcases.length} passed`);
 process.exit(fail ? 1 : 0);

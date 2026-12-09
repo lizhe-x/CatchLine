@@ -24,7 +24,8 @@ SITE = B.SITE
 HOST = SITE.split('//', 1)[1]
 LANG_PREFIX = {c: p for c, p, _, _ in B.LANGS}
 SECTIONS = ['use-cases', 'guides', 'compare', 'learn', 'glossary']
-CORE_PATHS = [B.core_path(p) for p in B.CORE]  # '/', '/features', ... '/website-privacy'
+# '/', '/features', ... '/website-privacy', and the core keyword pages ('/live-translation-app' ...)
+CORE_PATHS = [B.core_path(p) for p in B.CORE + list(B.PILLARS)]
 OLD_TAGLINE = re.compile(r'catch every word', re.I)
 
 CODES = {
@@ -32,7 +33,7 @@ CODES = {
     'canonical-missing': 'no <link rel="canonical">', 'canonical-many': 'more than one canonical',
     'canonical-not-self': 'canonical does not point at the page itself',
     'hreflang-missing-self': 'hreflang list does not include the page itself',
-    'hreflang-no-xdefault': 'no hreflang="x-default"', 'hreflang-xdefault-not-en': 'x-default is not the English page',
+    'hreflang-no-xdefault': 'no hreflang="x-default"', 'hreflang-xdefault-not-en': 'x-default is not the English page (or, without one, the first language that has the page)',
     'hreflang-target-missing': 'an hreflang points at a page that is not published',
     'hreflang-not-reciprocal': 'page A lists B, but B does not list A back (or the language code differs)',
     'html-lang-mismatch': '<html lang> differs from the page\'s own hreflang code',
@@ -72,7 +73,7 @@ CODES = {
     'links-rule': 'article does not link to /features, at least 1 other article and /download',
     'h2-no-question': 'no H2 is a question', 'thin': 'short article (under 300 English words / 600 Chinese characters)',
     'near-duplicate': 'two pages share much of their wording', 'img-no-alt': '<img> without alt / role="img" without a label',
-    'redline-hit': 'wording that website-seo.md 5.5 forbids (CatchLine red lines; read by hand)',
+    'redline-hit': 'wording that website-seo.md 5.5 forbids (CatchLine red lines; Chinese pages also 5.8; read by hand)',
     'tagline-in-title': '"Catch every word" in a title, heading, share title or share image text: titles use '
                         '"Catch every line." (website-seo.md 1, owner 2026-12-05)',
     'no-sources': 'compare/learn page with no outside source link',
@@ -334,24 +335,71 @@ REDLINES = [  # (regex, why) website-seo.md 5.5: always wrong wherever they appe
 ]
 # (trigger, why): a sentence with the trigger is wrong unless it also says no (doesn't, can't, isn't, 不, 不能 …)
 CLAIMS = [
-    (r'(?i)same (?:iPhone|phone|device)|同一台 ?(?:iPhone|手机|设备)', 'captions calls on the same iPhone'),
+    (r'(?i)same (?:iPhone|phone|device)', 'captions calls on the same iPhone'),
     (r'(?i)(?:made|built|endorsed|certified|approved) by (?:Apple|Soniox)|official (?:Apple|Soniox)|(?:Apple|Soniox)\W{0,3}s official'
-     r'|partner(?:ed)? with (?:Apple|Soniox)|(?:Apple|苹果|Soniox) ?(?:出品|官方|认可|合作)', 'presents CatchLine as Apple or Soniox'),
+     r'|partner(?:ed)? with (?:Apple|Soniox)', 'presents CatchLine as Apple or Soniox'),
 ]
+# ---- Chinese pages (website-seo.md 5.8; owner 2026-12-09). lint_article.py uses the same four lists for articles.
+ZH_CLAIMS = [  # like CLAIMS: allowed in a question, or in a sentence that says no
+    (r'(?i)^(?=.*(?:通话|电话|来电|FaceTime|微信语音|字幕)).*?(?:同一[台部] ?(?:iPhone|苹果手机|手机|设备)'
+     r'|本机(?:上的|的)?(?:通话|电话|来电)|(?:这[台部]|自己的?|你的?) ?(?:iPhone|手机)(?:上|里)?的?(?:通话|电话|来电))',
+     'captions calls on the same iPhone: iOS 不允许，写「不能」再给办法'),
+    (r'(?:任何|所有|每一?[通个])的?(?:电话|通话|来电).{0,12}(?:字幕|翻译|转写|文字)', '只有另一台设备上开外放的电话才行，不说「所有电话」'),
+    (r'(?i)(?:Apple|苹果(?:公司)?|Soniox) ?(?:出品|认可|认证|授权|推荐|合作|官方 ?(?:App|应用|软件|产品|合作|认证|推荐|授权|出品))',
+     '不冒充苹果或服务商；苹果自己的功能写「iPhone 自带的……」'),
+    (r'(?:代替|替代|取代|不再需要).{0,10}(?:口译|译员|人工翻译|专业翻译|同传|助听器|人工字幕|手语|CART)', '不说能代替口译、人工字幕、手语翻译或助听器'),
+    (r'^(?!.*(?:拨打|急救电话|120|110|119|911)).*紧急(?:情况|时刻|关头|时候)', '不建议在紧急情况下依赖它'),
+    (r'(?:提示|给出|生成|提供|告诉你).{0,4}(?:答案|怎么答|怎么回答)', '从不提示答案'),
+]
+ZH_NEG = re.compile(r'不|无法|没|未')
+ZH_NOT_NEG = re.compile(r'不用|不需要|不必|不仅|不但|不只|不光|不管|不论|不错|不同|不断|不过|差不多|没问题|没关系|(.)不\1')  # 不 that is no "no"
+ZH_REDLINES = [  # wrong wherever they appear
+    (r'医疗级|法律级|法庭级|司法级|百分之?百|100 ?% ?(?:准|正确|识别|听懂)|零(?:误差|错误|延迟)|0 ?延迟|一字不[差漏错落]|秒懂|完全听懂',
+     '不承诺准确度或效果'),
+    (r'(?:准确率|识别率|正确率).{0,10}\d+(?:\.\d+)? ?%', '不写准确率数字'),
+    (r'(?:\d+ ?[千万亿]|[几数成上百千][千万亿])多?(?:名|位|个)?(?:用户|人(?:在用|使用|都在|选择))', '不编人数'),
+    (r'聋哑|聋子|哑巴|残废|残疾(?!人?(?:联合会|法|证))|残障|正常人|健全人', '写「聋人」「听力不好的人」「听障者」「听力正常的人」'),
+    (r'(?:对方|别人|面试官|考官|同事|老板|领导|老师|其他人|旁人|参会者|大家|没有?人)[^。，；！？]{0,8}'
+     r'(?:不会(?:知道|发现|察觉|注意|看到|看出)|看不[到出见]|不知道你在?用|察觉不|发现不|没发现|知道你在用|看得出)'
+     r'|悄悄|偷偷|暗中|神不知鬼不觉|不被(?:发现|察觉)|不会被(?:发现|察觉|看)|防检测|作弊', '不暗示别人不知道你在用'),
+    (r'(?i)会议机器人|机器人.{0,6}(?:会议|入会|参会|进会|旁听)|[拉请让].{0,4}机器人|AI ?(?:参会|入会)助手|meeting bot', '不提会议机器人'),
+    (r'敬请期待|即将(?!开始|结束)|还没(?!有?(?:说完|讲完|听完|听清|听懂|看清|看完|反应|来得及|开始|开口|结束|轮到|到))|尚未|暂未|暂不|暂时(?:不|没)'
+     r'|目前还|正在开发|开发中|筹备中|(?:未来|后续|下个|下一个)(?:的)?(?:版本|更新)|以后会(?:支持|推出|加)|马上(?:推出|上线)|计划(?:推出|支持|上线|加入)',
+     '按已上线写；做不到就写「不能」「不支持」，再给办法'),
+    (r'必过|拿下 ?offer|再也不[怕用]', '不承诺结果'),
+]
+# Words the Chinese Advertising Law (广告法第九条) bans, and the hype words of website-seo.md 4.1. A question in the
+# user's own words (FAQ question) may hold them; the page's own sentences, titles and headings may not.
+ZH_ABSOLUTE = re.compile(
+    r'最(?:好|佳|准|快|强|优|专业|先进|高级|全面|全(?!部)|便宜|低价|靠谱|可靠|稳|受欢迎|流行|火|热门|流畅|智能|权威|实用|划算|方便|值得)'
+    r'|最大(?!的?(?:区别|不同|差别|限制|问题|缺点|好处|长处|坏处|难点|难处|障碍|字|音量))'
+    r'|(?:排名|排行|行业|业内|全国|国内|全球|世界|全网|市场|销量|下载量) ?第一'
+    r'|第一(?![步句次遍行段条项种页天轮屏张节章题问部份代位人时反语眼]|个(?!支持|能|可以|做到|实现|推出)|[，、：]|手)|(?i:No\. ?1\b)'
+    r'|唯一(?!的?例外)|首[个款家创](?!字)|独家|遥遥领先|领先|顶级|顶尖|国家级|世界级|极致|终极|史上|王者|之王|冠军|全网|绝对(?!值)|完美|万能'
+    r'|强大|无缝|革命性|颠覆|轻松搞定|黑科技|神器')
 NEG = re.compile(r"(?i)\b(?:no|not|isn't|doesn't|don't|can't|cannot|won't|never|without)\b|不|无法|没有|没法")
 # Apple's own features really do work on calls on the same iPhone; saying so is fair comparison, not a CatchLine claim.
 APPLE_FEATURE = re.compile(r'Live Captions|Live Translation|FaceTime|\bApple\b|实时字幕|实时翻译|苹果')
 
 
-def claim_hits(text):
+def claim_hits(text, zh=False):
     hits = []
-    for s in re.split(r'(?<=[.!?。！？])\s*', text):
-        for rx, why in CLAIMS:
-            if re.search(rx, s) and not NEG.search(s) and not s.rstrip().endswith(("?", "？")):
+    for s in re.split(r'(?<=[.!?。！？])\s*|\n' if zh else r'(?<=[.!?。！？])\s*', text):
+        no = ZH_NEG.search(ZH_NOT_NEG.sub('', s)) if zh else NEG.search(s)
+        for rx, why in ZH_CLAIMS if zh else CLAIMS:
+            if re.search(rx, s) and not no and not s.rstrip().endswith(("?", "？")):
                 if why.startswith('captions calls') and APPLE_FEATURE.search(s) and 'CatchLine' not in s:
                     continue
                 hits.append((why, s.strip()[:160]))
     return hits
+
+
+def own_words(raw):
+    """The text of a page without its FAQ questions (the user's words) and its list of sources (other sites' titles)."""
+    raw = re.sub(r'(<div class="qa"[^>]*>\s*)<h[23][^>]*>.*?</h[23]>', r'\1', raw, flags=re.S)
+    p = Page()
+    p.feed(re.sub(r'<section class="sources">.*?</section>', '', raw, flags=re.S))
+    return norm(' '.join([p.title or '', *p.metas.get('description', []), ''.join(p.text)]))
 
 
 def audit_local(site, out):
@@ -421,7 +469,7 @@ def audit_local(site, out):
         xd = [h for c, h in alts if c == 'x-default']
         if not xd:
             add('hreflang-no-xdefault', url)
-        elif lang_of_url(xd[0][len(SITE):]) != 'en':
+        elif xd[0] != SITE + next(p_ + strip_lang(url) for p_ in LANG_PREFIX.values() if p_ + strip_lang(url) in pages):
             add('hreflang-xdefault-not-en', url, xd[0])
         for c, h in alts:
             if not h.startswith(SITE) or h[len(SITE):] not in pages:
@@ -574,7 +622,12 @@ def audit_local(site, out):
             for m in re.finditer(rx, vis):
                 ctx = vis[max(0, m.start() - 50):m.end() + 50]
                 add('redline-hit', url, f'{why}: …{ctx}…')
-        for why, s in claim_hits(vis):
+        if zh:
+            own = own_words(p.raw)
+            for rx, why in ZH_REDLINES + [(ZH_ABSOLUTE, '广告法绝对化用语或吹嘘的词')]:
+                for m in re.finditer(rx, own):
+                    add('redline-hit', url, f'{why}: …{own[max(0, m.start() - 25):m.end() + 25]}…')
+        for why, s in claim_hits(vis, zh):
             add('redline-hit', url, f'{why}: {s}')
         if not is_content:
             continue
@@ -599,10 +652,10 @@ def audit_local(site, out):
             has_d = '/download' in tgt
             # "at least 1 other article" only once an article went live before this one: stock articles may only
             # link to pages already live on their own go-live day, so an article with no earlier article (the
-            # first one, for a start) cannot have such a link. Dates are the page's last <time> (go-live day).
+            # first one of its language, for a start) cannot have such a link. Dates are the page's last <time> (go-live day).
             if not has_g:
                 mine = (p.times[-1] if p.times else '')[:10]
-                if not any(is_article(strip_lang(q)) and strip_lang(q) != path
+                if not any(is_article(strip_lang(q)) and strip_lang(q) != path and lang_of_url(q) == lang
                            and (pages[q].times[-1] if pages[q].times else '9999')[:10] < mine for q in pages):
                     has_g = True
             if not (has_f and has_g and has_d):
@@ -807,9 +860,9 @@ def audit_live(site, pages, find):
         (SITE + '/404', 200, None), (SITE + '/404.html', 200, None),  # the 404 page itself, noindex
         (SITE + '/.env', 404, None), (SITE + '/wp-login.php', 404, None),
     ]
-    for sec in ('use-cases', 'guides', 'compare', 'learn', 'glossary'):
-        if (site / sec / 'index.html').is_file():
-            probes.append((SITE + '/' + sec, 301, SITE + '/' + sec + '/'))
+    for sec in [p + '/' + s for p in LANG_PREFIX.values() for s in SECTIONS]:
+        if (site / sec.lstrip('/') / 'index.html').is_file():
+            probes.append((SITE + sec, 301, SITE + sec + '/'))
     prows = []
     for url, want, final in probes:
         chain, cur = [], url

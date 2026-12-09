@@ -396,7 +396,7 @@ th { background: var(--paper); font-weight: 600; }
   .dl-shot { width: 260px; }
 }
 
-/* ---- features page: a row of real App Store screenshots; on a phone it scrolls sideways */
+/* ---- features page: a row of real app screenshots (tools/website-shots); on a phone it scrolls sideways */
 .shots-band { padding: 36px 0 8px; }
 .shots { list-style: none; margin: 0 -20px; padding: 4px 20px 16px; display: flex; gap: 16px; overflow-x: auto;
   scroll-snap-type: x mandatory; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch; }
