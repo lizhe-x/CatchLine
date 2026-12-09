@@ -907,15 +907,21 @@ struct OneHoldOneRowTests {
 
 // MARK: - Owner feedback round 2: haptics while recording, toggle, full-screen button
 
-/// Records what the capture setup asks of the audio session.
-final class FakeSession: RecordingSession {
+/// Records what the app asks of the audio session (`log`: everything, in order).
+nonisolated final class FakeSession: RecordingSession, @unchecked Sendable {
     var categories: [AVAudioSession.Category] = []
     var allowCalls: [Bool] = []
     var allowHapticsAndSystemSoundsDuringRecording = false
+    var log: [String] = []
 
     func setCategory(_ category: AVAudioSession.Category, mode: AVAudioSession.Mode, options: AVAudioSession.CategoryOptions) throws {
         categories.append(category)
+        log.append(category == .record ? "record" : "playAndRecord")
     }
+
+    func activate() throws { log.append("activate") }
+    func deactivate() throws { log.append("deactivate") }
+    func forceSpeaker() { log.append("speaker") }
 
     func setAllowHapticsAndSystemSoundsDuringRecording(_ inValue: Bool) throws {
         allowCalls.append(inValue)

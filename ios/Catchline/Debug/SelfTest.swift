@@ -323,12 +323,8 @@ nonisolated final class ScenarioAudioSource: AudioSource, @unchecked Sendable {
     }
 
     func start(onEvent: @escaping @Sendable (AudioCaptureEvent) -> Void) throws {
-        if loudspeaker {
-            // Face to face in the simulator: playback needs an active session.
-            let session = AVAudioSession.sharedInstance()
-            try AudioRoute.useLoudspeaker(session)
-            try session.setActive(true)
-        }
+        // Face to face in the simulator: playback needs an active session.
+        if loudspeaker { try SharedAudio.shared.microphoneWillStart(loudspeaker: true) }
         lock.withLock { running = true }
         let chunkMs = 100.0
         let start = SelfTest.nowMs()
@@ -351,6 +347,10 @@ nonisolated final class ScenarioAudioSource: AudioSource, @unchecked Sendable {
     func stop() {
         lock.withLock { running = false }
         feed.setGrid(nil)
+        if loudspeaker {
+            SharedAudio.shared.microphoneWillStop()
+            SharedAudio.shared.microphoneDidStop()
+        }
         SelfTest.mark("audio.stop")
     }
 }

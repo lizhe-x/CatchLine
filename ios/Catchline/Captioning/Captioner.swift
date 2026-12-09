@@ -96,8 +96,7 @@ final class Captioner {
     }
 
     private(set) var isFaceToFace = false
-    /// Between a successful `start` and `stop` (status may still be `.idle`
-    /// for a moment while the first stream connects).
+    /// From `start` (the microphone may still be opening) to `stop`.
     var isRunning: Bool { wantRunning }
     /// The stream config in effect (the next stream opens with it).
     private(set) var config: SonioxConfig?
@@ -150,6 +149,10 @@ final class Captioner {
     /// quiet and far-away voices (a phone on speaker) still count.
     static let soundRMS = 0.006
 
+    /// Tests replace these (no microphone, no system prompt).
+    @ObservationIgnored var makeSource: (_ loudspeaker: Bool) -> AudioSource = { Captioner.microphone(loudspeaker: $0) }
+    @ObservationIgnored var requestMicrophone: () async -> Bool = { await MicrophonePermission.request() }
+
     init(api: APIClient) {
         self.api = api
     }
@@ -182,15 +185,16 @@ final class Captioner {
     @discardableResult
     func start(config newConfig: SonioxConfig, faceToFace: Bool, twoWayFallback fallback: SonioxConfig?,
                keepTranscript: Bool = false, openTalkWindow: Bool = false) async -> Int? {
-        guard !wantRunning else { return nil }
+        guard !wantRunning, status != .stopping else { return nil }
         #if DEBUG
         SelfTest.mark("captions.start_requested", ["faceToFace": faceToFace, "holdStart": openTalkWindow])
         #endif
-        guard await MicrophonePermission.request() else {
+        guard await requestMicrophone() else {
             status = .error
             message = String(localized: "Microphone access is off. Turn it on in Settings → CatchLine.")
             return nil
         }
+        guard !wantRunning else { return nil } // a second tap while iOS answered
 
         if !keepTranscript || startedAt == nil {
             transcript.reset()
@@ -210,6 +214,7 @@ final class Captioner {
         endedAt = nil
         message = nil
         wantRunning = true
+        status = .starting // at once: the microphone takes a moment to open
 
         let (events, continuation) = AsyncStream.makeStream(of: PumpItem.self)
         audioContinuation = continuation
@@ -222,20 +227,6 @@ final class Captioner {
             nextMarker += 1
             continuation.yield(.openAtStart) // ahead of the first chunk
         }
-        let source = Self.makeSource(loudspeaker: faceToFace)
-        do {
-            try source.start { continuation.yield(.capture($0)) }
-        } catch {
-            wantRunning = false
-            holding = false
-            audioContinuation = nil
-            status = .error
-            message = String(localized: "Couldn’t start the microphone: \(error.localizedDescription)")
-            return nil
-        }
-        self.source = source
-        UIApplication.shared.isIdleTimerDisabled = true
-
         // Only the pump sends audio, so chunks always go out in order.
         pumpTask = Task { [weak self] in
             for await item in events {
@@ -251,6 +242,27 @@ final class Captioner {
                 }
             }
         }
+        runTask = nil
+
+        let source = makeSource(faceToFace)
+        self.source = source
+        do {
+            // Off the main thread: the talk bar (or Start) must react at once.
+            try await SharedAudio.shared.run { try source.start { continuation.yield(.capture($0)) } }
+        } catch {
+            guard self.source === source else { return nil } // stopped meanwhile
+            self.source = nil
+            wantRunning = false
+            holding = false
+            audioContinuation = nil
+            continuation.finish()
+            status = .error
+            message = String(localized: "Couldn’t start the microphone: \(error.localizedDescription)")
+            return nil
+        }
+        // Stopped while the microphone was opening: `stop` closes it again.
+        guard self.source === source else { return nil }
+        UIApplication.shared.isIdleTimerDisabled = true
         runTask = Task { [weak self] in
             await self?.runLoop()
         }
@@ -267,8 +279,11 @@ final class Captioner {
         status = .stopping
         resumeWake()
 
-        source?.stop()
-        source = nil
+        if let source {
+            self.source = nil
+            // Off the main thread, like starting it (0.15–0.7 s on a phone).
+            try? await SharedAudio.shared.run { source.stop() }
+        }
         audioContinuation?.finish()
         audioContinuation = nil
         await pumpTask?.value // flush captured audio into the live stream
@@ -759,10 +774,13 @@ final class Captioner {
     }
 
     private func fail(_ status: Status, _ message: String) {
+        guard wantRunning else { return } // stopped meanwhile: `stop` ends the session, nothing to report
         wantRunning = false
         resumeWake()
-        source?.stop()
-        source = nil
+        if let source {
+            self.source = nil
+            SharedAudio.shared.enqueue { source.stop() }
+        }
         audioContinuation?.finish()
         audioContinuation = nil
         UIApplication.shared.isIdleTimerDisabled = false
@@ -798,7 +816,7 @@ final class Captioner {
         }
     }
 
-    private static func makeSource(loudspeaker: Bool) -> AudioSource {
+    private static func microphone(loudspeaker: Bool) -> AudioSource {
         #if DEBUG
         let source: AudioSource = ScenarioFeed.shared.map { ScenarioAudioSource(feed: $0, loudspeaker: loudspeaker) }
             ?? AppConfig.audioFilePath.map { FileSource(path: $0, loudspeaker: loudspeaker) }

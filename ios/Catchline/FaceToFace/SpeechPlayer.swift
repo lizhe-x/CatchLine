@@ -5,11 +5,18 @@ import Foundation
 /// use a fake to check the playback rules without a device.
 @MainActor
 protocol AudioOutput: AnyObject {
-    func start() throws
+    /// Gets ready to play; the audio hardware starts off the main thread.
+    func start() async throws
     /// Queues PCM (`SpeechAudioFormat`); `played` fires when it has been heard.
     func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void)
     /// Silences everything queued, at once.
     func stop()
+    /// Nothing plays any more (the sentence ended or was stopped).
+    func idle()
+}
+
+extension AudioOutput {
+    func idle() {}
 }
 
 /// Plays one sentence at a time (F2F-05): starting another stops the current
@@ -43,12 +50,13 @@ final class SpeechPlayer {
         setPlaying(key)
         outstanding = 0
         inputDone = false
-        do { try output.start() } catch {
-            print("[player] output failed:", error)
-            setPlaying(nil)
-            return
-        }
-        feed = Task { [weak self] in
+        feed = Task { [weak self, output] in
+            do { try await output.start() } catch {
+                print("[player] output failed:", error)
+                guard let self, self.generation == current else { return }
+                self.setPlaying(nil)
+                return
+            }
             var first = true
             do {
                 for try await chunk in audio {
@@ -95,50 +103,86 @@ final class SpeechPlayer {
     private func setPlaying(_ key: String?) {
         let was = isPlaying
         playingKey = key
-        if was != isPlaying { onPlayingChanged?(isPlaying) }
+        guard was != isPlaying else { return }
+        if key == nil { output.idle() }
+        onPlayingChanged?(isPlaying)
     }
 }
 
 /// `AVAudioEngine` + `AVAudioPlayerNode` on the shared session, which face
 /// to face sets to the loudspeaker (see `AudioRoute`).
-@MainActor
-final class EngineAudioOutput: AudioOutput {
+///
+/// The engine lives on the audio queue (`SharedAudio`): starting it takes
+/// ~50 ms on a phone (more when the session has to be taken first), which
+/// froze the screen at the moment the sentence was ready.
+nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unchecked Sendable {
+    private let audio: SharedAudio
+    // Only touched on the audio queue.
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
     private let format = AVAudioFormat(standardFormatWithSampleRate: SpeechAudioFormat.sampleRate, channels: 1)!
 
-    init() {
-        engine.attach(node)
-        engine.connect(node, to: engine.mainMixerNode, format: format)
+    init(audio: SharedAudio = .shared) {
+        self.audio = audio
+        audio.enqueue { [self] in
+            engine.attach(node)
+            engine.connect(node, to: engine.mainMixerNode, format: format)
+            #if DEBUG
+            // The simulator plays through the Mac: a self-test run stays silent.
+            if SelfTest.isEnabled, !DeviceSelfTest.isEnabled { engine.mainMixerNode.outputVolume = 0 }
+            #endif
+        }
     }
 
-    func start() throws {
-        AudioRoute.forceSpeaker(AVAudioSession.sharedInstance())
-        if !engine.isRunning {
-            engine.prepare()
-            try engine.start()
+    func start() async throws {
+        try await audio.run { [self] in
+            try audio.loudspeakerWillStart(self)
+            if !engine.isRunning {
+                engine.prepare()
+                try engine.start()
+                node.play()
+            } else if !node.isPlaying {
+                node.play()
+            }
         }
-        if !node.isPlaying { node.play() }
     }
 
     func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {
-        let frames = pcm.count / 2
-        guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)) else {
-            played()
-            return
+        audio.enqueue { [self] in
+            guard let buffer = buffer(of: pcm) else {
+                Task { @MainActor in played() }
+                return
+            }
+            node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in
+                Task { @MainActor in played() }
+            }
         }
+    }
+
+    func stop() {
+        audio.enqueue { [node] in
+            node.stop() // drops everything queued; completions fire and are ignored
+        }
+    }
+
+    func idle() {
+        audio.enqueue { [audio] in audio.loudspeakerIsIdle() }
+    }
+
+    func shutDown() {
+        node.stop()
+        engine.stop()
+    }
+
+    private func buffer(of pcm: Data) -> AVAudioPCMBuffer? {
+        let frames = pcm.count / 2
+        guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames)) else { return nil }
         buffer.frameLength = AVAudioFrameCount(frames)
         let out = buffer.floatChannelData![0]
         pcm.withUnsafeBytes { raw in
             let samples = raw.bindMemory(to: Int16.self)
             for i in 0..<frames { out[i] = Float(Int16(littleEndian: samples[i])) / 32768 }
         }
-        node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in
-            Task { @MainActor in played() }
-        }
-    }
-
-    func stop() {
-        node.stop() // drops everything queued; completions fire and are ignored
+        return buffer
     }
 }
