@@ -418,6 +418,9 @@ AI_BOTS = ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Exte
 
 # IndexNow (indexnow.org): after each publish, indexnow.py tells Bing, Yandex, Naver, Seznam… which pages changed.
 # The key is public by design (served as /<key>.txt); it only proves the ping comes from the site owner.
+# 百度搜索资源平台 (ziyuan.baidu.com) site ownership tag, on the home pages only (added 2026-12-09; site there is
+# https://www.catchlineapp.com, which redirects here). Public by design. Keep it: Baidu re-checks it.
+BAIDU_VERIFY = 'codeva-u315lzShgq'
 INDEXNOW_KEY = '3c0f2b7e9a5d4c18b6e1f07a92d4c5e3'  # gitleaks:allow (public by design, served as /<key>.txt)
 
 LOGO = '/icon/catchline-512.png'
@@ -1033,7 +1036,9 @@ def page_html(lang, title, desc, canonical, lang_urls, md_url, graph, body, kind
     """One whole page: head, top bar, body, footer. head_first goes right after the viewport tag (home_redirect)."""
     t = (f'<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n'
          '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-         + head_first +
+         + head_first
+         + (f'<meta name="baidu-site-verification" content="{BAIDU_VERIFY}">\n'
+            if canonical in {url_of(p, '/') for _, p, _, _ in LANGS} else '') +
          f'<title>{esc(title)}</title>\n'
          + (f'<meta name="description" content="{esc(desc)}">\n' if desc else '')
          + head_links(lang_urls, canonical, md_url)
