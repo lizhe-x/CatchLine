@@ -206,8 +206,12 @@ class SelfTestCase: XCTestCase {
                 // Not logged, and nothing kept here on the phone: these are somebody's words.
                 Self.someoneElseIsTalking = true
                 try? FileManager.default.removeItem(atPath: SelfTestEnv.dir)
-                return XCTFail("SOMEONE ELSE IS TALKING: \(text.count) characters came back for \(name) "
-                    + "(\(clip.text.count) characters, CER \(Int(cer * 100)) %)")
+                // Printed, not only failed: a test that already failed doesn't report
+                // another failure, and run_device.sh has to see this.
+                let what = "SOMEONE ELSE IS TALKING: \(text.count) characters came back for \(name) "
+                    + "(\(clip.text.count) characters, CER \(Int(cer * 100)) %)"
+                print(what)
+                return XCTFail(what)
             }
             log("test.recognition", ["clip": name, "cer": cer, "text": text, "lost_ms": lost])
             guard recognitionChecked(lostMs: lost) else { continue }

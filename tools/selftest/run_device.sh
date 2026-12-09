@@ -236,7 +236,8 @@ ready_to_play() {
   turn_up
 }
 throw_away_if_someone_talked() {
-  grep -q "SOMEONE ELSE IS TALKING" $VDIR/*.log || return 0
+  # The marker, or the reason the later scenarios give for being skipped.
+  grep -qE "SOMEONE ELSE IS TALKING|someone is talking in the room" $VDIR/*.log || return 0
   grep -hoE "SOMEONE ELSE IS TALKING: [0-9]+ characters.*" $VDIR/*.log | sort -u # counts only, no words
   discard_run
   die "someone was talking in the room: stopped, and $DISCARDED"
