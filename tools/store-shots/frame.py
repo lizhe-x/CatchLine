@@ -19,7 +19,7 @@ PAGE = '''<!doctype html><html lang="{lang}"><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0 }}
 body {{ width: {W}px; height: {H}px; overflow: hidden; color: #fff; text-align: center;
   background: linear-gradient(170deg, #1F4A4E, #123236 55%, #0c2427);
-  font-family: -apple-system, "SF Pro Display", "PingFang SC", sans-serif }}
+  font-family: system-ui, "PingFang SC", sans-serif }}
 .text {{ height: 500px; padding: 50px 50px 0; display: flex; flex-direction: column; justify-content: center }}
 h1 {{ font-size: {size}px; line-height: 1.12; font-weight: 700; letter-spacing: {spacing} }}
 p {{ margin-top: 30px; font-size: 50px; line-height: 1.3; color: #FFD27A; font-weight: 500 }}
@@ -46,7 +46,7 @@ def main():
             page = PAGE.format(lang=lang, W=W, H=H, size=124 if zh else 98, spacing='0' if zh else '-.02em',
                                title=html.escape(c['title']), sub=html.escape(c['sub']), src=src.as_uri())
             target = dest / f"{n}-{c['shot']}.png"
-            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            with tempfile.TemporaryDirectory() as tmp:
                 f = pathlib.Path(tmp) / 'page.html'
                 f.write_text(page)
                 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',

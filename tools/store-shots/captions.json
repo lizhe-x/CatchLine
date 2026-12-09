@@ -8,10 +8,10 @@
     {"shot": "languages", "title": "支持 60 种语言", "sub": "不用注册，没有广告"}
   ],
   "en": [
-    {"shot": "face-to-face", "title": "Face to face translation", "sub": "Hold to speak. Your iPhone says it in their language"},
+    {"shot": "face-to-face", "title": "Face to face translation", "sub": "Hold to speak. It says it in their language"},
     {"shot": "full-screen", "title": "Turn your screen to them", "sub": "Double-tap a line to fill the screen"},
     {"shot": "captions", "title": "Live captions, translated", "sub": "Your language in large text, the original below"},
-    {"shot": "settings", "title": "Better with names and terms", "sub": "Add keywords and background before you start"},
+    {"shot": "settings", "title": "More accurate with names", "sub": "Add names and key terms before you start"},
     {"shot": "languages", "title": "60 languages", "sub": "No sign-up. No ads"}
   ]
 }
