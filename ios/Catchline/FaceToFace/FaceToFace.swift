@@ -256,12 +256,21 @@ final class FaceToFace {
         defer { SelfTest.mark("mode.switch_done", ["listening": captioner.isRunning]) }
         #endif
         if cold == .starting { abortColdStart = true } // a hold was starting a session
+        if mode == .faceToFace { warmUpVoice() }
         guard captioner.isRunning else {
             if cold != .starting { resetSession() }
             return
         }
         resetSession()
         await captioner.stop()
+    }
+
+    /// Face to face is on screen: get their language's voice ready, so the
+    /// first sentence doesn't wait for it (it takes 0.5–2.5 s to load on an
+    /// iPhone 11, by language). Nothing is played and no microphone opens.
+    /// With their language on Auto there's nothing to load until it's known.
+    func warmUpVoice() {
+        if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
     }
 
     /// The mode changed while a hold was still opening the session: close it again.
@@ -367,6 +376,7 @@ final class FaceToFace {
         (gesture, talk) = (keepGesture, keepTalk)
         cold = .starting
         abortColdStart = false
+        warmUpVoice() // if it isn't ready yet: while the microphone opens and the user speaks
         let open = await openSession(config(for: settings), fallbackConfig(for: settings), openWindow: true)
         cold = .none
         if abortColdStart {

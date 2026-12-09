@@ -1,5 +1,6 @@
 @preconcurrency import AVFoundation
 import Foundation
+import UIKit
 
 /// Audio the speech engines produce and the player plays: 24 kHz mono
 /// little-endian Int16 PCM (Soniox TTS's `pcm_s16le` at 24 kHz).
@@ -163,106 +164,179 @@ final class SonioxSpeechEngine: SpeechEngine {
 
 /// `AVSpeechSynthesizer`, rendered to buffers (not spoken directly) so it
 /// goes through the same player, cache and loudspeaker route as Soniox.
-/// Measured on a Mac (2026-12-06): ~0.5 s to the first buffer the first time
-/// a voice is used, ~15 ms after that — hence `prepare()` warms the voice.
+///
+/// What's slow is loading a voice, and every synthesizer loads its own. First
+/// audio on an iPhone 11 Pro Max (2026-12-09) from a new synthesizer, however
+/// recently the voice was used: Spanish 0.7 s, Chinese 1.0, Korean 1.3,
+/// English 1.4, German and Japanese 2.4. From one that has spoken it before:
+/// 0.03–0.11 s, also after a minute of silence. So synthesizers are kept and
+/// used again, and `prepare()` loads the voice ahead of the first sentence.
 @MainActor
 final class SystemSpeechEngine: SpeechEngine {
     let kind = SpeechEngineKind.system
-    private var warmed: Set<String> = []
 
-    /// `speechVoices()` takes ~10 ms each call (more the first time): look up once.
-    private var voices: [String: AVSpeechSynthesisVoice?] = [:]
+    /// A synthesizer renders one sentence at a time (a second `write` doesn't
+    /// queue, it cuts the first one off): sentences that overlap get one
+    /// each, so none can cut off, block or cancel another.
+    private final class Worker {
+        let synthesizer: VoiceSynthesizer
+        /// Languages whose voice it has loaded, or is loading.
+        var loaded: Set<String> = []
+        /// Languages it has finished a sentence in.
+        var spoken: Set<String> = []
+        init(_ synthesizer: VoiceSynthesizer) { self.synthesizer = synthesizer }
+    }
 
-    /// One synthesizer per sentence, kept until it's done: a write that
-    /// stalls (e.g. a voice that isn't usable) or a cancelled sentence's
-    /// `stopSpeaking` can then never block or cut off another sentence.
-    /// (With one shared synthesizer, any cancelled stream stopped whatever
-    /// the synthesizer was rendering, including the next sentence's write.)
-    private var active: [UUID: AVSpeechSynthesizer] = [:]
+    /// Not rendering a sentence (a voice may still be loading: a sentence can
+    /// take it then too, and waits only for the rest of the loading).
+    private var ready: [Worker] = []
+    private static let maxReady = 2
+
+    private let makeSynthesizer: () -> VoiceSynthesizer
+    private let findVoice: @Sendable (String) -> AVSpeechSynthesisVoice?
+    /// Going through the installed voices takes 110–160 ms: once per
+    /// language, off the main thread.
+    private var voices: [String: Task<AVSpeechSynthesisVoice?, Never>] = [:]
 
     /// No first buffer by then: the system voice isn't coming.
     var firstBufferTimeout: Duration = .seconds(3)
+    /// The same for a synthesizer that has spoken this language before (it
+    /// takes < 0.2 s): something happened to it; a new one gets the sentence.
+    var knownVoiceTimeout: Duration = .seconds(1)
     /// Audio stopped arriving and no end marker: treat the sentence as done.
     var endTimeout: Duration = .seconds(2)
 
-    func prepare(language: String) {
-        guard warmed.insert(language).inserted else { return }
-        // Loading the voice is what's slow; a throwaway write warms it.
-        let utterance = AVSpeechUtterance(string: " ")
-        utterance.voice = cachedVoice(for: language)
-        let id = UUID()
-        let synthesizer = AVSpeechSynthesizer()
-        active[id] = synthesizer
-        synthesizer.write(utterance) { _ in }
-        Task { [weak self] in
-            try? await Task.sleep(for: .seconds(10))
-            self?.active[id] = nil
+    init(makeSynthesizer: @escaping () -> VoiceSynthesizer = { AVSpeechSynthesizer() },
+         findVoice: @escaping @Sendable (String) -> AVSpeechSynthesisVoice? = { SystemSpeechEngine.voice(for: $0) }) {
+        self.makeSynthesizer = makeSynthesizer
+        self.findVoice = findVoice
+        // iOS may end its speech service while the app is in the background:
+        // start afresh afterwards (the next press loads the voice again).
+        _ = NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.ready = [] }
         }
     }
 
-    private func cachedVoice(for language: String) -> AVSpeechSynthesisVoice? {
-        if let voice = voices[language] { return voice }
-        let voice = Self.voice(for: language)
-        voices[language] = voice
-        return voice
+    func prepare(language: String) {
+        guard !ready.contains(where: { $0.loaded.contains(language) }) else { return }
+        let worker = ready.popLast() ?? Worker(makeSynthesizer())
+        worker.loaded.insert(language)
+        ready.append(worker)
+        let lookup = voice(for: language)
+        Task {
+            let voice = await lookup.value
+            // Taken by a sentence meanwhile: that loads the voice itself.
+            guard ready.contains(where: { $0 === worker }) else { return }
+            // Nobody hears this; the real sentence cuts it off.
+            worker.synthesizer.write(Self.warmUpText(for: language), voice: voice) { _ in }
+        }
+    }
+
+    /// A real sentence in the language, if the app has one: the more a
+    /// synthesizer has said, the sooner it starts. Its first sentence after a
+    /// number took 270 ms (Spanish) to 960 ms (German), after this 60–150 ms.
+    nonisolated static func warmUpText(for code: String) -> String {
+        let sentence = "Hold the bar while you speak. When you let go, it’s read aloud to them in their language."
+        if code == "en" { return sentence }
+        let localization = ["zh": "zh-Hans", "pt": "pt-BR"][code] ?? code
+        guard let path = Bundle.main.path(forResource: localization, ofType: "lproj"), let bundle = Bundle(path: path) else { return "1" }
+        return bundle.localizedString(forKey: sentence, value: "1", table: nil)
     }
 
     func synthesize(_ text: String, language: String) -> AsyncThrowingStream<Data, Error> {
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = cachedVoice(for: language)
-        let id = UUID()
-        let synthesizer = AVSpeechSynthesizer()
-        active[id] = synthesizer
-        let firstBufferTimeout = firstBufferTimeout
-        let endTimeout = endTimeout
+        let lookup = voice(for: language)
+        let first = take(for: language)
         return AsyncThrowingStream { continuation in
-            let converter = BufferConverter()
-            let progress = SpeechProgress()
-            synthesizer.write(utterance) { buffer in
-                guard let pcm = buffer as? AVAudioPCMBuffer else { return }
-                if pcm.frameLength == 0 {
-                    progress.finish { continuation.finish() }
-                    return
-                }
-                if let data = converter.convert(pcm) {
-                    progress.chunk { continuation.yield(data) }
-                }
-            }
-            // Watchdog: never let a stalled write leave the caller waiting.
-            let watchdog = Task { @MainActor in
-                try? await Task.sleep(for: firstBufferTimeout)
-                while !Task.isCancelled {
-                    switch progress.state {
-                    case .waiting:
-                        progress.finish {
-                            continuation.finish(throwing: SpeechError(message: "System voice for \(language) did not start"))
-                        }
-                        return
-                    case .done:
-                        return
-                    case let .streaming(last):
-                        if Date.now.timeIntervalSince(last) >= Double(endTimeout.components.seconds) {
-                            progress.finish { continuation.finish() }
-                            return
-                        }
+            let work = Task { @MainActor [self] in
+                let voice = await lookup.value
+                if Task.isCancelled { return giveBack(first) }
+                var worker = first
+                while true {
+                    let known = worker.spoken.contains(language)
+                    switch await render(text, voice, on: worker, firstBuffer: known ? knownVoiceTimeout : firstBufferTimeout, into: continuation) {
+                    case .finished:
+                        worker.loaded.insert(language)
+                        worker.spoken.insert(language)
+                        giveBack(worker)
+                        return continuation.finish()
+                    case .stalled:
+                        return continuation.finish() // what came is the sentence; this synthesizer isn't used again
+                    case .silent where known:
+                        print("[speech] no sound from a synthesizer that worked before; trying a new one")
+                        worker = Worker(makeSynthesizer())
+                    case .silent:
+                        return continuation.finish(throwing: SpeechError(message: "System voice for \(language) did not start"))
+                    case .cancelled:
+                        return worker.synthesizer.stop() // only this sentence's own synthesizer
                     }
-                    try? await Task.sleep(for: .milliseconds(250))
                 }
             }
-            continuation.onTermination = { [weak self] reason in
-                watchdog.cancel()
-                Task { @MainActor in
-                    // Only this sentence's own synthesizer is stopped.
-                    if case .cancelled = reason { synthesizer.stopSpeaking(at: .immediate) }
-                    self?.active[id] = nil
-                }
+            continuation.onTermination = { reason in
+                if case .cancelled = reason { work.cancel() }
             }
         }
+    }
+
+    private enum Outcome { case finished, stalled, silent, cancelled }
+
+    /// One try at a sentence. Never waits for a write that stalls.
+    private func render(_ text: String, _ voice: AVSpeechSynthesisVoice?, on worker: Worker, firstBuffer: Duration,
+                        into continuation: AsyncThrowingStream<Data, Error>.Continuation) async -> Outcome {
+        let converter = BufferConverter()
+        let progress = SpeechProgress()
+        worker.synthesizer.write(text, voice: voice) { buffer in
+            guard let pcm = buffer as? AVAudioPCMBuffer else { return }
+            if pcm.frameLength == 0 {
+                progress.finish()
+            } else if let data = converter.convert(pcm) {
+                progress.chunk { continuation.yield(data) }
+            }
+        }
+        let clock = ContinuousClock()
+        let began = clock.now
+        while !Task.isCancelled {
+            switch progress.state {
+            case .done:
+                return .finished
+            case .waiting where clock.now - began >= firstBuffer:
+                progress.finish() // whatever still comes is too late
+                return .silent
+            case let .streaming(last) where clock.now - last >= endTimeout:
+                progress.finish()
+                return .stalled
+            default:
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+        }
+        progress.finish()
+        return .cancelled
+    }
+
+    private func take(for language: String) -> Worker {
+        guard let i = ready.lastIndex(where: { $0.loaded.contains(language) }) ?? ready.indices.last else {
+            return Worker(makeSynthesizer())
+        }
+        return ready.remove(at: i)
+    }
+
+    private func giveBack(_ worker: Worker) {
+        ready.append(worker)
+        if ready.count > Self.maxReady { ready.removeFirst() }
+    }
+
+    private func voice(for language: String) -> Task<AVSpeechSynthesisVoice?, Never> {
+        if let lookup = voices[language] { return lookup }
+        let findVoice = findVoice
+        let lookup = Task.detached(priority: .userInitiated) { findVoice(language) }
+        voices[language] = lookup
+        return lookup
     }
 
     /// The best installed voice for a Soniox language code, preferring the
     /// user's region ("es" in Mexico → es-MX) and higher quality.
-    static func voice(for code: String) -> AVSpeechSynthesisVoice? {
+    nonisolated static func voice(for code: String) -> AVSpeechSynthesisVoice? {
         let wanted = code == "no" ? ["nb", "no"] : code == "tl" ? ["fil", "tl"] : code == "he" ? ["he", "iw"] : [code]
         let voices = AVSpeechSynthesisVoice.speechVoices().filter { voice in
             wanted.contains { voice.language == $0 || voice.language.hasPrefix($0 + "-") }
@@ -276,10 +350,31 @@ final class SystemSpeechEngine: SpeechEngine {
     }
 }
 
-/// Where one sentence's rendering is (callbacks arrive on the synthesizer's
-/// queue; the watchdog reads on the main actor).
+/// What `SystemSpeechEngine` uses of `AVSpeechSynthesizer` (a fake in tests).
+@MainActor
+protocol VoiceSynthesizer: AnyObject {
+    /// Renders `text`: its audio in pieces, then an empty buffer. Another
+    /// call before that cuts this one off.
+    func write(_ text: String, voice: AVSpeechSynthesisVoice?, buffer: @escaping @Sendable (AVAudioBuffer) -> Void)
+    func stop()
+}
+
+extension AVSpeechSynthesizer: VoiceSynthesizer {
+    func write(_ text: String, voice: AVSpeechSynthesisVoice?, buffer: @escaping @Sendable (AVAudioBuffer) -> Void) {
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = voice
+        write(utterance, toBufferCallback: buffer)
+    }
+
+    func stop() {
+        stopSpeaking(at: .immediate)
+    }
+}
+
+/// Where one sentence's rendering is (callbacks may arrive on any thread; the
+/// engine reads on the main actor).
 nonisolated final class SpeechProgress: @unchecked Sendable {
-    enum State { case waiting, streaming(last: Date), done }
+    enum State { case waiting, streaming(last: ContinuousClock.Instant), done }
     private let lock = NSLock()
     private var _state = State.waiting
 
@@ -295,14 +390,9 @@ nonisolated final class SpeechProgress: @unchecked Sendable {
         if open { deliver() }
     }
 
-    /// Runs `end` once, whoever gets there first (end marker or watchdog).
-    func finish(_ end: () -> Void) {
-        let first = lock.withLock { () -> Bool in
-            if case .done = _state { return false }
-            _state = .done
-            return true
-        }
-        if first { end() }
+    /// The end marker, or the engine gave up: nothing is delivered after this.
+    func finish() {
+        lock.withLock { _state = .done }
     }
 }
 

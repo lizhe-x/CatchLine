@@ -16,6 +16,7 @@ struct CaptionScreen: View {
     @State private var showModeChooser = false
     @Environment(FaceToFace.self) private var faceToFace
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
     @State private var showPaywall = false
     @State private var confirmNewSession = false
@@ -74,6 +75,13 @@ struct CaptionScreen: View {
             if AppConfig.showSettings { showSettings = true }
             if AppConfig.showPaywall { showPaywall = true }
             offerModeChooser()
+            // Opened in face to face: the voice, once the launch is over.
+            try? await Task.sleep(for: .seconds(1))
+            if mode == .faceToFace { faceToFace.warmUpVoice() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Voices don't stay loaded in the background (SystemSpeechEngine).
+            if phase == .active, mode == .faceToFace { faceToFace.warmUpVoice() }
         }
         .sheet(isPresented: $showModeChooser) {
             ModeChooserCard(current: mode) { chosen in
