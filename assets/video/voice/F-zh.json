@@ -1,7 +1,8 @@
 {
  "file": "F-zh.wav",
  "engines": [
-  "placeholder"
+  "generative",
+  "neural"
  ],
  "region": "us-east-1",
  "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
@@ -10,7 +11,7 @@
  "layout": "每句从固定的秒数开口（第五版 2.1）",
  "date": "2026-12-08",
  "use": "餐厅·面对面，中文版（Lin 说中文）",
- "duration": 16.9,
+ "duration": 17.16,
  "speakers": {
   "sam": {
    "voice": "Danielle",
@@ -20,8 +21,8 @@
     "R2"
    ],
    "words": 16,
-   "speaking_sec": 3.7,
-   "wpm": 259.5
+   "speaking_sec": 3.59,
+   "wpm": 267.4
   },
   "lin": {
    "voice": "Zhiyu",
@@ -30,8 +31,8 @@
     "LF-zh"
    ],
    "words": 16,
-   "speaking_sec": 2.8,
-   "wpm": 342.9
+   "speaking_sec": 2.47,
+   "wpm": 388.7
   }
  },
  "sentences": [
@@ -40,28 +41,26 @@
    "who": "sam",
    "voice": "Danielle",
    "language": "en-US",
-   "engine": "placeholder",
+   "engine": "generative",
    "text": "Hi there! Are you ready to order?",
    "start": 1.9,
-   "end": 3.6,
+   "end": 3.23,
    "gap_before": 1.9,
-   "raw_sec": null,
-   "words": 7,
-   "placeholder": true
+   "raw_sec": 1.66,
+   "words": 7
   },
   {
    "id": "LF-zh",
    "who": "lin",
    "voice": "Zhiyu",
    "language": "cmn-CN",
-   "engine": "placeholder",
+   "engine": "neural",
    "text": "鱼肉塔可，不要香菜，酱汁另外放。",
    "start": 6.0,
-   "end": 8.8,
-   "gap_before": 2.4,
-   "raw_sec": null,
+   "end": 8.47,
+   "gap_before": 2.77,
+   "raw_sec": 3.09,
    "words": 16,
-   "placeholder": true,
    "slot": [
     6.0,
     9.0
@@ -72,30 +71,22 @@
    "who": "sam",
    "voice": "Danielle",
    "language": "en-US",
-   "engine": "placeholder",
+   "engine": "generative",
    "text": "You got it! No cilantro, sauce on the side.",
    "start": 14.4,
-   "end": 16.4,
+   "end": 16.66,
    "gap_before": 5.4,
-   "raw_sec": null,
-   "words": 9,
-   "placeholder": true
+   "raw_sec": 2.83,
+   "words": 9
   }
  ],
- "placeholder": true,
- "placeholder_lines": [
-  "R1",
-  "LF-zh",
-  "R2"
- ],
- "placeholder_note": "这些句子是静音占位（AWS 没登录），长度按估计；不能录制、不能进成片。登录后不带 --placeholder 重跑",
  "cues": {
   "tap_mode": 0.3,
   "tap_listen": 1.2,
   "hold_down": 5.8,
   "hold_up": 9.2,
   "speak_start": 10.5,
-  "speak_end": 13.6
+  "speak_end": 13.71
  },
- "cues_note": "tap_mode 点「面对面」、tap_listen 点一下说话条、hold_down 按住、hold_up 松手：负责人在录制日照 tools/cue.py 的倒数动手。speak_start、speak_end 是手机开始读、读完的估计（P1 的长度，占位），以实录为准；读完晚于 13.9 秒就把 R2（现在 14.4 秒）往后挪，重出 WAV"
+ "cues_note": "tap_mode 点「面对面」、tap_listen 点一下说话条、hold_down 按住、hold_up 松手：负责人在录制日照 tools/cue.py 的倒数动手。speak_start、speak_end 是手机开始读、读完的估计（P1 的长度），以实录为准；读完晚于 13.9 秒就把 R2（现在 14.4 秒）往后挪，重出 WAV"
 }

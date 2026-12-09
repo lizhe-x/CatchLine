@@ -27,38 +27,38 @@
 
 ## `voice/F-zh.wav`（餐厅·面对面，中文版（Lin 说中文））
 
-- 引擎 placeholder，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM；每句从固定的秒数开口（第五版 2.1）
-- 总长 16.90 秒；**占位：R1、LF-zh、R2 是静音**
-- 录制日的时刻（秒）：tap_mode 0.3，tap_listen 1.2，hold_down 5.8，hold_up 9.2，speak_start 10.5，speak_end 13.6
-- sam：Danielle（en-US），R1、R2，16 词，说话 3.70 秒，**实测语速 260 词/分钟**
-- lin：Zhiyu（cmn-CN），LF-zh，16 词，说话 2.80 秒，**实测语速 343 词/分钟**
+- 引擎 generative、neural，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM；每句从固定的秒数开口（第五版 2.1）
+- 总长 17.16 秒
+- 录制日的时刻（秒）：tap_mode 0.3，tap_listen 1.2，hold_down 5.8，hold_up 9.2，speak_start 10.5，speak_end 13.71
+- sam：Danielle（en-US），R1、R2，16 词，说话 3.59 秒，**实测语速 267 词/分钟**
+- lin：Zhiyu（cmn-CN），LF-zh，16 词，说话 2.47 秒，**实测语速 389 词/分钟**
 
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
-| R1 | sam | Danielle | placeholder | Hi there! Are you ready to order? | 1.9 | 1.900 | 3.600 | — |
-| LF-zh | lin | Zhiyu | placeholder | 鱼肉塔可，不要香菜，酱汁另外放。 | 2.4 | 6.000 | 8.800 | — |
-| R2 | sam | Danielle | placeholder | You got it! No cilantro, sauce on the side. | 5.4 | 14.400 | 16.400 | — |
+| R1 | sam | Danielle | generative | Hi there! Are you ready to order? | 1.9 | 1.900 | 3.230 | 1.660 |
+| LF-zh | lin | Zhiyu | neural | 鱼肉塔可，不要香菜，酱汁另外放。 | 2.77 | 6.000 | 8.470 | 3.090 |
+| R2 | sam | Danielle | generative | You got it! No cilantro, sauce on the side. | 5.4 | 14.400 | 16.660 | 2.830 |
 
 ## `voice/F-es.wav`（餐厅·面对面，西语版和英语字版（Lin 说西语））
 
-- 引擎 placeholder，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM；每句从固定的秒数开口（第五版 2.1）
-- 总长 16.90 秒；**占位：R1、LF-es、R2 是静音**
-- 录制日的时刻（秒）：tap_mode 0.3，tap_listen 1.2，hold_down 5.8，hold_up 9.2，speak_start 10.5，speak_end 13.6
-- sam：Danielle（en-US），R1、R2，16 词，说话 3.70 秒，**实测语速 260 词/分钟**
-- lin：Lupe（es-US），LF-es，10 词，说话 2.80 秒，**实测语速 214 词/分钟**
+- 引擎 generative，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；ffmpeg atempo=1.25；成品：24000 Hz 单声道 16 位 PCM；每句从固定的秒数开口（第五版 2.1）
+- 总长 17.16 秒
+- 录制日的时刻（秒）：tap_mode 0.3，tap_listen 1.2，hold_down 5.8，hold_up 9.2，speak_start 10.5，speak_end 13.71
+- sam：Danielle（en-US），R1、R2，16 词，说话 3.59 秒，**实测语速 267 词/分钟**
+- lin：Lupe（es-US），LF-es，10 词，说话 2.66 秒，**实测语速 226 词/分钟**
 
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
-| R1 | sam | Danielle | placeholder | Hi there! Are you ready to order? | 1.9 | 1.900 | 3.600 | — |
-| LF-es | lin | Lupe | placeholder | Tacos de pescado, sin cilantro y con la salsa aparte. | 2.4 | 6.000 | 8.800 | — |
-| R2 | sam | Danielle | placeholder | You got it! No cilantro, sauce on the side. | 5.4 | 14.400 | 16.400 | — |
+| R1 | sam | Danielle | generative | Hi there! Are you ready to order? | 1.9 | 1.900 | 3.230 | 1.660 |
+| LF-es | lin | Lupe | generative | Tacos de pescado, sin cilantro y con la salsa aparte. | 2.77 | 6.000 | 8.659 | 3.320 |
+| R2 | sam | Danielle | generative | You got it! No cilantro, sauce on the side. | 5.4 | 14.400 | 16.660 | 2.830 |
 
 ## `voice/P1.wav`（手机读出来的那句：只给成片音轨用，录制日不放（真手机在读））
 
-- 引擎 placeholder，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；P1 不加速，只加手机音色 highpass=f=280,lowpass=f=6500；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
-- 总长 4.10 秒；**占位：P1 是静音**
-- phone：Matthew（en-US），P1，9 词，说话 3.10 秒，**实测语速 174 词/分钟**
+- 引擎 generative，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；P1 不加速，只加手机音色 highpass=f=280,lowpass=f=6500；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
+- 总长 4.21 秒
+- phone：Matthew（en-US），P1，9 词，说话 3.21 秒，**实测语速 168 词/分钟**
 
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
-| P1 | phone | Matthew | placeholder | Fish tacos, no cilantro, and sauce on the side. | 0.5 | 0.500 | 3.600 | — |
+| P1 | phone | Matthew | generative | Fish tacos, no cilantro, and sauce on the side. | 0.5 | 0.500 | 3.710 | 3.250 |
