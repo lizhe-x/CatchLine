@@ -14,6 +14,7 @@ window.TEXT = {
     b6: '面试：每个问题都跟得上。',
     b7: '60 种语言',
     b7badge: '同一句话，每种语言各识别一次，剪在一起',
+    b7auto: '不用先选，自动认出来',          // 第五版 B 版「60 种语言」卡片加的一行（script-v5.md 2.5）
     b8: ['人名、术语先加上', '锁屏后继续', '导出，带时间戳'],
     tagline: '每一句，都跟得上。',
     small: '每天免费 3 分钟 · 不用注册 · 需要 iOS 18 或更高版本',
@@ -34,6 +35,7 @@ window.TEXT = {
     b6: 'Entrevistas: sigue cada pregunta.',
     b7: '60 idiomas',
     b7badge: 'La misma frase, reconocida una vez por idioma. Editado.',
+    b7auto: 'Sin elegir antes: reconoce el idioma solo.',
     b8: ['Añade nombres y términos', 'Sigue con la pantalla bloqueada', 'Exporta con marcas de tiempo'],
     tagline: 'Catch every line.',
     small: '3 minutos gratis al día · Sin cuenta · Requiere iOS 18 o posterior',   // 第五版第 3 节
@@ -54,6 +56,7 @@ window.TEXT = {
     b6: 'Interviews: keep up with every question.',
     b7: '60 languages',
     b7badge: 'Same sentence, recognized once per language. Edited together.',
+    b7auto: 'No need to pick first. It recognizes the language.',
     b8: ['Add names and terms', 'Keeps going when the screen locks', 'Export with timestamps'],
     tagline: 'Catch every line.',
     small: 'Free 3 minutes a day · No account · Requires iOS 18 or later',   // 第五版第 3 节

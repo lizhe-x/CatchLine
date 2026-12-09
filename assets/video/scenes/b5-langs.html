@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CatchLine video · 第五版 B 版「60 种语言」</title>
+<link rel="stylesheet" href="../kit/video.css">
+<style>
+  /* 第五版 B 版（script-v5.md 2.5）：「60 种语言」卡片，同第四版 B8（scenes/b7-langs.html 的样子），加一行「不用先选，自动认出来」。
+     上面一行是开会那句 M2 的英文，下面的译文每 0.4 秒换一种语言（各版本自己的语言排第一个）。
+     译文是我们自己写的示意（手机屏幕现在也还是网页占位），所以**不写**第四版那行「同一句话，每种语言各识别一次」：那句话只有拿真机识别（素材 R-ML）换上以后才能写。
+     地址参数：?text=zh|es|en&take=…（只用来判断占位）[&clean=1][&dur=3.0] */
+  .lg-card { width: 1300px; }
+  .lg-src { font-size: 40px; }
+  .lg-tgt { font-size: 38px; min-height: 165px; }
+  .lg-note { font: 600 40px var(--font); color: var(--ink); }
+</style>
+</head>
+<body>
+<script src="../kit/text.js"></script>
+<script src="../kit/data.js"></script>
+<script src="../kit/world.js"></script>
+<script src="../kit/cards.js"></script>
+<script src="../kit/langs.js"></script>
+<script>
+const ENGLISH = "We're moving the launch up from Friday to Wednesday, so all testing has to finish by Monday.";
+const ALL = [
+  { lang: 'zh', name: '中文', text: '我们把上线从周五提前到周三，所以所有测试必须在周一前完成。' },
+  { lang: 'es', name: 'Español', text: 'Vamos a adelantar el lanzamiento del viernes al miércoles, así que todas las pruebas tienen que terminar el lunes.' },
+  { lang: 'ja', name: '日本語', text: 'リリースを金曜日から水曜日に前倒しするので、テストはすべて月曜日までに終わらせる必要があります。' },
+  { lang: 'fr', name: 'Français', text: 'Nous avançons le lancement de vendredi à mercredi, donc tous les tests doivent être terminés d’ici lundi.' },
+  { lang: 'ko', name: '한국어', text: '출시를 금요일에서 수요일로 앞당기니까, 모든 테스트는 월요일까지 끝내야 합니다.' },
+  { lang: 'ar', name: 'العربية', text: 'سنقدّم موعد الإطلاق من الجمعة إلى الأربعاء، لذا يجب أن تنتهي جميع الاختبارات بحلول يوم الاثنين.' },
+  { lang: 'de', name: 'Deutsch', text: 'Wir ziehen den Launch von Freitag auf Mittwoch vor, also müssen alle Tests bis Montag fertig sein.' },
+  { lang: 'hi', name: 'हिन्दी', text: 'हम लॉन्च को शुक्रवार से बुधवार पर ला रहे हैं, इसलिए सारी टेस्टिंग सोमवार तक पूरी होनी चाहिए।' },
+  { lang: 'pt', name: 'Português', text: 'Vamos antecipar o lançamento de sexta para quarta, então todos os testes precisam terminar até segunda.' },
+];
+const first = D.textLang() === 'zh' ? 'zh' : 'es';
+const LIST = [ALL.find((x) => x.lang === first), ...ALL.filter((x) => x.lang !== first)];
+window.DUR = +(D.q.get('dur') || 3);
+window.SCENE = (t) => ({ world: '', overlay: LANGS.card(ENGLISH, LIST, t, 0, { note: TEXT[D.textLang()].b7auto, a: W.fade(t, 0, .25) }) + CARDS.placeholder(true) });
+</script>
+<script src="../kit/stage.js"></script>
+</body>
+</html>

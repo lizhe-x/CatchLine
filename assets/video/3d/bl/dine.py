@@ -40,8 +40,12 @@ REPLY0 = PULL+PULL_DUR*1000
 TALK_DUR = (SAY0-TALK0)/1000
 SAY_DUR = (BACK0-SAY0)/1000
 BACK_DUR = (REPLY0-BACK0)/1000
-REPLY_DUR, REPLY_DUR_B = 1.2, 3.2   # A 版 1.2 秒；B 版放长（Lin 说「Thank you!」，还没进 WAV）
+REPLY_DUR = 1.2                     # A 版 1.2 秒
+REPLY_DUR_B = float(os.environ.get('REPLY_B', 3.2))   # B 版放长（第五版 2.5：Lin 说「Thank you!」，再接旁白 N3；3d/tools/b.sh 按旁白的长短给 REPLY_B）
 END = REPLY0+REPLY_DUR*1000
+B_CUT = os.environ.get('CUT') == 'b'                   # B 版的 r_reply：Sam 写完合上本子，Lin 说「Thank you!」（voice/F-xx-b.wav 的 L2），Sam 笑着点头
+_ty = next((x for x in tex.voice()['sentences'] if x['id'] == 'L2'), None)
+THANKS = (A+_ty['start']*1000, A+_ty['end']*1000) if _ty else (REPLY0+500, REPLY0+1000)
 
 LX, LY = -1.3, 3.75                 # Lin 坐在哪
 SX, SY = 5.5, 1.1                  # Sam 停在哪：桌子外头那一端的外边（桌沿 x = 3.0），点菜本离桌沿留一掌宽，不压到桌面上
@@ -162,6 +166,10 @@ def sam_pose(sam, ms):
     nod = kf(t, (k1+.05, 0), (k1+.22, 1), (k1+.42, 0), (k1+.58, .8), (k1+.78, 0)) + kf(t, (e3+.3, 0), (e3+.45, .6), (e3+.65, 0))
     ok = kf(t, (s3+.15, 0), (s3+.45, 1), (e3-.2, 1), (e3+.3, 0))                        # 「没问题」：张开的那只手往外摊
     write = ramp(t, e3+.5, e3+.8)
+    th0, th1 = s_(THANKS[0]), s_(THANKS[1])
+    if B_CUT:                                                                           # B 版：Lin 道谢前 Sam 写完，本子收回腰前；道谢后笑着点一下头
+        write *= 1-ramp(t, th0-.55, th0-.2)
+        nod += kf(t, (th1+.05, 0), (th1+.25, .9), (th1+.5, 0))
     scrib = math.sin(t*2*math.pi*3.2)*.014*write
     hl = Vector((-.06, -.15, .29-.025*dip-.03*write))                                    # 拿本子的手在腰上，低过桌面
     walkp, wavep, holdp = Vector((.22, -.05, .20)), Vector((.345+wv, -.12, .64)), Vector((.05+scrib, -.16, .31-.025*write))

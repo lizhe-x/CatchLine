@@ -4,11 +4,11 @@
  * 每一种的译文都要来自 CatchLine 对同一段语音的真实识别（素材 R-ML），原样用；阿拉伯语等从右往左的文字照它的方向排。
  *
  * list：[{ lang: 'zh', name: '中文', text: '…', rtl: false }, …]，各版本把自己的目标语言放第一个。
- * t：片子的秒；start：卡片开始的秒；every：每种停几秒。
+ * t：片子的秒；start：卡片开始的秒；every：每种停几秒；note：卡片下面那行小字（默认 TEXT 的 b7badge，第五版 B 版换成「不用先选，自动认出来」）。
  */
 window.LANGS = (function () {
   const RTL = new Set(['ar', 'he', 'fa', 'ur']);
-  const card = (english, list, t, start, { every = .4, a = 1 } = {}) => {
+  const card = (english, list, t, start, { every = .4, a = 1, note = null } = {}) => {
     const tl = TEXT[D.textLang()];
     const i = Math.max(0, Math.floor((t - start) / every)) % list.length, L = list[i];
     const rtl = L.rtl ?? RTL.has(L.lang.split('-')[0]);
@@ -20,7 +20,7 @@ window.LANGS = (function () {
         <div class="lg-tgt" dir="${rtl ? 'rtl' : 'ltr'}" lang="${W.esc(L.lang)}">${W.esc(L.text)}</div>
         <div class="lg-foot"><span class="lg-name">${W.esc(L.name)}</span><span class="lg-dots">${dots}</span></div>
       </div>
-      <div class="lg-note">${W.esc(tl.b7badge)}</div></div>`;
+      <div class="lg-note">${W.esc(note ?? tl.b7badge)}</div></div>`;
   };
   return { card, RTL };
 })();
