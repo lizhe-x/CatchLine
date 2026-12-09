@@ -210,6 +210,7 @@ check_room() { # name
 # Speech that nobody played: people's words don't stay in a test report.
 throw_away_if_someone_talked() {
   grep -q "SOMEONE ELSE IS TALKING" $VDIR/*.log || return 0
+  grep -hoE "SOMEONE ELSE IS TALKING: [0-9]+ characters.*" $VDIR/*.log | sort -u # counts only, no words
   rm -rf $OUT $LOGS/pull-$RUN
   local empty=$(mktemp -d); echo "thrown away: someone was talking in the room" >$empty/note.txt
   xcrun devicectl device copy to --device $UDID --domain-type appDataContainer --domain-identifier $BUNDLE \
