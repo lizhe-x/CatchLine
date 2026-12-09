@@ -79,4 +79,15 @@ final class WebsiteShotsTests: SelfTestCase {
         Thread.sleep(forTimeInterval: 2)
         snap("settings")
     }
+
+    /// The list of languages to translate into (App Store screenshots only).
+    func testLanguages() throws {
+        launch(seed: seed)
+        expectVisible("settings", timeout: 15).tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        app.cells.element(boundBy: 1).tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.5)
+        snap("languages")
+    }
 }

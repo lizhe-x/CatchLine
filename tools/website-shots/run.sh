@@ -9,6 +9,10 @@
 # Look at them, then tools/website-shots/export.sh makes the 598 x 1300 JPEGs
 # in website/static/shots/. Needs node_modules and .env (SONIOX_API_KEY) at
 # the repo root. Costs about 1 minute of Soniox audio per language.
+# Run it on 2.0.2 or later: from there the simulator reads nothing aloud.
+#
+# tools/store-shots/run.sh uses this with another phone: SHOTS_NAME,
+# SHOTS_DEVICE, SHOTS_OUT.
 set -eu
 setopt pipefail
 
@@ -18,11 +22,12 @@ IOS=$REPO/ios
 SELFTEST=$REPO/tools/selftest
 DEVTOOLS=/Volumes/zheli/devtools
 DERIVED=$DEVTOOLS/ios-derived-website-shots
-OUT=$DEVTOOLS/website-shots
+OUT=${SHOTS_OUT:-$DEVTOOLS/website-shots}
 CLIPS=$OUT/clips
 PORT=5190       # Pro plan: the caption screens
 FREE_PORT=5191  # free plan: the settings
-NAME="CatchLine Website Shots"
+NAME=${SHOTS_NAME:-CatchLine Website Shots}
+DEVICE=${SHOTS_DEVICE:-iPhone-18-Pro}
 RUNTIME=${SHOTS_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-0}
 
 BUILD=1
@@ -47,7 +52,7 @@ start_mock() { # port plan seconds (the real allowances)
 }
 
 xcrun simctl list devices | grep -q "$NAME (" || \
-  xcrun simctl create "$NAME" com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro $RUNTIME >/dev/null
+  xcrun simctl create "$NAME" com.apple.CoreSimulator.SimDeviceType.$DEVICE $RUNTIME >/dev/null
 UDID=$(xcrun simctl list devices | grep "$NAME (" | head -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl boot $UDID 2>/dev/null || true
 xcrun simctl bootstatus $UDID -b >/dev/null
