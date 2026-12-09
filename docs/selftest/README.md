@@ -64,6 +64,7 @@ tools/selftest/run.sh --only FaceToFaceTests/testHoldSpeakRelease   # 只跑一�
 | `FaceToFaceTests.testAutoAsksWhichLanguage` | 对方「自动」时自己先说：松手弹出「把这句话读成…」→ 选西班牙语 → 直接读出、不用重说；那句只出现一次；顶部记住西班牙语 |
 | `FaceToFaceTests.testFullScreenTipAtMostThreeTimes` | 全屏提示已出现过 2 次：这次出现（第 3 次）；重开 App 再说一句，不再出现 |
 | `AppFlowTests.testSwitchingModesStopsListening` | 字幕收听中切到面对面：立刻停止（状态「未开始」、没有停止按钮）、不会自己开始听、字幕还在；切回字幕也没在听 |
+| `AppFlowTests.testStopWhileConnecting` | 网络慢、还显示「连接中…」时点停止（字幕和面对面各一次）：约 1 秒停下，之后连接好了也不会自己变成「实时」；再开始照常能用 |
 | `AppFlowTests.testLanguageSheetCaptions` | 字幕模式顶部先显示对方语言；语言页标题和两个分区 |
 | `AppFlowTests.testChinaConsentBeforeAnythingIsSent` | 中国区：字幕点开始、面对面按住说话条，都先弹「音频将在美国处理」；点「暂不」后没有任何请求（没有租约、没有连接、没有音频发出） |
 | `AppFlowTests.testQuotaRunOutShowsPaywall` | 额度用完：点开始 → 付费墙，没有打开 Soniox 连接 |
@@ -118,9 +119,10 @@ tools/selftest/run.sh --device <udid> --room-is-free --no-build           # 用�
 
 1. 不带 `--room-is-free` 不跑。这个参数的意思是「负责人刚刚说了现在可以出声」，不要写进脚本里默认带上。
 2. 这台 Mac 上有 App 正在用麦克风（可能在通话），不跑。
-3. 放任何声音之前，手机先量 8 秒房间有多响（`DeviceTests.testRoomIsQuiet`）：只量音量，不录音，不送识别。有人说话就停。
-4. 中途识别出来的话和放的片段对不上（错误率 > 90%），就当成有人在说话：后面的场景全部跳过，这一轮的记录在 Mac 和手机上都删掉，不写 `history.csv`。
-5. 跑的时候有人调了音量，结束后就不再改回去。
+3. 放任何声音之前，手机先量 8 秒房间有多响（`DeviceTests.testRoomIsQuiet`）：只量音量，不录音，不送识别。有人说话就停；量不出来（没权限、测试崩了）也停。
+4. 编译完、要放声音之前，再查一次有没有 App 在用麦克风；到这时才调音量。
+5. 中途识别出一大段别的话（30 个字母或汉字以上，和放的片段错误率 > 90%），就当成有人在说话：后面的场景全部跳过，这一轮的记录在 Mac 和手机上都删掉，不写 `history.csv`。片段听错了、或者完全没听到，不算，照常留记录。
+6. 跑的时候有人调了音量，结束后就不再改回去。
 
 前提（做不到就停下来报给人，不绕过）：
 

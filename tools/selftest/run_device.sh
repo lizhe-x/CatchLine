@@ -120,8 +120,12 @@ if [[ ! -x $SPEAKER_BIN || $HERE/speaker.swift -nt $SPEAKER_BIN ]]; then
   swiftc -O -swift-version 5 $HERE/speaker.swift -o $SPEAKER_BIN >$LOGS/speaker-build.log 2>&1 || die "speaker build failed ($LOGS/speaker-build.log)"
 fi
 
-CAPTURING=$($SPEAKER_BIN capturing)
-[[ -z $CAPTURING ]] || die "someone may be in a call on this Mac (using the microphone: ${CAPTURING//$'\n'/, }); nothing was played"
+nobody_in_a_call() {
+  local apps
+  apps=$($SPEAKER_BIN capturing) || die "can't tell whether an app on this Mac uses a microphone ($SPEAKER_BIN capturing failed); nothing was played"
+  [[ -z $apps ]] || die "someone may be in a call on this Mac (using the microphone: ${apps//$'\n'/, }); nothing was played"
+}
+nobody_in_a_call
 
 VERSION=$(grep -m1 'MARKETING_VERSION' $IOS/project.yml | sed -E 's/.*"(.*)".*/\1/')
 BUILDNO=$(grep -m1 'CURRENT_PROJECT_VERSION' $IOS/project.yml | sed -E 's/.*"(.*)".*/\1/')
@@ -131,18 +135,21 @@ VDIR=$OUT/variants/device
 mkdir -p $VDIR/metrics $VDIR/hub
 
 # ---- sound: the Mac's speaker, not too quiet; put back afterwards --------------------
+# (turned up only once the room is known to be quiet, see turn_up)
 OSA_VOLUME=$(osascript -e 'output volume of (get volume settings)' 2>/dev/null)
 OSA_MUTED=$(osascript -e 'output muted of (get volume settings)' 2>/dev/null)
 read DEV_VOLUME DEV_MUTED <<< "$($SPEAKER_BIN volume $SPEAKER 2>/dev/null)"
 [[ -n ${DEV_VOLUME:-} ]] || die "no output device “$SPEAKER” ($SPEAKER_BIN devices)"
-RESTORE_VOLUME=0
-if [[ $DEV_MUTED == 1 ]] || python3 -c "import sys; sys.exit(0 if float('$DEV_VOLUME') < 0.3 else 1)" 2>/dev/null; then
-  say_step "“$SPEAKER” volume $DEV_VOLUME, muted $DEV_MUTED → $VOLUME for the run"
-  $SPEAKER_BIN volume $SPEAKER $VOLUME 0 >/dev/null
-  RESTORE_VOLUME=1
-fi
-SET_VOLUME=$($SPEAKER_BIN volume $SPEAKER)   # what it reads as now, to see later whether someone changed it
-PLAY_VOLUME=${SET_VOLUME%% *}
+RESTORE_VOLUME=0; SET_VOLUME=""; PLAY_VOLUME=""
+turn_up() {
+  if [[ $DEV_MUTED == 1 ]] || python3 -c "import sys; sys.exit(0 if float('$DEV_VOLUME') < 0.3 else 1)" 2>/dev/null; then
+    say_step "“$SPEAKER” volume $DEV_VOLUME, muted $DEV_MUTED → $VOLUME for the run"
+    $SPEAKER_BIN volume $SPEAKER $VOLUME 0 >/dev/null
+    RESTORE_VOLUME=1
+  fi
+  SET_VOLUME=$($SPEAKER_BIN volume $SPEAKER)   # what it reads as now, to see later whether someone changed it
+  PLAY_VOLUME=${SET_VOLUME%% *}
+}
 
 # ---- mock (loopback) + hub (LAN) --------------------------------------------------------
 PIDS=()
@@ -198,35 +205,53 @@ run_tests() { # name selectors...
   grep -q "^Test Case " $VDIR/$name.log || { grep -E "error|Error" $VDIR/$name.log | head -8; die "no tests ran ($VDIR/$name.log)"; }
   grep -E "^Test Case .*(passed|failed|skipped) \(" $VDIR/$name.log | sed -E 's/^Test Case .-\[CatchlineUITests\.//; s/\]. / /'
 }
-# The room, measured by the phone before anything is played or recognized.
+# People's words don't stay in a test report: this run's logs go, here and on the phone.
+discard_run() {
+  rm -rf $OUT $LOGS/pull-$RUN
+  local empty=$(mktemp -d)
+  echo "thrown away: someone was talking in the room" >$empty/note.txt
+  if xcrun devicectl device copy to --device $UDID --domain-type appDataContainer --domain-identifier $BUNDLE \
+       --source $empty --destination Documents/SelfTest/$RUN --remove-existing-content true >/dev/null 2>&1; then
+    DISCARDED="this run's logs are deleted (Mac and iPhone)"
+  else
+    DISCARDED="this run's logs are deleted on the Mac, but NOT on the iPhone (the app's Documents/SelfTest/$RUN)"
+  fi
+  rm -rf $empty
+}
+# The room, measured by the phone before anything is played. Anything but a
+# clear "quiet" stops the run.
 ROOM=unknown
 check_room() { # name
   run_tests $1 -only-testing:CatchlineUITests/DeviceTests/testRoomIsQuiet
   if grep -qE "testRoomIsQuiet\]' failed" $VDIR/$1.log; then
-    die "the room isn't quiet ($(grep -oE "loud_ms[^,\]]*" $VDIR/$1.log | head -1 | tr -d '\"')): someone may be talking; nothing was played"
+    local loud=$(grep -oE '"loud_ms": [0-9]+' $VDIR/$1.log | head -1 | grep -oE '[0-9]+$')
+    discard_run
+    die "the room isn't quiet (${loud:-?} ms of sound in 7 s): someone may be talking; nothing was played; $DISCARDED"
   fi
   grep -qE "testRoomIsQuiet\]' passed" $VDIR/$1.log && ROOM=quiet
 }
-# Speech that nobody played: people's words don't stay in a test report.
+ready_to_play() {
+  [[ $ROOM == quiet ]] || die "couldn't tell whether the room is quiet (the phone's room check didn't pass); nothing was played"
+  nobody_in_a_call # again: building takes minutes
+  turn_up
+}
 throw_away_if_someone_talked() {
   grep -q "SOMEONE ELSE IS TALKING" $VDIR/*.log || return 0
   grep -hoE "SOMEONE ELSE IS TALKING: [0-9]+ characters.*" $VDIR/*.log | sort -u # counts only, no words
-  rm -rf $OUT $LOGS/pull-$RUN
-  local empty=$(mktemp -d); echo "thrown away: someone was talking in the room" >$empty/note.txt
-  xcrun devicectl device copy to --device $UDID --domain-type appDataContainer --domain-identifier $BUNDLE \
-    --source $empty --destination Documents/SelfTest/$RUN --remove-existing-content true >/dev/null 2>&1
-  rm -rf $empty
-  die "someone was talking in the room: stopped, and this run's logs are deleted (Mac and iPhone)"
+  discard_run
+  die "someone was talking in the room: stopped, and $DISCARDED"
 }
 check_room room
 if (( ${#ONLY} )); then
   SELECT=(); for t in $ONLY; do SELECT+=(-only-testing:CatchlineUITests/$t); done
+  ready_to_play
   run_tests only $SELECT
   throw_away_if_someone_talked
 else
   # First use first: it answers the real microphone prompt (the rest need the microphone).
   run_tests first-use -only-testing:CatchlineUITests/FirstUseTests/testFirstUse
   [[ $ROOM == quiet ]] || check_room room-again # no permission before the first use
+  ready_to_play
   run_tests suite \
     -only-testing:CatchlineUITests/CaptionsTests/testSpanishIntoChinese \
     -only-testing:CatchlineUITests/CaptionsTests/testLecture \
