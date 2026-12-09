@@ -43,7 +43,7 @@ verify:
   - claim: "CatchLine needs an internet connection; it doesn't write meeting summaries and stays silent in Captions mode"
     why: "Not stated on the App Store page or support page; confirm in the shipping app"
 related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing]
-updated: 2026-12-08
+updated: 2026-12-09
 publish_on: 2026-12-08   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---

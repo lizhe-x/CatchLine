@@ -59,7 +59,7 @@ verify:
   - claim: "CatchLine captions a call played on speaker from a laptop or another phone in Captions mode, with the translation in large text and the original in small grey text underneath, in 60 languages; button names Settings, Keywords, Start, Stop, Export"
     why: "From the App Store description and the help page; not tried on a real device for this page"
   - claim: "CatchLine doesn't speak into calls; for in-person conversations, Face to Face mode reads your sentence aloud in the other person's language"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/features, /download, /faq, /pricing]
 updated: 2027-01-19
 publish_on: 2027-01-19   # 排期：这天以前 build_site.py 不发这篇

@@ -32,9 +32,9 @@ verify:
   - claim: "The anonymous ID is shown in CatchLine's settings"
     why: "From the privacy policy and support page; confirm the label in the shipping app"
   - claim: "Face to Face reads your sentence aloud with the iPhone's built-in voice, on the device; the text isn't sent anywhere to make the speech"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "In Face to Face, audio streams for recognition and translation exactly as in Captions mode; nothing new leaves the phone"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/use-cases/meeting-live-translation, /features, /download, /faq, /pricing]
 updated: 2026-12-24
 publish_on: 2026-12-24   # 排期：这天以前 build_site.py 不发这篇

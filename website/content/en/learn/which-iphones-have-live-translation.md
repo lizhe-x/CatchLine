@@ -45,11 +45,11 @@ verify:
   - claim: "CatchLine runs on any iPhone with iOS 18 or later, including iPhone 11 to 14"
     why: "App Store lists iOS 18.0 minimum; not tried on each model"
   - claim: "Face to Face mode: hold the bar, speak, let go, and the iPhone reads your sentence aloud in the other person's language through the loudspeaker; their replies appear as captions in your language"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "CatchLine doesn't speak into calls; on a call the other person doesn't hear a translation"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/features, /download, /faq]
-updated: 2026-12-07
+updated: 2026-12-09
 publish_on: 2026-12-07   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---

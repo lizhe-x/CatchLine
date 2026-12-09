@@ -46,9 +46,9 @@ verify:
   - claim: "CatchLine needs an internet connection and doesn't speak into phone calls"
     why: "The privacy policy describes cloud processing; confirm in the shipping app"
   - claim: "Each line shows the translation in large text with the original in small grey text underneath"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face: hold the bar to speak and the iPhone reads it aloud in their language (system voice, loudspeaker, even with AirPods connected); the other person just talks, needs no AirPods or app, and their reply appears as captions in your language"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/learn/which-iphones-have-live-translation, /features, /download, /pricing, /faq]
 updated: 2026-12-23
 publish_on: 2026-12-23   # 排期：这天以前 build_site.py 不发这篇

@@ -41,11 +41,11 @@ verify:
   - claim: "CatchLine needs an internet connection"
     why: "Based on the privacy policy; confirm in the shipping app"
   - claim: "Face to Face: hold the Hold and Speak bar to speak, let go and the iPhone reads it aloud in their language (system voice, loudspeaker); the other person never touches the phone; both sides in one list"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face: Replay and Full screen on each of your lines; their language on Auto or picked; Captions mode stays silent and one-way"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Each line shows the translation in large text with the original in small grey text underneath"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /pricing, /faq]
 updated: 2027-01-05
 publish_on: 2027-01-05   # 排期：这天以前 build_site.py 不发这篇

@@ -38,11 +38,11 @@ verify:
   - claim: "CatchLine steps: Settings, Keywords, Start, Stop, Export; captions within a second or two"
     why: "From the support page and App Store description; not tried on a real device for this page"
   - claim: "Each line shows the translation in large text with the original in small grey text underneath"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "CatchLine needs an internet connection"
     why: "Based on the privacy policy; confirm in the shipping app"
   - claim: "Face to Face: switch at the top of the screen; hold the Hold and Speak bar, speak, let go and the iPhone reads it aloud in their language through the loudspeaker, even with AirPods connected; the other person just talks, needs no AirPods and doesn't look at the screen; their reply appears as captions in your language"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/compare/catchline-vs-iphone-live-translation, /features, /download, /pricing, /faq]
 updated: 2027-01-04
 publish_on: 2027-01-04   # 排期：这天以前 build_site.py 不发这篇

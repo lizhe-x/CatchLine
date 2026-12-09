@@ -24,7 +24,7 @@
 | `/sitemap` | 产品 | core |  | Site map | 网站地图 | Every page on the site, by section. Made by build_site.py. | `/` | 草/草 | 2026-12-05 |
 | `/use-cases/` | 用法 | use-case |  | Use cases | 用法 | Situations where live captions and translation help. Made by build_site.py. | `/` | 无/无 |  |
 | `/use-cases/meeting-live-translation` | 用法 | use-case | G20 | How to Translate English Meetings in Real Time | 怎么实时翻译英文会议 | how to translate meetings in real time | `/use-cases/` | 草/无 | 2026-12-08 |
-| `/use-cases/translate-face-to-face-conversation` | 用法 | use-case | G11 | Face to Face Translation App: Translate Someone Talking | 面对面翻译 App：翻译别人说的话 | is there an app that can translate someone talking | `/use-cases/` | 草/无 | 2027-01-21 |
+| `/use-cases/translate-face-to-face-conversation` | 用法 | use-case | G11 | Face to Face Translation App: Translate Someone Talking | 面对面翻译 App：翻译别人说的话 | is there an app that can translate someone talking | `/use-cases/` | 草/无 | 2026-12-11 |
 | `/use-cases/hard-of-hearing-conversations` | 用法 | use-case | G17 | Best iPhone Apps for People Who Are Hard of Hearing | 听力不好的人适合用哪些 iPhone App | best iphone apps for hard of hearing | `/use-cases/` | 草/无 | 2026-12-16 |
 | `/use-cases/english-job-interview-captions` | 用法 | use-case | G42 | How to Follow Every Question in an English Video Interview | 怎么听懂英文视频面试的每个问题 | live captions for interview | `/use-cases/` | 草/无 | 2026-12-17 |
 | `/use-cases/phone-calls-in-english-non-native` | 用法 | use-case | G24 | How to Follow English Phone Calls as a Non-Native Speaker | 母语不是英语，怎么听懂英文电话 | App for non native english speakers to understand phone calls iphone | `/use-cases/` | 草/无 | 2026-12-18 |

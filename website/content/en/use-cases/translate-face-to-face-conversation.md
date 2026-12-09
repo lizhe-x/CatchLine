@@ -35,24 +35,24 @@ verify:
   - claim: "Apple Translate button and tab names: Conversation, Auto Translate, On-Device Mode"
     why: "From competitors.md notes of the App Store page; check the names in the current Translate app"
   - claim: "Face to Face: Captions | Face to Face switch at the top of the caption screen; Your language and Their language (Auto or picked) in Settings"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face: hold the Hold and Speak bar, speak, let go, and the iPhone reads the sentence aloud in their language through the loudspeaker; a single tap just starts listening; slide off the bar to cancel"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face: the other person never touches the phone; their speech appears as captions in your language in the same list as your lines"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face: each of your lines has Replay and Full screen; double-tapping a line also opens Full screen"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Each line shows the translation in large text with the original in small grey text underneath"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Read-aloud uses the iPhone's built-in system voice; reading aloud doesn't use extra free minutes; while reading aloud the app doesn't listen"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "CatchLine Captions mode steps: tap Start, add names under Keywords, tap Stop, then Export"
     why: "Button names from the CatchLine support page; confirm in the shipping app"
   - claim: "CatchLine needs an internet connection (no offline mode)"
     why: "competitors.md says cloud recognition; the App Store doesn't state it; confirm in the shipping app"
 related: [/compare/best-real-time-translation-apps-iphone, /features, /download, /faq]
-updated: 2027-01-21
-publish_on: 2027-01-21   # 排期：这天以前 build_site.py 不发这篇
+updated: 2026-12-11
+publish_on: 2026-12-11   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
 

@@ -35,11 +35,11 @@ verify:
   - claim: "CatchLine hears a video meeting from the laptop's speakers, not through headphones"
     why: "Follows from listening through the iPhone microphone; confirm on a real device"
   - claim: "Face to Face steps: choose Face to Face at the top; set Their language to English (or Auto) and Your language to Spanish; tap the bar to just listen, or hold it, speak and let go; the question is read aloud in English through the loudspeaker"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Each sentence the parents say has Replay and Full screen (big text of the English translation to show the teacher or doctor)"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face uses the iPhone's built-in voice; reading aloud costs no extra minutes, only listening time counts"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/use-cases/understand-spanish-speakers-real-time, /features, /download, /pricing, /faq]
 updated: 2026-12-31
 publish_on: 2026-12-31   # 排期：这天以前 build_site.py 不发这篇

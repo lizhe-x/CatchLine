@@ -56,8 +56,8 @@ verify:
   - claim: "CatchLine: captions with a translation of each line in 60 languages, calls on speaker on another device, export with timestamps, free 3 minutes a day"
     why: "From the App Store description and help page; not tried on a real device for this page"
 related: [/features, /faq, /download]
-updated: 2026-12-11
-publish_on: 2026-12-11   # 排期：这天以前 build_site.py 不发这篇
+updated: 2027-01-21
+publish_on: 2027-01-21   # 排期：这天以前 build_site.py 不发这篇
 status: approved
 ---
 

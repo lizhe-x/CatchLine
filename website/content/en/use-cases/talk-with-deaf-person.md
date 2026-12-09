@@ -57,7 +57,7 @@ verify:
   - claim: "CatchLine Captions mode in a face-to-face conversation: phone placed between two people, screen toward the reader, captions within a second or two; the translation (set to the reader's language) is the large line with the original in small grey text underneath; same language for both shows captions only; Start, Stop, Export, Settings"
     why: "From the App Store page and help page; not tested face to face on a real device. Also confirm what a line shows when the listening and translation languages are the same, and whether text size can be enlarged in the app"
   - claim: "Face to Face mode: set Their language and Your language (must differ); hold the bar, speak, let go; each of your sentences has Full screen, which shows the translation in big text (double-tapping the sentence also works); the sentence is also read aloud through the loudspeaker"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/features, /download, /faq]
 updated: 2027-01-14
 publish_on: 2027-01-14   # 排期：这天以前 build_site.py 不发这篇

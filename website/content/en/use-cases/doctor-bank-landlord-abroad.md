@@ -33,13 +33,13 @@ verify:
   - claim: "CatchLine needs an internet connection"
     why: "competitors.md says cloud recognition; the App Store doesn't state it; confirm in the shipping app"
   - claim: "Captions mode is silent and doesn't speak into calls; the person on the call doesn't hear a translation"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face steps: choose Face to Face at the top; set Their language (or Auto) and Your language; tap the bar to just listen, or hold it, speak and let go; your sentence is read aloud in their language through the loudspeaker, even with headphones connected"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Each of your sentences has Replay and Full screen (big text of the translation to show the other person)"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
   - claim: "Face to Face reads aloud with the iPhone's built-in voice; reading aloud costs no extra minutes"
-    why: "2.0.1 正式版界面要核对"
+    why: "Checked 2026-12-09 against the 2.0.1 release code; not tried on a real device for this page"
 related: [/face-to-face-translation, /use-cases/phone-calls-in-english-non-native, /features, /download, /pricing, /faq]
 updated: 2027-01-01
 publish_on: 2027-01-01   # 排期：这天以前 build_site.py 不发这篇
