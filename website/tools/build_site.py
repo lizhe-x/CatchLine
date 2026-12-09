@@ -30,7 +30,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{badge}}        the official "Download on the App Store" badge, linking to {{store}}
   {{get}}          the download block (get): QR code + badge on a computer, one wide "Download free" button on a
                    phone or iPad (CSS only, works without JavaScript); links to {{store}}, the QR code to ct=…qr
-  {{shot:NAME}}    address of the App Store screenshot static/shots/NAME.jpg (with its version, like asset_url)
+  {{shot:NAME}}    address of the app screenshot static/shots/NAME.jpg (with its version, like asset_url)
   {{definition}}   the one-sentence definition (DEFINITION), in the page's language
   {{price_monthly}} {{price_yearly}} {{price_yearly_per_month}}
   {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
@@ -551,7 +551,7 @@ def get(lang, href, where=''):
 
 
 def shot_url(name):
-    """{{shot:NAME}}: static/shots/NAME.jpg, a real App Store screenshot (598 x 1300)."""
+    """{{shot:NAME}}: static/shots/NAME.jpg, a real app screenshot (598 x 1300; tools/website-shots)."""
     if not (STATIC / 'shots' / f'{name}.jpg').is_file():
         problems.append(f'{{{{shot:{name}}}}} needs static/shots/{name}.jpg')
         return ''

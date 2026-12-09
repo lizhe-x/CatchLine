@@ -1,0 +1,23 @@
+{
+  "_comment": "Speech clips for the website screenshots (tools/website-shots/run.sh). Same format as tools/selftest/sentences.json. Made-up everyday lines; no real people or companies. Keep lines short: a pause inside a synthetic sentence splits it into two captions.",
+  "clips": {
+    "web_meet_en_1": {"voice": "Samantha (English (US))", "lang": "en", "text": "Good morning, everyone."},
+    "web_meet_en_2": {"voice": "Eddy (English (US))", "lang": "en", "text": "We need two more days."},
+    "web_meet_en_3": {"voice": "Samantha (English (US))", "lang": "en", "text": "Let's move the meeting to Tuesday."},
+    "web_meet_es_1": {"voice": "Flo (Spanish (Spain))", "lang": "es", "text": "Buenos días a todos."},
+    "web_meet_es_2": {"voice": "Eddy (Spanish (Spain))", "lang": "es", "text": "Necesitamos dos días más."},
+    "web_meet_es_3": {"voice": "Flo (Spanish (Spain))", "lang": "es", "text": "Pasemos la reunión al martes."},
+    "web_meet_en_4": {"voice": "Eddy (English (US))", "lang": "en", "text": "Does Tuesday work for everyone?"},
+    "web_meet_es_4": {"voice": "Eddy (Spanish (Spain))", "lang": "es", "text": "¿El martes les viene bien a todos?"},
+    "web_meet_en_5": {"voice": "Samantha (English (US))", "lang": "en", "text": "Thank you, see you tomorrow."},
+    "web_meet_es_5": {"voice": "Flo (Spanish (Spain))", "lang": "es", "text": "Gracias, hasta mañana."},
+    "web_me_zh_1": {"voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "你好，火车站怎么走？"},
+    "web_me_zh_2": {"voice": "Flo (Chinese (China mainland))", "lang": "zh", "text": "可以走路过去吗？"},
+    "web_me_en_1": {"voice": "Samantha (English (US))", "lang": "en", "text": "Hi, how do I get to the train station?"},
+    "web_me_en_2": {"voice": "Samantha (English (US))", "lang": "en", "text": "Can I walk there?"},
+    "web_me_es_1": {"voice": "Flo (Spanish (Spain))", "lang": "es", "text": "Hola, ¿cómo llego a la estación de tren?"},
+    "web_me_es_2": {"voice": "Flo (Spanish (Spain))", "lang": "es", "text": "¿Se puede ir a pie?"},
+    "web_reply_en": {"voice": "Eddy (English (US))", "lang": "en", "text": "It's next to the park."},
+    "web_reply_es": {"voice": "Eddy (Spanish (Spain))", "lang": "es", "text": "Está al lado del parque."}
+  }
+}

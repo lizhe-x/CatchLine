@@ -40,7 +40,8 @@ function devTemporaryKeyApi(longLivedKey: string | undefined): Plugin {
 // Local stand-in for the iOS API (/api/session*). No App Attest or StoreKit:
 // everyone is on a "free" plan metered in memory, so the simulator can
 // exercise lease renewal and quota exhaustion. Tunables (env):
-// MOCK_QUOTA_SECONDS (default 180), MOCK_LEASE_SECONDS (default 600).
+// MOCK_QUOTA_SECONDS (default 180), MOCK_LEASE_SECONDS (default 600),
+// MOCK_PLAN (free | trial | paid, default free).
 function devSessionApi(longLivedKey: string | undefined): Plugin {
   const quota = Number(process.env.MOCK_QUOTA_SECONDS ?? 180)
   const maxLease = Number(process.env.MOCK_LEASE_SECONDS ?? 600)
@@ -51,7 +52,7 @@ function devSessionApi(longLivedKey: string | undefined): Plugin {
     lease = null
   }
   const plan = () => ({
-    kind: 'free',
+    kind: process.env.MOCK_PLAN ?? 'free',
     quotaSeconds: quota,
     usedSeconds: used,
     remainingSeconds: Math.max(0, quota - used),
