@@ -40,7 +40,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 MUSIC_PAGE = b"""<!doctype html><meta name=viewport content="width=device-width"><title>CatchLine self-test</title>
-<button id=p style="font-size:60px;padding:40px" onclick="a.play().then(()=>p.textContent='PLAYING')">PLAY</button>
+<button id=p style="font-size:40px;padding:40px" onclick="a.play().then(()=>p.textContent='PLAYING N')">PLAY N</button>
 <audio id=a loop src="music.wav"></audio>"""
 
 
@@ -167,8 +167,9 @@ def main():
             path = self.route()
             if path == "clock":
                 return self.json_reply({"mac": mono_ms()})
-            if path == "music":
-                return self.reply(200, MUSIC_PAGE, "text/html; charset=utf-8")
+            if path is not None and path.startswith("music?"):
+                number = "".join(c for c in path if c.isdigit())[:9]  # this run's button, not an old tab's
+                return self.reply(200, MUSIC_PAGE.replace(b" N", b" " + number.encode()), "text/html; charset=utf-8")
             if path == "music.wav":
                 for folder in clips:
                     file = os.path.join(folder, "en_lecture.wav")

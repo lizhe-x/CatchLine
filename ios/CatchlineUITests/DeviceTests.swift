@@ -50,19 +50,23 @@ final class DeviceTests: SelfTestCase {
     /// goes on by itself.
     func testOpeningTheAppLeavesMusicAlone() throws {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        defer { safari.terminate() }
+        defer {
+            closeTestPage(in: safari)
+            safari.terminate()
+        }
         let parts = (SelfTestEnv.env["SELFTEST_HUB"] ?? "").split(separator: "/", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return XCTFail("no hub") }
         safari.launch()
         // The USB address comes last and works whatever the phone's Wi-Fi settings are.
-        let play = safari.webViews.buttons["PLAY"].firstMatch
+        let number = Int(Date.now.timeIntervalSince1970) % 1_000_000 // an old page may still be open
+        let play = safari.webViews.buttons["PLAY \(number)"].firstMatch
         for host in parts[0].split(separator: ",").reversed() where !play.exists {
-            XCUIDevice.shared.system.open(URL(string: "http://\(host)/\(parts[1])/music")!)
+            XCUIDevice.shared.system.open(URL(string: "http://\(host)/\(parts[1])/music?\(number)")!)
             _ = play.waitForExistence(timeout: 10)
         }
         guard play.exists else { return XCTFail("Safari didn't open the hub's page") }
         play.tap()
-        XCTAssertTrue(safari.webViews.buttons["PLAYING"].firstMatch.waitForExistence(timeout: 10), "Safari plays")
+        XCTAssertTrue(safari.webViews.buttons["PLAYING \(number)"].firstMatch.waitForExistence(timeout: 10), "Safari plays")
         Thread.sleep(forTimeInterval: 1)
 
         launch(seed: Self.baseSeed.merging(["captionMode": "faceToFace", "sourceLang": "es"]) { $1 }, extra: ["-CatchlineWatchOtherAudio", "YES"])
@@ -79,6 +83,18 @@ final class DeviceTests: SelfTestCase {
         waitForEvent("captions.stopped", after: t1, timeout: 10)
         waitForEvent("other.audio", after: t1, timeout: 5) { $0["playing"] as? Bool == true }
         snap("music-goes-on")
+    }
+
+    /// Closes the page this test opened (by its title), no other tab.
+    private func closeTestPage(in safari: XCUIApplication) {
+        safari.activate()
+        let overview = safari.buttons["TabOverviewButton"].firstMatch
+        guard overview.waitForExistence(timeout: 5) else { return }
+        overview.tap()
+        let mine = safari.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'TabOverviewItemView' AND label == 'CatchLine self-test'")).firstMatch
+        if mine.waitForExistence(timeout: 3) { mine.buttons.firstMatch.tap() }
+        let done = safari.buttons["DoneButton"].firstMatch
+        if done.waitForExistence(timeout: 2) { done.tap() }
     }
 
     /// Five sharp clicks (60 ms tone bursts) out of the Mac's speaker while the
