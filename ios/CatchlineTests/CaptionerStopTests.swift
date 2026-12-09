@@ -191,6 +191,48 @@ struct CaptionerStopTests {
         #expect(captioner.status == .idle)
     }
 
+    /// A connection slower than speech is still catching up after Stop: as
+    /// long as words keep coming, Stop waits for them, past its limit.
+    @Test func aSlowConnectionKeepsItsLastWords() async {
+        let stream = FakeStream()
+        stream.onFinish = { stream in
+            for i in 1...5 {
+                DispatchQueue.global().asyncAfter(deadline: .now() + 0.2 * Double(i)) {
+                    stream.reply(SonioxResponse(tokens: [final("\(i) ")], finished: i == 5, errorCode: nil, errorMessage: nil))
+                }
+            }
+        }
+        let captioner = make([stream])
+        captioner.stopLimit = .milliseconds(400)
+        await start(captioner)
+        await waitUntil { captioner.status == .live }
+        let seconds = await stop(captioner)
+        #expect(seconds > 0.9) // past the 0.4 s
+        #expect(captioner.transcript.rows.map(\.source).joined().trimmingCharacters(in: .whitespaces) == "1 2 3 4 5")
+        #expect(captioner.status == .idle)
+    }
+
+    /// But not forever.
+    @Test func stopEndsEvenIfWordsNeverStopComing() async {
+        let stream = FakeStream()
+        stream.onFinish = { stream in
+            for i in 1...40 {
+                DispatchQueue.global().asyncAfter(deadline: .now() + 0.1 * Double(i)) {
+                    stream.reply(SonioxResponse(tokens: [final("a ")], finished: nil, errorCode: nil, errorMessage: nil))
+                }
+            }
+        }
+        let captioner = make([stream])
+        captioner.stopLimit = .milliseconds(300)
+        captioner.longestStop = .milliseconds(800)
+        await start(captioner)
+        await waitUntil { captioner.status == .live }
+        let seconds = await stop(captioner)
+        #expect(seconds > 0.7)
+        #expect(seconds < 1.9)
+        #expect(captioner.status == .idle)
+    }
+
     /// Stop gives up on a connection that can't be hurried; when that one is
     /// finally there, a new session is running and stays untouched.
     @Test func aLateConnectionDoesntDisturbTheNextSession() async {

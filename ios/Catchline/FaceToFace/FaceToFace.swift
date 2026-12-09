@@ -413,8 +413,13 @@ final class FaceToFace {
         captioner.transcript.beginHold(language: myLanguage)
         presynthesized = []
         if let release = pendingRelease {
+            // Lifted before the microphone was open: none of it was heard. No
+            // `finalize` over what came after (Soniox can invent a word there).
             pendingRelease = nil
-            finishRelease(inside: release.inside, at: release.at)
+            var touch = gesture
+            let spoke = touch.release(at: release.at, inside: release.inside) == .speak
+            finishRelease(inside: false, at: release.at)
+            if spoke { notice = String(localized: "Didn’t catch that. Hold the bar and speak again.") }
         }
     }
 

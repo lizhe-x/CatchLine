@@ -201,19 +201,38 @@ struct NoSeparateStartTests {
         #expect(rig.engine.calls.count == 1)
     }
 
-    @Test func holdReleasedBeforeTheSessionIsUpIsStillSpoken() async {
+    /// The microphone is open, the stream isn't yet: the words wait for it.
+    @Test func holdReleasedWhileConnectingIsStillSpoken() async {
         let rig = ColdStartRig()
-        rig.startDelay = .milliseconds(500)
         rig.f2f.press()
+        await waitFor { rig.captioner.isRunning } // the microphone is open
         try? await Task.sleep(for: .milliseconds(350))
         rig.f2f.release(inside: true) // finger up while still connecting
         #expect(rig.f2f.talk == .preparing)
-        await waitFor { rig.captioner.isRunning }
-        #expect(rig.f2f.isConnecting) // released, stream not up yet: "Connecting…"
+        #expect(rig.f2f.isConnecting) // "Connecting…"
         try? await Task.sleep(for: .milliseconds(30))
         rig.answerWindow("你好", "Hola", into: "es")
         await waitFor { !rig.output.scheduled.isEmpty }
         #expect(rig.engine.calls == ["Hola"])
+    }
+
+    /// Lifted before the microphone was even open (music had to stop first):
+    /// nothing was heard. The user is told, and nothing goes to Soniox that
+    /// it could make a word of.
+    @Test func holdReleasedBeforeTheMicrophoneIsOpenSaysSo() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(700)
+        rig.f2f.press()
+        try? await Task.sleep(for: .milliseconds(400))
+        rig.f2f.release(inside: true)
+        await waitFor { rig.captioner.isRunning }
+        for _ in 0..<5 { rig.captioner.feedForTesting(Data(count: 3200)) }
+        try? await Task.sleep(for: .milliseconds(60))
+        #expect(rig.f2f.talk == .idle)
+        #expect(rig.f2f.notice?.isEmpty == false)
+        #expect(rig.engine.calls.isEmpty)
+        #expect(rig.captioner.isRunning) // it listens now, like after a tap
+        #expect(!rig.captioner.pendingForTesting.contains { if case .finalize = $0 { true } else { false } })
     }
 
     /// Chosen: sliding off cancels the words, but the touch still started

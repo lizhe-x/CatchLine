@@ -148,8 +148,14 @@ final class Captioner {
     /// Close the stream after this long without sound. Long enough that
     /// pauses, thinking and turn-taking don't cut a conversation up.
     @ObservationIgnored var idleCloseSeconds = 20.0
-    /// Stop waits this long for the last words, whatever the network does.
+    /// Stop waits for the last words, but gives up after this long without
+    /// anything from Soniox (a dead connection)…
     @ObservationIgnored var stopLimit: Duration = .seconds(5)
+    /// …and after this long in any case (a connection slower than speech is
+    /// still catching up: the words keep coming).
+    @ObservationIgnored var longestStop: Duration = .seconds(20)
+    /// When the last message came from Soniox.
+    @ObservationIgnored private var lastReplyAt = ContinuousClock.now
     /// Chunk RMS (full scale 1.0) counted as sound, about -44 dBFS: low, so
     /// quiet and far-away voices (a phone on speaker) still count.
     static let soundRMS = 0.006
@@ -290,7 +296,7 @@ final class Captioner {
         message = nil // e.g. "captions resume automatically": not any more
         resumeWake()
         let (pump, run) = (pumpTask, runTask)
-        let deadline = ContinuousClock.now + stopLimit
+        let began = ContinuousClock.now
 
         if let source {
             self.source = nil
@@ -299,11 +305,11 @@ final class Captioner {
         }
         audioContinuation?.finish()
         audioContinuation = nil
-        await Self.wait(for: pump, until: deadline) // flush captured audio into the live stream
+        await waitWhileAnswered(pump, since: began) // flush captured audio into the live stream
 
         // Ask Soniox to finalize the tail; the run loop exits on `finished`.
         if let stream { Task { await stream.finish() } }
-        if receiving { await Self.wait(for: run, until: deadline) }
+        if receiving { await waitWhileAnswered(run, since: began) }
         // Connecting, or out of time: cancelling closes the socket. From here
         // on neither task touches anything; what they leave is cleared here.
         run?.cancel()
@@ -323,16 +329,26 @@ final class Captioner {
         if let latest = try? await endLease() { plan = latest }
     }
 
-    /// Until `task` is over or it's `deadline`: on a bad network some of what
-    /// it waits for can't be hurried.
-    private static func wait(for task: Task<Void, Never>?, until deadline: ContinuousClock.Instant) async {
-        guard let task else { return }
-        let (over, signal) = AsyncStream.makeStream(of: Never.self)
-        let watch = Task { await task.value; signal.finish() }
-        let alarm = Task { try? await Task.sleep(until: deadline, clock: .continuous); signal.finish() }
-        for await _ in over {}
-        watch.cancel()
-        alarm.cancel()
+    /// Until `task` is over, or Soniox has been silent too long (see `stopLimit`).
+    private func waitWhileAnswered(_ task: Task<Void, Never>?, since began: ContinuousClock.Instant) async {
+        func deadline() -> ContinuousClock.Instant { min(max(began, lastReplyAt) + stopLimit, began + longestStop) }
+        while await !Self.wait(for: task, until: deadline()), deadline() > .now {}
+    }
+
+    /// Until `task` is over (true) or it's `deadline`: on a bad network some
+    /// of what it waits for can't be hurried.
+    @discardableResult
+    private static func wait(for task: Task<Void, Never>?, until deadline: ContinuousClock.Instant) async -> Bool {
+        guard let task else { return true }
+        let (over, signal) = AsyncStream.makeStream(of: Bool.self)
+        let watch = Task { await task.value; signal.yield(true) }
+        let alarm = Task { try? await Task.sleep(until: deadline, clock: .continuous); signal.yield(false) }
+        defer {
+            watch.cancel()
+            alarm.cancel()
+        }
+        for await ended in over { return ended }
+        return true
     }
 
     #if DEBUG
@@ -655,6 +671,7 @@ final class Captioner {
                 }
                 while true {
                     let response = try await stream.receive()
+                    lastReplyAt = .now
                     if let tokens = response.tokens, !tokens.isEmpty {
                         #if DEBUG
                         Self.probe(tokens)

@@ -118,7 +118,7 @@ struct TalkBar: View {
         .onAppear { haptics.prepare() }
         .onChange(of: faceToFace.isOpeningMicrophone) { _, opening in
             // The microphone took a while: a tick says "now".
-            if !opening, pad.look == .pressed { haptics.play(.edge) }
+            if !opening, shownState == .holding { haptics.play(.edge) }
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label.subtitle.map { "\(label.title), \($0)" } ?? label.title))
@@ -139,7 +139,9 @@ struct TalkBar: View {
     /// The finger decides the look while it's down; the model after that.
     private var shownState: FaceToFace.TalkState {
         switch pad.look {
-        case .pressed: return .holding
+        // Held, but nothing listens (the microphone wouldn't open, the last
+        // session is still finishing): don't claim it does.
+        case .pressed: return faceToFace.talk == .idle ? .idle : .holding
         case .cancelArmed: return .cancelArmed
         case .idle:
             if faceToFace.talk == .holding || faceToFace.talk == .cancelArmed { return .idle }
