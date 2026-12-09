@@ -199,17 +199,20 @@ def try_link(lang):
     return f'<a class="btn light try-jump" href="#try" hidden>{text}</a>'
 
 
-# The promo film (version A: silent loop, docs/marketing/video/script-v4.md) under the home page headline. The owner
-# (2026-12-06): like apple.com, the film must be on the first screen; a language gets it once its render exists and
-# keeps the drawn phone until then. A home page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg
-# (the first frame, shown until the film plays).
+# The promo film under the home page headline: version B of film v5 (docs/marketing/video/script-v5.md 2.5), with
+# narration; the owner picked it for the home page on 2026-12-09. The owner (2026-12-06): like apple.com, the film
+# must be on the first screen; a language gets it once its render exists and keeps the drawn phone until then. A home
+# page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg (the first frame, shown until the film
+# plays).
 HERO_VIDEO_LABEL = {
-    'en': 'Promo film: in an English video meeting the iPhone shows each line as captions with the translation; at a '
-          'restaurant she switches to Face to Face, speaks her own language and the iPhone says it aloud in English.',
-    'zh-Hans': '宣传片：英文视频会议里，iPhone 把对方说的每句话变成字幕和中文翻译；到了餐厅切到面对面，她说中文，'
-               'iPhone 用英语读给服务员听。',
-    'es': 'Vídeo: en una videollamada en inglés, el iPhone muestra cada frase como subtítulo con la traducción; en un '
-          'restaurante cambia a Cara a cara, habla en su idioma y el iPhone lo dice en inglés.',  # AI translation (website-seo.md 4)
+    'en': 'Promo film: she opens CatchLine and picks what to do. In an English video meeting the iPhone shows each line '
+          'as captions with the translation; at a restaurant she switches to Face to Face, speaks her own language and '
+          'the iPhone says it aloud in English. 60 languages, no need to pick first.',
+    'zh-Hans': '宣传片：打开 CatchLine，先选要做什么。英文视频会议里，iPhone 把对方说的每句话变成字幕和中文翻译；'
+               '到了餐厅切到面对面，她说中文，iPhone 用英语读给服务员听。60 种语言，不用先选。',
+    'es': 'Vídeo: abre CatchLine y elige qué quiere hacer. En una videollamada en inglés, el iPhone muestra cada frase '
+          'como subtítulo con la traducción; en un restaurante cambia a Cara a cara, habla en su idioma y el iPhone lo '
+          'dice en inglés. 60 idiomas, sin elegir antes.',  # AI translation (website-seo.md 4)
 }
 
 
