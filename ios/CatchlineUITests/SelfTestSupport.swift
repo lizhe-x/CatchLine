@@ -526,6 +526,11 @@ class SelfTestCase: XCTestCase {
     }
 
     func stopListeningIfNeeded() {
+        // Asked of the app's log, not of the button: right after a Stop it can
+        // still be in a snapshot and gone when it's tapped.
+        let all = events()
+        func last(_ name: String) -> Double { all.last { $0["e"] as? String == name }?["t"] as? Double ?? 0 }
+        guard last("captions.start_requested") > last("captions.stopped") else { return }
         let stop = element("stop")
         if stop.exists, stop.isHittable {
             stop.tap()
