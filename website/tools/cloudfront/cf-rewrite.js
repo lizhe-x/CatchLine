@@ -9,6 +9,8 @@
 //   - requests only scanners make get a bare 404 here, before S3 (.env, .git, wp-admin, .php and the like).
 //     Matched on the address's shape, never on a word inside a page name and never on the user agent: real AI
 //     crawlers must get in (website-seo.md 3).
+//   - Baidu's ownership file (ziyuan.baidu.com) is answered right here with 200 on both hosts: Baidu has the site as
+//     https://www.catchlineapp.com and its checker did not get past the www redirect (2026-12-09).
 // Query strings are dropped on redirects.
 // The same rules live in ../cf_rules.py (serve_site.py, audit_site.py); change all.
 // Test: node website/tools/cloudfront/test_functions.cjs
@@ -20,6 +22,9 @@ var SCAN_EXT = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|ya?ml|sql|bak|old|orig|s
 var SCAN_TOP = /^\/(?:api|graphql|gql|wordpress|cgi-bin|phpmyadmin|pma|vendor|actuator|_profiler|server-status|webui|telescope|console|solr|boaform|hudson|jenkins|manager)(?:\/|$)/i;
 var SCAN_WP = /(?:^|\/)wp-(?:admin|content|includes|json|login)(?:\/|$|\.)/i;
 
+var BAIDU_FILE = '/baidu_verify_codeva-u315lzShgq.html';
+var BAIDU_CODE = 'd19cee248187c935c9a6cc511ff95192';   // public by design; keep it, Baidu re-checks
+
 function notFound() {
   return { statusCode: 404, statusDescription: 'Not Found' };
 }
@@ -30,6 +35,10 @@ function redirect(to) {
 
 function handler(event) {
   var req = event.request;
+  if (req.uri === BAIDU_FILE) {
+    return { statusCode: 200, statusDescription: 'OK', headers: { 'content-type': { value: 'text/html; charset=utf-8' } },
+             body: { encoding: 'text', data: BAIDU_CODE } };
+  }
   var host = req.headers.host && req.headers.host.value;
   if (host === 'www.catchlineapp.com') { return redirect('https://catchlineapp.com' + req.uri); }
   var uri = req.uri;
