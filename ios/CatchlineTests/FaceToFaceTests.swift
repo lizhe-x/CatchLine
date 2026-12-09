@@ -675,6 +675,45 @@ struct PlaybackTests {
     }
 }
 
+/// An output that iOS can take away (a call), and that counts its starts.
+@MainActor
+private final class InterruptibleOutput: AudioOutput {
+    var starts = 0
+    var stops = 0
+    var onInterrupted: (@MainActor () -> Void)?
+    func start() throws { starts += 1 }
+    func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {} // never heard
+    func stop() { stops += 1 }
+}
+
+@MainActor
+struct PlaybackInterruptionTests {
+    /// A call takes the audio while the phone speaks: what was queued is
+    /// never heard, so nothing would end the sentence.
+    @Test func aCallEndsTheSentence() async {
+        let output = InterruptibleOutput()
+        let player = SpeechPlayer(output: output)
+        player.play(key: "A", audio: AsyncThrowingStream { $0.yield(Data([1, 0])); $0.finish() })
+        await waitUntil { output.starts == 1 }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(player.isPlaying)
+        output.onInterrupted?()
+        #expect(!player.isPlaying) // the microphone unmutes
+        #expect(output.stops == 1)
+    }
+
+    /// Stopped in the same breath: the output must not be started after that,
+    /// nothing would let it go again.
+    @Test func stoppedBeforeItBeganNeverStartsTheOutput() async {
+        let output = InterruptibleOutput()
+        let player = SpeechPlayer(output: output)
+        player.play(key: "A", audio: AsyncThrowingStream { $0.yield(Data([1, 0])); $0.finish() })
+        player.stop()
+        try? await Task.sleep(for: .milliseconds(80))
+        #expect(output.starts == 0)
+    }
+}
+
 @MainActor
 struct FaceToFaceControllerTests {
     private func make() -> (FaceToFace, FakeOutput, FakeEngine, Captioner, UserDefaults) {

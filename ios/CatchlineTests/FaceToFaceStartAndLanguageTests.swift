@@ -109,6 +109,60 @@ struct NoSeparateStartTests {
         #expect(rig.engine.calls.isEmpty)
     }
 
+    /// The main thread was busy (launch, coming back): touch and lift are
+    /// handled one right after the other, before anything could start.
+    @Test func aTapHandledInOneGoStillJustListens() async {
+        let rig = ColdStartRig()
+        let touched = Date.now.addingTimeInterval(-0.4)
+        rig.f2f.press(at: touched)
+        rig.f2f.release(inside: true, at: touched.addingTimeInterval(0.1))
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(rig.f2f.talk == .idle) // the lift was lost: the bar stayed "pressed"
+        rig.f2f.press()
+        #expect(rig.f2f.talk == .holding) // and the next touch is its own
+    }
+
+    /// A tap, and right away the hold they speak in, while the microphone is
+    /// still opening: the second touch counts.
+    @Test func holdingRightAfterATapWhileOpeningSpeaks() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(300)
+        rig.f2f.press()
+        try? await Task.sleep(for: .milliseconds(60))
+        rig.f2f.release(inside: true)
+        #expect(rig.f2f.talk == .idle)
+        try? await Task.sleep(for: .milliseconds(60))
+        rig.f2f.press()
+        #expect(rig.f2f.talk == .holding)
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(400))
+        #expect(rig.f2f.talk == .holding)
+        rig.f2f.release(inside: true)
+        #expect(rig.f2f.talk == .preparing)
+        try? await Task.sleep(for: .milliseconds(30))
+        rig.answerWindow("你好", "Hola", into: "es")
+        await waitFor { !rig.output.scheduled.isEmpty }
+        #expect(rig.engine.calls == ["Hola"])
+        #expect(rig.starts == [true]) // one session
+    }
+
+    /// Two taps while the microphone opens, together longer than a hold: still taps.
+    @Test func aDoubleTapWhileOpeningSaysNothing() async {
+        let rig = ColdStartRig()
+        rig.startDelay = .milliseconds(500)
+        for _ in 0..<2 {
+            rig.f2f.press()
+            try? await Task.sleep(for: .milliseconds(60))
+            rig.f2f.release(inside: true)
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+        await waitFor { rig.captioner.isRunning }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(rig.f2f.talk == .idle)
+        #expect(rig.engine.calls.isEmpty)
+    }
+
     /// The hold that starts the session is the first utterance, spoken once.
     @Test func firstHoldIsSpokenOnce() async {
         let rig = ColdStartRig()

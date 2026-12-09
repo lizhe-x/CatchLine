@@ -371,9 +371,11 @@ final class FaceToFace {
 
     private func coldStart() async {
         let settings = storedSettings()
-        let (keepGesture, keepTalk) = (gesture, talk)
-        resetSession() // the previous session's leftovers, not this touch
-        (gesture, talk) = (keepGesture, keepTalk)
+        // The previous session's leftovers go, this touch stays (it may even
+        // be over already, if the main thread was busy).
+        let (keepGesture, keepTalk, keepRelease) = (gesture, talk, pendingRelease)
+        resetSession()
+        (gesture, talk, pendingRelease) = (keepGesture, keepTalk, keepRelease)
         cold = .starting
         abortColdStart = false
         warmUpVoice() // if it isn't ready yet: while the microphone opens and the user speaks
@@ -421,6 +423,15 @@ final class FaceToFace {
         #if DEBUG
         SelfTest.mark("f2f.press", ["listening": captioner.isRunning])
         #endif
+        if cold == .starting, pendingRelease != nil {
+            // Touched again while the microphone still opens: a tap, and now
+            // the hold they speak in. This touch takes over.
+            pendingRelease = nil
+            gesture = HoldGesture()
+            gesture.press(at: date)
+            talk = .holding
+            return
+        }
         guard !gesture.isPressed else { return }
         guard captioner.isRunning else { return coldPress(at: date) }
         guard captioner.isFaceToFace else { return }

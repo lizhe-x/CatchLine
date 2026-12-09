@@ -58,10 +58,6 @@ nonisolated enum AudioRoute {
         }
     }
 
-    static func useLoudspeaker(_ session: AVAudioSession) throws {
-        try configure(session, loudspeaker: true)
-    }
-
     static func forceSpeaker(_ session: AVAudioSession) {
         guard session.category == .playAndRecord else { return }
         let onSpeaker = session.currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
@@ -147,7 +143,7 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
                 self?.handleInterruption(note)
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: nil) { [weak self] _ in
-                self?.restartSoon()
+                self?.restartSoon(sessionLost: true)
             },
             // Input device changed (e.g. AirPods connected): formats change, rebuild the tap.
             center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [weak self] _ in
@@ -226,18 +222,18 @@ nonisolated final class MicrophoneSource: AudioSource, @unchecked Sendable {
 
     /// Notifications come on the system's threads (the engine's own, for its
     /// configuration changes): the restart waits its turn on the audio queue.
-    private func restartSoon() {
-        audio.enqueue { [weak self] in self?.restartAfterReset() }
+    private func restartSoon(sessionLost: Bool = false) {
+        audio.enqueue { [weak self] in self?.restartAfterReset(sessionLost: sessionLost) }
     }
 
-    private func restartAfterReset() {
+    private func restartAfterReset(sessionLost: Bool) {
         let emit = lock.withLock { onEvent }
         guard emit != nil else { return } // stopped
         do {
             engine.stop()
-            // Face to face: a media-services reset drops the session's settings
-            // (loudspeaker route, haptics while recording); put them back.
-            if loudspeaker { try AudioRoute.useLoudspeaker(AVAudioSession.sharedInstance()) }
+            // A media-services reset drops the session's settings (recording;
+            // in face to face the loudspeaker route and haptics): put them back.
+            if loudspeaker || sessionLost { try AudioRoute.configure(AVAudioSession.sharedInstance(), loudspeaker: loudspeaker) }
             try AVAudioSession.sharedInstance().setActive(true)
             if loudspeaker { AudioRoute.forceSpeaker(AVAudioSession.sharedInstance()) }
             try startEngine()

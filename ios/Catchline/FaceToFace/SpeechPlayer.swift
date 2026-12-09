@@ -13,10 +13,13 @@ protocol AudioOutput: AnyObject {
     func stop()
     /// Nothing plays any more (the sentence ended or was stopped).
     func idle()
+    /// iOS took the audio away (a call, Siri): what was queued won't be heard.
+    var onInterrupted: (@MainActor () -> Void)? { get set }
 }
 
 extension AudioOutput {
     func idle() {}
+    var onInterrupted: (@MainActor () -> Void)? { get { nil } set {} }
 }
 
 /// Plays one sentence at a time (F2F-05): starting another stops the current
@@ -40,6 +43,8 @@ final class SpeechPlayer {
 
     init(output: AudioOutput) {
         self.output = output
+        // Otherwise "playing" could last forever, with the microphone muted.
+        output.onInterrupted = { [weak self] in self?.stop() }
     }
 
     /// Stops whatever is playing and plays `audio` as it arrives.
@@ -51,6 +56,8 @@ final class SpeechPlayer {
         outstanding = 0
         inputDone = false
         feed = Task { [weak self, output] in
+            // Stopped before it began: nothing would let go of the output again.
+            guard !Task.isCancelled else { return }
             do { try await output.start() } catch {
                 print("[player] output failed:", error)
                 guard let self, self.generation == current else { return }
@@ -121,9 +128,17 @@ nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unch
     private let engine = AVAudioEngine()
     private let node = AVAudioPlayerNode()
     private let format = AVAudioFormat(standardFormatWithSampleRate: SpeechAudioFormat.sampleRate, channels: 1)!
+    @MainActor var onInterrupted: (@MainActor () -> Void)?
 
     init(audio: SharedAudio = .shared) {
         self.audio = audio
+        _ = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: AVAudioSession.sharedInstance(), queue: nil
+        ) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
+            Task { @MainActor in self?.onInterrupted?() }
+        }
         audio.enqueue { [self] in
             engine.attach(node)
             engine.connect(node, to: engine.mainMixerNode, format: format)

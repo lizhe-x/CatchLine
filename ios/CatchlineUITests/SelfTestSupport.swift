@@ -203,8 +203,9 @@ class SelfTestCase: XCTestCase {
             let cer = Self.characterErrorRate(expected: clip.text, recognized: text)
             let lost = onset["lost_ms"] as? Double ?? 0
             if SelfTestEnv.device, Self.isSomeoneElse(expected: clip.text, recognized: text) {
-                // Not logged: these are somebody's words.
+                // Not logged, and nothing kept here on the phone: these are somebody's words.
                 Self.someoneElseIsTalking = true
+                try? FileManager.default.removeItem(atPath: SelfTestEnv.dir)
                 return XCTFail("SOMEONE ELSE IS TALKING: \(text.count) characters came back for \(name) "
                     + "(\(clip.text.count) characters, CER \(Int(cer * 100)) %)")
             }
@@ -223,12 +224,12 @@ class SelfTestCase: XCTestCase {
     /// app. The simulator's clean feed keeps the 25 % check.
     func recognitionChecked(lostMs: Double) -> Bool { !SelfTestEnv.device }
 
-    /// Speech nobody played, not a clip heard badly: in a quiet room the short
+    /// Speech nobody played. Not a clip heard badly: in a quiet room the short
     /// Chinese clips (11–16 characters) can come back as another sentence of
-    /// about the same length. People talking give a lot more other words.
+    /// about the same length. And not one that wasn't heard at all: that would
+    /// be a bug of the app's, and its logs are needed.
     static func isSomeoneElse(expected: String, recognized: String) -> Bool {
-        let cer = characterErrorRate(expected: expected, recognized: recognized)
-        return cer > 0.9 && cer * Double(expected.count) >= 30
+        recognized.filter(\.isLetter).count >= 30 && characterErrorRate(expected: expected, recognized: recognized) > 0.9
     }
 
     /// Levenshtein distance over characters, ignoring case, spaces and
