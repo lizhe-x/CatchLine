@@ -578,10 +578,12 @@ struct TranscriptLanguageTests {
 /// Records what would have been played; `finish()` plays everything queued.
 @MainActor
 final class FakeOutput: AudioOutput {
+    var prepares = 0
     var scheduled: [Data] = []
     var stops = 0
     private var queue: [() -> Void] = []
 
+    func prepare() { prepares += 1 }
     func start() throws {}
     func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {
         scheduled.append(pcm)

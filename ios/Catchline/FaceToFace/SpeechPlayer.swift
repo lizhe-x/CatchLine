@@ -5,6 +5,9 @@ import Foundation
 /// use a fake to check the playback rules without a device.
 @MainActor
 protocol AudioOutput: AnyObject {
+    /// Listening has begun, sentences will follow: a chance to get ready
+    /// without starting anything yet.
+    func prepare()
     /// Gets ready to play; the audio hardware starts off the main thread.
     func start() async throws
     /// Queues PCM (`SpeechAudioFormat`); `played` fires when it has been heard.
@@ -18,6 +21,7 @@ protocol AudioOutput: AnyObject {
 }
 
 extension AudioOutput {
+    func prepare() {}
     func idle() {}
     var onInterrupted: (@MainActor () -> Void)? { get { nil } set {} }
 }
@@ -45,6 +49,11 @@ final class SpeechPlayer {
         self.output = output
         // Otherwise "playing" could last forever, with the microphone muted.
         output.onInterrupted = { [weak self] in self?.stop() }
+    }
+
+    /// See `AudioOutput.prepare`.
+    func prepare() {
+        output.prepare()
     }
 
     /// Stops whatever is playing and plays `audio` as it arrives.
@@ -122,11 +131,15 @@ final class SpeechPlayer {
 /// The engine lives on the audio queue (`SharedAudio`): starting it takes
 /// ~50 ms on a phone (more when the session has to be taken first), which
 /// froze the screen at the moment the sentence was ready.
+///
+/// It's only made once the app uses audio anyway. Connecting it to the output
+/// stops whatever other apps are playing, at once and without starting
+/// anything: up to 2.0.1 it was made at launch, so just opening CatchLine
+/// stopped the music (iPhone 11 Pro Max, 2026-12-09).
 nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unchecked Sendable {
     private let audio: SharedAudio
     // Only touched on the audio queue.
-    private let engine = AVAudioEngine()
-    private let node = AVAudioPlayerNode()
+    private var made: (engine: AVAudioEngine, node: AVAudioPlayerNode)?
     private let format = AVAudioFormat(standardFormatWithSampleRate: SpeechAudioFormat.sampleRate, channels: 1)!
     @MainActor var onInterrupted: (@MainActor () -> Void)?
 
@@ -139,19 +152,35 @@ nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unch
                   AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
             Task { @MainActor in self?.onInterrupted?() }
         }
-        audio.enqueue { [self] in
-            engine.attach(node)
-            engine.connect(node, to: engine.mainMixerNode, format: format)
-            #if DEBUG
-            // The simulator plays through the Mac: a self-test run stays silent.
-            if SelfTest.isEnabled, !DeviceSelfTest.isEnabled { engine.mainMixerNode.outputVolume = 0 }
-            #endif
-        }
+    }
+
+    /// The engine and its player, made on first use (up to ~70 ms on a phone).
+    private func rig() -> (engine: AVAudioEngine, node: AVAudioPlayerNode) {
+        if let made { return made }
+        let (engine, node) = (AVAudioEngine(), AVAudioPlayerNode())
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+        #if DEBUG
+        // The simulator plays through the Mac: a self-test run stays silent.
+        if SelfTest.isEnabled, !DeviceSelfTest.isEnabled { engine.mainMixerNode.outputVolume = 0 }
+        #endif
+        made = (engine, node)
+        return (engine, node)
+    }
+
+    func prepare() {
+        audio.enqueue { [self] in _ = rig() }
+    }
+
+    /// Unit tests.
+    var isMade: Bool {
+        get async { (try? await audio.run { [self] in made != nil }) ?? false }
     }
 
     func start() async throws {
         try await audio.run { [self] in
             try audio.loudspeakerWillStart(self)
+            let (engine, node) = rig()
             if !engine.isRunning {
                 engine.prepare()
                 try engine.start()
@@ -164,7 +193,7 @@ nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unch
 
     func schedule(_ pcm: Data, played: @escaping @MainActor () -> Void) {
         audio.enqueue { [self] in
-            guard let buffer = buffer(of: pcm) else {
+            guard let node = made?.node, let buffer = buffer(of: pcm) else {
                 Task { @MainActor in played() }
                 return
             }
@@ -175,8 +204,8 @@ nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unch
     }
 
     func stop() {
-        audio.enqueue { [node] in
-            node.stop() // drops everything queued; completions fire and are ignored
+        audio.enqueue { [self] in
+            made?.node.stop() // drops everything queued; completions fire and are ignored
         }
     }
 
@@ -185,8 +214,8 @@ nonisolated final class EngineAudioOutput: AudioOutput, LoudspeakerEngine, @unch
     }
 
     func shutDown() {
-        node.stop()
-        engine.stop()
+        made?.node.stop()
+        made?.engine.stop()
     }
 
     private func buffer(of pcm: Data) -> AVAudioPCMBuffer? {

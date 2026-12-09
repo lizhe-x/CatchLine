@@ -305,6 +305,7 @@ final class FaceToFace {
         appliedTheirLanguage = theirLanguage
         detector = theirLanguage == Language.auto ? TheirLanguageDetector(myLanguage: myLanguage) : nil
         if theirLanguage != Language.auto { engine.prepare(language: theirLanguage) }
+        player.prepare()
     }
 
     private func sessionLanguageChanged(settings: CaptionSettings) {

@@ -229,3 +229,30 @@ struct CaptionerMicrophoneTests {
         #expect(!captioner.isRunning)
     }
 }
+
+@MainActor
+struct LoudspeakerEngineTests {
+    /// Making the playback engine stops other apps' audio on an iPhone, so it
+    /// has to wait until the app uses audio itself: not at launch, not when
+    /// face to face is merely on screen.
+    @Test func thePlaybackEngineIsMadeOnlyOnceItsNeeded() async {
+        let output = EngineAudioOutput(audio: SharedAudio(session: FakeSession()))
+        #expect(await !output.isMade)
+        output.stop()
+        output.idle()
+        #expect(await !output.isMade)
+        output.prepare()
+        #expect(await output.isMade)
+    }
+
+    @Test func listeningPreparesItAndShowingFaceToFaceDoesnt() async {
+        let rig = ColdStartRig()
+        await rig.f2f.switchMode(to: .faceToFace)
+        rig.f2f.warmUpVoice()
+        #expect(rig.output.prepares == 0)
+        rig.f2f.press()
+        for _ in 0..<100 where !rig.captioner.isRunning { try? await Task.sleep(for: .milliseconds(10)) }
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(rig.output.prepares == 1)
+    }
+}
