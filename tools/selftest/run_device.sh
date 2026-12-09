@@ -259,7 +259,8 @@ else
     -only-testing:CatchlineUITests/FaceToFaceTests/testTapListensAndTheirReplyAndSlideOff \
     -only-testing:CatchlineUITests/DeviceTests/testClockCalibration \
     -only-testing:CatchlineUITests/DeviceTests/testColdPressFirstWord \
-    -only-testing:CatchlineUITests/DeviceTests/testOwnVoiceIsNotCaptioned
+    -only-testing:CatchlineUITests/DeviceTests/testOwnVoiceIsNotCaptioned \
+    -only-testing:CatchlineUITests/DeviceTests/testOpeningTheAppLeavesMusicAlone
   throw_away_if_someone_talked
 fi
 

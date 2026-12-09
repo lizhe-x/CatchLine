@@ -44,6 +44,43 @@ final class DeviceTests: SelfTestCase {
                           "the room isn't quiet (ms of sound well above the room's floor, in 7 s): \(check)")
     }
 
+    /// Something plays in another app (Safari, from the Mac's hub). Opening
+    /// CatchLine, also straight into face to face with its voice warming up,
+    /// leaves it alone; listening stops it; Stop gives the audio back and it
+    /// goes on by itself.
+    func testOpeningTheAppLeavesMusicAlone() throws {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        defer { safari.terminate() }
+        let parts = (SelfTestEnv.env["SELFTEST_HUB"] ?? "").split(separator: "/", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return XCTFail("no hub") }
+        safari.launch()
+        // The USB address comes last and works whatever the phone's Wi-Fi settings are.
+        let play = safari.webViews.buttons["PLAY"].firstMatch
+        for host in parts[0].split(separator: ",").reversed() where !play.exists {
+            XCUIDevice.shared.system.open(URL(string: "http://\(host)/\(parts[1])/music")!)
+            _ = play.waitForExistence(timeout: 10)
+        }
+        guard play.exists else { return XCTFail("Safari didn't open the hub's page") }
+        play.tap()
+        XCTAssertTrue(safari.webViews.buttons["PLAYING"].firstMatch.waitForExistence(timeout: 10), "Safari plays")
+        Thread.sleep(forTimeInterval: 1)
+
+        launch(seed: Self.baseSeed.merging(["captionMode": "faceToFace", "sourceLang": "es"]) { $1 }, extra: ["-CatchlineWatchOtherAudio", "YES"])
+        expectVisible("talkbar", timeout: 15, "talk bar")
+        Thread.sleep(forTimeInterval: 4) // the voice warms up meanwhile
+        XCTAssertEqual(events("other.audio").map { $0["playing"] as? Bool }, [true], "opening the app must not stop other audio")
+
+        let t0 = Self.nowMs()
+        element("talkbar").tap()
+        waitForEvent("ws.open", after: t0, timeout: 15)
+        XCTAssertEqual(events("other.audio").last?["playing"] as? Bool, false, "listening takes the audio")
+        let t1 = Self.nowMs()
+        element("stop").tap()
+        waitForEvent("captions.stopped", after: t1, timeout: 10)
+        waitForEvent("other.audio", after: t1, timeout: 5) { $0["playing"] as? Bool == true }
+        snap("music-goes-on")
+    }
+
     /// Five sharp clicks (60 ms tone bursts) out of the Mac's speaker while the
     /// app listens: when the phone's microphone hears each one vs. when it was
     /// scheduled (`clip.heard`) is the whole chain's timing error (clock sync,

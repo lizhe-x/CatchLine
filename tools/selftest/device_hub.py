@@ -11,6 +11,8 @@ Runs for the length of one `run.sh --device` run, on the local network only:
                        first sample is heard at a given Mac time; answers with
                        when it will be heard
     /<token>/events    the app's probe lines: a live copy, <out>/<label>.jsonl
+    /<token>/music     a page with a PLAY button, for Safari on the phone: "another
+                       app plays something" (DeviceTests.testOpeningTheAppLeavesMusicAlone)
 
 Anything without the run's token gets 404. It binds the given private
 addresses only (never 0.0.0.0): the Mac's Wi-Fi/LAN address and, if the Mac
@@ -35,6 +37,11 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+MUSIC_PAGE = b"""<!doctype html><meta name=viewport content="width=device-width"><title>CatchLine self-test</title>
+<button id=p style="font-size:60px;padding:40px" onclick="a.play().then(()=>p.textContent='PLAYING')">PLAY</button>
+<audio id=a loop src="music.wav"></audio>"""
 
 
 def mono_ms():
@@ -160,6 +167,14 @@ def main():
             path = self.route()
             if path == "clock":
                 return self.json_reply({"mac": mono_ms()})
+            if path == "music":
+                return self.reply(200, MUSIC_PAGE, "text/html; charset=utf-8")
+            if path == "music.wav":
+                for folder in clips:
+                    file = os.path.join(folder, "en_lecture.wav")
+                    if os.path.isfile(file):
+                        with open(file, "rb") as f:
+                            return self.reply(200, f.read(), "audio/wav")
             if path is not None and path.startswith("api/"):
                 return self.proxy("GET", path, b"")
             self.reply(404)

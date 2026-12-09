@@ -15,6 +15,7 @@
 //                                      -CatchlineScenario, but the clips play on the Mac
 //   -CatchlineSelfTestReaderPort <n>   loopback port for the UI test runner (default 5199)
 //   -CatchlineRoomCheck <seconds>      only measure how loud the room is (see RoomCheck)
+//   -CatchlineWatchOtherAudio YES      log whether another app's audio plays (see OtherAudio)
 //
 // URLs and JSON go in base64url: launched on a real iPhone, an argument's
 // "//" arrives as "/" (http://… became http:/…).
@@ -86,6 +87,27 @@ nonisolated enum DeviceSelfTest {
         _ = RemoteCues.shared
         EventReader.shared.start(port: readerPort)
         RoomCheck.startIfAsked()
+        OtherAudio.startIfAsked()
+    }
+}
+
+/// `-CatchlineWatchOtherAudio YES`: whether another app's audio plays, from the
+/// first moment on (`other.audio`, when it changes). Opening CatchLine must not
+/// stop somebody's music: up to 2.0.1 it did.
+nonisolated enum OtherAudio {
+    static func startIfAsked() {
+        guard UserDefaults.standard.bool(forKey: "CatchlineWatchOtherAudio") else { return }
+        let thread = Thread {
+            var last: Bool?
+            while true {
+                let playing = AVAudioSession.sharedInstance().isOtherAudioPlaying
+                if playing != last { SelfTest.mark("other.audio", ["playing": playing]) }
+                last = playing
+                Thread.sleep(forTimeInterval: 0.1)
+            }
+        }
+        thread.name = "catchline.selftest.otheraudio"
+        thread.start()
     }
 }
 

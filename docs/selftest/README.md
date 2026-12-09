@@ -168,6 +168,7 @@ Mac                                         iPhone（USB + 同一 Wi‑Fi）
 | `DeviceTests.testRoomIsQuiet` | 最先跑：只量房间有多响，有人说话就不开始（见上） |
 | `DeviceTests.testClockCalibration` | 计时链的误差（见上） |
 | `DeviceTests.testColdPressFirstWord` | 6 次冷按（每次重新启动 App）：开口在按下时、按下后 0.3 秒、麦克风一出声后 0～0.4 秒，看麦克风多久才真有声音、开口离麦克风多远、第一个词「你好」还在不在（这一条断言），整句 CER 进报告的冷按表 |
+| `DeviceTests.testOpeningTheAppLeavesMusicAlone` | 别的 App 正在放声音（Safari 打开 Mac 上的一页）：打开 CatchLine（直接进面对面、声音在预热）不能打断它；开始听时它停；点停止后它自己接着放。2.0.1 一打开就会打断 |
 | `DeviceTests.testOwnVoiceIsNotCaptioned` | 手机自己读出的话不能变成新的字幕行（没有别人说话，读完 6 秒内不能有新识别出的话） |
 
 报告的「Only on the iPhone」表：按下 → 界面有反应、点停止 → 界面有反应、点停止 → 麦克风关掉、句子就绪 → 出声、开麦克风是否在主线程上（2.0.2 起应该没有）、按下 → 麦克风真有声音、松手 → 手机自己的声音在它自己麦克风里听得见（`speech.audible`）、读完后声音还拖多久（`speech.tail`，麦克风在读完 300 ms 后才重新收音）、主线程 100～250 ms 停顿、计时校准、时钟同步往返、手机处的语音峰值和开口前的底噪；还有冷按表、「手机自己的声音」一节，以及每次 > 250 ms 卡顿发生在什么事件上（比如「at captions.stop_requested」）。
