@@ -123,7 +123,7 @@
 
 ## C. 西语版
 
-稿子照英文版用西语写，**还没有母语者看过**；负责人 2026-12-10 决定先发。用词照西语官网和 App（Subtítulos、Cara a cara、computadora、audífonos）。
+稿子照英文版用西语写；负责人 2026-12-10 说西语已经确认过，当天已发。用词照西语官网和 App（Subtítulos、Cara a cara、computadora、audífonos）。
 
 **上传文件名**：`traductor-en-vivo-iphone-cara-a-cara-catchline.mp4`
 
