@@ -38,7 +38,7 @@ window.TEXT = {
     b7auto: 'Sin elegir antes: reconoce el idioma solo.',
     b8: ['Añade nombres y términos', 'Sigue con la pantalla bloqueada', 'Exporta con marcas de tiempo'],
     tagline: 'Catch every line.',
-    small: '3 minutos gratis al día · Sin cuenta · Requiere iOS 18 o posterior',   // 第五版第 3 节
+    small: 'Sin cuenta · Requiere iOS 18 o posterior',   // 第五版第 3 节
     feature: 'Traducción y subtítulos en vivo en iPhone · Cara a cara, en los dos sentidos',
     aiVoice: 'Todas las voces de este video están generadas con IA. La voz del teléfono es ilustrativa; la app usa la voz del sistema del iPhone.',
     badgeFile: 'app-store-en.svg',   // 仓库里没有西语徽章，先用英文的（剧本：只用 website/static/badges/ 里已有的）

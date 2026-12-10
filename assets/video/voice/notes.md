@@ -113,16 +113,19 @@
 ## `voice/N-es.wav`（B 版旁白（西语），不加速）
 
 - 引擎 generative，区域 us-east-1；合成输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；旁白不加速；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
-- 总长 18.32 秒
-- narrator：Mia（es-MX），N1-es、N2-es、N3-es、N4-es、N5-es，40 词，说话 14.52 秒，**实测语速 165 词/分钟**
+- 总长 32.99 秒
+- narrator：Mia（es-MX），N1-es、N2-es、N3-es、N4-es、N5-es、N6-es、N7-es、N8-es，70 词，说话 27.09 秒，**实测语速 155 词/分钟**
 
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
-| N1-es | narrator | Mia | generative | Abre CatchLine y elige qué quieres hacer. | 0.5 | 0.500 | 2.910 | 2.410 |
-| N2-es | narrator | Mia | generative | Para hablar con alguien frente a ti, cambia a Cara a cara. | 0.7 | 3.610 | 6.880 | 3.270 |
-| N3-es | narrator | Mia | generative | Cada uno habla su idioma. La otra persona no toca tu teléfono. | 0.7 | 7.580 | 11.950 | 4.370 |
-| N4-es | narrator | Mia | generative | 60 idiomas, sin elegir antes. | 0.7 | 12.650 | 15.260 | 2.610 |
-| N5-es | narrator | Mia | generative | CatchLine. Catch every line. | 0.7 | 15.960 | 17.820 | 1.860 |
+| N1-es | narrator | Mia | generative | ¿Te pierdes en las reuniones en inglés? Pon tu iPhone frente a la pantalla. | 0.5 | 0.500 | 4.910 | 4.410 |
+| N2-es | narrator | Mia | generative | Lo que te preguntó, ahí mismo, en tu idioma. | 0.7 | 5.610 | 8.710 | 3.100 |
+| N3-es | narrator | Mia | generative | ¿Hablas con alguien en persona? Cambia a Cara a cara. | 0.7 | 9.410 | 12.990 | 3.580 |
+| N4-es | narrator | Mia | generative | Mantén pulsado y habla en tu idioma. | 0.7 | 13.690 | 15.930 | 2.240 |
+| N5-es | narrator | Mia | generative | Su respuesta aparece en tu idioma. | 0.7 | 16.630 | 18.580 | 1.950 |
+| N6-es | narrator | Mia | generative | La otra persona no necesita la app. Solo habla. | 0.7 | 19.280 | 22.890 | 3.610 |
+| N7-es | narrator | Mia | generative | Sesenta idiomas. Los reconoce automáticamente. | 0.7 | 23.590 | 27.240 | 3.650 |
+| N8-es | narrator | Mia | generative | CatchLine. Traducción en vivo en tu iPhone. Catch every line. | 0.7 | 27.940 | 32.490 | 4.550 |
 
 ## `voice/N-en.wav`（B 版旁白（英语），不加速）
 

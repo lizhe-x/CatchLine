@@ -1,57 +1,74 @@
 1
-00:00:00,350 --> 00:00:02,900
-Abre CatchLine y elige qué quieres hacer.
+00:00:00,350 --> 00:00:05,050
+¿Te pierdes en las reuniones en inglés?
+Pon tu iPhone frente a la pantalla.
 
 2
-00:00:05,100 --> 00:00:08,950
+00:00:05,100 --> 00:00:09,270
 Vamos a adelantar el lanzamiento del viernes al miércoles,
 así que todas las pruebas tienen que terminar el lunes.
 
 3
-00:00:09,600 --> 00:00:12,200
+00:00:09,620 --> 00:00:12,170
 Lin, ¿tu equipo puede terminar
 las pruebas de pago para entonces?
 
 4
-00:00:15,550 --> 00:00:17,900
-Sí, entendido. Terminamos el lunes.
+00:00:12,220 --> 00:00:15,520
+Lo que te preguntó,
+ahí mismo, en tu idioma.
 
 5
-00:00:18,700 --> 00:00:22,100
-Para hablar con alguien frente a ti,
-cambia a Cara a cara.
+00:00:15,570 --> 00:00:18,100
+Sí, entendido. Terminamos el lunes.
 
 6
-00:00:23,850 --> 00:00:25,500
-¡Hola! ¿Ya quieren pedir?
+00:00:18,570 --> 00:00:22,500
+¿Hablas con alguien en persona?
+Cambia a Cara a cara.
 
 7
-00:00:27,950 --> 00:00:30,800
+00:00:23,870 --> 00:00:25,400
+¡Hola! ¿Ya quieren pedir?
+
+8
+00:00:25,450 --> 00:00:27,920
+Mantén pulsado y habla en tu idioma.
+
+9
+00:00:27,970 --> 00:00:30,980
 Tacos de pescado, sin cilantro
 y con la salsa aparte.
 
-8
-00:00:32,450 --> 00:00:35,800
+10
+00:00:32,470 --> 00:00:35,920
 [El iPhone, en inglés] Tacos de pescado,
 sin cilantro y con la salsa aparte.
 
-9
-00:00:36,350 --> 00:00:38,900
+11
+00:00:36,370 --> 00:00:38,780
 ¡Claro! Sin cilantro y con la salsa aparte.
 
-10
-00:00:41,600 --> 00:00:42,300
-¡Gracias!
-
-11
-00:00:42,350 --> 00:00:46,950
-Cada uno habla su idioma.
-La otra persona no toca tu teléfono.
-
 12
-00:00:47,600 --> 00:00:50,500
-60 idiomas, sin elegir antes.
+00:00:38,830 --> 00:00:41,130
+Su respuesta aparece en tu idioma.
 
 13
-00:00:51,500 --> 00:00:53,900
-CatchLine. Catch every line.
+00:00:41,650 --> 00:00:42,200
+¡Gracias!
+
+14
+00:00:42,250 --> 00:00:46,210
+La otra persona no necesita la app.
+Solo habla.
+
+15
+00:00:46,650 --> 00:00:50,650
+Sesenta idiomas.
+Los reconoce automáticamente.
+
+16
+00:00:51,210 --> 00:00:56,110
+CatchLine. Traducción en vivo en tu iPhone.
+Catch every line.
+
