@@ -7,7 +7,7 @@
 setopt err_exit
 BLENDER=${BLENDER:-/Volumes/zheli/Applications/Blender.app/Contents/MacOS/Blender}
 cd ${0:A:h}/../..
-R=$1; res=${2:-1920x1080}; spp=${3:-24}; K=${4:-1.5}; fps=30; RMAX=6.3; RCUT=${RCUT:-4.5}
+R=$1; res=${2:-1920x1080}; spp=${3:-24}; K=${4:-1.5}; fps=30; RMAX=6.3; RCUT=${RCUT:-6.3}
 PH=$(( 1.5 * K )); CALL=$K; BUST=$(( .67 * K ))
 bl() { nice -n 10 $BLENDER -b --factory-startup --python 3d/bl/run.py -- "$@" 2>&1 | grep -E "^(NEED|VIDEO|让路)|rror|Traceback|line [0-9]" || true }
 mkdir -p $R/b $R/en $R/es
