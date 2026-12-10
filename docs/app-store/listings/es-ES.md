@@ -47,6 +47,6 @@ El pago se cargará en tu cuenta de Apple al confirmar la compra o al terminar l
 Nota: iOS no permite que las apps escuchen el audio de una llamada en el mismo iPhone. Pon la llamada en manos libres en otro móvil o usa CatchLine en un segundo dispositivo.
 
 Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Política de privacidad: https://catchline.deskfox.cn/privacy.html
-Política de uso razonable: https://catchline.deskfox.cn/fair-use.html
+Política de privacidad: https://catchlineapp.com/privacy
+Política de uso razonable: https://catchlineapp.com/fair-use
 ```

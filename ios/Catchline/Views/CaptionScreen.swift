@@ -157,7 +157,8 @@ struct CaptionScreen: View {
                 crossBorderConsent = true
                 start()
             }
-            Button("Privacy Policy") { openURL(AppConfig.privacyURL) }
+            // This alert only exists on the China mainland App Store.
+            Button("Privacy Policy") { openURL(AppConfig.legalPages(china: true).privacy) }
             Button("Not Now", role: .cancel) {}
         } message: {
             Text("To show captions and translations, CatchLine sends your microphone audio, and any keywords or background you enter, over an encrypted connection to Soniox Inc. in the United States for speech recognition and translation. Soniox doesn’t keep the audio or text after returning results. Your usage time and subscription status are stored on Amazon Web Services servers in the United States. You can withdraw this consent at any time in Settings.")
