@@ -198,6 +198,12 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
   .hv-watch { bottom: 50px; gap: 5px; padding: 5px 11px 5px 8px; border-radius: 14px; font-size: 13px; }
   .hv-watch > span > span { display: block; }
 }
+/* narrow phones: lower and smaller, or it covers the last caption line of the film's opening (es has six lines);
+   ::after keeps the touch area 44px high */
+@media (max-width: 380px) {
+  .hv-watch { bottom: 48px; min-height: 34px; padding-top: 2px; padding-bottom: 2px; font-size: 12px; line-height: 1.2; }
+  .hv-watch::after { content: ""; position: absolute; inset: -10px 0 0; }
+}
 @media (min-width: 900px) and (min-height: 960px) { .hv-watch { min-height: 50px; padding: 8px 20px 8px 16px; font-size: 17px; } }
 /* full screen on the figure: the film fills the screen, the bar stays */
 .hero-video:fullscreen { max-width: none; border-radius: 0; display: flex; align-items: center; background: #000; }
