@@ -234,11 +234,13 @@ def try_link(lang):
 # page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg (the first frame, shown until the film
 # plays).
 HERO_VIDEO_LABEL = {
-    'en': 'Promo film: she opens CatchLine and picks what to do. In an English video meeting the iPhone shows each line '
-          'as captions with the translation; at a restaurant she switches to Face to Face, speaks her own language and '
-          'the iPhone says it aloud in English. 60 languages, no need to pick first.',
-    'zh-Hans': '宣传片：打开 CatchLine，先选要做什么。英文视频会议里，iPhone 把对方说的每句话变成字幕和中文翻译；'
-               '到了餐厅切到面对面，她说中文，iPhone 用英语读给服务员听。60 种语言，不用先选。',
+    'en': 'Promo film: in an English video meeting she stands her iPhone by the screen, and each line appears as '
+          'captions with the translation. The phone stays silent and she answers herself. At a restaurant she switches '
+          'to Face to Face, holds the button and speaks her own language; the iPhone says it aloud in English, and the '
+          'reply appears in her language. The other person does not need the app. 60 languages, recognized automatically.',
+    'zh-Hans': '宣传片：英文视频会议里，她把 iPhone 立在屏幕前，对方说的每句话变成字幕和中文翻译；手机不出声，她自己回答。'
+               '到了餐厅切到面对面，按住说中文，iPhone 用英语读给服务员听，服务员的回答变成她的中文字幕。'
+               '对方不用装 App。60 种语言，自动认出来。',
     'es': 'Vídeo: abre CatchLine y elige qué quiere hacer. En una videollamada en inglés, el iPhone muestra cada frase '
           'como subtítulo con la traducción; en un restaurante cambia a Cara a cara, habla en su idioma y el iPhone lo '
           'dice en inglés. 60 idiomas, sin elegir antes.',  # AI translation (website-seo.md 4)
@@ -251,6 +253,11 @@ SOUND_LABEL = {  # the speaker button on the film: (turn sound on, turn sound of
     'en': ('Turn sound on', 'Turn sound off', 'All voices are AI-generated'),
     'zh-Hans': ('打开声音', '关闭声音', '配音均为 AI 合成'),
     'es': ('Activar sonido', 'Silenciar', 'Voces generadas con IA'),  # AI translation (website-seo.md 4)
+}
+WATCH_LABEL = {  # the big button on the film while it is silent; two parts, one under the other on a phone
+    'en': ('Watch with', 'sound (1 min)'),
+    'zh-Hans': ('开声音，', '看 1 分钟讲解'),
+    'es': ('Ver con sonido', '(1 min)'),  # AI translation (website-seo.md 4)
 }
 PLAYER_LABEL = {  # (play, pause, seek, full screen) for the film's control bar (owner, 2026-12-09)
     'en': ('Play', 'Pause', 'Seek', 'Full screen'),
@@ -278,11 +285,14 @@ def has_audio(path):
 # progress bar, pause and full screen: a small control bar along the bottom (play/pause, seek, time, sound, full
 # screen), always shown on touch screens and on hover / focus / pause with a mouse. With "reduce motion" on, the film
 # waits on its first frame for the play button. Sound (owner, 2026-12-06): silent by default; the first time the
-# speaker is turned on, the film starts from the beginning so the whole conversation is heard. Full screen: the
+# speaker is turned on, the film starts from the beginning so the whole conversation is heard. The big "watch with
+# sound" button (owner, 2026-12-10: most people never found the speaker) always starts from the beginning. It is there
+# whenever the film is silent and gone while it has sound, also when paused. With sound the film plays once, then goes
+# back to the silent loop, so the narration doesn't repeat on and on. Full screen: the
 # figure itself (our bar stays); iPhone Safari can only put the <video> in its own player, so it uses that.
 HERO_PLAYER_JS = """<script>(function(){var f=document.querySelector(".hero-video"),v=f&&f.querySelector("video");
 if(!v)return;var q=function(s){return f.querySelector(s)},pb=q(".hv-play"),sk=q(".hv-seek"),tm=q(".hv-time"),
-sb=q(".hv-sound"),fb=q(".hv-full"),heard=false;
+sb=q(".hv-sound"),wb=q(".hv-watch"),fb=q(".hv-full"),heard=false;
 function play(){var p=v.play();if(p&&p.catch)p.catch(function(){});}
 function mmss(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+("0"+t%60).slice(-2);}
 function paint(){var on=!v.paused;f.classList.toggle("is-paused",!on);pb.setAttribute("aria-pressed",on?"true":"false");
@@ -295,8 +305,13 @@ v.addEventListener("loadedmetadata",tick);paint();tick();
 pb.addEventListener("click",function(){if(v.paused)play();else v.pause();});
 v.addEventListener("click",function(){if(v.paused)play();else v.pause();});
 sk.addEventListener("input",function(){if(v.duration)v.currentTime=sk.value/1000*v.duration;tick();});
-if(sb)sb.addEventListener("click",function(){var on=v.muted;v.muted=!on;if(on&&!heard){heard=true;v.currentTime=0;}
-if(on)play();sb.setAttribute("aria-pressed",on?"true":"false");sb.setAttribute("aria-label",on?sb.dataset.off:sb.dataset.on);});
+function snd(){var on=!v.muted;v.loop=!on;sb.setAttribute("aria-pressed",on?"true":"false");
+sb.setAttribute("aria-label",on?sb.dataset.off:sb.dataset.on);wb.hidden=on;}
+function loud(first){heard=true;v.muted=false;if(first)v.currentTime=0;snd();play();}
+if(sb){snd();v.addEventListener("volumechange",snd);
+sb.addEventListener("click",function(){if(v.muted)loud(!heard);else{v.muted=true;snd();}});
+wb.addEventListener("click",function(e){loud(true);if(!e.detail)pb.focus({preventScroll:true});});
+v.addEventListener("ended",function(){v.muted=true;snd();v.currentTime=0;play();});}
 fb.addEventListener("click",function(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){
 (d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
 var r=f.requestFullscreen||f.webkitRequestFullscreen;if(r){var p=r.call(f);if(p&&p.catch)p.catch(function(){});}
@@ -311,12 +326,15 @@ def hero_video(lang):
         problems.append(f'{{{{hero_video}}}} on the {lang} home page needs static/{", static/".join(missing)}')
         return ''
     play, pause, seek, full = PLAYER_LABEL[lang]
-    snd = note = ''
+    snd = note = watch = ''
     if has_audio(STATIC / mp4):
         on, off, nt = SOUND_LABEL[lang]
         snd = (f'<button type="button" class="hv-btn hv-sound" aria-pressed="false" aria-label="{esc(on)}" '
                f'data-on="{esc(on)}" data-off="{esc(off)}">{SPEAKER}</button>')
         note = f'<span class="hv-note">{esc(nt)}</span>'
+        a, b = WATCH_LABEL[lang]
+        gap = '' if lang == 'zh-Hans' else ' '
+        watch = f'<button type="button" class="hv-watch" hidden>{SPEAKER}<span><span>{esc(a)}</span>{gap}<span>{esc(b)}</span></span></button>'
     bar = (f'<div class="hv-bar">'
            f'<button type="button" class="hv-btn hv-play" aria-pressed="true" aria-label="{esc(pause)}" '
            f'data-on="{esc(play)}" data-off="{esc(pause)}">{PLAY_ICON}</button>'
@@ -325,8 +343,8 @@ def hero_video(lang):
            f'<button type="button" class="hv-btn hv-full" aria-label="{esc(full)}">{FULL_ICON}</button></div>')
     # role="img" + label: screen readers and the .md copy get one line about it.
     return (f'<figure class="hero-video"><div role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
-            f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1280" height="720" '
-            f'autoplay muted loop playsinline preload="auto"></video></div>{note}{bar}</figure>\n' + HERO_PLAYER_JS)
+            f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1920" height="1080" '
+            f'autoplay muted loop playsinline preload="auto"></video></div>{watch}{note}{bar}</figure>\n' + HERO_PLAYER_JS)
 
 
 # The one-sentence definition (website-seo.md 5.2). The English sentence is the single source for code:
