@@ -183,6 +183,22 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 .hv-note { position: absolute; right: 12px; bottom: 58px; padding: 3px 9px; border-radius: 999px; font-size: 12px;
   line-height: 1.4; color: #fff; background: rgba(10, 26, 28, .62); white-space: nowrap; display: none; }
 .hero-video:has(.hv-sound[aria-pressed="true"]) .hv-note { display: block; }
+/* the big "watch with sound" button (owner, 2026-12-10). Left side, low: the one place where the film has no words and
+   no phone screen (its text is top left, the phone's speech bubble bottom centre, the control bar below) */
+.hv-watch { position: absolute; left: 2%; bottom: 23%; display: flex; align-items: center; gap: 6px; min-height: 44px;
+  padding: 6px 12px 6px 9px; border: 0; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 700;
+  line-height: 1.25; text-align: left; white-space: nowrap; cursor: pointer; color: var(--teal-950);
+  background: var(--coral); box-shadow: 0 4px 16px rgba(5, 14, 16, .35); }
+.hv-watch[hidden] { display: none; }
+.hv-watch:hover { background: #ffab90; }
+.hv-watch:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.hv-watch svg { flex: none; }
+.hv-watch svg .off { display: none; }
+@media (max-width: 640px) {
+  .hv-watch { bottom: 50px; gap: 5px; padding: 5px 11px 5px 8px; border-radius: 14px; font-size: 13px; }
+  .hv-watch > span > span { display: block; }
+}
+@media (min-width: 900px) and (min-height: 960px) { .hv-watch { min-height: 50px; padding: 8px 20px 8px 16px; font-size: 17px; } }
 /* full screen on the figure: the film fills the screen, the bar stays */
 .hero-video:fullscreen { max-width: none; border-radius: 0; display: flex; align-items: center; background: #000; }
 .hero-video:fullscreen > div { width: 100%; }
