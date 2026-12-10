@@ -15,8 +15,25 @@ nonisolated enum AppConfig {
     static var productIDs: [String] { [yearlyNowProductID, yearlyProductID, monthlyProductID] }
 
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static let privacyURL = URL(string: "https://catchline.deskfox.cn/privacy.html")!
-    static let fairUseURL = URL(string: "https://catchline.deskfox.cn/fair-use.html")!
+
+    /// CatchLine's own legal pages.
+    struct LegalPages: Equatable {
+        let privacy: URL
+        let fairUse: URL
+    }
+
+    /// On the product site, except for people on the China mainland App Store:
+    /// the MIIT App filing names deskfox.cn as the app's site, so theirs stay
+    /// there (docs/china/上线清单.md). Versions up to 2.0.2 use the old address
+    /// everywhere: those pages have to stay online.
+    static func legalPages(china: Bool) -> LegalPages {
+        china
+            ? LegalPages(privacy: URL(string: "https://catchline.deskfox.cn/privacy.html")!,
+                         fairUse: URL(string: "https://catchline.deskfox.cn/fair-use.html")!)
+            : LegalPages(privacy: URL(string: "https://catchlineapp.com/privacy")!,
+                         fairUse: URL(string: "https://catchlineapp.com/fair-use")!)
+    }
+
     /// MIIT App filing number, shown in Settings on the China mainland App Store.
     static let icpNumber = "京ICP备2026019375号-5A"
     static let icpURL = URL(string: "https://beian.miit.gov.cn")!

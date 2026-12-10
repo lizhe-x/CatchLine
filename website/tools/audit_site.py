@@ -24,8 +24,8 @@ SITE = B.SITE
 HOST = SITE.split('//', 1)[1]
 LANG_PREFIX = {c: p for c, p, _, _ in B.LANGS}
 SECTIONS = ['use-cases', 'guides', 'compare', 'learn', 'glossary']
-# '/', '/features', ... '/website-privacy', and the core keyword pages ('/live-translation-app' ...)
-CORE_PATHS = [B.core_path(p) for p in B.CORE + list(B.PILLARS)]
+# '/', '/features', ... '/website-privacy', the core keyword pages ('/live-translation-app' ...) and the app's own pages
+CORE_PATHS = [B.core_path(p) for p in B.CORE + list(B.PILLARS) + B.APP_PAGES]
 OLD_TAGLINE = re.compile(r'catch every word', re.I)
 
 CODES = {
@@ -616,7 +616,8 @@ def audit_local(site, out):
                 add('img-no-alt', url, src[:60])
         if p.unlabelled_img_roles:
             add('img-no-alt', url, f'{p.unlabelled_img_roles} role="img" without label')
-        if B.DEFINITION.get(lang) and re.sub(r'\s', '', B.DEFINITION[lang]) not in re.sub(r'\s', '', vis):  # a <br> inside is fine
+        # the app's own pages are the app's texts as they are, two of them legal: no definition added
+        if url.strip('/') not in B.APP_PAGES and B.DEFINITION.get(lang) and re.sub(r'\s', '', B.DEFINITION[lang]) not in re.sub(r'\s', '', vis):  # a <br> inside is fine
             add('definition-missing', url)
         for rx, why in REDLINES:
             for m in re.finditer(rx, vis):

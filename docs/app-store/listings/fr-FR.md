@@ -48,6 +48,6 @@ Le paiement est débité de votre compte Apple à la confirmation de l'achat ou 
 À noter : iOS ne permet pas aux apps d'entendre le son d'un appel passé sur le même iPhone. Mettez l'appel en haut-parleur sur un autre téléphone, ou utilisez CatchLine sur un deuxième appareil.
 
 Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Politique de confidentialité : https://catchline.deskfox.cn/privacy.html
-Politique d'usage raisonnable : https://catchline.deskfox.cn/fair-use.html
+Politique de confidentialité : https://catchlineapp.com/privacy
+Politique d'usage raisonnable : https://catchlineapp.com/fair-use
 ```
