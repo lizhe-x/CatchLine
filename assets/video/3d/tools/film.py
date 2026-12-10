@@ -5,6 +5,7 @@
 和 b.sh 的不同：整条片子的叠字只排一次（overlay.html，时间都是片子的秒），旁白大字跨得过镜头的切口。
   旁白念什么画面就写什么（narration.json，一字不差），一次只出一句；没有旁白的 A3（「手机不出声…」）、A6（「iPhone 用对方的语言读出来。」）
   和两种气泡照留；第五版的 T1～T7、T10 不再出。语言卡片、片尾的字就是最后两句旁白。片尾不写免费额度。
+左 40%、从上往下 55%～80% 那一块不放字、不放手机屏幕：首页的「开声音」按钮压在那里。
 时间从实录的 cues 算，旁白每句有固定的空档（narration.json 的 max）：长了就报错，不许压到角色说话。
 镜头：<root>/b/r_open、r_reply（B 版的长镜头，所有语言共用），英语版手机看得清的在 <root>/en/，别的在 <root>/。
 声音：对白 = B0 静音 + meeting-draft-5-<语言>.wav + b/<语言>/restaurant-b.wav（b.sh 出的，没有旁白），旁白调到比对白低 1 dB，整条 -16 LUFS。
@@ -77,7 +78,7 @@ def main():
     grid = lambda s: [i / FPS for i in range(round(s * FPS))]
     ui = {'zh': 'zh-Hans', 'en': 'en'}[lang]; tm, trr = f'takes/sample-v5-m-{tl}', f'takes/sample-v5-f-{tl}'
     qs = urllib.parse.urlencode
-    for n, url, s in (('b0', f'scenes/b0-chooser.html?' + qs({'take': tm, 'ui': ui, 'text': lang, 'clean': 1, 'dur': B0}), B0),
+    for n, url, s in (('b0', f'scenes/b0-chooser.html?' + qs({'take': tm, 'ui': ui, 'text': lang, 'clean': 1, 'dur': B0, 'cx': 1120}), B0),
                       ('langs', 'scenes/b5-langs.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'dur': card, 'title': text['N7']}), card),
                       ('end', 'scenes/end.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'audio': 1, 'says': '|'.join(src['end'][1:])}), end)):
         shots(url, f'{work}/{n}', (W, H), grid(s), W / 1920)
@@ -86,7 +87,7 @@ def main():
     en = lang == 'en'; sh = src['show']; N = lambda t, t0, t1, w, **k: {'k': 'n', 'text': t, 't0': round(t0, 3), 't1': round(t1, 3), 'w': w, 'en': en, **k}
     off = lambda c, g: {**c, 't0': round(g(c['t0']), 3), 't1': round(g(c['t1']), 3)}
     cues = [
-        N(text['N1'], .1, B0, 650, x=48, y=330, hold='out'), N(text['N1'], B0, max(at['N1'] + nd['N1'] + .8, fm(cm['talk0'])), 1500, one=not en, hold='in'),
+        N(text['N1'], .1, B0, 680 if en else 640, x=72, y=80, hold='out'), N(text['N1'], B0, max(at['N1'] + nd['N1'] + .8, fm(cm['talk0'])), 1500, one=not en, hold='in'),
         {'k': 'ch', 'id': 'ch1', 't0': B0, 't1': rb0}, {'k': 'ch', 'id': 'ch2', 't0': rb0, 't1': c0},
         N(text['N2'], at['N2'] - .1, fm(cm['turn0']), 900),
         N(sh['t8'], fm(cm['turn0']), rb0, 1000),

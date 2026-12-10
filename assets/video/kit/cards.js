@@ -34,7 +34,7 @@ window.CARDS = (function () {
     const tl = TEXT[D.textLang()];
     const says = D.q.get('says')?.split('|');      // 旁白最后一句的后两截（film.py 给）：画面上的字和旁白一字不差、顺序也一样
     const z = .96 + .04 * W.easeOut(k);
-    return `<div class="endcard" style="opacity:${a.toFixed(3)}"><div class="ec-in" style="transform:scale(${z.toFixed(4)})">
+    return `<div class="endcard${says ? ' says' : ''}" style="opacity:${a.toFixed(3)}"><div class="ec-in" style="transform:scale(${z.toFixed(4)})">
       <img class="ec-icon" src="${ICON}">
       <div class="ec-name">CatchLine</div>
       ${says ? `<div class="ec-feat ec-says">${W.esc(says[0])}</div><div class="ec-tag">${W.esc(says[1])}</div>` : `<div class="ec-tag">${W.esc(tl.tagline)}</div>${tl.feature ? `<div class="ec-feat">${W.esc(tl.feature)}</div>` : ''}`}

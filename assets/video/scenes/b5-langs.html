@@ -35,11 +35,13 @@ const ALL = [
   { lang: 'hi', name: 'हिन्दी', text: 'हम लॉन्च को शुक्रवार से बुधवार पर ला रहे हैं, इसलिए सारी टेस्टिंग सोमवार तक पूरी होनी चाहिए।' },
   { lang: 'pt', name: 'Português', text: 'Vamos antecipar o lançamento de sexta para quarta, então todos os testes precisam terminar até segunda.' },
 ];
-if ((D.q.get('title') || '').length > 30) document.head.insertAdjacentHTML('beforeend', '<style>.lg-title{font-size:72px}</style>');   // 英语那句长，缩到一行
+// 旁白当标题时：字在左上、卡片在右边。左 40%、高 55%～80% 那一块留空，首页的「开声音」按钮压在那里（2026-12-10）
+if (D.q.get('title')) document.head.insertAdjacentHTML('beforeend', `<style>.lg-title{position:absolute;left:84px;top:${D.textLang() === 'zh' ? 250 : 110}px;width:700px;max-width:700px;text-align:left;word-break:keep-all;white-space:pre-line;font-size:${D.textLang() === 'zh' ? 92 : 84}px;line-height:1.16}
+  .lg-card{position:absolute;left:824px;top:270px;width:1020px;box-sizing:border-box}.lg-tgt{min-height:232px}</style>`);
 const first = D.textLang() === 'zh' ? 'zh' : 'es';
 const LIST = [ALL.find((x) => x.lang === first), ...ALL.filter((x) => x.lang !== first)];
 window.DUR = +(D.q.get('dur') || 3);
-window.SCENE = (t) => ({ world: '', overlay: LANGS.card(ENGLISH, LIST, t, 0, { title: D.q.get('title'), note: D.q.get('title') ? '' : TEXT[D.textLang()].b7auto, a: W.fade(t, 0, .25) }) + CARDS.placeholder(true) });
+window.SCENE = (t) => ({ world: '', overlay: LANGS.card(ENGLISH, LIST, t, 0, { title: D.q.get('title')?.replace('. ', '.\n'), note: D.q.get('title') ? '' : TEXT[D.textLang()].b7auto, a: W.fade(t, 0, .25) }) + CARDS.placeholder(true) });
 </script>
 <script src="../kit/stage.js"></script>
 </body>
