@@ -121,15 +121,73 @@
 
 > 实时翻译, 面对面翻译, 实时字幕, 翻译软件, 同声传译, 会议翻译, 英文会议听不懂, 对话翻译, iPhone 翻译, CatchLine
 
-## C. 后台要设的
+## C. 西语版
+
+稿子照英文版用西语写，**还没有母语者看过**；负责人 2026-12-10 决定先发。用词照西语官网和 App（Subtítulos、Cara a cara、computadora、audífonos）。
+
+**上传文件名**：`traductor-en-vivo-iphone-cara-a-cara-catchline.mp4`
+
+**标题**
+
+> Traductor en vivo para iPhone: reuniones en inglés y conversaciones cara a cara | CatchLine
+
+**介绍**
+
+> Traducción en vivo en tu iPhone: lee en español lo que dicen en una reunión en inglés, o habla cara a cara, cada uno en su idioma. 60 idiomas, gratis 3 minutos al día.
+> Descárgala: https://apps.apple.com/app/apple-store/id6821463028?pt=128959488&ct=youtube-es&mt=8
+>
+> CatchLine es una app para iPhone de traducción y subtítulos en vivo. Tiene dos modos.
+>
+> Subtítulos: deja tu iPhone a tu lado en una reunión, una clase, una entrevista o una llamada en altavoz. Lo que dice la gente aparece como texto, con la traducción en letra grande y el original debajo.
+>
+> Cara a cara: mantén pulsada la barra, di tu frase y suelta. Tu iPhone la dice en el idioma de la otra persona. La otra persona solo habla, y su respuesta aparece como subtítulos en tu idioma.
+>
+> CAPÍTULOS
+> 0:00 Sigue una reunión en inglés
+> 0:18 Cambia a Cara a cara
+> 0:32 Tu iPhone lo dice en su idioma
+> 0:46 60 idiomas, sin elegir antes
+>
+> PREGUNTAS
+>
+> ¿Hay una app que traduzca una conversación en los dos sentidos?
+> Sí. En el modo Cara a cara de CatchLine, tus palabras se leen en voz alta en el idioma de la otra persona, y sus respuestas aparecen como subtítulos en el tuyo. La otra persona no necesita la app ni tocar tu teléfono.
+>
+> ¿Puede traducir una reunión de Zoom o Teams?
+> Sí, si el sonido sale por los altavoces de la computadora. Deja el iPhone al lado. Si usas audífonos, tu iPhone no puede oír la reunión.
+>
+> ¿Puede subtitular una llamada en el mismo iPhone?
+> No. iOS no permite que las apps oigan el audio de una llamada en el mismo iPhone. Pon la llamada en altavoz en otro teléfono, o usa CatchLine en un segundo dispositivo.
+>
+> ¿Cuánto cuesta?
+> Es gratis 3 minutos al día, sin cuenta. CatchLine Pro agrega más tiempo. Requiere iOS 18 o posterior y conexión a internet.
+>
+> ¿Reemplaza a un intérprete?
+> No. Los subtítulos y las traducciones pueden tener errores. Si se trata de un diagnóstico, un contrato o una cantidad de dinero, confirma los detalles o recurre a un intérprete profesional.
+>
+> ENLACES
+> Sitio web: https://catchlineapp.com/es/
+> Traducción cara a cara: https://catchlineapp.com/es/face-to-face-translation
+> Todas las funciones: https://catchlineapp.com/es/features
+> Preguntas frecuentes: https://catchlineapp.com/es/faq
+>
+> Todas las voces de este video están generadas con IA. La voz del teléfono es ilustrativa; la app usa la voz del sistema que trae el iPhone.
+>
+> #TraductorEnVivo #Traductor #iPhone
+
+**标签**
+
+> traductor en vivo, traductor para iphone, traductor de conversaciones, traductor cara a cara, traducción en tiempo real, subtítulos en vivo, traductor de voz, traductor inglés español, traducir reuniones, app para traducir, CatchLine
+
+## D. 后台要设的
 
 | 设什么 | 怎么设 |
 |---|---|
 | 字幕 | 传 `subs/` 里对应语言的 srt，别用自动生成的 |
-| 视频语言 | 英语 / 中文（简体） |
+| 视频语言 | 英语 / 中文（简体）/ 西班牙语 |
 | 类别 | 科学和技术 |
 | 观众 | 选「不，不是面向儿童的内容」。画面是卡通小人，选错会关掉评论 |
-| 缩略图 | `img/youtube-thumb-en.jpg` / `-zh.jpg`（要先验证手机号才能传） |
+| 缩略图 | `img/youtube-thumb-en.jpg` / `-zh.jpg` / `-es.jpg`（要先验证手机号才能传） |
 | 播放列表 | 英文建「Live translation on iPhone」，中文建「iPhone 实时翻译」，以后的教程也放进去 |
 
-章节规则：从 0:00 开始、至少 3 段、每段至少 10 秒，上面两版都满足。
+章节规则：从 0:00 开始、至少 3 段、每段至少 10 秒，上面三版都满足。

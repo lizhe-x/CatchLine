@@ -38,6 +38,19 @@
 
 发第二条前看一眼链接是不是已经上线。
 
+### Facebook 西语帖（配西语片，不置顶）
+
+> Vivir en un país donde todavía no dominas el idioma complica las cosas pequeñas: la junta con la maestra, el banco, pedir la comida como la quieres.
+>
+> Para eso hicimos CatchLine, una app para iPhone con dos modos:
+>
+> • Subtítulos: deja tu iPhone a tu lado y lee lo que dice la gente, traducido a tu idioma.
+> • Cara a cara: mantén pulsado para hablar y tu iPhone lo dice en el idioma de la otra persona. Su respuesta aparece como subtítulos en el tuyo.
+>
+> Funciona en 60 idiomas y necesita conexión a internet. Gratis 3 minutos al día, sin cuenta. Las traducciones pueden tener errores, así que confirma todo lo importante.
+>
+> https://catchlineapp.com/es/
+
 ## Instagram、TikTok（等竖版视频）
 
 先注册、填资料、不发。竖版要 9:16、15～30 秒，前 2 秒就看到手机替人说话。配文：
