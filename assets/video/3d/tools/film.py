@@ -90,7 +90,7 @@ def main():
     en = lang == 'en'; sh = src['show']; N = lambda t, t0, t1, w, **k: {'k': 'n', 'text': t, 't0': round(t0, 3), 't1': round(t1, 3), 'w': w, 'en': en, **k}
     off = lambda c, g: {**c, 't0': round(g(c['t0']), 3), 't1': round(g(c['t1']), 3)}
     cues = [
-        N(text['N1'], .1, B0, 680 if en else 640, x=72, y=80, hold='out'), N(text['N1'], B0, max(at['N1'] + nd['N1'] + .8, fm(cm['talk0'])), 1500, one=not en, hold='in'),
+        N(text['N1'], -1, B0, 680 if en else 640, x=72, y=80, hold='out'), N(text['N1'], B0, max(at['N1'] + nd['N1'] + .8, fm(cm['talk0'])), 1500, one=not en, hold='in'),
         {'k': 'ch', 'id': 'ch1', 't0': B0, 't1': rb0}, {'k': 'ch', 'id': 'ch2', 't0': rb0, 't1': c0},
         N(text['N2'], at['N2'] - .1, fm(cm['turn0']), 900),
         N(sh['t8'], fm(cm['turn0']), rb0, 1000),
