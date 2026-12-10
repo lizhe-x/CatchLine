@@ -91,7 +91,7 @@
 | 平台 | 账号 | 主页 | 还没做完的 |
 |---|---|---|---|
 | YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；英文宣传片 2026-12-09 公开：https://www.youtube.com/watch?v=cS9hIB51tIE （AI 使用声明选「是」，因为人声是合成的）。手机号负责人已验证（2026-12-09），自定义缩略图已换上，介绍里的链接可点。还没做的：播放列表、置顶评论、中文版视频。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
-| Facebook 主页 | `catchlineapp`（显示名 CatchLine） | https://www.facebook.com/catchlineapp | 2026-12-09 建好，资料已填，用户名负责人已保存；还没发第一条帖子。发了以后把网址填进 `SOCIALS` |
+| Facebook 主页 | `catchlineapp`（显示名 CatchLine） | https://www.facebook.com/catchlineapp | 2026-12-09 建好，资料已填，用户名负责人已保存；第一条帖子 2026-12-09 已发并置顶（英文宣传片，Facebook 自动做成 Reel，带 AI 标注）：https://www.facebook.com/reel/1207394748600448 。第二、三条隔几天再发，稿子在 social/first-posts.md |
 | Instagram | | | |
 | TikTok | | | |
 | X | | | |
