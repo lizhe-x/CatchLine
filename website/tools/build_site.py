@@ -234,11 +234,13 @@ def try_link(lang):
 # page that uses {{hero_video}} needs static/video/home-<lang>.mp4 and .jpg (the first frame, shown until the film
 # plays).
 HERO_VIDEO_LABEL = {
-    'en': 'Promo film: she opens CatchLine and picks what to do. In an English video meeting the iPhone shows each line '
-          'as captions with the translation; at a restaurant she switches to Face to Face, speaks her own language and '
-          'the iPhone says it aloud in English. 60 languages, no need to pick first.',
-    'zh-Hans': '宣传片：打开 CatchLine，先选要做什么。英文视频会议里，iPhone 把对方说的每句话变成字幕和中文翻译；'
-               '到了餐厅切到面对面，她说中文，iPhone 用英语读给服务员听。60 种语言，不用先选。',
+    'en': 'Promo film: in an English video meeting she stands her iPhone by the screen, and each line appears as '
+          'captions with the translation. The phone stays silent and she answers herself. At a restaurant she switches '
+          'to Face to Face, holds the button and speaks her own language; the iPhone says it aloud in English, and the '
+          'reply appears in her language. The other person does not need the app. 60 languages, recognized automatically.',
+    'zh-Hans': '宣传片：英文视频会议里，她把 iPhone 立在屏幕前，对方说的每句话变成字幕和中文翻译；手机不出声，她自己回答。'
+               '到了餐厅切到面对面，按住说中文，iPhone 用英语读给服务员听，服务员的回答变成她的中文字幕。'
+               '对方不用装 App。60 种语言，自动认出来。',
     'es': 'Vídeo: abre CatchLine y elige qué quiere hacer. En una videollamada en inglés, el iPhone muestra cada frase '
           'como subtítulo con la traducción; en un restaurante cambia a Cara a cara, habla en su idioma y el iPhone lo '
           'dice en inglés. 60 idiomas, sin elegir antes.',  # AI translation (website-seo.md 4)
@@ -341,7 +343,7 @@ def hero_video(lang):
            f'<button type="button" class="hv-btn hv-full" aria-label="{esc(full)}">{FULL_ICON}</button></div>')
     # role="img" + label: screen readers and the .md copy get one line about it.
     return (f'<figure class="hero-video"><div role="img" aria-label="{esc(HERO_VIDEO_LABEL[lang])}">'
-            f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1280" height="720" '
+            f'<video src="{asset_url(mp4)}" poster="{asset_url(jpg)}" width="1920" height="1080" '
             f'autoplay muted loop playsinline preload="auto"></video></div>{watch}{note}{bar}</figure>\n' + HERO_PLAYER_JS)
 
 
