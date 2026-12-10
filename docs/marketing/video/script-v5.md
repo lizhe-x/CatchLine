@@ -252,7 +252,7 @@ B 版 = A 版加声音，再加三样，不另排镜头：
 ## 6. 2026-12-10 新旁白（8 句）和中文旁白的声音
 
 - 稿子在 `assets/video/narration.json`，拼片用 `assets/video/3d/tools/film.py zh|en`，字幕用 `3d/tools/srt.py`。旁白和画面大字一字不差，不提免费额度和价格。
-- Polly 的普通话只有 Zhiyu（Lin 在用），所以中文旁白换 Soniox 语音合成（模型 `tts-rt-v2`）。负责人 2026-12-10：「可以，先听样音」。候选：A Wei、B Haoran、C Zihan、D Meilin，等负责人选。
+- Polly 的普通话只有 Zhiyu（Lin 在用），所以中文旁白换 Soniox 语音合成（模型 `tts-rt-v2`）。负责人 2026-12-10：「可以，先听样音」。候选：A Wei、B Haoran、C Zihan、D Meilin；负责人 2026-12-10 听样音后选 A（Wei）。
 - 条款核对（2026-12-10）：https://soniox.com/policies/terms-of-service ，页面写 Last updated: June 29, 2026。第 3 节允许把生成的音频用在自己的应用、产品和流程里，第 4 节写生成的音频归客户；没有单独提广告或 YouTube，也没有禁止。https://soniox.com/text-to-speech/chinese 把营销视频的中文配音列为用途。要守的：依法需要时标明是 AI 声音（片尾已有声明）、声音不独家、不拿去训练模型。
 - 豆包没用：专用条款只授权在中国大陆使用服务，预置声音能否商用没查到。
 - 对外的文字不写配音是哪家的（负责人经推广会话转达）。
