@@ -8,19 +8,19 @@
  */
 window.LANGS = (function () {
   const RTL = new Set(['ar', 'he', 'fa', 'ur']);
-  const card = (english, list, t, start, { every = .4, a = 1, note = null } = {}) => {
+  const card = (english, list, t, start, { every = .4, a = 1, note = null, title = null } = {}) => {
     const tl = TEXT[D.textLang()];
     const i = Math.max(0, Math.floor((t - start) / every)) % list.length, L = list[i];
     const rtl = L.rtl ?? RTL.has(L.lang.split('-')[0]);
     const dots = list.map((x, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
     return `<div class="langs" style="opacity:${a.toFixed(3)}">
-      <div class="lg-title">${W.esc(tl.b7)}</div>
+      <div class="lg-title">${W.esc(title ?? tl.b7)}</div>
       <div class="lg-card">
         <div class="lg-src">${W.esc(english)}</div>
         <div class="lg-tgt" dir="${rtl ? 'rtl' : 'ltr'}" lang="${W.esc(L.lang)}">${W.esc(L.text)}</div>
         <div class="lg-foot"><span class="lg-name">${W.esc(L.name)}</span><span class="lg-dots">${dots}</span></div>
       </div>
-      <div class="lg-note">${W.esc(note ?? tl.b7badge)}</div></div>`;
+      ${note === '' ? '' : `<div class="lg-note">${W.esc(note ?? tl.b7badge)}</div>`}</div>`;
   };
   return { card, RTL };
 })();

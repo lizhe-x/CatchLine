@@ -8,7 +8,7 @@
 B 版（第五版 2.5）另出，都只给成片音轨和 B 版的镜头用，录制日不放：
   F-zh-b.wav、F-es-b.wav  同 F-zh、F-es，再加 Lin 在 r_reply 里说的「Thank you!」（L2，Jasmine，1.25 倍），从 B_THANKS 秒开口
                           （= 3d/timeline.json 餐厅的 pull + 0.9 + THANKS_AFTER，r_reply 开始后 THANKS_AFTER 秒）。r_reply 的 B 版拿它动 Lin 的嘴
-  N-zh.wav、N-es.wav、N-en.wav  旁白 N1～N5，一句接一句（NARRATOR：中文 Zhiyu、西语 Mia、英语 Ruth；有 generative 用 generative，
+  N-zh.wav、N-es.wav、N-en.wav  旁白（中文、英语 8 句，在 narration.json；西语 5 句），一句接一句（NARRATOR：中文 Zhiyu、西语 Mia、英语 Ruth；有 generative 用 generative，
                           没有用 neural）。旁白**不加速**（不是示范语音，照正常语速）。B 版拼片时按 json 的起止把每句剪出来，摆到片子的秒上
 F 的两个文件按绝对时刻摆（FILES 里的 at）：R1 从 1.9 秒开口；LF 固定格 6.0～9.0（不管哪种语言都从 6.0 开始，超过 3.0 秒就报错，
 短了后面补静音）；R2 从 14.4 秒开口。所以两个文件只有 LF 那一格的声音不同，其余逐毫秒相同，R2 的开口、镜头的切点所有语言一样。
@@ -69,26 +69,19 @@ LINES = {
     'R2': 'You got it! No cilantro, sauce on the side.',
     'P1': 'Fish tacos, no cilantro, and sauce on the side.',                 # 预期译文，以 App 实际输出为准
     'L2': 'Thank you!',                                                      # B 版 r_reply：Lin 自己说（第五版 2.5）
-    # B 版旁白（第五版 2.5，一字不改）
-    'N1-zh': '打开 CatchLine，先选你想做什么。',
-    'N2-zh': '要和面前的人对话，切到面对面。',
-    'N3-zh': '各说各的语言。对方不用碰你的手机。',
-    'N4-zh': '60 种语言，不用先选。',
-    'N5-zh': 'CatchLine。每一句，都跟得上。',
-    'N1-en': 'Open CatchLine and pick what you want to do.',
-    'N2-en': 'To talk with someone in front of you, switch to Face to Face.',
-    'N3-en': 'Each of you speaks your own language. They never touch your phone.',
-    'N4-en': '60 languages. No need to pick first.',
-    'N5-en': 'CatchLine. Catch every line.',
+    # 旁白：中文、英语读 narration.json（2026-12-10 定稿，8 句）；西语还是第五版的 5 句，等母语者
     'N1-es': 'Abre CatchLine y elige qué quieres hacer.',
     'N2-es': 'Para hablar con alguien frente a ti, cambia a Cara a cara.',
     'N3-es': 'Cada uno habla su idioma. La otra persona no toca tu teléfono.',
     'N4-es': '60 idiomas, sin elegir antes.',
     'N5-es': 'CatchLine. Catch every line.',
 }
+NARRATION = json.load(open(os.path.join(ROOT, 'narration.json'), encoding='utf-8'))
+LINES.update({f"{x['id']}-{l}": x['text'] for l in ('zh', 'en') for x in NARRATION[l]['lines']})
+N_IDS = {l: [f'N{i}' for i in range(1, 9 if l in NARRATION else 6)] for l in ('zh', 'es', 'en')}
 # 占位（--placeholder）时没合成的句子按多长算（秒，加快以后；剧本第五版 2.1 的估计）
 EST = {'M2': 3.8, 'M3': 2.5, 'L1': 2.2, 'R1': 1.7, 'LF-zh': 2.8, 'LF-es': 2.8, 'R2': 2.0, 'P1': 3.1, 'L2': .6}
-EST.update({k: len(v) / (5 if k.endswith('zh') else 15) for k, v in LINES.items() if k.startswith('N')})
+EST.update({k: len(v) / (5 if k.endswith('zh') else 17.5) for k, v in LINES.items() if k.startswith('N')})
 WHO = {'M': 'priya', 'R': 'sam', 'L': 'lin', 'P': 'phone', 'N': 'narrator'}   # 编号开头 → 谁说的
 
 
@@ -125,7 +118,7 @@ B_THANKS = _b_thanks()
 FILES += [
     ('F-zh-b', 'abs', [('R1', 1.9), ('LF-zh', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，中文版：F-zh 再加 Lin 的「Thank you!」'),
     ('F-es-b', 'abs', [('R1', 1.9), ('LF-es', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，西语版和英语字版：F-es 再加 Lin 的「Thank you!」'),
-] + [(f'N-{l}', 'seq', [f'N{i}-{l}' for i in range(1, 6)], f'B 版旁白（{n}），不加速') for l, n in (('zh', '中文'), ('es', '西语'), ('en', '英语'))]
+] + [(f'N-{l}', 'seq', [f'{i}-{l}' for i in N_IDS[l]], f'B 版旁白（{n}），不加速') for l, n in (('zh', '中文'), ('es', '西语'), ('en', '英语'))]
 
 PROFILE = 'catchline'
 FALLBACK_REGION = 'us-east-1'
