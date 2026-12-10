@@ -118,7 +118,7 @@ def links(lang):
 # CatchLine's own social accounts (docs/marketing/social-accounts.md). Empty = nothing on the site. Once an account
 # exists and has its first post, put its full https address here: it goes into the footer of every page and into
 # Organization.sameAs, which is how search engines and AI connect the account to the app.
-SOCIALS = {'YouTube': 'https://www.youtube.com/@catchlineapp', 'X': '', 'Instagram': '', 'TikTok': '', 'Facebook': ''}
+SOCIALS = {'YouTube': 'https://www.youtube.com/@catchlineapp', 'X': '', 'Instagram': '', 'TikTok': '', 'Facebook': 'https://www.facebook.com/catchlineapp'}
 FOLLOW_LABEL = {'en': 'Follow', 'zh-Hans': '关注我们', 'es': 'Síguenos'}
 # US App Store prices of the in-app purchases, read from the App Store page on 2026-12-05. Other storefronts
 # have their own prices; every page that shows these says so.
