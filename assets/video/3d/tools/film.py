@@ -43,9 +43,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('lang', choices=['zh', 'en']); ap.add_argument('--size', default='1280x720'); ap.add_argument('--shots-root', default='out/3d/clean')
     ap.add_argument('--out'); ap.add_argument('--crf', default='22')
+    ap.add_argument('--vertical', action='store_true', help='9:16（1080x1920）：从横版镜头里截方形放中间，上面一条大字；--size 还是横版镜头排字的大小 1920x1080')
     a = ap.parse_args()
+    vert = a.vertical; a.size = '1920x1080' if vert else a.size
     lang = a.lang; W, H = map(int, a.size.split('x')); R = a.shots_root; tl = 'zh' if lang == 'zh' else 'es'
-    out = P(a.out or f'out/3d/narr/film-{lang}.mp4'); work = os.path.splitext(out)[0] + '-work'; os.makedirs(work, exist_ok=True)
+    out = P(a.out or f'out/3d/narr/film-{lang}{"-vertical" if vert else ""}.mp4'); work = os.path.splitext(out)[0] + '-work'; os.makedirs(work, exist_ok=True)
     lout = R if lang == 'zh' else f'{R}/en'
     cm, cr = J('out/3d/clean' + ('' if lang == 'zh' else '/en'), 'cues-meeting.json'), J('out/3d/clean' + ('' if lang == 'zh' else '/en'), 'cues-restaurant.json')
     vm, vr = ({x['id']: x for x in J('voice', f)['sentences']} for f in ('M.json', f'F-{tl}-b.json'))
@@ -79,9 +81,9 @@ def main():
     grid = lambda s: [i / FPS for i in range(round(s * FPS))]
     ui = {'zh': 'zh-Hans', 'en': 'en'}[lang]; tm, trr = f'takes/sample-v5-m-{tl}', f'takes/sample-v5-f-{tl}'
     qs = urllib.parse.urlencode
-    for n, url, s in (('b0', f'scenes/b0-chooser.html?' + qs({'take': tm, 'ui': ui, 'text': lang, 'clean': 1, 'dur': B0, 'cx': 1120}), B0),
-                      ('langs', 'scenes/b5-langs.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'dur': card, 'title': text['N7']}), card),
-                      ('end', 'scenes/end.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'audio': 1, 'says': '|'.join(src['end'][1:])}), end)):
+    for n, url, s in (('b0', f'scenes/b0-chooser.html?' + qs({'take': tm, 'ui': ui, 'text': lang, 'clean': 1, 'dur': B0, 'cx': 960 if vert else 1120}), B0),
+                      ('langs', 'scenes/b5-langs.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'dur': card, 'title': text['N7'], **({'v': 1} if vert else {})}), card),
+                      ('end', 'scenes/end.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'audio': 1, 'says': '|'.join(src['end'][1:]), **({'v': 1} if vert else {})}), end)):
         shots(url, f'{work}/{n}', (W, H), grid(s), W / 1920)
 
     # 叠字：整条排一次。en 字宽一点、小一号
@@ -100,6 +102,9 @@ def main():
         {'k': 'bub', 'words': cm['l1'].split(), 't0': fm(cm['s'][2]), 't1': fm(cm['e'][2]), 't2': rb0, 'mouth': cm['mouth'], 'face': cm['face_front'], 'top': cm['head_top'], 'mode': cm.get('bubble', 'side')},
         {'k': 'pb', 'words': cr['p1'].split(), 't0': fr(cr['speak0']), 't1': fr(cr['speak1']), 't2': fr(cr['back0']), 'top': cr['phone_top'], 'bottom': cr['phone_bottom'], 'phone': cr['phone'], 'sam': cr['sam_ear']},
     ]
+    if vert:      # 横版叠层只留两种气泡；章节标签和大字排到上面那条
+        band = [c for c in cues if c['k'] in ('n', 'ch')] + [N(text['N7'], c0, e0, 0, hold='in')]; cues = [c for c in cues if c['k'] in ('bub', 'pb')]
+        shots('3d/tools/band.html?' + qs({'cues': json.dumps(band, ensure_ascii=False, separators=(',', ':')), 'text': lang}), f'{work}/band', (1080, 1920), grid(e0))
     shots('3d/tools/overlay.html?' + qs({'cues': json.dumps(cues, ensure_ascii=False, separators=(',', ':')), 'text': lang}), f'{work}/over', (W, H), grid(c0))
 
     # 声音
@@ -127,7 +132,20 @@ def main():
     ins += seq('langs') + seq('end') + seq('over') + ['-i', raw]
     sc = f'scale={W}:{H}:flags=lanczos,setsar=1,format=yuv420p,fps={FPS}'
     f = [f'[{i}:v]{"trim=end_frame=%d," % round(reply * FPS) if i == 8 else ""}{sc}[v{i}]' for i in range(11)]
-    f.append(''.join(f'[v{i}]' for i in range(11)) + 'concat=n=11:v=1[base];[base][11:v]overlay=0:0:eof_action=pass,format=yuv420p[v]')
+    if vert:
+        # 每段截 1080×1080 的左边从横版第几个像素起（b0、三段开会、r_open r_talk r_say r_back r_reply、语言卡片、片尾）
+        X = [420, 150, 400, 790, 560, 660, 390, 600, 390, 420, 420]
+        cut = [B0, *map(dur, meet), *map(dur, rest), reply, card, end]
+        t = 0; seg = []
+        for i in range(9):       # 气泡那层也按同一块截
+            n0 = round(t * FPS); n1 = round((t + cut[i]) * FPS); t += cut[i]
+            f.append(f'[o{i}]trim=start_frame={n0}:end_frame={n1},setpts=PTS-STARTPTS[p{i}];[v{i}][p{i}]overlay=0:0:eof_action=pass,crop=1080:1080:{X[i]}:0,pad=1080:1920:0:610:0x1F4A4E[w{i}]')
+        f.append('[11:v]split=9' + ''.join(f'[o{i}]' for i in range(9)))
+        f.append(f'[v9]crop=1080:1080:{X[9]}:0,pad=1080:1920:0:610:0x1F4A4E[w9];[v10]crop=1080:1080:{X[10]}:0,pad=1080:1920:0:420:0xF4F7FB[w10]')
+        f.append(''.join(f'[w{i}]' for i in range(11)) + 'concat=n=11:v=1[base];[base][13:v]overlay=0:0:eof_action=pass,format=yuv420p[v]')
+        ins += seq('band')
+    else:
+        f.append(''.join(f'[v{i}]' for i in range(11)) + 'concat=n=11:v=1[base];[base][11:v]overlay=0:0:eof_action=pass,format=yuv420p[v]')
     f.append(f'[12:a]loudnorm={LN}:{meas}:linear=true,aresample=48000,afade=t=in:d=0.015,afade=t=out:st={total - .4:.3f}:d=0.4[a]')
     run(FF + ins + ['-filter_complex', ';'.join(f), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-pix_fmt', 'yuv420p', *BT709,
                     '-c:a', 'aac', '-b:a', '128k', '-t', f'{total:.4f}', '-movflags', '+faststart', out])

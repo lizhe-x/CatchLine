@@ -15,6 +15,7 @@
      地址参数：?text=zh|es|en（&take=… 只用来判断是不是占位数据） -->
 <script>
 window.DUR = 8;
+if (D.q.get('v')) document.head.insertAdjacentHTML('beforeend', '<style>.endcard.says .ec-in{margin-top:-260px}.endcard.says .ec-tag{font-size:60px}.endcard.says .ec-says{font-size:52px}.endcard.says .ec-badge{height:92px}.endcard.says .ec-small{width:900px;margin-left:-450px;font-size:32px;top:760px}.endcard.says .ec-note{font-size:27px;top:815px}</style>');   // 竖版：只看正中 1080 宽
 window.SCENE = (t) => ({ world: '', overlay: CARDS.end(1, W.fade(t, 0, 1.2)) + CARDS.placeholder() });
 </script>
 <script src="../kit/stage.js"></script>
