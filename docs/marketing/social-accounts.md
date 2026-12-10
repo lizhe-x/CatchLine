@@ -90,8 +90,8 @@
 
 | 平台 | 账号 | 主页 | 还没做完的 |
 |---|---|---|---|
-| YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；英文宣传片 2026-12-09 公开：https://www.youtube.com/watch?v=cS9hIB51tIE （AI 使用声明选「是」，因为人声是合成的）。**差手机号验证**（youtube.com/verify，要负责人）：验证后才能换自定义缩略图、介绍里的链接才可点；还没做的：缩略图、播放列表、置顶评论、中文版视频。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
-| Facebook 主页 | CatchLine | https://www.facebook.com/profile.php?id=61597402981152 | 2026-12-09 建好，头像、封面、简介、网址已填；没写帖子，只有 Facebook 自动发的「更新了头像」。用户名 `catchlineapp` 查过可用，保存要负责人输密码；存好后主页改成 facebook.com/catchlineapp |
+| YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；英文宣传片 2026-12-09 公开：https://www.youtube.com/watch?v=cS9hIB51tIE （AI 使用声明选「是」，因为人声是合成的）。手机号负责人已验证（2026-12-09），自定义缩略图已换上，介绍里的链接可点。还没做的：播放列表、置顶评论、中文版视频。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
+| Facebook 主页 | `catchlineapp`（显示名 CatchLine） | https://www.facebook.com/catchlineapp | 2026-12-09 建好，资料已填，用户名负责人已保存；还没发第一条帖子。发了以后把网址填进 `SOCIALS` |
 | Instagram | | | |
 | TikTok | | | |
 | X | | | |
