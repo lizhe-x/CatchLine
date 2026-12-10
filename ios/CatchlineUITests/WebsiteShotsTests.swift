@@ -41,6 +41,8 @@ final class WebsiteShotsTests: SelfTestCase {
             Cue(on: "bar.down", n: 1, delay: 0.4, clip: "web_me_\(mine)_1"),
             Cue(on: "speech.end", n: 1, delay: 1.0, clip: "web_reply_\(theirs)"),
             Cue(on: "bar.down", n: 2, delay: 0.4, clip: "web_me_\(mine)_2"),
+            // Late: first the full screen of my second sentence.
+            Cue(on: "speech.end", n: 2, delay: 9, clip: "web_reply_\(theirs)_2"),
         ])
         expectVisible("talkbar", timeout: 15)
         let t0 = Self.nowMs()
@@ -61,8 +63,9 @@ final class WebsiteShotsTests: SelfTestCase {
         snap("full-screen")
         element("fullscreen").tap()
         // Opening full screen retires the tip for good.
-        Thread.sleep(forTimeInterval: 1.5)
-        XCTAssertGreaterThanOrEqual(captions().big.count, 3)
+        let answer = clipEvent("clip.end", "web_reply_\(theirs)_2", after: t1, timeout: 25)
+        wait(untilMs: (answer?["t"] as? Double ?? Self.nowMs()) + 4000)
+        XCTAssertGreaterThanOrEqual(captions().big.count, 4)
         snap("face-to-face")
     }
 
@@ -78,5 +81,16 @@ final class WebsiteShotsTests: SelfTestCase {
         expectVisible("settings", timeout: 15).tap()
         Thread.sleep(forTimeInterval: 2)
         snap("settings")
+    }
+
+    /// The list of languages (App Store screenshots only).
+    func testLanguages() throws {
+        launch(seed: seed)
+        expectVisible("settings", timeout: 15).tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        app.cells.element(boundBy: 1).tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.5)
+        snap("languages")
     }
 }

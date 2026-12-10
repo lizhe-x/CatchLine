@@ -1,0 +1,17 @@
+{
+  "_comment": "Headlines on the App Store screenshots, in upload order. title: what it does for you; sub: how. No superlatives, nothing the app can't do.",
+  "zh-Hans": [
+    {"shot": "face-to-face", "title": "面对面翻译", "sub": "按住说话，手机用对方的语言读出来"},
+    {"shot": "full-screen", "title": "转过屏幕，给对方看", "sub": "双击一句，全屏大字显示"},
+    {"shot": "captions", "title": "会议实时字幕和翻译", "sub": "你的语言大字在上，原文在下"},
+    {"shot": "settings", "title": "人名、术语听得更准", "sub": "提前填好关键词和背景"},
+    {"shot": "languages", "title": "支持 60 种语言", "sub": "不用注册，没有广告"}
+  ],
+  "en": [
+    {"shot": "face-to-face", "title": "Face to face translation", "sub": "Hold to speak. It says it in their language"},
+    {"shot": "full-screen", "title": "Turn your screen to them", "sub": "Double-tap a line to fill the screen"},
+    {"shot": "captions", "title": "Live captions, translated", "sub": "Your language in large text, the original below"},
+    {"shot": "settings", "title": "More accurate with names", "sub": "Add names and key terms before you start"},
+    {"shot": "languages", "title": "60 languages", "sub": "No sign-up. No ads"}
+  ]
+}
