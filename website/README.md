@@ -211,6 +211,14 @@ fields @timestamp, outcome, reason
 
 然后 `npx cdk deploy CatchlineWebsiteDemo --exclusively --profile catchline`，几十秒生效，不用重新发布网站。
 
+### App 的支持、隐私政策、公平使用（`/support`、`/privacy`、`/fair-use`）
+
+App（2.0.3 起）和 App Store 会写死这三个地址，**不能改名、不能删**。中英文在同一页，文件在 `pages/en/`，`build_site.py` 的 `APP_PAGES`。
+
+- 隐私政策和公平使用是法律文本，和 `web/public/` 里的那份逐字一致，不一致 `build_site.py` 会停下；要改先问负责人，两份一起改。
+- `catchline.deskfox.cn` 上的三页一直保留，不跳转：旧版 App、中文商店页和中国区用户用它们。官网中文页也继续链到旧地址（`links()`），英文、西语链到新地址。
+- 备案号是 deskfox.cn 的，不放到 catchlineapp.com。
+
 ### 网站隐私说明（`/website-privacy`）
 
 Cloudflare 对 Invisible 模式的条件：网站自己的隐私政策必须引用 Cloudflare 的 [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)。App 的隐私政策在 catchline.deskfox.cn，由负责人本机发布，所以官网另有一页「网站隐私说明」（`pages/en/website-privacy.html`、`pages/zh/website-privacy.html`、`pages/es/website-privacy.html`，主要页面之一，页脚「公司」一栏有入口，试用区的同意说明链到它）。写了：试用怎么处理声音、Turnstile 及其隐私附录、IP 只存哈希 2 天删除、试用日志约 90 天、中文版单独同意、CloudFront 访问日志 13 个月、本地存储的语言选择、联系方式。**改了试用的次数以外的处理方式（保存什么、存多久、发到哪），要同时改这一页（三种语言）。**
