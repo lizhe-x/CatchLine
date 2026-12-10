@@ -124,13 +124,16 @@
 ## `voice/N-en.wav`（B 版旁白（英语），不加速）
 
 - 引擎 generative，区域 us-east-1；Polly 输出：ogg_vorbis 24000 Hz，按正常语速（不用 SSML）；旁白不加速；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
-- 总长 17.75 秒
-- narrator：Ruth（en-US），N1-en、N2-en、N3-en、N4-en、N5-en，45 词，说话 13.95 秒，**实测语速 194 词/分钟**
+- 总长 30.29 秒
+- narrator：Ruth（en-US），N1-en、N2-en、N3-en、N4-en、N5-en、N6-en、N7-en、N8-en，69 词，说话 24.39 秒，**实测语速 170 词/分钟**
 
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
-| N1-en | narrator | Ruth | generative | Open CatchLine and pick what you want to do. | 0.5 | 0.500 | 2.890 | 2.390 |
-| N2-en | narrator | Ruth | generative | To talk with someone in front of you, switch to Face to Face. | 0.7 | 3.590 | 6.810 | 3.220 |
-| N3-en | narrator | Ruth | generative | Each of you speaks your own language. They never touch your phone. | 0.7 | 7.510 | 11.040 | 3.530 |
-| N4-en | narrator | Ruth | generative | 60 languages. No need to pick first. | 0.7 | 11.740 | 14.540 | 2.800 |
-| N5-en | narrator | Ruth | generative | CatchLine. Catch every line. | 0.7 | 15.240 | 17.250 | 2.010 |
+| N1-en | narrator | Ruth | generative | Can't keep up in an English meeting? Stand your iPhone by the screen. | 0.5 | 0.500 | 4.260 | 3.760 |
+| N2-en | narrator | Ruth | generative | What she asked is right there, in your language. | 0.7 | 4.960 | 8.210 | 3.250 |
+| N3-en | narrator | Ruth | generative | Talking with someone in person? Switch to Face to Face. | 0.7 | 8.910 | 12.310 | 3.400 |
+| N4-en | narrator | Ruth | generative | Hold and speak your own language. | 0.7 | 13.010 | 14.940 | 1.930 |
+| N5-en | narrator | Ruth | generative | Their reply appears in your language. | 0.7 | 15.640 | 17.700 | 2.060 |
+| N6-en | narrator | Ruth | generative | They don't need the app. They just talk. | 0.7 | 18.400 | 20.690 | 2.290 |
+| N7-en | narrator | Ruth | generative | Sixty languages. It recognizes them on its own. | 0.7 | 21.390 | 24.610 | 3.220 |
+| N8-en | narrator | Ruth | generative | CatchLine. Live translation on your iPhone. Catch every line. | 0.7 | 25.310 | 29.790 | 4.480 |

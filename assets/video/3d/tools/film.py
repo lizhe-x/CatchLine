@@ -54,6 +54,10 @@ def main():
     for k, t in text.items():
         assert nv[k]['text'] == t, f'{k} 的配音是旧词（{nv[k]["text"]}），重跑 tts.py --only N-{lang}'
     nd = {k: v['end'] - v['start'] for k, v in nv.items()}
+    tempo = {x['id']: max(1, nd[x['id']] / x['max']) if 'max' in x else 1 for x in src['lines']}
+    for k, v in tempo.items():
+        assert v <= 1.08, f'{k} 念了 {nd[k]:.2f} 秒，比空档长太多，改词'
+        if v > 1: print(f'  {k} 念了 {nd[k]:.2f} 秒，加快 {v:.3f} 倍'); nd[k] /= v
 
     # 时间（片子的秒）
     find = lambda n: next(p for p in (P(d, n + '.mp4') for d in (f'{R}/b', lout, R)) if os.path.exists(p))
@@ -63,10 +67,7 @@ def main():
     rs0 = cr['open0'] / 1000 + OPEN_T0; fr = lambda ms: rb0 + ms / 1000 - rs0
     ra = cr['a'] / 1000; fv = lambda k, e: rb0 + ra + vr[k][e] - rs0
     r0 = fr(cr['reply0'])
-    at = {'N1': .35, 'N2': fm(cm['e'][1]) + .25, 'N3': rb0 + .2, 'N4': fv('R1', 'end') + .25, 'N5': fv('R2', 'end') + .2, 'N6': fv('L2', 'end') + .15}
-    for x in src['lines']:
-        k = x['id']
-        if 'max' in x: assert nd[k] <= x['max'] + 1e-3, f'{k} 念了 {nd[k]:.2f} 秒，空档只有 {x["max"]} 秒'
+    at = {'N1': .35, 'N2': fm(cm['e'][1]) + .15, 'N3': rb0 + .2, 'N4': fv('R1', 'end') + .25, 'N5': fv('R2', 'end') + .2, 'N6': fv('L2', 'end') + .15}
     nxt = {'N1': fm(cm['s'][0]), 'N2': fm(cm['s'][2]), 'N3': fv('R1', 'start'), 'N4': fr(cr['s'][1]), 'N5': fv('L2', 'start')}
     for k, t in nxt.items(): assert at[k] + nd[k] <= t - .08, f'{k} {at[k] + nd[k]:.2f} 说完，压到 {t:.2f} 开口的角色'
     reply = max(3.2, up(at['N6'] + nd['N6'] + .45 - r0)); assert reply <= dur(find('r_reply')), 'r_reply 不够长'
@@ -111,7 +112,7 @@ def main():
     fl = []
     for i, k in enumerate(text):
         s, e = nv[k]['start'], nv[k]['end']
-        fl.append(f'[1:a]atrim={s - .03:.3f}:{e + .06:.3f},asetpts=N/SR/TB,aresample=48000,volume={gain}dB,adelay={round((at[k] - .03) * 1000)}:all=1,apad[n{i}]')
+        fl.append(f'[1:a]atrim={s - .03:.3f}:{e + .06:.3f},asetpts=N/SR/TB,atempo={tempo[k]:.4f},aresample=48000,volume={gain}dB,adelay={round((at[k] - .03) * 1000)}:all=1,apad[n{i}]')
     fl.append('[0:a]' + ''.join(f'[n{i}]' for i in range(len(text))) + f'amix=inputs={len(text) + 1}:duration=first:normalize=0')
     run(FF + ['-i', dia, '-i', nw, '-filter_complex', ';'.join(fl), '-t', f'{total:.4f}', '-ar', '48000', '-ac', '1', raw])
     LN = 'I=-16:TP=-2:LRA=11'

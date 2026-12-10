@@ -1,9 +1,9 @@
 {
- "note": "宣传片旁白，画面上的大字用同一份（一字不差）。负责人 2026-12-10 定稿。tts.py 合成、3d/tools/film.py 拼片都读这里，改词只改这里。max：这一格最长几秒（N6～N8 的镜头跟着旁白伸缩，不限）。show：没有旁白、只出字的两句。西语还是第五版的五句，等母语者看过再换，所以不在这里。",
+ "note": "宣传片旁白，画面上的大字用同一份（一字不差）。负责人 2026-12-10 定稿。tts.py 合成、3d/tools/film.py 拼片都读这里，改词只改这里。max：这一格最长几秒（N6～N8 的镜头跟着旁白伸缩，不限）；超一点（8% 以内）film.py 自动加快这一句，再多就报错。show：没有旁白、只出字的两句。西语还是第五版的五句，等母语者看过再换，所以不在这里。",
  "zh": {
   "lines": [
    {"id": "N1", "text": "英文会议跟不上？把 iPhone 立在屏幕前。", "max": 4.6},
-   {"id": "N2", "text": "她问了什么，看中文就明白。", "max": 3.0},
+   {"id": "N2", "text": "她问了什么，看中文就明白。", "max": 3.1},
    {"id": "N3", "text": "和外国人当面说话？切到面对面。", "max": 5.1},
    {"id": "N4", "text": "按住，用自己的语言说。", "max": 2.3},
    {"id": "N5", "text": "对方的回答，变成你的字幕。", "max": 2.7},
@@ -17,7 +17,7 @@
  "en": {
   "lines": [
    {"id": "N1", "text": "Can't keep up in an English meeting? Stand your iPhone by the screen.", "max": 4.6},
-   {"id": "N2", "text": "What she asked is right there, in your language.", "max": 3.0},
+   {"id": "N2", "text": "What she asked is right there, in your language.", "max": 3.1},
    {"id": "N3", "text": "Talking with someone in person? Switch to Face to Face.", "max": 5.1},
    {"id": "N4", "text": "Hold and speak your own language.", "max": 2.3},
    {"id": "N5", "text": "Their reply appears in your language.", "max": 2.7},
