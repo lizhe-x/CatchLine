@@ -39,7 +39,7 @@ the shared head, top bar and footer, and fills in these placeholders:
   {{definition}}   the one-sentence definition (DEFINITION), in the page's language
   {{price_monthly}} {{price_yearly}} {{price_yearly_per_month}}
   {{free_daily_minutes}} {{trial_days}} {{trial_hours}} {{paid_monthly_hours}}
-  {{privacy}} {{fair_use}} {{help}} {{email}}   links to the pages that stay on catchline.deskfox.cn
+  {{privacy}} {{fair_use}} {{help}} {{email}}   links(): the app's own pages (APP_PAGES; zh: catchline.deskfox.cn)
   {{company}}      the seller name (COMPANY)
   {{try_demo}}     the "Try it" block (demo_block; empty until DEMO_API and TURNSTILE_SITE_KEY are set)
   {{try_link}}     the hero's "Try it here" button down to #try (try_link; empty when {{try_demo}} is)
@@ -87,6 +87,9 @@ PILLARS = {
     'live-captions-app': {'en': 'Live captions', 'zh-Hans': '实时字幕', 'es': 'Subtítulos en vivo'},  # K2
     'meeting-translation': {'en': 'Meeting translation', 'zh-Hans': '会议翻译', 'es': 'Traducción de reuniones'},  # K4
 }  # Spanish: AI translation (website-seo.md 4)
+# The app's own support, privacy and fair use pages (owner, 2026-12): English and Chinese on one page, so each has one
+# address. The app (2.0.3 on) and the App Store link to them: never rename them.
+APP_PAGES = ['support', 'privacy', 'fair-use']
 
 # ---------------------------------------------------------------- facts (only from the sources in website-seo.md 1)
 
@@ -101,9 +104,17 @@ DEVELOPER_PAGE = 'https://apps.apple.com/us/developer/lengjie-beijing-technology
 # Apple's link generator also adds pt=<provider token> (the same number for every app of the team; read from
 # App Store Connect › App Analytics › Campaigns › Generate a Campaign Link on 2026-12-06).
 APP_STORE_PT = '128959488'
-OLD_SITE = 'https://catchline.deskfox.cn'           # stays: privacy policy, fair use, help (plan.md 已定的事)
-LINKS = {'privacy': OLD_SITE + '/privacy.html', 'fair_use': OLD_SITE + '/fair-use.html',
-         'help': OLD_SITE + '/support.html', 'email': EMAIL}
+OLD_SITE = 'https://catchline.deskfox.cn'           # stays, with the same three pages (plan.md 已定的事)
+# Help, privacy policy and fair use of the app: APP_PAGES, but Chinese pages keep linking to catchline.deskfox.cn, the
+# address in the app's China filing (owner, 2026-12).
+APP_LINKS = {'help': '/support', 'privacy': '/privacy', 'fair_use': '/fair-use'}
+
+
+def links(lang):
+    old = {k: f'{OLD_SITE}{v}.html' for k, v in APP_LINKS.items()}
+    return {**(old if lang == 'zh-Hans' else APP_LINKS), 'email': EMAIL}
+
+
 # US App Store prices of the in-app purchases, read from the App Store page on 2026-12-05. Other storefronts
 # have their own prices; every page that shows these says so.
 PRICES = {'monthly': '9.99', 'yearly': '59.99', 'currency': 'USD', 'checked': '2026-12-05'}
@@ -495,6 +506,19 @@ def allowance():
     return a
 
 
+def check_legal_text():
+    """The privacy policy and the fair use policy also stay on catchline.deskfox.cn (web/public): both copies must say
+    the same. Checked when the repo has that folder (the daily publish doesn't)."""
+    def words(t):
+        t = re.sub(r'<!--.*?-->|<head>.*?</head>|<title>.*?</title>|<header>.*?</header>|<footer.*?</footer>'
+                   r'|<p><a href="#zh".*?</p>', ' ', t, flags=re.S)
+        return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip()
+    for page in ('privacy', 'fair-use'):
+        old, new = REPO / 'web' / 'public' / f'{page}.html', PAGES / 'en' / f'{page}.html'
+        if old.is_file() and new.is_file() and words(old.read_text(encoding='utf-8')) != words(new.read_text(encoding='utf-8')):
+            problems.append(f'{new.relative_to(REPO)} and {old.relative_to(REPO)} say different things: legal text, keep them the same')
+
+
 def fill(t, lang, page):
     """Replace the {{…}} placeholders of a main page or a content page."""
     a = allowance()
@@ -504,7 +528,7 @@ def fill(t, lang, page):
             'price_monthly': PRICES['monthly'], 'price_yearly': PRICES['yearly'], 'price_yearly_per_month': per_month,
             'free_daily_minutes': str(a['freeDailySeconds'] // 60), 'trial_days': str(a['trialDays']),
             'trial_hours': str(a['trialSeconds'] // 3600), 'paid_monthly_hours': str(a['paidMonthlySeconds'] // 3600),
-            'company': esc(COMPANY), **LINKS}
+            'company': esc(COMPANY), **links(lang)}
     vals['badge'] = badge(lang, vals['store'])
     vals['get'] = get(lang, vals['store'])
     if '{{try_demo}}' in t:
@@ -1007,7 +1031,7 @@ def home_redirect():
 
 
 def footer(lang, prefix, sections_here, page_ct='site'):
-    """Footer: product pages, the section homes this language has, the pages on catchline.deskfox.cn, the download
+    """Footer: product pages, the section homes this language has, the app's own pages (links), the download
     block (small QR code on a computer, the button on a phone), languages."""
     u = UI[lang]
     names = {**u, **{k: v[lang] for k, v in PILLARS.items()}}
@@ -1021,10 +1045,10 @@ def footer(lang, prefix, sections_here, page_ct='site'):
     learn += f'<a href="{url_of(prefix, "/sitemap")}">{u["sitemap"]}</a>'
     friends = ''.join(f'<a href="{url}" target="_blank" rel="noopener">{esc(zh if lang == "zh-Hans" else other)}</a>'
                       for url, zh, other in FRIENDS)
-    comp = (f'<a href="{url_of(prefix, "/about")}">{u["about"]}</a><a href="{LINKS["help"]}">{u["help"]}</a>'
-            f'<a href="{LINKS["privacy"]}">{u["privacy"]}</a>'
+    comp = (f'<a href="{url_of(prefix, "/about")}">{u["about"]}</a><a href="{links(lang)["help"]}">{u["help"]}</a>'
+            f'<a href="{links(lang)["privacy"]}">{u["privacy"]}</a>'
             f'<a href="{url_of(prefix, "/website-privacy")}">{u["website-privacy"]}</a>'
-            f'<a href="{LINKS["fair_use"]}">{u["fair_use"]}</a>'
+            f'<a href="{links(lang)["fair_use"]}">{u["fair_use"]}</a>'
             f'<a href="mailto:{EMAIL}">{u["contact"]}</a>')
     langs = ''.join(f'<a lang="{c}" hreflang="{c}" href="{url_of(p, "/")}"' + (' aria-current="true"' if c == lang else '')
                     + f'>{UI[c]["lang_name"]}</a>' for c, p, _, _ in LANGS)
@@ -1203,6 +1227,8 @@ def check(t, where, lang):
     if left:
         problems.append(f'{where} still has placeholders: {left[:5]}')
     visible = re.sub(r'<(script|style)[^>]*>.*?</\1>|<!--.*?-->|简体中文|中文', '', t, flags=re.S)
+    # the app's own pages (APP_PAGES) have a Chinese part, marked as Chinese
+    visible = re.sub(r'<(section|a)\b[^>]* lang="zh-Hans"[^>]*>.*?</\1>', '', visible, flags=re.S)
     if lang in ('en', 'es') and re.search(r'>[^<]*[一-鿿][^<]*<', visible):
         problems.append(f'{where} has Chinese text')
 
@@ -1489,10 +1515,12 @@ def build(dst):
     # ---- main pages
     core_entries = {c: [] for c, _, _, _ in LANGS}
     page_langs = {page: [c for c, _, _, _ in LANGS if page in CORE or page in pillars(c)] for page in CORE + list(PILLARS)}
+    page_langs.update({page: ['en'] for page in APP_PAGES})
+    check_legal_text()
     for lang, prefix, folder, _ in LANGS:
         for f in sorted((PAGES / folder).glob('*.html')):
             if f.stem not in page_langs:
-                problems.append(f'{f.relative_to(REPO)}: neither a main page (CORE) nor a core keyword page (PILLARS): '
+                problems.append(f'{f.relative_to(REPO)}: not a main page (CORE), core keyword page (PILLARS) or app page (APP_PAGES): '
                                 'add it to build_site.py')
         for page in page_langs:
             if lang not in page_langs[page]:
@@ -1505,7 +1533,7 @@ def build(dst):
             title = html.unescape(re.search(r'<title>(.*?)</title>', raw, re.S).group(1).strip())
             desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', raw).group(1))
             main = re.search(r'<main\b.*?</main>', raw, re.S).group(0)
-            main = re.sub(r'href="/(?!/)', f'href="{prefix}/', main) if prefix else main
+            main = re.sub(rf'href="/(?!/|(?:{"|".join(APP_PAGES)})")', f'href="{prefix}/', main) if prefix else main
             main = re.sub(r'<!--.*?-->', '', main, flags=re.S)
             lang_urls = {c: url_of(p, core_path(page)) for c, p, _, _ in LANGS if c in page_langs[page]}
             me = lang_urls[lang]
