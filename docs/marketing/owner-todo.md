@@ -26,8 +26,8 @@
 - [ ] **核对文章里用到的 App 事实**（没在真机上核过）：字幕模式不读出译文（2.0.1 的面对面模式会在松手后用系统声音读出来）；必须联网；听不到只在耳机里放的声音、听不到同一台 iPhone 上的声音和通话；手机上不存录音文件，导出只有文字；60 种语言里有阿拉伯语、印地语、越南语；按钮名 Start、Settings、Keywords、Stop、Export。哪条不对告诉 Claude。
 - [ ] **Reddit**：用本人账号去 r/iphone、r/HardOfHearing、r/expats、r/IWantOut、r/apple 认真回答问题、攒信誉，先不提产品。做法和模板见 `docs/marketing/offsite.md`。
 - [ ] **注册社交账号**（2026-12-09 定，照 CouchShip 补齐；名字统一用 `catchlineapp`，步骤、简介、头像封面都在 [social-accounts.md](social-accounts.md)）。你在电脑的 Chrome 里输密码、验证码，其余 Claude 填：
-  1. YouTube 品牌频道（用已有的 Google 账号，不用新注册）；
-  2. Facebook 主页「CatchLine」（用你的个人账号建）；
+  1. ~~YouTube 品牌频道~~ 2026-12-09 Claude 建好：youtube.com/@catchlineapp；
+  2. Facebook 主页 2026-12-09 Claude 建好，**还差用户名**：设置 → 用户名填 `catchlineapp` → 保存，要你输 Facebook 密码；
   3. Instagram、TikTok、X：新注册，先占名字；
   4. Product Hunt：CouchShip 登记表里的 `@zheli` 是不是你的号？是就不用注册；
   5. AlternativeTo：注册后提交 CatchLine。

@@ -90,8 +90,8 @@
 
 | 平台 | 账号 | 主页 | 还没做完的 |
 |---|---|---|---|
-| YouTube | | | |
-| Facebook 主页 | | | |
+| YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；还没发视频。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
+| Facebook 主页 | CatchLine | https://www.facebook.com/profile.php?id=61597402981152 | 2026-12-09 建好，头像、封面、简介、网址已填；没写帖子，只有 Facebook 自动发的「更新了头像」。用户名 `catchlineapp` 查过可用，保存要负责人输密码；存好后主页改成 facebook.com/catchlineapp |
 | Instagram | | | |
 | TikTok | | | |
 | X | | | |
