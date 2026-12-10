@@ -156,6 +156,11 @@ def cache_path(voice, engine, text):
 def cached(lid):
     """缓存里已有的那份（generative 优先），没有就 None"""
     voice, _, mode = voice_of(lid)
+    pj = os.path.join(VOICE_DIR, 'picked', 'picked.json')                     # 负责人挑中的那一遍（voice/picked/）优先
+    if os.path.exists(pj):
+        x = json.load(open(pj, encoding='utf-8')).get(lid)
+        if x and x['voice'] == voice and x['text'] == LINES[lid]:
+            return os.path.join(VOICE_DIR, 'picked', lid + '.wav'), mode
     for eng in ((mode,) if mode in ('generative', 'soniox') else ('generative', 'neural')):
         p = cache_path(voice, eng, LINES[lid])
         if os.path.exists(p):

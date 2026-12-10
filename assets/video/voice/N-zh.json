@@ -10,7 +10,7 @@
  "layout": "一句接一句（开头、结尾各 0.5 秒）",
  "date": "2026-12-08",
  "use": "B 版旁白（中文），不加速",
- "duration": 28.26,
+ "duration": 27.75,
  "speakers": {
   "narrator": {
    "voice": "Wei",
@@ -26,8 +26,8 @@
     "N8-zh"
    ],
    "words": 61,
-   "speaking_sec": 22.36,
-   "wpm": 163.7
+   "speaking_sec": 21.85,
+   "wpm": 167.5
   }
  },
  "sentences": [
@@ -65,9 +65,9 @@
    "engine": "soniox",
    "text": "和外国人当面说话？切到面对面。",
    "start": 7.31,
-   "end": 10.94,
+   "end": 10.43,
    "gap_before": 0.7,
-   "raw_sec": 3.63,
+   "raw_sec": 3.12,
    "words": 15
   },
   {
@@ -77,8 +77,8 @@
    "language": "zh",
    "engine": "soniox",
    "text": "按住，用自己的语言说。",
-   "start": 11.64,
-   "end": 13.45,
+   "start": 11.13,
+   "end": 12.94,
    "gap_before": 0.7,
    "raw_sec": 1.81,
    "words": 11
@@ -90,8 +90,8 @@
    "language": "zh",
    "engine": "soniox",
    "text": "对方的回答，变成你的字幕。",
-   "start": 14.15,
-   "end": 16.85,
+   "start": 13.64,
+   "end": 16.34,
    "gap_before": 0.7,
    "raw_sec": 2.7,
    "words": 13
@@ -103,8 +103,8 @@
    "language": "zh",
    "engine": "soniox",
    "text": "对方不用装 App，直接说就行。",
-   "start": 17.55,
-   "end": 19.69,
+   "start": 17.04,
+   "end": 19.18,
    "gap_before": 0.7,
    "raw_sec": 2.14,
    "words": 2
@@ -116,8 +116,8 @@
    "language": "zh",
    "engine": "soniox",
    "text": "60 种语言，自动认出来。",
-   "start": 20.39,
-   "end": 23.02,
+   "start": 19.88,
+   "end": 22.51,
    "gap_before": 0.7,
    "raw_sec": 2.63,
    "words": 2
@@ -129,8 +129,8 @@
    "language": "zh",
    "engine": "soniox",
    "text": "CatchLine，iPhone 上的实时翻译。每一句，都跟得上。",
-   "start": 23.72,
-   "end": 27.76,
+   "start": 23.21,
+   "end": 27.25,
    "gap_before": 0.7,
    "raw_sec": 4.04,
    "words": 2

@@ -96,19 +96,19 @@
 ## `voice/N-zh.wav`（B 版旁白（中文），不加速）
 
 - 引擎 soniox，区域 us-east-1；合成输出：Soniox tts-rt-v2，wav 24000 Hz；旁白不加速；成品：24000 Hz 单声道 16 位 PCM；一句接一句（开头、结尾各 0.5 秒）
-- 总长 28.26 秒
-- narrator：Wei（zh），N1-zh、N2-zh、N3-zh、N4-zh、N5-zh、N6-zh、N7-zh、N8-zh，61 词，说话 22.36 秒，**实测语速 164 词/分钟**
+- 总长 27.75 秒
+- narrator：Wei（zh），N1-zh、N2-zh、N3-zh、N4-zh、N5-zh、N6-zh、N7-zh、N8-zh，61 词，说话 21.85 秒，**实测语速 168 词/分钟**
 
 | 编号 | 谁 | 声音 | 引擎 | 原文 | 前面停（秒） | 开始（秒） | 结束（秒） | 加快前（秒） |
 |---|---|---|---|---|---|---|---|---|
 | N1-zh | narrator | Wei | soniox | 英文会议跟不上？把 iPhone 立在屏幕前。 | 0.5 | 0.500 | 3.980 | 3.480 |
 | N2-zh | narrator | Wei | soniox | 她问了什么，看中文就明白。 | 0.7 | 4.680 | 6.610 | 1.930 |
-| N3-zh | narrator | Wei | soniox | 和外国人当面说话？切到面对面。 | 0.7 | 7.310 | 10.940 | 3.630 |
-| N4-zh | narrator | Wei | soniox | 按住，用自己的语言说。 | 0.7 | 11.640 | 13.450 | 1.810 |
-| N5-zh | narrator | Wei | soniox | 对方的回答，变成你的字幕。 | 0.7 | 14.150 | 16.850 | 2.700 |
-| N6-zh | narrator | Wei | soniox | 对方不用装 App，直接说就行。 | 0.7 | 17.550 | 19.690 | 2.140 |
-| N7-zh | narrator | Wei | soniox | 60 种语言，自动认出来。 | 0.7 | 20.390 | 23.020 | 2.630 |
-| N8-zh | narrator | Wei | soniox | CatchLine，iPhone 上的实时翻译。每一句，都跟得上。 | 0.7 | 23.720 | 27.760 | 4.040 |
+| N3-zh | narrator | Wei | soniox | 和外国人当面说话？切到面对面。 | 0.7 | 7.310 | 10.430 | 3.120 |
+| N4-zh | narrator | Wei | soniox | 按住，用自己的语言说。 | 0.7 | 11.130 | 12.940 | 1.810 |
+| N5-zh | narrator | Wei | soniox | 对方的回答，变成你的字幕。 | 0.7 | 13.640 | 16.340 | 2.700 |
+| N6-zh | narrator | Wei | soniox | 对方不用装 App，直接说就行。 | 0.7 | 17.040 | 19.180 | 2.140 |
+| N7-zh | narrator | Wei | soniox | 60 种语言，自动认出来。 | 0.7 | 19.880 | 22.510 | 2.630 |
+| N8-zh | narrator | Wei | soniox | CatchLine，iPhone 上的实时翻译。每一句，都跟得上。 | 0.7 | 23.210 | 27.250 | 4.040 |
 
 ## `voice/N-es.wav`（B 版旁白（西语），不加速）
 
