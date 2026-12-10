@@ -1,6 +1,6 @@
-"""宣传片定稿（2026-12-10 的 8 句旁白，中文、英语）：镜头用第五版 B 版渲好的干净镜头，一格都不重渲；换的是旁白、画面上的大字、语言卡片和片尾。
+"""宣传片定稿（2026-12-10 的 8 句旁白，中文、英语、西语）：镜头用第五版 B 版渲好的干净镜头，一格都不重渲；换的是旁白、画面上的大字、语言卡片和片尾。
 
-    python3 -I 3d/tools/film.py zh|en [--size 1280x720] [--shots-root out/3d/clean] [--out out/3d/narr/film-zh.mp4] [--crf 22]
+    python3 -I 3d/tools/film.py zh|es|en [--size 1280x720] [--shots-root out/3d/clean] [--out out/3d/narr/film-zh.mp4] [--crf 22]
 
 和 b.sh 的不同：整条片子的叠字只排一次（overlay.html，时间都是片子的秒），旁白大字跨得过镜头的切口。
   旁白念什么画面就写什么（narration.json，一字不差），一次只出一句；没有旁白的 A3（「手机不出声…」）、A6（「iPhone 用对方的语言读出来。」）
@@ -41,15 +41,15 @@ def shots(url, out, size, times, scale=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('lang', choices=['zh', 'en']); ap.add_argument('--size', default='1280x720'); ap.add_argument('--shots-root', default='out/3d/clean')
+    ap.add_argument('lang', choices=['zh', 'es', 'en']); ap.add_argument('--size', default='1280x720'); ap.add_argument('--shots-root', default='out/3d/clean')
     ap.add_argument('--out'); ap.add_argument('--crf', default='22')
     ap.add_argument('--vertical', action='store_true', help='9:16（1080x1920）：从横版镜头里截方形放中间，上面一条大字；--size 还是横版镜头排字的大小 1920x1080')
     a = ap.parse_args()
     vert = a.vertical; a.size = '1920x1080' if vert else a.size
     lang = a.lang; W, H = map(int, a.size.split('x')); R = a.shots_root; tl = 'zh' if lang == 'zh' else 'es'
     out = P(a.out or f'out/3d/narr/film-{lang}{"-vertical" if vert else ""}.mp4'); work = os.path.splitext(out)[0] + '-work'; os.makedirs(work, exist_ok=True)
-    lout = R if lang == 'zh' else f'{R}/en'
-    cm, cr = J('out/3d/clean' + ('' if lang == 'zh' else '/en'), 'cues-meeting.json'), J('out/3d/clean' + ('' if lang == 'zh' else '/en'), 'cues-restaurant.json')
+    lout = R if lang == 'zh' else f'{R}/{lang}'
+    cm, cr = J('out/3d/clean' + ('' if lang == 'zh' else '/' + lang), 'cues-meeting.json'), J('out/3d/clean' + ('' if lang == 'zh' else '/' + lang), 'cues-restaurant.json')
     vm, vr = ({x['id']: x for x in J('voice', f)['sentences']} for f in ('M.json', f'F-{tl}-b.json'))
     nj = J('voice', f'N-{lang}.json'); nv = {x['id'][:2]: x for x in nj['sentences']}; src = J('narration.json')[lang]
     text = {x['id']: x['text'] for x in src['lines']}
@@ -79,7 +79,7 @@ def main():
 
     # 二维三段
     grid = lambda s: [i / FPS for i in range(round(s * FPS))]
-    ui = {'zh': 'zh-Hans', 'en': 'en'}[lang]; tm, trr = f'takes/sample-v5-m-{tl}', f'takes/sample-v5-f-{tl}'
+    ui = {'zh': 'zh-Hans', 'es': 'es', 'en': 'en'}[lang]; tm, trr = f'takes/sample-v5-m-{tl}', f'takes/sample-v5-f-{tl}'
     qs = urllib.parse.urlencode
     for n, url, s in (('b0', f'scenes/b0-chooser.html?' + qs({'take': tm, 'ui': ui, 'text': lang, 'clean': 1, 'dur': B0, 'cx': 960 if vert else 1120}), B0),
                       ('langs', 'scenes/b5-langs.html?' + qs({'text': lang, 'take': trr, 'clean': 1, 'dur': card, 'title': text['N7'], **({'v': 1} if vert else {})}), card),
@@ -87,7 +87,7 @@ def main():
         shots(url, f'{work}/{n}', (W, H), grid(s), W / 1920)
 
     # 叠字：整条排一次。en 字宽一点、小一号
-    en = lang == 'en'; sh = src['show']; N = lambda t, t0, t1, w, **k: {'k': 'n', 'text': t, 't0': round(t0, 3), 't1': round(t1, 3), 'w': w, 'en': en, **k}
+    en = lang != 'zh'; sh = src['show']; N = lambda t, t0, t1, w, **k: {'k': 'n', 'text': t, 't0': round(t0, 3), 't1': round(t1, 3), 'w': w, 'en': en, **k}
     off = lambda c, g: {**c, 't0': round(g(c['t0']), 3), 't1': round(g(c['t1']), 3)}
     cues = [
         N(text['N1'], -1, B0, 680 if en else 640, x=72, y=80, hold='out'), N(text['N1'], B0, max(at['N1'] + nd['N1'] + .8, fm(cm['talk0'])), 1500, one=not en, hold='in'),

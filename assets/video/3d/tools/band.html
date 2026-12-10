@@ -9,7 +9,7 @@
 </style></head><body><div id="st"></div>
 <script src="../../kit/text.js"></script>
 <script>
-  const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues')), L = TEXT_V5[q.get('text')], en = q.get('text') === 'en';
+  const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues')), L = TEXT_V5[q.get('text')], en = q.get('text') !== 'zh';
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   window.renderAt = (t) => {
     document.getElementById('st').innerHTML = cues.filter((c) => t >= c.t0 - .001 && t < c.t1 - .001).map((c) => {

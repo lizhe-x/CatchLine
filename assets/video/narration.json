@@ -1,5 +1,5 @@
 {
- "note": "宣传片旁白，画面上的大字用同一份（一字不差）。负责人 2026-12-10 定稿。tts.py 合成、3d/tools/film.py 拼片都读这里，改词只改这里。max：这一格最长几秒（N6～N8 的镜头跟着旁白伸缩，不限）；超一点（8% 以内）film.py 自动加快这一句，再多就报错。show：没有旁白、只出字的两句。西语还是第五版的五句，等母语者看过再换，所以不在这里。",
+ "note": "宣传片旁白，画面上的大字用同一份（一字不差）。负责人 2026-12-10 定稿。tts.py 合成、3d/tools/film.py 拼片都读这里，改词只改这里。max：这一格最长几秒（N6～N8 的镜头跟着旁白伸缩，不限）；超一点（8% 以内）film.py 自动加快这一句，再多就报错。show：没有旁白、只出字的两句。西语 2026-12-10 起也是这 8 句（AI 翻译，负责人说「西语也换」，母语者还没看过）。",
  "zh": {
   "lines": [
    {"id": "N1", "text": "英文会议跟不上？把 iPhone 立在屏幕前。", "max": 4.6},
@@ -27,5 +27,19 @@
   ],
   "show": {"t8": "The phone stays silent. You answer yourself.", "t9": "Your iPhone says it in their language."},
   "end": ["CatchLine", "Live translation on your iPhone.", "Catch every line."]
+ },
+ "es": {
+  "lines": [
+   {"id": "N1", "text": "¿Te pierdes en las reuniones en inglés? Pon tu iPhone frente a la pantalla.", "max": 4.6},
+   {"id": "N2", "text": "Lo que te preguntó, ahí mismo, en tu idioma.", "max": 3.1},
+   {"id": "N3", "text": "¿Hablas con alguien en persona? Cambia a Cara a cara.", "max": 5.1},
+   {"id": "N4", "text": "Mantén pulsado y habla en tu idioma.", "max": 2.3},
+   {"id": "N5", "text": "Su respuesta aparece en tu idioma.", "max": 2.6},
+   {"id": "N6", "text": "La otra persona no necesita la app. Solo habla."},
+   {"id": "N7", "text": "Sesenta idiomas. Los reconoce automáticamente."},
+   {"id": "N8", "text": "CatchLine. Traducción en vivo en tu iPhone. Catch every line."}
+  ],
+  "show": {"t8": "El teléfono no emite sonido. Respondes tú.", "t9": "Tu iPhone lo dice en su idioma."},
+  "end": ["CatchLine", "Traducción en vivo en tu iPhone.", "Catch every line."]
  }
 }
