@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><title>竖版上面那条大字（透明底，1080×1920）</title>
+<style>
+  /* film.py --vertical 用：上面一条写章节标签和旁白大字，方形画面在中间。字放在 y 190～570，最上面、最下面留给 TikTok、Reels、Shorts 自己的按钮 */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  .ch { position: absolute; left: 60px; top: 196px; color: #FFB59C; font: 700 36px/1.2 -apple-system, "PingFang SC", sans-serif; }
+  .n { position: absolute; left: 60px; top: 258px; width: 960px; color: #fff; font: 800 84px/1.22 -apple-system, "PingFang SC", sans-serif; letter-spacing: .01em; line-break: strict; text-wrap: balance; }
+  .n.en { font-size: 66px; width: 990px; line-height: 1.15; letter-spacing: -.01em; }
+</style></head><body><div id="st"></div>
+<script src="../../kit/text.js"></script>
+<script>
+  const q = new URLSearchParams(location.search), cues = JSON.parse(q.get('cues')), L = TEXT_V5[q.get('text')], en = q.get('text') === 'en';
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  window.renderAt = (t) => {
+    document.getElementById('st').innerHTML = cues.filter((c) => t >= c.t0 - .001 && t < c.t1 - .001).map((c) => {
+      const o = Math.max(0, Math.min(1, c.hold === 'in' ? 1 : (t - c.t0) / .15, c.hold === 'out' ? 1 : (c.t1 - t) / .15));
+      return c.k === 'ch' ? `<div class="ch" style="opacity:${o}">${esc(L[c.id])}</div>`
+        : `<div class="n${en ? ' en' : ''}" style="opacity:${o}">${esc(c.text).replace(/([？。?.!]) ?(?=\S)/g, '$1<br>')}</div>`;
+    }).join('');
+  };
+  window.renderAt(0);
+</script></body></html>

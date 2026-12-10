@@ -17,7 +17,7 @@ window.TEXT = {
     b7auto: '不用先选，自动认出来',          // 第五版 B 版「60 种语言」卡片加的一行（script-v5.md 2.5）
     b8: ['人名、术语先加上', '锁屏后继续', '导出，带时间戳'],
     tagline: '每一句，都跟得上。',
-    small: '每天免费 3 分钟 · 不用注册 · 需要 iOS 18 或更高版本',
+    small: '不用注册 · 需要 iOS 18 或更高版本',      // 不写免费额度（负责人 2026-12-10：额度以后可能变）
     feature: 'iPhone 实时翻译和字幕 · 面对面双向翻译',     // 片尾功能行（第五版第 3 节）
     aiVoice: '片中人声均为 AI 合成配音。手机读出的声音为示意，App 里用的是 iPhone 自带的系统语音。',   // 片尾小字 2（第五版第 3 节）；只在有声版出（&audio=1）
     badgeFile: 'app-store-zh-Hans.svg',
@@ -59,7 +59,7 @@ window.TEXT = {
     b7auto: 'No need to pick first. It recognizes the language.',
     b8: ['Add names and terms', 'Keeps going when the screen locks', 'Export with timestamps'],
     tagline: 'Catch every line.',
-    small: 'Free 3 minutes a day · No account · Requires iOS 18 or later',   // 第五版第 3 节
+    small: 'No account · Requires iOS 18 or later',   // 第五版第 3 节
     feature: 'Live translation and captions on iPhone · Face to Face, both ways',
     aiVoice: "All voices in this film are AI-generated. The phone's voice is illustrative; the app uses the iPhone's built-in system voice.",
     badgeFile: 'app-store-en.svg',

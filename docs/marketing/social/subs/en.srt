@@ -1,56 +1,72 @@
 1
-00:00:00,350 --> 00:00:02,900
-Open CatchLine and pick what you want to do.
+00:00:00,350 --> 00:00:04,460
+Can't keep up in an English meeting?
+Stand your iPhone by the screen.
 
 2
-00:00:05,100 --> 00:00:08,950
+00:00:05,100 --> 00:00:09,270
 We're moving the launch up from Friday to Wednesday,
 so all testing has to finish by Monday.
 
 3
-00:00:09,600 --> 00:00:12,200
+00:00:09,620 --> 00:00:12,170
 Lin, can your team get the checkout tests done by then?
 
 4
-00:00:15,550 --> 00:00:17,900
-Yes, understood. We'll finish by Monday.
+00:00:12,220 --> 00:00:15,520
+What she asked is right there,
+in your language.
 
 5
-00:00:18,700 --> 00:00:22,100
-To talk with someone in front of you,
-switch to Face to Face.
+00:00:15,570 --> 00:00:18,100
+Yes, understood. We'll finish by Monday.
 
 6
-00:00:23,850 --> 00:00:25,500
-Hi there! Are you ready to order?
+00:00:18,570 --> 00:00:22,320
+Talking with someone in person?
+Switch to Face to Face.
 
 7
-00:00:27,950 --> 00:00:30,800
+00:00:23,870 --> 00:00:25,400
+Hi there! Are you ready to order?
+
+8
+00:00:25,450 --> 00:00:27,730
+Hold and speak your own language.
+
+9
+00:00:27,970 --> 00:00:30,980
 [In Spanish] Fish tacos, no cilantro,
 and sauce on the side.
 
-8
-00:00:32,450 --> 00:00:35,800
+10
+00:00:32,470 --> 00:00:35,920
 [iPhone] Fish tacos, no cilantro,
 and sauce on the side.
 
-9
-00:00:36,350 --> 00:00:38,900
+11
+00:00:36,370 --> 00:00:38,780
 You got it! No cilantro, sauce on the side.
 
-10
-00:00:41,600 --> 00:00:42,350
-Thank you!
-
-11
-00:00:42,400 --> 00:00:46,100
-Each of you speaks your own language.
-They never touch your phone.
-
 12
-00:00:46,800 --> 00:00:49,800
-60 languages. No need to pick first.
+00:00:38,830 --> 00:00:41,240
+Their reply appears in your language.
 
 13
-00:00:50,900 --> 00:00:53,400
-CatchLine. Catch every line.
+00:00:41,650 --> 00:00:42,200
+Thank you!
+
+14
+00:00:42,250 --> 00:00:44,890
+They don't need the app. They just talk.
+
+15
+00:00:45,310 --> 00:00:48,880
+Sixty languages.
+It recognizes them on its own.
+
+16
+00:00:49,450 --> 00:00:54,280
+CatchLine. Live translation on your iPhone.
+Catch every line.
+

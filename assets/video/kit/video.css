@@ -156,3 +156,9 @@ html, body { margin: 0; padding: 0; background: var(--paper); }
 .ec-feat { font: 600 32px var(--font); color: var(--ink); margin-top: 14px; }
 .ec-note { max-width: 1500px; font-size: 22px; line-height: 1.35; }
 .ec-note { font-size: 22px; margin-top: -12px; }   /* 有声版的「英语配音为 AI 合成」：紧贴在小字下面 */
+/* 片尾的字是旁白时（film.py，2026-12-10）：整体上移、小字压到最底下，左 40%、高 55%～80% 那一块留给首页的「开声音」按钮 */
+.endcard.says .ec-in { margin-top: -290px; }
+.endcard.says .ec-says { font-size: 44px; margin-top: 4px; }
+.endcard.says .ec-badge { margin-top: 10px; }
+.endcard.says .ec-small { position: absolute; top: 840px; left: 50%; width: 1500px; margin: 0 0 0 -750px; }
+.endcard.says .ec-note { top: 886px; }

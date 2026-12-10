@@ -8,10 +8,11 @@
   /* 第五版 B 版（script-v5.md 2.5）：「60 种语言」卡片，同第四版 B8（scenes/b7-langs.html 的样子），加一行「不用先选，自动认出来」。
      上面一行是开会那句 M2 的英文，下面的译文每 0.4 秒换一种语言（各版本自己的语言排第一个）。
      译文是我们自己写的示意（手机屏幕现在也还是网页占位），所以**不写**第四版那行「同一句话，每种语言各识别一次」：那句话只有拿真机识别（素材 R-ML）换上以后才能写。
-     地址参数：?text=zh|es|en&take=…（只用来判断占位）[&clean=1][&dur=3.0] */
+     地址参数：?text=zh|es|en&take=…（只用来判断占位）[&clean=1][&dur=3.0][&title=旁白那句：当标题，下面那行小字就不出了] */
   .lg-card { width: 1300px; }
   .lg-src { font-size: 40px; }
   .lg-tgt { font-size: 38px; min-height: 165px; }
+  .lg-title { text-align: center; max-width: 1700px; }
   .lg-note { font: 600 40px var(--font); color: var(--ink); }
 </style>
 </head>
@@ -34,10 +35,15 @@ const ALL = [
   { lang: 'hi', name: 'हिन्दी', text: 'हम लॉन्च को शुक्रवार से बुधवार पर ला रहे हैं, इसलिए सारी टेस्टिंग सोमवार तक पूरी होनी चाहिए।' },
   { lang: 'pt', name: 'Português', text: 'Vamos antecipar o lançamento de sexta para quarta, então todos os testes precisam terminar até segunda.' },
 ];
+// 旁白当标题时：字在左上、卡片在右边。左 40%、高 55%～80% 那一块留空，首页的「开声音」按钮压在那里（2026-12-10）
+if (D.q.get('title')) document.head.insertAdjacentHTML('beforeend', `<style>.lg-title{position:absolute;left:84px;top:${D.textLang() === 'zh' ? 250 : 110}px;width:700px;max-width:700px;text-align:left;word-break:keep-all;white-space:pre-line;font-size:${D.textLang() === 'zh' ? 92 : 84}px;line-height:1.16}
+  .lg-card{position:absolute;left:824px;top:270px;width:1020px;box-sizing:border-box}.lg-tgt{min-height:232px}</style>`);
+// 竖版（&v=1）：标题在上面那条里，这里只留卡片，窄一点放正中
+if (D.q.get('v')) document.head.insertAdjacentHTML('beforeend', '<style>.lg-title{display:none}.lg-card{left:460px;top:250px;width:1000px}.lg-tgt{min-height:290px;font-size:44px}</style>');
 const first = D.textLang() === 'zh' ? 'zh' : 'es';
 const LIST = [ALL.find((x) => x.lang === first), ...ALL.filter((x) => x.lang !== first)];
 window.DUR = +(D.q.get('dur') || 3);
-window.SCENE = (t) => ({ world: '', overlay: LANGS.card(ENGLISH, LIST, t, 0, { note: TEXT[D.textLang()].b7auto, a: W.fade(t, 0, .25) }) + CARDS.placeholder(true) });
+window.SCENE = (t) => ({ world: '', overlay: LANGS.card(ENGLISH, LIST, t, 0, { title: D.q.get('title')?.replace('. ', '.\n'), note: D.q.get('title') ? '' : TEXT[D.textLang()].b7auto, a: W.fade(t, 0, .25) }) + CARDS.placeholder(true) });
 </script>
 <script src="../kit/stage.js"></script>
 </body>

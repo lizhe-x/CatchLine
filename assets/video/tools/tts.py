@@ -8,7 +8,7 @@
 B 版（第五版 2.5）另出，都只给成片音轨和 B 版的镜头用，录制日不放：
   F-zh-b.wav、F-es-b.wav  同 F-zh、F-es，再加 Lin 在 r_reply 里说的「Thank you!」（L2，Jasmine，1.25 倍），从 B_THANKS 秒开口
                           （= 3d/timeline.json 餐厅的 pull + 0.9 + THANKS_AFTER，r_reply 开始后 THANKS_AFTER 秒）。r_reply 的 B 版拿它动 Lin 的嘴
-  N-zh.wav、N-es.wav、N-en.wav  旁白 N1～N5，一句接一句（NARRATOR：中文 Zhiyu、西语 Mia、英语 Ruth；有 generative 用 generative，
+  N-zh.wav、N-es.wav、N-en.wav  旁白（中文、英语 8 句，在 narration.json；西语 5 句），一句接一句（NARRATOR：中文 Wei（Soniox）、西语 Mia、英语 Ruth；有 generative 用 generative，
                           没有用 neural）。旁白**不加速**（不是示范语音，照正常语速）。B 版拼片时按 json 的起止把每句剪出来，摆到片子的秒上
 F 的两个文件按绝对时刻摆（FILES 里的 at）：R1 从 1.9 秒开口；LF 固定格 6.0～9.0（不管哪种语言都从 6.0 开始，超过 3.0 秒就报错，
 短了后面补静音）；R2 从 14.4 秒开口。所以两个文件只有 LF 那一格的声音不同，其余逐毫秒相同，R2 的开口、镜头的切点所有语言一样。
@@ -53,8 +53,12 @@ LIN_VOICE = 'Jasmine'            # Lin 说英语：Jasmine（en-SG，generative�
 LIN_NATIVE = {'zh': ('Zhiyu', 'cmn-CN'), 'es': ('Lupe', 'es-US')}   # Lin 说自己的语言（第五版第 5 节第 2 问：Zhiyu、Lupe）
 PHONE_VOICE = ('Matthew', 'en-US')                                   # 手机读出来的那句（同上：男声，一听就是机器在读）
 PHONE_FILTER = 'highpass=f=280,lowpass=f=6500'                       # 一点手机喇叭的音色（只削掉低频和最高频，不做怪声）
-# B 版旁白（第五版 2.5）。和片子里别的声音分开：中文 Polly 只有 Zhiyu 一个（和 Lin 说中文是同一个声音），西语 Mia（es-MX），英语 Ruth（en-US）
-NARRATOR = {'zh': ('Zhiyu', 'cmn-CN'), 'es': ('Mia', 'es-MX'), 'en': ('Ruth', 'en-US')}
+# 旁白。和片子里别的声音分开：中文 Wei（Soniox，负责人 2026-12-10 听样音选的；Polly 的普通话只有 Zhiyu，Lin 在用），西语 Mia（es-MX），英语 Ruth（en-US）
+NARRATOR = {'zh': ('Wei', 'zh'), 'es': ('Mia', 'es-MX'), 'en': ('Ruth', 'en-US')}
+
+# Soniox 语音合成（条款核对见 docs/marketing/video/script-v5.md 第 6 节）。密钥从 AWS 参数仓库现取，只在内存里，不打印、不落盘
+SONIOX = {'Wei'}
+SONIOX_MODEL, SONIOX_URL, SONIOX_KEY_PARAM = 'tts-rt-v2', 'https://tts-rt.soniox.com/tts', '/catchline/soniox-api-key'
 
 # ---- 台词：只在这一处写（剧本第五版 2.1，一字不改）。所有语言版本 M3 都叫 Lin。----
 LINES = {
@@ -69,26 +73,19 @@ LINES = {
     'R2': 'You got it! No cilantro, sauce on the side.',
     'P1': 'Fish tacos, no cilantro, and sauce on the side.',                 # 预期译文，以 App 实际输出为准
     'L2': 'Thank you!',                                                      # B 版 r_reply：Lin 自己说（第五版 2.5）
-    # B 版旁白（第五版 2.5，一字不改）
-    'N1-zh': '打开 CatchLine，先选你想做什么。',
-    'N2-zh': '要和面前的人对话，切到面对面。',
-    'N3-zh': '各说各的语言。对方不用碰你的手机。',
-    'N4-zh': '60 种语言，不用先选。',
-    'N5-zh': 'CatchLine。每一句，都跟得上。',
-    'N1-en': 'Open CatchLine and pick what you want to do.',
-    'N2-en': 'To talk with someone in front of you, switch to Face to Face.',
-    'N3-en': 'Each of you speaks your own language. They never touch your phone.',
-    'N4-en': '60 languages. No need to pick first.',
-    'N5-en': 'CatchLine. Catch every line.',
+    # 旁白：中文、英语读 narration.json（2026-12-10 定稿，8 句）；西语还是第五版的 5 句，等母语者
     'N1-es': 'Abre CatchLine y elige qué quieres hacer.',
     'N2-es': 'Para hablar con alguien frente a ti, cambia a Cara a cara.',
     'N3-es': 'Cada uno habla su idioma. La otra persona no toca tu teléfono.',
     'N4-es': '60 idiomas, sin elegir antes.',
     'N5-es': 'CatchLine. Catch every line.',
 }
+NARRATION = json.load(open(os.path.join(ROOT, 'narration.json'), encoding='utf-8'))
+LINES.update({f"{x['id']}-{l}": x['text'] for l in ('zh', 'en') for x in NARRATION[l]['lines']})
+N_IDS = {l: [f'N{i}' for i in range(1, 9 if l in NARRATION else 6)] for l in ('zh', 'es', 'en')}
 # 占位（--placeholder）时没合成的句子按多长算（秒，加快以后；剧本第五版 2.1 的估计）
 EST = {'M2': 3.8, 'M3': 2.5, 'L1': 2.2, 'R1': 1.7, 'LF-zh': 2.8, 'LF-es': 2.8, 'R2': 2.0, 'P1': 3.1, 'L2': .6}
-EST.update({k: len(v) / (5 if k.endswith('zh') else 15) for k, v in LINES.items() if k.startswith('N')})
+EST.update({k: len(v) / (5 if k.endswith('zh') else 17.5) for k, v in LINES.items() if k.startswith('N')})
 WHO = {'M': 'priya', 'R': 'sam', 'L': 'lin', 'P': 'phone', 'N': 'narrator'}   # 编号开头 → 谁说的
 
 
@@ -99,7 +96,7 @@ def voice_of(lid):
     if lid == 'P1':
         return PHONE_VOICE[0], PHONE_VOICE[1], 'try'
     if lid.startswith('N'):
-        v, lang = NARRATOR[lid.split('-')[1]]; return v, lang, 'try'
+        v, lang = NARRATOR[lid.split('-')[1]]; return v, lang, 'soniox' if v in SONIOX else 'try'
     return {'priya': ('Kiara', 'en-IN'), 'sam': ('Danielle', 'en-US'), 'lin': (LIN_VOICE, 'en-SG')}[WHO[lid[0]]] + ('generative',)
 
 
@@ -125,7 +122,7 @@ B_THANKS = _b_thanks()
 FILES += [
     ('F-zh-b', 'abs', [('R1', 1.9), ('LF-zh', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，中文版：F-zh 再加 Lin 的「Thank you!」'),
     ('F-es-b', 'abs', [('R1', 1.9), ('LF-es', 6.0, 3.0), ('R2', 14.4), ('L2', B_THANKS)], 'B 版餐厅，西语版和英语字版：F-es 再加 Lin 的「Thank you!」'),
-] + [(f'N-{l}', 'seq', [f'N{i}-{l}' for i in range(1, 6)], f'B 版旁白（{n}），不加速') for l, n in (('zh', '中文'), ('es', '西语'), ('en', '英语'))]
+] + [(f'N-{l}', 'seq', [f'{i}-{l}' for i in N_IDS[l]], f'B 版旁白（{n}），不加速') for l, n in (('zh', '中文'), ('es', '西语'), ('en', '英语'))]
 
 PROFILE = 'catchline'
 FALLBACK_REGION = 'us-east-1'
@@ -149,6 +146,9 @@ LOGIN = f'AWS 登录过期或没登录。请负责人在终端跑：aws sso logi
 
 
 def cache_path(voice, engine, text):
+    if engine == 'soniox':
+        h = hashlib.sha1(f'{SONIOX_MODEL}|zh|{voice}|{text}'.encode()).hexdigest()[:12]
+        return os.path.join(CACHE_DIR, f'Soniox-{voice}-{h}.wav')
     h = hashlib.sha1(f'{voice}|{engine}|{FORMAT}|{SRC_RATE}|{text}'.encode()).hexdigest()[:12]
     return os.path.join(CACHE_DIR, f'{voice}-{h}.ogg' if engine == 'generative' else f'{voice}-{engine}-{h}.ogg')
 
@@ -156,7 +156,12 @@ def cache_path(voice, engine, text):
 def cached(lid):
     """缓存里已有的那份（generative 优先），没有就 None"""
     voice, _, mode = voice_of(lid)
-    for eng in (('generative',) if mode == 'generative' else ('generative', 'neural')):
+    pj = os.path.join(VOICE_DIR, 'picked', 'picked.json')                     # 负责人挑中的那一遍（voice/picked/）优先
+    if os.path.exists(pj):
+        x = json.load(open(pj, encoding='utf-8')).get(lid)
+        if x and x['voice'] == voice and x['text'] == LINES[lid]:
+            return os.path.join(VOICE_DIR, 'picked', lid + '.wav'), mode
+    for eng in ((mode,) if mode in ('generative', 'soniox') else ('generative', 'neural')):
         p = cache_path(voice, eng, LINES[lid])
         if os.path.exists(p):
             return p, eng
@@ -184,8 +189,8 @@ def region():
 def engine_for(lid, reg):
     """generative 有就用，没有就 neural（只对 LIN_NATIVE、PHONE_VOICE 问；问一次记住）"""
     voice, lang, mode = voice_of(lid)
-    if mode == 'generative':
-        return 'generative'
+    if mode in ('generative', 'soniox'):
+        return mode
     if voice not in _engines:
         r = subprocess.run(['aws', '--profile', PROFILE, '--region', reg, 'polly', 'describe-voices', '--engine', 'generative',
                             '--language-code', lang, '--query', 'Voices[].Id', '--output', 'json'], capture_output=True, text=True)
@@ -200,6 +205,18 @@ def synth(voice, engine, text, out, reg):
     """调一次 Polly，原样存下来。按正常语速念，不用 SSML。"""
     os.makedirs(CACHE_DIR, exist_ok=True)
     tmp = out + '.part'
+    if engine == 'soniox':
+        k = subprocess.run(['aws', '--profile', PROFILE, '--region', reg, 'ssm', 'get-parameter', '--with-decryption', '--name', SONIOX_KEY_PARAM,
+                            '--query', 'Parameter.Value', '--output', 'text'], capture_output=True, text=True)
+        if k.returncode != 0:
+            die('取不到 Soniox 密钥。' + LOGIN)
+        body = json.dumps({'model': SONIOX_MODEL, 'language': 'zh', 'voice': voice, 'audio_format': 'wav', 'sample_rate': SRC_RATE, 'text': text})
+        r = subprocess.run(['curl', '-sS', '--fail-with-body', '-X', 'POST', SONIOX_URL, '-H', 'Content-Type: application/json', '--data-binary', body, '-o', tmp, '-K', '-'],
+                           input=f'header = "Authorization: Bearer {k.stdout.strip()}"', capture_output=True, text=True)      # 密钥走标准输入，不进命令行
+        if r.returncode != 0:
+            die(f'Soniox 合成失败（{voice}）：{r.stderr.strip()[:300]}')
+        os.replace(tmp, out)
+        return
     cmd = ['aws', '--profile', PROFILE, '--region', reg, 'polly', 'synthesize-speech',
            '--engine', engine, '--voice-id', voice, '--output-format', FORMAT, '--sample-rate', str(SRC_RATE),
            '--text-type', 'text', '--text', text, tmp]
@@ -335,7 +352,7 @@ def build(name, kind, spec, use, reg, placeholder):
     ph = [r['id'] for r in rows if r.get('placeholder')]
     meta = {
         'file': name + '.wav', 'engines': sorted({r['engine'] for r in rows}), 'region': reg,
-        'polly_format': f'{FORMAT} {SRC_RATE} Hz，按正常语速（不用 SSML）',
+        'polly_format': f'Soniox {SONIOX_MODEL}，wav {SRC_RATE} Hz' if any(r['engine'] == 'soniox' for r in rows) else f'{FORMAT} {SRC_RATE} Hz，按正常语速（不用 SSML）',
         'speed': 'P1 不加速，只加手机音色 ' + PHONE_FILTER if name == 'P1' else '旁白不加速' if name.startswith('N-') else f'ffmpeg atempo={TEMPO}',
         'output': f'{RATE} Hz 单声道 16 位 PCM', 'layout': '一句接一句（开头、结尾各 0.5 秒）' if kind == 'seq' else '每句从固定的秒数开口（第五版 2.1）',
         'date': DATE, 'use': use, 'duration': round(total, 3), 'speakers': speakers, 'sentences': rows,
@@ -405,7 +422,7 @@ def notes():
             continue
         m = json.load(open(p, encoding='utf-8'))
         parts.append(f'## `voice/{m["file"]}`（{m["use"]}）\n')
-        parts.append(f'- 引擎 {"、".join(m["engines"])}，区域 {m["region"]}；Polly 输出：{m["polly_format"]}；{m["speed"]}；成品：{m["output"]}；{m["layout"]}')
+        parts.append(f'- 引擎 {"、".join(m["engines"])}，区域 {m["region"]}；合成输出：{m["polly_format"]}；{m["speed"]}；成品：{m["output"]}；{m["layout"]}')
         parts.append(f'- 总长 {m["duration"]:.2f} 秒' + ('；**占位：' + '、'.join(m['placeholder_lines']) + ' 是静音**' if m.get('placeholder') else ''))
         if m.get('cues'):
             parts.append('- 录制日的时刻（秒）：' + '，'.join(f'{k} {v}' for k, v in m['cues'].items()))
@@ -442,7 +459,7 @@ def main():
             c = cached(lid)
             total += len(t)
             new += 0 if c else len(t)
-            print(f'  {lid:6s} {voice:8s} {"已缓存（" + c[1] + "）" if c else "要合成" + ("" if mode == "generative" else "（generative，没有就 neural）")}  {len(t):3d} 字符  {t}')
+            print(f'  {lid:6s} {voice:8s} {"已缓存（" + c[1] + "）" if c else "要合成" + ("" if mode in ("generative", "soniox") else "（generative，没有就 neural）")}  {len(t):3d} 字符  {t}')
     print(f'共 {total} 字符，这次要发给 Polly 的 {new} 字符（其余已缓存）')
     if a.dry_run:
         return

@@ -7,7 +7,7 @@
 <style>
   /* 第五版 B0（script-v5.md 2.5）：手机特写，App 第一屏的「你想做什么？」卡片（ModeChooser），手指点第一行「听别人说」，卡片收起，切到 A1。
      二维画（手机框 + kit/phone.js 的占位屏幕），纯底色上慢推 4%。手指是 iOS 录屏里那种灰色的触点圆，不画手。
-     地址参数：?take=takes/sample-v5-m-zh&ui=zh-Hans|es|en&text=zh|es|en[&clean=1][&dur=3.0][&tap=1.9]
+     地址参数：?take=takes/sample-v5-m-zh&ui=zh-Hans|es|en&text=zh|es|en[&clean=1][&dur=3.0][&tap=1.9][&cx=960：手机中线]
      take 只用来拿占位实录的语言（屏幕上没有字幕：还没开始听）；界面语言跟着 &ui。 */
   html, body { width: 1920px; height: 1080px; overflow: hidden; }
   #st { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--paper); overflow: hidden; }
@@ -31,7 +31,7 @@
   D.man.ui = { mode: 'captions', listening_ms: null, events: [{ t: 'chooser_open', ms: -1e9 }, { t: 'tap_captions', ms: (TAP + .15) * 1000 }] };
   const fs = +(D.q.get('fs') || 1.2);
   document.head.insertAdjacentHTML('beforeend', `<style>.ap{--fs:${fs}}</style>`);
-  const K = 1.1, PAD = 13, PW = 393 * K, PH = 852 * K, X = 960 - PW / 2, Y = 540 - PH / 2;
+  const K = 1.1, PAD = 13, PW = 393 * K, PH = 852 * K, X = +(D.q.get('cx') || 960) - PW / 2, Y = 540 - PH / 2;
   const ph = document.getElementById('ph');
   const ease = (p) => .5 - .5 * Math.cos(Math.PI * Math.max(0, Math.min(1, p)));
   const frame = (t) => {

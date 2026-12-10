@@ -32,11 +32,12 @@ window.CARDS = (function () {
   /* 片尾（第五版第 3 节）：图标、CatchLine、标语、功能行、App Store 徽章、小字 1；有声版再加小字 2（AI 配音声明）。k：0～1 的进场（图标轻轻放大到位） */
   const end = (a = 1, k = 1) => {
     const tl = TEXT[D.textLang()];
+    const says = D.q.get('says')?.split('|');      // 旁白最后一句的后两截（film.py 给）：画面上的字和旁白一字不差、顺序也一样
     const z = .96 + .04 * W.easeOut(k);
-    return `<div class="endcard" style="opacity:${a.toFixed(3)}"><div class="ec-in" style="transform:scale(${z.toFixed(4)})">
+    return `<div class="endcard${says ? ' says' : ''}" style="opacity:${a.toFixed(3)}"><div class="ec-in" style="transform:scale(${z.toFixed(4)})">
       <img class="ec-icon" src="${ICON}">
       <div class="ec-name">CatchLine</div>
-      <div class="ec-tag">${W.esc(tl.tagline)}</div>${tl.feature ? `<div class="ec-feat">${W.esc(tl.feature)}</div>` : ''}
+      ${says ? `<div class="ec-feat ec-says">${W.esc(says[0])}</div><div class="ec-tag">${W.esc(says[1])}</div>` : `<div class="ec-tag">${W.esc(tl.tagline)}</div>${tl.feature ? `<div class="ec-feat">${W.esc(tl.feature)}</div>` : ''}`}
       <img class="ec-badge" src="${BADGES}${tl.badgeFile}">
       <div class="ec-small">${W.esc(tl.small)}</div>${D.audio() ? `<div class="ec-small ec-note">${W.esc(tl.aiVoice)}</div>` : ''}</div></div>`;
   };

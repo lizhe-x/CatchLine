@@ -1,97 +1,139 @@
 {
  "file": "N-zh.wav",
  "engines": [
-  "neural"
+  "soniox"
  ],
  "region": "us-east-1",
- "polly_format": "ogg_vorbis 24000 Hz，按正常语速（不用 SSML）",
+ "polly_format": "Soniox tts-rt-v2，wav 24000 Hz",
  "speed": "旁白不加速",
  "output": "24000 Hz 单声道 16 位 PCM",
  "layout": "一句接一句（开头、结尾各 0.5 秒）",
  "date": "2026-12-08",
  "use": "B 版旁白（中文），不加速",
- "duration": 17.19,
+ "duration": 27.75,
  "speakers": {
   "narrator": {
-   "voice": "Zhiyu",
-   "language": "cmn-CN",
+   "voice": "Wei",
+   "language": "zh",
    "lines": [
     "N1-zh",
     "N2-zh",
     "N3-zh",
     "N4-zh",
-    "N5-zh"
+    "N5-zh",
+    "N6-zh",
+    "N7-zh",
+    "N8-zh"
    ],
-   "words": 55,
-   "speaking_sec": 13.39,
-   "wpm": 246.5
+   "words": 61,
+   "speaking_sec": 21.85,
+   "wpm": 167.5
   }
  },
  "sentences": [
   {
    "id": "N1-zh",
    "who": "narrator",
-   "voice": "Zhiyu",
-   "language": "cmn-CN",
-   "engine": "neural",
-   "text": "打开 CatchLine，先选你想做什么。",
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "英文会议跟不上？把 iPhone 立在屏幕前。",
    "start": 0.5,
-   "end": 3.15,
+   "end": 3.98,
    "gap_before": 0.5,
-   "raw_sec": 2.65,
-   "words": 2
+   "raw_sec": 3.48,
+   "words": 3
   },
   {
    "id": "N2-zh",
    "who": "narrator",
-   "voice": "Zhiyu",
-   "language": "cmn-CN",
-   "engine": "neural",
-   "text": "要和面前的人对话，切到面对面。",
-   "start": 3.85,
-   "end": 6.66,
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "她问了什么，看中文就明白。",
+   "start": 4.68,
+   "end": 6.61,
    "gap_before": 0.7,
-   "raw_sec": 2.81,
-   "words": 15
+   "raw_sec": 1.93,
+   "words": 13
   },
   {
    "id": "N3-zh",
    "who": "narrator",
-   "voice": "Zhiyu",
-   "language": "cmn-CN",
-   "engine": "neural",
-   "text": "各说各的语言。对方不用碰你的手机。",
-   "start": 7.36,
-   "end": 10.8,
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "和外国人当面说话？切到面对面。",
+   "start": 7.31,
+   "end": 10.43,
    "gap_before": 0.7,
-   "raw_sec": 3.44,
-   "words": 17
+   "raw_sec": 3.12,
+   "words": 15
   },
   {
    "id": "N4-zh",
    "who": "narrator",
-   "voice": "Zhiyu",
-   "language": "cmn-CN",
-   "engine": "neural",
-   "text": "60 种语言，不用先选。",
-   "start": 11.5,
-   "end": 13.67,
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "按住，用自己的语言说。",
+   "start": 11.13,
+   "end": 12.94,
    "gap_before": 0.7,
-   "raw_sec": 2.17,
-   "words": 2
+   "raw_sec": 1.81,
+   "words": 11
   },
   {
    "id": "N5-zh",
    "who": "narrator",
-   "voice": "Zhiyu",
-   "language": "cmn-CN",
-   "engine": "neural",
-   "text": "CatchLine。每一句，都跟得上。",
-   "start": 14.37,
-   "end": 16.69,
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "对方的回答，变成你的字幕。",
+   "start": 13.64,
+   "end": 16.34,
    "gap_before": 0.7,
-   "raw_sec": 2.32,
-   "words": 19
+   "raw_sec": 2.7,
+   "words": 13
+  },
+  {
+   "id": "N6-zh",
+   "who": "narrator",
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "对方不用装 App，直接说就行。",
+   "start": 17.04,
+   "end": 19.18,
+   "gap_before": 0.7,
+   "raw_sec": 2.14,
+   "words": 2
+  },
+  {
+   "id": "N7-zh",
+   "who": "narrator",
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "60 种语言，自动认出来。",
+   "start": 19.88,
+   "end": 22.51,
+   "gap_before": 0.7,
+   "raw_sec": 2.63,
+   "words": 2
+  },
+  {
+   "id": "N8-zh",
+   "who": "narrator",
+   "voice": "Wei",
+   "language": "zh",
+   "engine": "soniox",
+   "text": "CatchLine，iPhone 上的实时翻译。每一句，都跟得上。",
+   "start": 23.21,
+   "end": 27.25,
+   "gap_before": 0.7,
+   "raw_sec": 4.04,
+   "words": 2
   }
  ]
 }
