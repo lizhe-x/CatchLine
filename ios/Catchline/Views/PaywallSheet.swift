@@ -11,6 +11,7 @@ struct PaywallSheet: View {
     @State private var notice: String?
     @State private var busyProduct: String?
     @State private var restoring = false
+    @State private var legalPages = AppConfig.legalPages(china: false)
 
     /// In the trial and out of hours: upgrading to yearly starts it today.
     private var trialUsedUp: Bool {
@@ -94,6 +95,7 @@ struct PaywallSheet: View {
         .onChange(of: store.isSubscribed) { _, subscribed in
             if subscribed && !trialUsedUp { dismiss() }
         }
+        .task { legalPages = AppConfig.legalPages(china: await AppConfig.isMainlandChinaStorefront()) }
     }
 
     private var header: some View {
@@ -184,8 +186,8 @@ struct PaywallSheet: View {
                 .multilineTextAlignment(.center)
             HStack(spacing: 16) {
                 Button("Terms of Use") { openURL(AppConfig.termsURL) }
-                Button("Privacy Policy") { openURL(AppConfig.privacyURL) }
-                Button("Fair Use Policy") { openURL(AppConfig.fairUseURL) }
+                Button("Privacy Policy") { openURL(legalPages.privacy) }
+                Button("Fair Use Policy") { openURL(legalPages.fairUse) }
             }
             .font(.caption2)
         }

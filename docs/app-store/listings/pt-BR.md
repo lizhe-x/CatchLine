@@ -47,6 +47,6 @@ O pagamento é cobrado na sua Conta Apple quando você confirma a compra ou quan
 Observação: o iOS não permite que apps ouçam o áudio de uma ligação no mesmo iPhone. Coloque a ligação no viva-voz em outro celular ou use o CatchLine em um segundo aparelho.
 
 Termos de Uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Política de Privacidade: https://catchline.deskfox.cn/privacy.html
-Política de Uso Justo: https://catchline.deskfox.cn/fair-use.html
+Política de Privacidade: https://catchlineapp.com/privacy
+Política de Uso Justo: https://catchlineapp.com/fair-use
 ```

@@ -49,6 +49,6 @@ Die Zahlung wird bei Bestätigung des Kaufs oder am Ende der kostenlosen Testpha
 Hinweis: iOS erlaubt Apps nicht, den Ton eines Telefonats auf demselben iPhone mitzuhören. Stell das Telefonat an einem anderen Telefon auf Lautsprecher oder nutze CatchLine auf einem zweiten Gerät.
 
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Datenschutzerklärung: https://catchline.deskfox.cn/privacy.html
-Richtlinie zur fairen Nutzung: https://catchline.deskfox.cn/fair-use.html
+Datenschutzerklärung: https://catchlineapp.com/privacy
+Richtlinie zur fairen Nutzung: https://catchlineapp.com/fair-use
 ```

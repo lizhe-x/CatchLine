@@ -49,6 +49,6 @@ CatchLine의 특징
 참고: iOS에서는 앱이 같은 iPhone에서 진행 중인 통화 음성을 들을 수 없습니다. 다른 휴대폰에서 스피커폰으로 통화하거나 두 번째 기기에서 CatchLine을 사용하세요.
 
 이용 약관: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-개인정보 처리방침: https://catchline.deskfox.cn/privacy.html
-공정 사용 정책: https://catchline.deskfox.cn/fair-use.html
+개인정보 처리방침: https://catchlineapp.com/privacy
+공정 사용 정책: https://catchlineapp.com/fair-use
 ```
