@@ -241,9 +241,10 @@ HERO_VIDEO_LABEL = {
     'zh-Hans': '宣传片：英文视频会议里，她把 iPhone 立在屏幕前，对方说的每句话变成字幕和中文翻译；手机不出声，她自己回答。'
                '到了餐厅切到面对面，按住说中文，iPhone 用英语读给服务员听，服务员的回答变成她的中文字幕。'
                '对方不用装 App。60 种语言，自动认出来。',
-    'es': 'Vídeo: abre CatchLine y elige qué quiere hacer. En una videollamada en inglés, el iPhone muestra cada frase '
-          'como subtítulo con la traducción; en un restaurante cambia a Cara a cara, habla en su idioma y el iPhone lo '
-          'dice en inglés. 60 idiomas, sin elegir antes.',  # AI translation (website-seo.md 4)
+    'es': 'Vídeo: en una reunión en inglés, ella pone el iPhone frente a la pantalla y cada frase aparece como subtítulo '
+          'con la traducción. El teléfono no emite sonido y responde ella misma. En un restaurante cambia a Cara a cara, '
+          'mantiene pulsado el botón y habla en su idioma; el iPhone lo dice en inglés y la respuesta aparece en su idioma. '
+          'La otra persona no necesita la app. 60 idiomas, reconocidos automáticamente.',  # AI translation (website-seo.md 4)
 }
 
 
