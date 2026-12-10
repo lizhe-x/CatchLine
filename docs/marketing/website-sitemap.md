@@ -71,13 +71,13 @@
 | `/zh/learn/iphone-live-captions-translate-chinese` | 问答 | article | ZG05 |  | iPhone 实时字幕能翻译吗？有没有中文？ | iPhone 实时字幕能识别普通话和粤语，但不会把英语翻成中文。这里讲怎么打开、FaceTime 里怎么用、找不到选项怎么办，以及想看中文翻译有哪些办法。 | `/zh/learn/` | 无/草 | 2026-12-16 |
 | `/glossary/` | 名词解释 | glossary |  | Glossary | 名词解释 | Short definitions of the terms used on this site. Made by build_site.py. | `/` | 无/无 |  |
 
-## 留在老地址的页（不搬，新官网链过去）
+## App 的三页（新老地址都有，都不能改）
 
-| 页 | 地址 |
-|---|---|
-| 隐私政策 | https://catchline.deskfox.cn/privacy.html |
-| 合理使用 | https://catchline.deskfox.cn/fair-use.html |
-| 帮助 | https://catchline.deskfox.cn/support.html |
+| 页 | 新地址 | 老地址（中文页面、中国区用户、2.0.2 及以前的 App 用） |
+|---|---|---|
+| 隐私政策 | https://catchlineapp.com/privacy | https://catchline.deskfox.cn/privacy.html |
+| 合理使用 | https://catchlineapp.com/fair-use | https://catchline.deskfox.cn/fair-use.html |
+| 帮助 | https://catchlineapp.com/support | https://catchline.deskfox.cn/support.html |
 
 ## 给机器看的文件（`build_site.py` 生成，不在表里列）
 

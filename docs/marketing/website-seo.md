@@ -58,7 +58,7 @@ AI 搜索回答问题时：先搜到一批网页，切成一段一段，挑最�
 | 名词解释 | `/glossary/` 和 `/glossary/<词>` | 一个词是什么意思、和 CatchLine 什么关系 | 文章 |
 | 给机器看 | `/sitemap.xml` `/robots.txt` `/llms.txt` `/llms-full.txt`，每页一份 `.md` | 第 3 节 | 自动生成 |
 
-**留在老地址、不搬的页**：隐私政策、合理使用、帮助，在 `https://catchline.deskfox.cn/` 下，新官网链过去（页脚和正文）。
+**App 的三页，新老地址都有**（2026-12-09 定）：隐私政策 `/privacy`、合理使用 `/fair-use`、帮助 `/support`，英文和中文在同一页。英文、西语页面链到这里；中文页面继续链到 `https://catchline.deskfox.cn/` 下的老页，因为国内 App 备案填的是那个域名。三个新地址写死在 App 和 App Store 里，不能改；老页一直保留、不跳转。隐私政策和合理使用两边的文字必须一样，要改就 `web/public` 和 `website/pages/en` 一起改。
 
 **栏目首页**：这一栏有了第一篇文章，`build_site.py` 自动生成首页（标题、一句话、定义、本栏全部页面）。想自己写，就放 `website/content/en/<栏目>/index.md`。
 
