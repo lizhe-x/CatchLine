@@ -169,7 +169,7 @@
 ## 第 4 步：站外推广
 
 - [ ] **4.1【你】现在就开始养 Reddit 账号**：用本人的老账号最好。先在相关版块正常参与讨论、回答问题，不提产品。很多版块要攒够信誉（karma）才能发作品帖。
-- [ ] **4.2【你】** 建 Facebook 主页「CatchLine」。
+- [ ] **4.2【你】** 建社交账号：YouTube、Facebook 主页、Instagram、TikTok、X（2026-12-09 照 CouchShip 扩充，见 [social-accounts.md](social-accounts.md)；首发稿在 [social/](social/README.md)）。
 - [x] **4.3【Claude】核对版块规则**（PR #5）：逐个核对下面这些版块的自我推广规则和活跃度，写进 `docs/marketing/offsite.md`。
   - 听障：r/deaf、r/HardOfHearing、Facebook 听障群组；
   - 语言和出国：r/languagelearning、r/expats、r/digitalnomad；

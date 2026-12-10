@@ -115,6 +115,11 @@ def links(lang):
     return {**(old if lang == 'zh-Hans' else APP_LINKS), 'email': EMAIL}
 
 
+# CatchLine's own social accounts (docs/marketing/social-accounts.md). Empty = nothing on the site. Once an account
+# exists and has its first post, put its full https address here: it goes into the footer of every page and into
+# Organization.sameAs, which is how search engines and AI connect the account to the app.
+SOCIALS = {'YouTube': 'https://www.youtube.com/@catchlineapp', 'X': '', 'Instagram': '', 'TikTok': '', 'Facebook': ''}
+FOLLOW_LABEL = {'en': 'Follow', 'zh-Hans': '关注我们', 'es': 'Síguenos'}
 # US App Store prices of the in-app purchases, read from the App Store page on 2026-12-05. Other storefronts
 # have their own prices; every page that shows these says so.
 PRICES = {'monthly': '9.99', 'yearly': '59.99', 'currency': 'USD', 'checked': '2026-12-05'}
@@ -882,7 +887,7 @@ def share_meta(lang, title, desc, url, kind='website'):
 
 def org_ld():
     return {'@type': 'Organization', '@id': SITE + '/#org', 'name': COMPANY, 'url': SITE + '/', 'logo': SITE + LOGO,
-            'email': EMAIL, 'sameAs': [DEVELOPER_PAGE]}
+            'email': EMAIL, 'sameAs': [DEVELOPER_PAGE, *(u for u in SOCIALS.values() if u)]}
 
 
 def site_ld(lang, prefix):
@@ -1045,6 +1050,8 @@ def footer(lang, prefix, sections_here, page_ct='site'):
     learn += f'<a href="{url_of(prefix, "/sitemap")}">{u["sitemap"]}</a>'
     friends = ''.join(f'<a href="{url}" target="_blank" rel="noopener">{esc(zh if lang == "zh-Hans" else other)}</a>'
                       for url, zh, other in FRIENDS)
+    social = ''.join(f'<a href="{url}" target="_blank" rel="me noopener">{name}</a>' for name, url in SOCIALS.items() if url)
+    social = f'<div class="friends social"><span>{FOLLOW_LABEL[lang]}</span>{social}</div>' if social else ''
     comp = (f'<a href="{url_of(prefix, "/about")}">{u["about"]}</a><a href="{links(lang)["help"]}">{u["help"]}</a>'
             f'<a href="{links(lang)["privacy"]}">{u["privacy"]}</a>'
             f'<a href="{url_of(prefix, "/website-privacy")}">{u["website-privacy"]}</a>'
@@ -1056,7 +1063,7 @@ def footer(lang, prefix, sections_here, page_ct='site'):
             f'<div><b>{u["product"]}</b>{prod}</div><div><b>{u["learn_col"]}</b>{learn}</div>'
             f'<div><b>{u["company"]}</b>{comp}</div>'
             f'<div class="foot-get"><b>{u["get"]}</b>{get(lang, store_url(page_ct + "-foot"), "foot")}</div></div>'
-            f'<div class="langs">{langs}</div>'
+            f'<div class="langs">{langs}</div>{social}'
             f'<div class="friends"><span>{FRIENDS_LABEL[lang]}</span>{friends}</div>'
             f'<p class="legal">{esc(u["legal"])}</p></footer>\n')
 

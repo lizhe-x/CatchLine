@@ -1,0 +1,109 @@
+# 社交账号：注册哪些、叫什么、填什么、注册完干什么
+
+2026-12-09 写。照 CouchShip 的 `docs/ops/promotion.md` 第 3.1 节和 `docs/website-content/offsite/` 学来，按 CatchLine（普通人用的 iPhone App，中美两个市场）改过。
+这里只写账号名和主页链接；**注册邮箱、手机号、密码不进仓库**，放你的密码管理器。
+
+## 1. 和 CouchShip 比，我们差什么
+
+| CouchShip 有的 | 我们（2026-12-09） | 怎么补 |
+|---|---|---|
+| X、YouTube、TikTok、Facebook、Reddit、Discord 都有账号，有一张登记表 | 一个都没有 | 第 2 节注册，第 5 节登记 |
+| 每个平台一份定稿（标题、介绍、标签、置顶评论、评论区备好的回答） | 只有规则（offsite.md），没有稿子 | [social/](social/README.md) 已写好 |
+| YouTube 当搜索渠道做：关键词标题、章节、自己传的字幕、缩略图 | 宣传片只在首页放着 | [social/youtube.md](social/youtube.md)，字幕和缩略图已做好 |
+| 有一份「照着发」的交代：哪个号、哪个文件、什么顺序 | 没有 | [social/README.md](social/README.md) |
+| 官网的公司信息会带上官方账号（帮搜索引擎和 AI 认出是同一家） | 只有 App Store 开发者页 | `build_site.py` 的 `SOCIALS` 已留好位置，填了就出现在页脚和结构化数据里 |
+
+不照搬的：
+- **Discord、Hacker News、GitHub、开发者周报**：读者是程序员，不是我们的用户；
+- **LinkedIn 公司页**：没人天天管就是空页，以后做企业用户再开；
+- **Threads**：有了 Instagram 随时能开，不用单独注册。
+
+## 2. 注册哪些，按这个顺序
+
+**账号名统一用 `catchlineapp`**，显示名 **CatchLine**，和域名一样。2026-12-09 查的：`catchline` 在 YouTube、X 已经有人用；`catchlineapp` 在 YouTube、X、TikTok、Instagram 查不到这个主页，Facebook 显示打不开。查不到不等于一定能注册，以注册页为准；被占就换 `getcatchline`。
+
+| 顺序 | 平台 | 为什么 | 注册后马上做 |
+|---|---|---|---|
+| 1 | **YouTube 品牌频道** | 最值得：Google 搜索直接出视频，AI 回答也会读标题、介绍和字幕 | 发宣传片，稿子 [social/youtube.md](social/youtube.md) |
+| 2 | **Facebook 主页** | 在美国的移民、外派家庭常用；群组以后要用 | 发第一条，稿子 [social/first-posts.md](social/first-posts.md) |
+| 3 | **Instagram** | 旅行、留学、面对面翻译适合短视频 | 先占名、填资料；等竖版视频 |
+| 4 | **TikTok** | 同上 | 同上 |
+| 5 | **X** | 官方号要有，搜品牌名时能对上；新号没人看，别指望带量 | 发第一条并置顶 |
+| 6 | **Product Hunt** | CouchShip 的登记表里已有 `@zheli`，是你的就直接用，不用再注册 | 先不发，见 [social/directories.md](social/directories.md) |
+| 7 | **AlternativeTo** | AI 找「某某的替代品」时常看；免费队列长，越早越好 | 提交，稿子同上 |
+| 8 | **Reddit** | 用你本人的老号，**不注册官方号** | 先回答问题攒信誉，不提产品（[offsite.md](offsite.md) 第 0 节） |
+
+国内另算（要国内手机号，企业认证要营业执照，主体用棱界）：
+
+| 顺序 | 平台 | 为什么 |
+|---|---|---|
+| 1 | **微信公众号** | 已有 DeskFox 号，不用注册，第一篇早就备好了 |
+| 2 | **小红书企业专业号** | 留学、出国、英语会议的人都在这里搜 |
+| 3 | **知乎** | 用你本人的号；回答会被中文 AI 引用 |
+| 4 | **B 站、微信视频号** | 放中文版宣传片。等前三个发起来再开 |
+
+## 3. 注册时填什么（直接复制）
+
+图在 [social/img/](social/img/)。
+
+| 用在哪 | 文件 |
+|---|---|
+| 所有平台头像 | `avatar-1024.png` |
+| YouTube 横幅 | `youtube-banner-2560x1440.png` |
+| X 横幅 | `x-header-1500x500.png` |
+| Facebook 封面 | `facebook-cover-1640x624.png` |
+
+**网址**：都填 `https://catchlineapp.com`。
+
+**短简介（X、Instagram、TikTok，80 字符以内）**
+
+> Live translation & captions on your iPhone. Meetings, calls, face to face.
+
+**中简介（Facebook，255 字符以内）**
+
+> CatchLine is an iPhone app for live translation and captions in 60 languages. Follow meetings, interviews and calls on speaker, or talk face to face, each in your own language. Free for 3 minutes a day, no account needed.
+
+**长简介（YouTube 频道「关于」）**
+
+> CatchLine is an iPhone app for live translation and captions in 60 languages.
+>
+> Set your iPhone beside you in a meeting, an interview or a call on speaker, and read what people say, translated into your language. Talking with someone in front of you? In Face to Face mode you hold to speak, your iPhone says it in their language, and their reply appears as captions in yours.
+>
+> Free for 3 minutes a day. No account needed. Requires iOS 18 or later and an internet connection.
+>
+> https://catchlineapp.com
+
+**中文简介（小红书、B 站、视频号）**
+
+> iPhone 上的实时翻译和字幕。开会、上课、外放的电话，或者面对面各说各的语言。每天免费 3 分钟，不用注册。
+
+**类别**：Facebook 选「App 页面」；Instagram 选专业账号 → 商家 → 应用；YouTube 不用选。
+
+## 4. 怎么注册（分工）
+
+- **你做**：在电脑的 Chrome 里输入邮箱、密码、验证码，过人机验证，同意条款。这几步 Claude 不能代做。
+- **Claude 做**：你登录以后，在同一个 Chrome 里填简介、传头像和封面、填网址、准备好帖子，停在「发布」前给你看。
+- YouTube、Facebook 用你已有的个人账号就能建频道和主页，不用新注册。YouTube 选「使用自定义名称」建品牌频道，别用个人频道。
+- 每个号都开两步验证。注册完先过一两天再发，新号一注册就连发链接容易被限。
+
+## 5. 登记表（注册一个填一个）
+
+| 平台 | 账号 | 主页 | 还没做完的 |
+|---|---|---|---|
+| YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；英文宣传片 2026-12-09 公开：https://www.youtube.com/watch?v=cS9hIB51tIE （AI 使用声明选「是」，因为人声是合成的）。**差手机号验证**（youtube.com/verify，要负责人）：验证后才能换自定义缩略图、介绍里的链接才可点；还没做的：缩略图、播放列表、置顶评论、中文版视频。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
+| Facebook 主页 | CatchLine | https://www.facebook.com/profile.php?id=61597402981152 | 2026-12-09 建好，头像、封面、简介、网址已填；没写帖子，只有 Facebook 自动发的「更新了头像」。用户名 `catchlineapp` 查过可用，保存要负责人输密码；存好后主页改成 facebook.com/catchlineapp |
+| Instagram | | | |
+| TikTok | | | |
+| X | | | |
+| Product Hunt | `@zheli`（待你确认） | https://www.producthunt.com/@zheli | 产品页发布前再建 |
+| AlternativeTo | | | |
+| 小红书 | | | |
+| 知乎 | | | |
+
+填好以后 Claude 把网址写进 `website/tools/build_site.py` 的 `SOCIALS`，你点头后上线。**账号发了第一条内容再填**，别让官网链到空主页。
+
+## 6. 注册完以后的节奏
+
+- 每周发 1～2 条就够，不追每天发。内容从已上线的文章里取：一篇文章一条短帖。
+- 竖版短视频（9:16）是 Instagram、TikTok、YouTube Shorts 的前提，现在没有，要宣传片会话做。
+- 每条带自己的下载来源标记（见 [social/README.md](social/README.md)），每月在 App Store Connect 看哪个平台真的带来下载；两个月没带来的就停。
