@@ -92,18 +92,21 @@
 |---|---|---|---|
 | YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；带旁白的新宣传片 2026-12-10 公开：英文 https://www.youtube.com/watch?v=3u9z7cJVsbo ，中文 https://www.youtube.com/watch?v=N4CvfO52AwE ，西语 https://www.youtube.com/watch?v=USHSsTDn1uU （AI 使用声明都选「是」，因为人声是合成的；字幕用 social/subs/）。12-09 的旧片 cS9hIB51tIE 已改成不公开列出，有链接的还能看。手机号负责人已验证（2026-12-09），自定义缩略图已换上，介绍里的链接可点。还没做的：播放列表、置顶评论。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
 | Facebook 主页 | `catchlineapp`（显示名 CatchLine） | https://www.facebook.com/catchlineapp | 2026-12-09 建好，资料已填，用户名负责人已保存；第一条帖子 2026-12-10 用新宣传片重发并置顶（Facebook 自动做成 Reel，带 AI 标注）：https://www.facebook.com/reel/1712681010529100 。12-09 的旧帖已移到回收站，30 天后自动删除。同一天另发西语帖（不置顶）：https://www.facebook.com/reel/4493268800889679 。第二、三条隔几天再发，稿子在 social/first-posts.md |
-| Instagram | `catchlineapp` | https://www.instagram.com/catchlineapp/ | 2026-12-10 注册，头像、简介已填。还没做的（只能在手机 App 里）：加网址链接、显示名从 CatchLineApp 改成 CatchLine、切成专业账号；两步验证；第一条内容 |
-| TikTok | `catchlineapp`（显示名 CatchLine） | https://www.tiktok.com/@catchlineapp | 2026-12-10 注册，头像、名字、简介已生效（名字 7 天内不能再改）。还没做的：两步验证；第一条内容 |
-| X | `catchlineapp`（显示名 CatchLine） | https://x.com/catchlineapp | 2026-12-10 用负责人不再用的旧账号改名而来，头像、横幅、简介、网址已换，旧帖和旧转发已删。还没做的：隐藏生日、两步验证；第一条内容 |
+| Instagram | `catchlineapp`（显示名 CatchLine，专业账号） | https://www.instagram.com/catchlineapp/ | 2026-12-10 用负责人的手机号注册，头像、简介、网址已填。第一条当天已发（英文竖版，Reel，带 AI 标签）：https://www.instagram.com/catchlineapp/reel/Dgy0rmhzZW_/ 。还没确认的：两步验证、备用邮箱（只绑了手机号，收不到短信就找不回） |
+| TikTok | `catchlineapp`（显示名 CatchLine） | https://www.tiktok.com/@catchlineapp | 2026-12-10 用负责人的手机号注册，头像、名字、简介已填（名字 12-17 之后才能再改）。主页没有网址，所以配文写「Find CatchLine on the App Store」。第一条当天已发（英文竖版，标了 AI 生成和推广自家品牌）：https://www.tiktok.com/@catchlineapp/video/7717891330277428510 。还没确认的：两步验证 |
+| X | `catchlineapp`（显示名 CatchLine） | https://x.com/catchlineapp | 2026-12-10 用负责人不再用的旧账号（2010 年注册）改名而来，头像、横幅、简介、网址已换，旧帖和旧转发已删。第一条当天已发并置顶（英文横版，标了 Made with AI），下载链接在第一条回复里：https://x.com/catchlineapp/status/2131236594942365833 。还没做的：隐藏生日、两步验证 |
 | Product Hunt | `@zheli`（待你确认） | https://www.producthunt.com/@zheli | 产品页发布前再建 |
-| AlternativeTo | `catchlineapp` | https://alternativeto.net/user/catchlineapp/ | 2026-12-10 注册，邮箱已验证。还没做的：提交 CatchLine（稿子在 social/directories.md） |
+| AlternativeTo | `catchlineapp` | https://alternativeto.net/user/catchlineapp/ | 2026-12-10 注册，邮箱已验证。当天已提交 CatchLine，免费排队等审核，通过前页面不公开 |
 | 小红书 | | | |
 | 知乎 | | | |
+
+**手机号、邮箱、密码不写进仓库**，这里只记用哪种方式注册。负责人的 Chrome 里这几个账号都登录着，Claude 发帖从那里发，每条先经负责人同意。
 
 填好以后 Claude 把网址写进 `website/tools/build_site.py` 的 `SOCIALS`，你点头后上线。**账号发了第一条内容再填**，别让官网链到空主页。
 
 ## 6. 注册完以后的节奏
 
 - 每周发 1～2 条就够，不追每天发。内容从已上线的文章里取：一篇文章一条短帖。
-- 竖版短视频（9:16）是 Instagram、TikTok、YouTube Shorts 的前提，现在没有，要宣传片会话做。
+- 竖版短视频（9:16）已有英、中、西三版：宣传片会话的 `assets/video/out/3d/final/vertical-{en,zh,es}.mp4`。Instagram、TikTok 的第一条用了英文版。
+- 新号只发一条正常内容不用等几天；别在短时间里大量关注、点赞或连发好几条。
 - 每条带自己的下载来源标记（见 [social/README.md](social/README.md)），每月在 App Store Connect 看哪个平台真的带来下载；两个月没带来的就停。
