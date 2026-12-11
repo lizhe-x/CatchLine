@@ -1,6 +1,6 @@
 # X、Facebook、Instagram、TikTok 的第一条
 
-## X（@catchlineapp）
+## X（@catchlineapp，2026-12-10 已发）
 
 视频直接传 X，不贴 YouTube 链接；链接放第一条回复；发完置顶。不堆标签，不 @ 苹果。
 
@@ -51,12 +51,20 @@
 >
 > https://catchlineapp.com/es/
 
-## Instagram、TikTok（等竖版视频）
+## Instagram、TikTok（2026-12-10 已发，英文竖版）
 
-先注册、填资料、不发。竖版要 9:16、15～30 秒，前 2 秒就看到手机替人说话。配文：
+Instagram：
 
 > Each of you speaks your own language. Your iPhone does the rest.
 > CatchLine, live translation on iPhone. Free for 3 minutes a day. Link in bio.
 > #translationapp #livetranslation #travel #studyabroad
 
-片里的人声是 AI 合成的，发 TikTok 时打开「AI 生成的内容」。
+TikTok 主页没有网址，第二句改成「Find CatchLine on the App Store.」，其余一样。
+
+## 网页上发帖的步骤（Claude 操作时照做）
+
+片里的人声是 AI 合成的，每个平台的 AI 标注都打开。
+
+- **X**：视频直接传；「…」→ Content Disclosures → Made with AI。发完在帖子下回复链接，再从「…」里置顶。
+- **Instagram**：Create → Post，选竖版视频后**裁剪改成 9:16**（默认 1:1 会切掉画面）；打开 Add AI label。视频会自动发成 Reel。
+- **TikTok**：在 TikTok Studio 上传。Show more 里打开 Disclose post content → Your brand，和 AI-generated content。配文框默认填着文件名：**先在它后面写配文，最后再删掉文件名**；先清空再写会报错，或者把字倒着排。发之前看一眼右边的预览。发完先审核几分钟，审核期间只有自己看得到。
