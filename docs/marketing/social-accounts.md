@@ -92,11 +92,11 @@
 |---|---|---|---|
 | YouTube（品牌频道） | `@catchlineapp` | https://www.youtube.com/@catchlineapp | 2026-12-09 建好，头像、横幅、简介、网址已填；带旁白的新宣传片 2026-12-10 公开：英文 https://www.youtube.com/watch?v=3u9z7cJVsbo ，中文 https://www.youtube.com/watch?v=N4CvfO52AwE ，西语 https://www.youtube.com/watch?v=USHSsTDn1uU （AI 使用声明都选「是」，因为人声是合成的；字幕用 social/subs/）。12-09 的旧片 cS9hIB51tIE 已改成不公开列出，有链接的还能看。手机号负责人已验证（2026-12-09），自定义缩略图已换上，介绍里的链接可点。还没做的：播放列表、置顶评论。挂在负责人原有的 Google 账号下，和 CouchShip 频道并列，发之前先在右上角切到 CatchLine |
 | Facebook 主页 | `catchlineapp`（显示名 CatchLine） | https://www.facebook.com/catchlineapp | 2026-12-09 建好，资料已填，用户名负责人已保存；第一条帖子 2026-12-10 用新宣传片重发并置顶（Facebook 自动做成 Reel，带 AI 标注）：https://www.facebook.com/reel/1712681010529100 。12-09 的旧帖已移到回收站，30 天后自动删除。同一天另发西语帖（不置顶）：https://www.facebook.com/reel/4493268800889679 。第二、三条隔几天再发，稿子在 social/first-posts.md |
-| Instagram | | | |
-| TikTok | | | |
-| X | | | |
+| Instagram | `catchlineapp` | https://www.instagram.com/catchlineapp/ | 2026-12-10 注册，头像、简介已填。还没做的（只能在手机 App 里）：加网址链接、显示名从 CatchLineApp 改成 CatchLine、切成专业账号；两步验证；第一条内容 |
+| TikTok | `catchlineapp`（显示名 CatchLine） | https://www.tiktok.com/@catchlineapp | 2026-12-10 注册，头像、名字、简介已生效（名字 7 天内不能再改）。还没做的：两步验证；第一条内容 |
+| X | `catchlineapp`（显示名 CatchLine） | https://x.com/catchlineapp | 2026-12-10 用负责人不再用的旧账号改名而来，头像、横幅、简介、网址已换，旧帖和旧转发已删。还没做的：隐藏生日、两步验证；第一条内容 |
 | Product Hunt | `@zheli`（待你确认） | https://www.producthunt.com/@zheli | 产品页发布前再建 |
-| AlternativeTo | | | |
+| AlternativeTo | `catchlineapp` | https://alternativeto.net/user/catchlineapp/ | 2026-12-10 注册，邮箱已验证。还没做的：提交 CatchLine（稿子在 social/directories.md） |
 | 小红书 | | | |
 | 知乎 | | | |
 
