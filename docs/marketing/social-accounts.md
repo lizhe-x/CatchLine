@@ -51,7 +51,7 @@
 | 所有平台头像 | `avatar-1024.png` |
 | YouTube 横幅 | `youtube-banner-2560x1440.png` |
 | X 横幅 | `x-header-1500x500.png` |
-| Facebook 封面 | `facebook-cover-1640x624.png` |
+| Facebook 封面 | `facebook-cover-1640x624.png`（2026-12-11 换成宣传片画面版：左边字幕，右边面对面） |
 
 **网址**：都填 `https://catchlineapp.com`。
 
@@ -97,6 +97,7 @@
 | X | `catchlineapp`（显示名 CatchLine） | https://x.com/catchlineapp | 2026-12-10 用负责人不再用的旧账号（2010 年注册）改名而来，头像、横幅、简介、网址已换，旧帖和旧转发已删。第一条当天已发并置顶（英文横版，标了 Made with AI），下载链接在第一条回复里：https://x.com/catchlineapp/status/2131236594942365833 。生日已设成仅自己可见 |
 | Product Hunt | `@zheli`（待你确认） | https://www.producthunt.com/@zheli | 产品页发布前再建 |
 | AlternativeTo | `catchlineapp` | https://alternativeto.net/user/catchlineapp/ | 2026-12-10 注册，邮箱已验证。当天已提交 CatchLine，免费排队等审核，通过前页面不公开 |
+| 微信公众号 | 「棱界财经」，等微信认证后改名「CatchLine实时翻译」 | https://mp.weixin.qq.com/s/HieFe2wPwDgsGSsq6V6-kA （第 1 篇） | 2026-12-11 头像、简介已换，旧财经文章已删除或设为仅自己可见，第 1 篇已发表 |
 | 小红书 | | | |
 | 知乎 | | | |
 

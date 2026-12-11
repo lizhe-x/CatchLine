@@ -4,7 +4,7 @@
 作者: CatchLine 团队
 封面: ../img/01-cover.jpg
 封面方图: 0.5300,0.0000,0.9556,1.0000
-状态: 2026-12-10 照 2.0.2 改过（译文在上、面对面模式），待负责人确认
+状态: 2026-12-11 已发表，https://mp.weixin.qq.com/s/HieFe2wPwDgsGSsq6V6-kA
 对应问题组: china-channels.md 第 5 节 A、B 组（如「英文会议听不懂怎么办」「开会听不懂英语 有什么工具可以使用吗」「远程会议实时字幕怎么弄」）
 内部依据（发布时删去）: CatchLine 事实来自官网 /zh/features 和 App Store 页面；「iOS 不允许 App 听到同一台 iPhone 上的通话声音」来自 competitors.md 开头一段
 ---

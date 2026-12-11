@@ -14,7 +14,7 @@
   - **2026-12-10 在后台核对**：这个号现在叫「棱界财经」（AppID `wx97317fb0137294bc`），类型是公众号（原订阅号），**未认证**，3 个关注者，内容类目是财政金融、科技/互联网，简介是财经内容。素材库里有 DeskFox 的接口测试图，可能有系统在用它的接口，**所以不要重置 AppSecret**；
   - **2026-12-11 旧内容清理完**：头像和简介已换成 CatchLine。原来公开的 13 篇财经文章，6 篇已删除，7 篇设为「仅自己可见」（负责人定的，留着不删）。经验：删除已发表的文章每篇都要管理员扫一次码；「仅自己可见」不用扫码，还能改回来，但「原创」标识会永久失去；
   - **建草稿**：负责人的 Chrome 里登录着后台，Claude 直接在编辑器里填好、存草稿，不需要 AppSecret；预览和发表由负责人点。微信抓不到 catchlineapp.com 的图，图片要从本机上传。接口版脚本 `docs/marketing/wechat/tools/wechat_draft.py` 备用（未认证的号能用接口建草稿，不能用接口发布，官方文档 2026-12-10 核对）；
-  - 第 1 篇 2026-12-10 照 2.0.2 改过，已存进草稿箱；第 2、3 篇还是 12-05 的内容，发之前要照现在的 App 改；
+  - **第 1 篇 2026-12-11 已发表**：https://mp.weixin.qq.com/s/HieFe2wPwDgsGSsq6V6-kA （当时账号还叫「棱界财经」，发表要管理员扫码，微信审核几分钟）。第 2、3 篇还是 12-05 的内容，发之前要照现在的 App 改；
   - 先每周 2 篇；以后 CatchLine 的读者多了，再考虑单开「CatchLine实时字幕」号（下面 1.1 节是单开时的建议）。
   - 发文用 `docs/marketing/wechat/tools/md2wechat.py` 把稿子转成能直接粘贴的页面，放在 `docs/marketing/wechat/ready/`。
 - **CatchLine 已在中国区 App Store 上架**（1.0.1，2026-11-15 起）：https://apps.apple.com/cn/app/catchline/id6821463028。下载页二维码在 `docs/marketing/wechat/appstore-cn-qr.png`，扫出来就是这个链接。
