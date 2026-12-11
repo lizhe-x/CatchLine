@@ -182,18 +182,23 @@ def publish_on(f):
     return str(field(h or '', 'publish_on') or '')
 
 
-def goes_live(path, live=EN):
+def goes_live(path, live=EN, as_of=None):
     """publish_on of the page a link points to ('' = already live). Scheduled pages are in en/ early. A section
-    home page made by build_site.py goes live with the first article of its section."""
+    home page made by build_site.py goes live with the first article of its section. A publish_on on or before
+    as_of (default build_site.AS_OF: today, US Eastern, the day the build goes by) is already live, so ''."""
+    as_of = as_of or B.AS_OF
     path = path.split('#')[0]
     p = path.strip('/')
+    day = ''
     for f in (live / f'{p}.md', live / p / 'index.md'):
         if f.exists():
-            return publish_on(f)
-    if path in HUBS:
-        days = [publish_on(f) for f in hub_members(path, live)]
-        return '' if not days or '' in days else min(days)
-    return ''
+            day = publish_on(f)
+            break
+    else:
+        if path in HUBS:
+            days = [publish_on(f) for f in hub_members(path, live)]
+            day = '' if not days or '' in days else min(days)
+    return '' if day <= as_of else day
 
 
 def definition_drift(lang='en', files=(TEMPLATE, SKILL, SEO)):
